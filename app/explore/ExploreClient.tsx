@@ -14,7 +14,7 @@ import {
   type ExploreItem, type Facets, type FeedQuery, type Quote, type Unlocked,
 } from "./exploreApi";
 import { columnsFor, layoutColumns } from "./masonry";
-import { cardTitles, normalizeItem, shortAlbum } from "./exploreTitles";
+import { cardTitles, normalizeItem } from "./exploreTitles";
 import ExploreViewer from "./ExploreViewer";
 
 const CURRENCIES = ["USD", "EUR", "GBP", "RWF", "KES"];
@@ -28,14 +28,13 @@ const CAPTION_PHONE = 62; // phone tile caption: title, creator and price (fixed
 type CartSnap = { id: string; title: string | null; thumbnailUrl: string | null; mediaType: string };
 type T = ReturnType<typeof useTranslations>;
 type Sort = NonNullable<FeedQuery["sort"]>;
-type Orient = "" | "landscape" | "portrait" | "square";
 
 /** Everything the viewer can choose. All of it lives in the URL query, so a result can be shared and Back works. */
 interface F {
   q: string; type: "" | "PHOTO" | "VIDEO"; category: string; tag: string; sort: Sort; min: string; max: string; cur: string;
-  orient: Orient; creator: string; album: string; view: "" | "collections"; saved: boolean;
+  saved: boolean;
 }
-const DEFAULTS: F = { q: "", type: "", category: "", tag: "", sort: "newest", min: "", max: "", cur: "USD", orient: "", creator: "", album: "", view: "", saved: false };
+const DEFAULTS: F = { q: "", type: "", category: "", tag: "", sort: "newest", min: "", max: "", cur: "USD", saved: false };
 
 function parseQuery(search: string): F {
   const p = new URLSearchParams(search);
@@ -47,8 +46,7 @@ function parseQuery(search: string): F {
     q: pick("q", "q"), type: pick("type", "type", v => v === "PHOTO" || v === "VIDEO"), category: pick("category", "category"), tag: pick("tag", "tag"),
     sort: pick("sort", "sort", v => ["newest", "popular", "price_asc", "price_desc"].includes(v)), min: pick("min", "min", v => /^[\d.]+$/.test(v)),
     max: pick("max", "max", v => /^[\d.]+$/.test(v)), cur: pick("cur", "cur", v => CURRENCIES.includes(v)),
-    orient: pick("orient", "orient", v => ["landscape", "portrait", "square"].includes(v)), creator: pick("creator", "creator"), album: pick("album", "album"),
-    view: pick("view", "view", v => v === "collections"), saved: p.get("saved") === "1",
+    saved: p.get("saved") === "1",
   };
 }
 function toQuery(f: F): string {
@@ -70,8 +68,8 @@ function writeJson(key: string, value: unknown) {
 }
 
 const ratioOf = (it: ExploreItem) => Math.min(2.2, Math.max(0.5, it.aspectRatio || (it.width && it.height ? it.width / it.height : 4 / 3)));
+const profileHref = (id: string) => `/user/photographers/view-profile?id=${encodeURIComponent(id)}`;
 const initialOf = (name: string) => (name.trim()[0] || "C").toUpperCase();
-const orientOf = (it: ExploreItem): Orient => { const r = ratioOf(it); return r > 1.15 ? "landscape" : r < 0.87 ? "portrait" : "square"; };
 const SIZES = "(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
 const srcsetOf = (it: ExploreItem) => (it.srcset?.["640"] && it.srcset?.["1600"] ? `${it.srcset["640"]} 640w, ${it.srcset["1600"]} 1600w` : undefined);
 
@@ -258,11 +256,8 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f.saved, f.cur, saves.length]);
 
-  // The part of the filters the feed API does not do is applied here, to what is loaded.
-  const base = f.saved ? savedItems : items;
-  const list = useMemo(() => base.filter(it => (!f.orient || orientOf(it) === f.orient) && (!f.creator || it.creator.id === f.creator) && (!f.album || it.album?.id === f.album || it.albumId === f.album)), [base, f.orient, f.creator, f.album]);
+  const list = f.saved ? savedItems : items;
   const listLoading = f.saved ? savedBusy : loading;
-  const localFilters = !!(f.orient || f.creator || f.album);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -414,8 +409,8 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
   const onLeave = () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); setHoverId(null); };
 
   // ── what is shown ───────────────────────────────────────────────────
-  const activeCount = (f.category ? 1 : 0) + (f.type ? 1 : 0) + (f.tag ? 1 : 0) + (f.min || f.max ? 1 : 0) + (f.cur !== "USD" ? 1 : 0) + (f.orient ? 1 : 0) + (f.creator ? 1 : 0) + (f.sort !== "newest" ? 1 : 0);
-  const filtersActive = !!(f.q || activeCount || f.album);
+  const activeCount = (f.category ? 1 : 0) + (f.type ? 1 : 0) + (f.tag ? 1 : 0) + (f.min || f.max ? 1 : 0) + (f.cur !== "USD" ? 1 : 0) + (f.sort !== "newest" ? 1 : 0);
+  const filtersActive = !!(f.q || activeCount);
   const clearFilters = () => { setQLive(""); setF(DEFAULTS); };
   const cartCount = cart.length;
   const openFilters = () => { setDraft(f); setFiltersOpen(true); };
@@ -430,25 +425,15 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
     return () => window.removeEventListener("keydown", onKey);
   }, [filtersOpen, sortOpen]);
 
-  // Featured creators and collections come from what is loaded.
+  // Featured creators come from what is loaded.
   const creators = useMemo(() => {
     const by = new Map<string, ExploreItem[]>();
     for (const it of items) by.set(it.creator.id, [...(by.get(it.creator.id) ?? []), it]);
     return [...by.entries()].map(([id, rows]) => ({ id, name: rows[0].creator.name, logo: rows[0].creator.logo, rows })).sort((a, b) => b.rows.length - a.rows.length);
   }, [items]);
-  const albums = useMemo(() => {
-    const by = new Map<string, ExploreItem[]>();
-    for (const it of items) { const k = it.album?.id || it.albumId; by.set(k, [...(by.get(k) ?? []), it]); }
-    return [...by.entries()].map(([id, rows]) => {
-      const prices = rows.map(r => r.price.amount).filter((x): x is number => x != null);
-      return { id, title: shortAlbum(rows[0].album?.title || rows[0].title), rows, count: rows[0].album?.count ?? rows.length, creator: rows[0].creator.name, ccy: rows[0].price.currency, lo: prices.length ? Math.min(...prices) : null, hi: prices.length ? Math.max(...prices) : null };
-    });
-  }, [items]);
-  const albumName = f.album ? (albums.find(a => a.id === f.album)?.title || "") : "";
-
   // ── masonry ─────────────────────────────────────────────────────────
   const gap = phone ? GAP_PHONE : GAP_DESKTOP;
-  const showSkeleton = listLoading && !failed && f.view === "";
+  const showSkeleton = listLoading && !failed;
   const skeletonCount = list.length === 0 ? cols * 3 : cols;
   const skeletonHeights = useMemo(() => Array.from({ length: skeletonCount }, (_, i) => Math.round(colW * (0.7 + ((i * 37) % 80) / 100))), [skeletonCount, colW]);
   const entries = useMemo(() => {
@@ -459,7 +444,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
 
   const found = (() => {
     if (f.saved) return list.length;
-    const plain = !f.q && !f.tag && !f.min && !f.max && !localFilters;
+    const plain = !f.q && !f.tag && !f.min && !f.max;
     if (plain && facets) {
       const cat = f.category ? facets.categories.find(c => c.name === f.category) : null;
       if (!f.category) return f.type === "VIDEO" ? facets.clips : f.type === "PHOTO" ? facets.total - facets.clips : facets.total;
@@ -467,7 +452,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
     }
     return done ? list.length : null;
   })();
-  const emptyShown = !failed && !listLoading && list.length === 0 && f.view === "";
+  const emptyShown = !failed && !listLoading && list.length === 0;
 
   // the hero picture: the first landscape item of the first page, else the first item
   const hero = useMemo(() => heroItems.current.find(i => i.previewUrl && (i.aspectRatio || 1) >= 1.2 && i.mediaType === "PHOTO") || heroItems.current.find(i => i.previewUrl) || null, []);
@@ -521,19 +506,18 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
 
   const chips = (
     <div className="xp-chips" role="group" aria-label={t("filters")}>
-      <button className="xp-chip" aria-pressed={!f.type && !f.category && !f.tag && !f.saved && f.view === ""} onClick={() => patch({ type: "", category: "", tag: "", saved: false, view: "", album: "" })}>{t("all")}</button>
-      <button className="xp-chip" aria-pressed={f.type === "PHOTO" && f.view === ""} onClick={() => patch({ saved: false, view: "", type: f.type === "PHOTO" ? "" : "PHOTO" })}>{t("photos")}</button>
-      <button className="xp-chip" aria-pressed={f.type === "VIDEO" && f.view === ""} onClick={() => patch({ saved: false, view: "", type: f.type === "VIDEO" ? "" : "VIDEO" })}>{t("clips")}</button>
-      <button className="xp-chip" aria-pressed={f.view === "collections"} onClick={() => patch({ saved: false, album: "", view: f.view === "collections" ? "" : "collections" })}>{t("collections")}</button>
+      <button className="xp-chip" aria-pressed={!f.type && !f.category && !f.tag && !f.saved} onClick={() => patch({ type: "", category: "", tag: "", saved: false })}>{t("all")}</button>
+      <button className="xp-chip" aria-pressed={f.type === "PHOTO"} onClick={() => patch({ saved: false, type: f.type === "PHOTO" ? "" : "PHOTO" })}>{t("photos")}</button>
+      <button className="xp-chip" aria-pressed={f.type === "VIDEO"} onClick={() => patch({ saved: false, type: f.type === "VIDEO" ? "" : "VIDEO" })}>{t("clips")}</button>
       {facets?.categories.map(c => (
-        <button key={c.name} className="xp-chip" aria-pressed={f.category === c.name} onClick={() => patch({ saved: false, view: "", category: f.category === c.name ? "" : c.name })}>
+        <button key={c.name} className="xp-chip" aria-pressed={f.category === c.name} onClick={() => patch({ saved: false, category: f.category === c.name ? "" : c.name })}>
           {c.label}<small>{c.count}</small>
         </button>
       ))}
     </div>
   );
 
-  const savedBtn = <button className="xp-pill" aria-pressed={f.saved} onClick={() => patch({ saved: !f.saved, view: "" })}><i className="bi bi-bookmark" aria-hidden /> {t("saved")}{saves.length > 0 ? ` · ${saves.length}` : ""}</button>;
+  const savedBtn = <button className="xp-pill" aria-pressed={f.saved} onClick={() => patch({ saved: !f.saved })}><i className="bi bi-bookmark" aria-hidden /> {t("saved")}{saves.length > 0 ? ` · ${saves.length}` : ""}</button>;
   const cartBtn = (
     <button className="xp-pill primary" onClick={() => setDrawer(true)} aria-label={cartCount > 0 ? t("cartCount", { n: cartCount }) : t("cart")}>
       <i className="bi bi-bag" aria-hidden /> {cartCount > 0 ? t("cartCount", { n: cartCount }) : t("cart")}
@@ -547,15 +531,15 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
 
   const creatorCard = (c: (typeof creators)[number]) => (
     <article className="xp-creator" key={c.id}>
-      <button className="xp-mosaic" data-ck-shape="card" onClick={() => { patch({ creator: c.id, view: "", saved: false }); goGallery(); }} aria-label={`${c.name}, ${t("itemsCount", { n: c.rows.length })}`}>
+      <Link className="xp-mosaic" href={profileHref(c.id)} aria-label={`${c.name}, ${t("itemsCount", { n: c.rows.length })}`}>
         <span className="m0">{c.rows[0]?.thumbnailUrl && <img src={c.rows[0].thumbnailUrl} alt="" loading="lazy" width={320} height={240} />}</span>
         <span className="m1">{c.rows[1]?.thumbnailUrl && <img src={c.rows[1].thumbnailUrl} alt="" loading="lazy" width={160} height={120} />}</span>
         <span className="m2">{c.rows[2]?.thumbnailUrl && <img src={c.rows[2].thumbnailUrl} alt="" loading="lazy" width={160} height={120} />}</span>
-      </button>
+      </Link>
       <div className="xp-cfoot">
         <span className="xp-av" aria-hidden>{c.logo ? <img src={c.logo} alt="" /> : initialOf(c.name)}</span>
         <div><b>{c.name}</b><small>{t("itemsCount", { n: c.rows.length })}</small></div>
-        <button className="xp-btn xp-view" onClick={() => { patch({ creator: c.id, view: "", saved: false }); goGallery(); }}>{t("viewCreator")}</button>
+        <Link className="xp-btn xp-view" href={profileHref(c.id)}>{t("viewCreator")}</Link>
       </div>
     </article>
   );
@@ -570,7 +554,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
     </form>
   );
 
-  const creatorsBlock = !f.saved && !f.q && f.view === "" && creators.length > 0 && (
+  const creatorsBlock = !f.saved && !f.q && creators.length > 0 && (
     <section className="xp-sec xp-creators" aria-labelledby="xp-ct">
       <div className="xp-sechead"><h2 id="xp-ct">{t("featured")}</h2><button className="xp-linkbtn" aria-expanded={showAllCreators} onClick={() => setShowAllCreators(v => !v)}><span className="xp-hs">{t("seeAll")}</span><span className="xp-hl">{`${t("seeAllCreators")} →`}</span></button></div>
       <div className={`xp-crow${showAllCreators ? " all" : ""}`}>{(showAllCreators ? creators : creators.slice(0, 8)).map(creatorCard)}</div>
@@ -584,7 +568,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
         <section className="xp-hero" ref={heroRef} aria-labelledby="xp-title">
           {hero?.previewUrl && (
             <img className="xp-heroimg" src={hero.previewUrl} alt="" width={hero.width || 1600} height={hero.height || 1067} fetchPriority="high" decoding="async"
-              srcSet={srcsetOf(hero)} sizes="100vw" />
+              srcSet={srcsetOf(hero)} sizes="(max-width: 900px) 320px, 100vw" />
           )}
           <div className="xp-herofade" aria-hidden />
           <div className="xp-herobody">
@@ -593,7 +577,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
             {searchField("xp-q", !phone)}
             {trendingShown.length > 0 && (
               <div className="xp-trend"><span>{t("trending")}:</span>
-                {trendingShown.map(g => <button key={g.key} onClick={() => { patch({ tag: g.tag, category: "category" in g ? (g.category as string) : "", saved: false, view: "" }); goGallery(); }}>{g.label}</button>)}
+                {trendingShown.map(g => <button key={g.key} onClick={() => { patch({ tag: g.tag, category: "category" in g ? (g.category as string) : "", saved: false }); goGallery(); }}>{g.label}</button>)}
               </div>
             )}
           </div>
@@ -641,31 +625,15 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           {creatorsBlock}
 
           <div className="xp-sechead xp-latest">
-            <h2>{f.view === "collections" ? t("collections") : f.saved ? t("saved") : t("latest")}
-              <small role="status">{f.view === "collections" ? t("itemsCount", { n: albums.length }) : found !== null ? t("itemsFound", { n: found }) : t("itemsFoundMore", { n: list.length })}</small>
+            <h2>{f.saved ? t("saved") : t("latest")}
+              <small role="status">{found !== null ? t("itemsFound", { n: found }) : t("itemsFoundMore", { n: list.length })}</small>
             </h2>
             <div className="xp-active">
-              {f.album && <button className="xp-chip" onClick={() => patch({ album: "" })}>{t("collectionFilter", { name: albumName })} <i className="bi bi-x-lg" aria-hidden /></button>}
-              {f.creator && <button className="xp-chip" onClick={() => patch({ creator: "" })}>{creators.find(c => c.id === f.creator)?.name || t("creatorLabel")} <i className="bi bi-x-lg" aria-hidden /></button>}
               {filtersActive && <button className="xp-linkbtn" onClick={clearFilters}>{t("clearFilters")}</button>}
             </div>
           </div>
 
-          {f.view === "collections" ? (
-            <div className="xp-albums">
-              {albums.map(a => (
-                <article className="xp-album" key={a.id}>
-                  <button className="xp-mosaic" data-ck-shape="card" onClick={() => patch({ album: a.id, view: "" })} aria-label={`${a.title}, ${t("itemsCount", { n: a.count })}`}>
-                    <span className="m0">{a.rows[0]?.thumbnailUrl && <img src={a.rows[0].thumbnailUrl} alt="" loading="lazy" width={320} height={240} />}</span>
-                    <span className="m1">{a.rows[1]?.thumbnailUrl && <img src={a.rows[1].thumbnailUrl} alt="" loading="lazy" width={160} height={120} />}</span>
-                    <span className="m2">{a.rows[2]?.thumbnailUrl && <img src={a.rows[2].thumbnailUrl} alt="" loading="lazy" width={160} height={120} />}</span>
-                  </button>
-                  <div className="xp-afoot"><b>{a.title}</b><small>{a.creator} · {t("itemsCount", { n: a.count })}{a.lo != null && a.hi != null ? ` · ${a.lo === a.hi ? money(a.lo, a.ccy) : t("priceRangeOf", { min: money(a.lo, a.ccy), max: money(a.hi, a.ccy) })}` : ""}</small></div>
-                </article>
-              ))}
-              {albums.length === 0 && !loading && <div className="xp-state"><h2>{t("emptyTitle")}</h2><p>{t("emptyBody")}</p></div>}
-            </div>
-          ) : (
+          {(
             <div className={`xp-feed${ready ? "" : " xp-prep"}`} aria-live="polite">
               {failed && (
                 <div className="xp-state" role="alert">
@@ -738,22 +706,6 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
                 <label className="xp-fgroup"><span className="xp-flabel">{t("currency")}</span>
                   <select className="xp-select" value={draft.cur} onChange={e => setDraft({ ...draft, cur: e.target.value })}>{CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
                 </label>
-                <div className="xp-fgroup">
-                  <div className="xp-flabel">{t("orientation")}</div>
-                  <div className="xp-fchips">
-                    {([["", t("any")], ["landscape", t("landscape")], ["portrait", t("portrait")], ["square", t("square")]] as const).map(([v, l]) => (
-                      <button key={v} className="xp-chip" aria-pressed={draft.orient === v} onClick={() => setDraft({ ...draft, orient: v })}>{l}</button>
-                    ))}
-                  </div>
-                </div>
-                {creators.length > 0 && (
-                  <label className="xp-fgroup"><span className="xp-flabel">{t("creatorLabel")}</span>
-                    <select className="xp-select" value={draft.creator} onChange={e => setDraft({ ...draft, creator: e.target.value })}>
-                      <option value="">{t("allCreators")}</option>
-                      {creators.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
-                  </label>
-                )}
                 <div className="xp-fgroup xp-fsort">
                   <div className="xp-flabel">{t("sortLabel")}</div>
                   <div className="xp-fchips">
@@ -762,7 +714,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
                 </div>
               </div>
               <div className="xp-ffoot">
-                <button className="xp-btn" onClick={() => setDraft({ ...DEFAULTS, q: draft.q, saved: draft.saved, view: draft.view, album: draft.album, tag: draft.tag })}>{t("clearAll")}</button>
+                <button className="xp-btn" onClick={() => setDraft({ ...DEFAULTS, q: draft.q, saved: draft.saved, tag: draft.tag })}>{t("clearAll")}</button>
                 <button className="xp-btn xp-primary" onClick={() => { setF({ ...draft }); setFiltersOpen(false); }}>{t("apply")}</button>
               </div>
             </aside>
