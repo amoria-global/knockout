@@ -10,7 +10,7 @@ import { confirmYear } from '../../lib/farFutureDate';
 import PaymentCurrencyPreview, { type CurrencyCode, useLiveRates } from './PaymentCurrencyPreview';
 import { useAuth } from '../providers/AuthProvider';
 import { getAuthToken, getRefreshToken } from '@/lib/api/client';
-import { useGoogleLogin } from '@react-oauth/google';
+import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import {
   getPhotographers,
   getPhotographerById,

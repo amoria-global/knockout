@@ -12,7 +12,7 @@ import { useOtpResend } from '@/lib/auth/useOtpResend';
 import OtpInput from '@/app/components/OtpInput';
 import { useOtpRefusal } from '@/lib/auth/useOtpRefusal';
 import { googleAuth } from '@/lib/APIs/auth/google/route';
-import { useGoogleLogin } from '@react-oauth/google';
+import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import {
   deleteHybridDraft,
   durationBetween,

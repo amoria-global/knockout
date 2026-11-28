@@ -5,7 +5,6 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import BackToTop from "./components/BackToTop";
 import { LanguageProvider } from "./providers/LanguageProvider";
 import { AuthProvider } from "./providers/AuthProvider";
-import GoogleOAuthProvider from "./providers/GoogleOAuthProvider";
 import { ToastProvider } from "@/lib/notifications/ToastProvider";
 import { BannerNotification, OfflineBanner } from "./components/Toast";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -106,7 +105,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSONLD) }}
         />
         <LanguageProvider>
-          <GoogleOAuthProvider>
             <AuthProvider>
               <ToastProvider>
                 <ErrorBoundary>
@@ -122,7 +120,6 @@ export default function RootLayout({
                 </ErrorBoundary>
               </ToastProvider>
             </AuthProvider>
-          </GoogleOAuthProvider>
         </LanguageProvider>
       </body>
     </html>
