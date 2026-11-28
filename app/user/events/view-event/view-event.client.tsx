@@ -14,7 +14,7 @@ import { EventWhenCard, HostedByCard } from '../../../components/wishes/EventCar
 import { WishStyles } from '../../../components/wishes/WishStyles';
 import { hostRows } from '@/lib/events/hostRows';
 import { invitesOn } from '@/lib/wishes/wishInvites';
-import { useGoogleLogin } from '@react-oauth/google';
+import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import { getPublicEventById, type PublicEvent } from '@/lib/APIs/public';
 import { getEffectivePrice, type EffectivePrice } from '@/lib/geoPricing';
 import { isAuthenticated } from '@/lib/api/client';

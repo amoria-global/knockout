@@ -4,7 +4,7 @@ import { buildTotpUrl } from '@/lib/utils/two-factor-url';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useGoogleLogin } from '@react-oauth/google';
+import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import { login } from '@/lib/APIs/auth/login/route';
 import { signup } from '@/lib/APIs/auth/signup/route';
 import { validatePassword as validatePasswordRemote } from '@/lib/APIs/auth/validate-password/route';

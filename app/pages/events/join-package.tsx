@@ -15,7 +15,7 @@ import { verifyOtp } from '@/lib/APIs/auth/verify-otp/route';
 import OtpInput from '@/app/components/OtpInput';
 import { useOtpRefusal } from '@/lib/auth/useOtpRefusal';
 import { googleAuth } from '@/lib/APIs/auth/google/route';
-import { useGoogleLogin } from '@react-oauth/google';
+import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import ViewerInfoModal, { type ViewerInfoData } from '../../components/ViewerInfoModal';
 import DeviceSwitchModal from '../../components/DeviceSwitchModal';
 import { registerAnonymousViewer, confirmAnonymousPayment, anonymousDeviceCheck, checkAnonymousAccessStatus } from '@/lib/APIs/streams/anonymous-viewer';
