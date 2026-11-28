@@ -354,9 +354,11 @@ const AmoriaKNavbar = () => {
       } catch { /* silent - navbar should never break on API errors */ }
       finally { setEventCategoriesLoading(false); }
     };
-    fetchEventCategories();
+    // The first read waits until the page has painted: it is a 500 KB list the header only needs for the Events menu
+    // and the live dot, and it used to compete with the page's own pictures for the first seconds.
+    const first = setTimeout(fetchEventCategories, 3500);
     const interval = setInterval(fetchEventCategories, 30000);
-    return () => clearInterval(interval);
+    return () => { clearTimeout(first); clearInterval(interval); };
   }, []);
 
   // Effect to detect screen size and mobile platform
@@ -1117,7 +1119,9 @@ const AmoriaKNavbar = () => {
           {/* Left: Logo with neon glow + blinking dot */}
           <Link href="/" onClick={handleLinkClick} className="nav-logo-group flex-shrink-0" style={{ zIndex: 1, textDecoration: 'none' }}>
             <img
-              src="/logo.png"
+              src="/logo-192.png"
+              width={49}
+              height={49}
               alt="Connekyt Logo"
               className="nav-logo-icon"
               style={{ width: isMobile ? '39px' : '49px', height: isMobile ? '39px' : '49px', objectFit: 'contain', position: 'relative', top: '-1px', left: '-15px' }}

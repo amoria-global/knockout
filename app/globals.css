@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Pragati+Narrow:wght@400;700&family=Alex+Brush&family=Kaushan+Script&display=swap');
 @import "tailwindcss";
 
 /* No margin or padding here. Tailwind v4's preflight already zeroes both inside a cascade

@@ -39,7 +39,7 @@ export default async function Page() {
     const s640 = hero.srcset?.["640"]; const s1600 = hero.srcset?.["1600"];
     preload(hero.previewUrl, {
       as: "image", fetchPriority: "high",
-      ...(s640 && s1600 ? { imageSrcSet: `${s640} 640w, ${s1600} 1600w`, imageSizes: "100vw" } : {}),
+      ...(s640 && s1600 ? { imageSrcSet: `${s640} 640w, ${s1600} 1600w`, imageSizes: "(max-width: 900px) 320px, 100vw" } : {}),
     });
   }
   return <ExploreClient initial={initial} initialFacets={facets} />;
