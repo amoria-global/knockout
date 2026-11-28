@@ -91,6 +91,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Fonts were an @import at the top of globals.css: a stylesheet that had to load before it could ask for the font stylesheet.
+            The page font is now one direct link, and the two script fonts (used on a few pages) load without blocking the first paint. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pragati+Narrow:wght@400;700&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Kaushan+Script&display=swap" media="print" data-xp-late="" />
+        <script dangerouslySetInnerHTML={{ __html: "addEventListener('load',function(){document.querySelectorAll('link[data-xp-late]').forEach(function(l){l.media='all'})})" }} />
+      </head>
       <body className="antialiased">
         <script
           type="application/ld+json"
