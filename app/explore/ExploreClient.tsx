@@ -563,17 +563,17 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
   const searchField = (id: string, withBtn: boolean) => (
     <form className="xp-hsearch" role="search" onSubmit={e => { e.preventDefault(); patch({ q: qLive.trim() }); goGallery(); }}>
       <i className="bi bi-search" aria-hidden />
-      <input id={id} type="search" value={qLive} onChange={e => setQLive(e.target.value)} aria-label={t("searchPlaceholder")} placeholder={phone ? t("searchShort") : t("searchPlaceholder")} enterKeyHint="search" />
+      <input id={id} type="search" value={qLive} onChange={e => setQLive(e.target.value)} aria-label={t("searchPlaceholder")} placeholder={t("searchShort")} enterKeyHint="search" />
       {qLive && <button type="button" className="xp-x" aria-label={t("clearAll")} onClick={() => { setQLive(""); patch({ q: "" }); }}><i className="bi bi-x-lg" aria-hidden /></button>}
       {withBtn && <button type="submit" className="xp-go">{t("searchBtn")}</button>}
-      {phone && <button type="button" className="xp-fcircle" aria-label={activeCount ? t("filtersWith", { n: activeCount }) : t("filters")} aria-haspopup="dialog" onClick={openFilters}><i className="bi bi-sliders" aria-hidden />{activeCount > 0 && <span>{activeCount}</span>}</button>}
+      <button type="button" className="xp-fcircle" aria-label={activeCount ? t("filtersWith", { n: activeCount }) : t("filters")} aria-haspopup="dialog" onClick={openFilters}><i className="bi bi-sliders" aria-hidden />{activeCount > 0 && <span>{activeCount}</span>}</button>
     </form>
   );
 
   const creatorsBlock = !f.saved && !f.q && f.view === "" && creators.length > 0 && (
     <section className="xp-sec xp-creators" aria-labelledby="xp-ct">
-      <div className="xp-sechead"><h2 id="xp-ct">{t("featured")}</h2><button className="xp-linkbtn" aria-expanded={showAllCreators} onClick={() => setShowAllCreators(v => !v)}>{phone ? t("seeAll") : `${t("seeAllCreators")} →`}</button></div>
-      <div className={`xp-crow${showAllCreators ? " all" : ""}`}>{(showAllCreators ? creators : creators.slice(0, phone ? 8 : 4)).map(creatorCard)}</div>
+      <div className="xp-sechead"><h2 id="xp-ct">{t("featured")}</h2><button className="xp-linkbtn" aria-expanded={showAllCreators} onClick={() => setShowAllCreators(v => !v)}><span className="xp-hs">{t("seeAll")}</span><span className="xp-hl">{`${t("seeAllCreators")} →`}</span></button></div>
+      <div className={`xp-crow${showAllCreators ? " all" : ""}`}>{(showAllCreators ? creators : creators.slice(0, 8)).map(creatorCard)}</div>
     </section>
   );
 
@@ -588,16 +588,16 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           )}
           <div className="xp-herofade" aria-hidden />
           <div className="xp-herobody">
-            <h1 id="xp-title">{phone ? t("heroTitleShort") : t("heroTitle")}</h1>
-            <p>{phone ? t("heroSubShort") : t("heroSub")}</p>
+            <h1 id="xp-title"><span className="xp-hl">{t("heroTitle")}</span><span className="xp-hs">{t("heroTitleShort")}</span></h1>
+            <p><span className="xp-hl">{t("heroSub")}</span><span className="xp-hs">{t("heroSubShort")}</span></p>
             {searchField("xp-q", !phone)}
-            {!phone && trendingShown.length > 0 && (
+            {trendingShown.length > 0 && (
               <div className="xp-trend"><span>{t("trending")}:</span>
                 {trendingShown.map(g => <button key={g.key} onClick={() => { patch({ tag: g.tag, category: "category" in g ? (g.category as string) : "", saved: false, view: "" }); goGallery(); }}>{g.label}</button>)}
               </div>
             )}
           </div>
-          {!phone && (
+          {(
             <div className="xp-heroacts">
               <button className="xp-hbtn white" onClick={() => setOwnOpen(true)}><i className="bi bi-key" aria-hidden /> {t("alreadyBought")}</button>
               <Link className="xp-hbtn pink" href="/user/auth/signup?userType=Photographer"><i className="bi bi-camera" aria-hidden /> {t("sellCta")}</Link>
@@ -606,13 +606,13 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           {hero && <span className="xp-credit">{t("photoBy", { name: hero.creator.name })}{hero.categoryLabel ? ` · ${hero.categoryLabel}` : ""}</span>}
         </section>
 
-        {phone && <div className="xp-chiprow">{chips}</div>}
+        <div className="xp-chiprow">{chips}</div>
 
-        {phone && stuck && (
+        {stuck && (
           <div className="xp-slim" role="search">{searchField("xp-q2", false)}</div>
         )}
 
-        {!phone && (
+        {(
           <div className="xp-resbar">
             <div className="xp-wrap xp-resin">
               {chips}
@@ -697,7 +697,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           )}
         </div>
 
-        {phone && (
+        {(
           <div className="xp-dock" role="group" aria-label={t("cart")}>
             {savedBtn}
             <button className="xp-pill" onClick={() => setOwnOpen(true)}><i className="bi bi-key" aria-hidden /> {t("boughtShort")}</button>
