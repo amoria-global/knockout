@@ -26,7 +26,7 @@ const GAP_DESKTOP = 14;
 const GAP_PHONE = 10;
 const CAPTION_PHONE = 62; // phone tile caption: title, creator and price (fixed so the masonry can be computed)
 
-type CartSnap = { id: string; title: string | null; thumbnailUrl: string | null; mediaType: string };
+type CartSnap = { id: string; title: string | null; thumbnailUrl: string | null; mediaType: string; price?: number | null; cur?: string };
 type T = ReturnType<typeof useTranslations>;
 type Sort = NonNullable<FeedQuery["sort"]>;
 
@@ -227,18 +227,49 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
   }, [f, urlReady]);
 
   // ── cart + saves (kept in this browser) ─────────────────────────────
+  const [drawer, setDrawer] = useState(false);
   const [cart, setCart] = useState<CartSnap[]>([]);
   const [saves, setSaves] = useState<string[]>([]);
   useEffect(() => { setCart(readJson<CartSnap[]>(CART_KEY, [])); setSaves(readJson<string[]>(SAVES_KEY, [])); }, []);
   const inCart = (id: string) => cart.some(c => c.id === id);
-  const toggleCart = (it: ExploreItem) => {
-    setCart(prev => {
-      const next = prev.some(c => c.id === it.id) ? prev.filter(c => c.id !== it.id)
-        : [...prev, { id: it.id, title: it.title, thumbnailUrl: it.thumbnailUrl, mediaType: it.mediaType }];
-      writeJson(CART_KEY, next);
-      return next;
-    });
+  const snapOf = (it: ExploreItem): CartSnap => ({ id: it.id, title: it.title, thumbnailUrl: it.thumbnailUrl, mediaType: it.mediaType, price: it.price.amount, cur: it.price.currency });
+  const [toast, setToast] = useState<{ key: number; id: string; text: string } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showToast = (id: string, text: string) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast({ key: Date.now(), id, text });
+    toastTimer.current = setTimeout(() => setToast(null), 5000);
   };
+  const setCartTo = (next: CartSnap[]) => { setCart(next); writeJson(CART_KEY, next); };
+  const removeFromCart = (id: string) => setCartTo(cart.filter(c => c.id !== id));
+  // The thumbnail flies to the cart (about 450 ms); skipped when the visitor asked for less motion.
+  const fly = (from: HTMLElement | null, src: string | null) => {
+    if (!from || !src || typeof from.getBoundingClientRect !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const a = from.getBoundingClientRect();
+    const el = document.createElement("img");
+    el.src = src; el.alt = ""; el.setAttribute("aria-hidden", "true");
+    Object.assign(el.style, { position: "fixed", zIndex: "90", left: `${a.left}px`, top: `${a.top}px`, width: "56px", height: "56px", objectFit: "cover", borderRadius: "12px", pointerEvents: "none", boxShadow: "0 6px 20px rgba(8,20,45,.35)" });
+    document.body.appendChild(el);
+    const dx = window.innerWidth - 24 - 90 - a.left, dy = window.innerHeight - 24 - 28 - a.top;
+    const anim = el.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.35)`, opacity: 0.2 }], { duration: 450, easing: "cubic-bezier(.4,0,.2,1)" });
+    anim.onfinish = () => el.remove();
+  };
+  const toggleCart = (it: ExploreItem, from?: HTMLElement | null) => {
+    if (cart.some(c => c.id === it.id)) { setCartTo(cart.filter(c => c.id !== it.id)); return; }
+    setCartTo([...cart, snapOf(it)]);
+    fly(from ?? null, it.thumbnailUrl);
+    showToast(it.id, t("addedToCart", { title: it.title || (it.mediaType === "VIDEO" ? t("clip") : t("photo")) }));
+  };
+  const addMany = (its: ExploreItem[]) => {
+    const fresh = its.filter(i => !cart.some(c => c.id === i.id));
+    if (fresh.length) { setCartTo([...cart, ...fresh.map(snapOf)]); showToast("", t("addedMany", { n: fresh.length })); }
+    return fresh.length;
+  };
+  const cartTotal = (() => {
+    const cur = new Set(cart.map(c => c.cur));
+    if (cart.length === 0 || cur.size !== 1 || cart.some(c => c.price == null)) return "";
+    return money(cart.reduce((a, c) => a + (c.price || 0), 0), cart[0].cur || f.cur);
+  })();
   const toggleSave = (id: string) => {
     setSaves(prev => { const next = prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]; writeJson(SAVES_KEY, next); return next; });
   };
@@ -257,7 +288,17 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f.saved, f.cur, saves.length]);
 
+  const [suggest, setSuggest] = useState<ExploreItem[]>([]);
+  useEffect(() => {
+    if (!drawer) return;
+    let live = true;
+    const ids = saves.filter(id => !cart.some(c => c.id === id)).slice(0, 30);
+    Promise.all(ids.map(id => fetchItem(id, f.cur).catch(() => null))).then(rows => { if (live) setSuggest(rows.filter((r): r is ExploreItem => !!r)); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawer, saves.length, cart.length, f.cur]);
   const list = f.saved ? savedItems : items;
+  const savedFresh = savedItems.filter(i => !cart.some(c => c.id === i.id));
   const listLoading = f.saved ? savedBusy : loading;
 
   useEffect(() => {
@@ -322,7 +363,25 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [openItem, step, closeViewer]);
-  const locked = !!openItem || filtersOpen;
+  // The cart drawer: Escape closes it, Tab stays inside it, focus lands on it when it opens.
+  const drawerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!drawer) return;
+    const first = drawerRef.current?.querySelector<HTMLElement>("button, input, a[href]");
+    first?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setDrawer(false); return; }
+      if (e.key !== "Tab" || !drawerRef.current) return;
+      const nodes = Array.from(drawerRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input, [tabindex]:not([tabindex='-1'])")).filter(n => n.offsetParent !== null);
+      if (!nodes.length) return;
+      const a = nodes[0], z = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawer]);
+  const locked = !!openItem || filtersOpen || drawer;
   useEffect(() => {
     if (!locked) return;
     const prev = document.body.style.overflow;
@@ -331,7 +390,6 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
   }, [locked]);
 
   // ── cart drawer, checkout ───────────────────────────────────────────
-  const [drawer, setDrawer] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteBusy, setQuoteBusy] = useState(false);
   const [email, setEmail] = useState("");
@@ -491,7 +549,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
         <div className="xp-media xp-wm" style={{ aspectRatio: String(ratioOf(it)) }}
           role="button" tabIndex={0} aria-label={`${t("openItem")}: ${title}, ${it.creator.name}`}
           onClick={e => openTile(e, it)} onFocus={() => { if (video) setHoverId(it.id); }} onBlur={() => setHoverId(null)}
-          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTile(e, it); } }}>
+          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTile(e, it); } else if ((e.key === "a" || e.key === "A") && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleCart(it, e.currentTarget.querySelector("img")); } }}>
           {it.thumbnailUrl && (
             <img src={it.thumbnailUrl} alt="" width={640} height={Math.round(640 / ratioOf(it))} loading={order < 6 ? "eager" : "lazy"} fetchPriority={order < 2 ? "high" : undefined} decoding="async"
               srcSet={srcsetOf(it)} sizes={SIZES} />
@@ -501,12 +559,14 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           <div className="xp-ov" aria-hidden>
             <b>{title}</b>
             <span><span className="xp-ovn">{it.creator.name}</span><span className="xp-ovp">{money(it.price.amount, it.price.currency)}</span></span>
+            <span className="xp-ovpill">{inCart(it.id) ? t("inCartChip") : t("addToCart")}</span>
           </div>
         </div>
+        <button className={`xp-add${inCart(it.id) ? " on" : ""}`} aria-pressed={inCart(it.id)} aria-label={`${inCart(it.id) ? t("removeFromCart") : t("addToCart")}: ${title}`}
+          onClick={e => { e.stopPropagation(); toggleCart(it, (e.currentTarget.parentElement?.querySelector(".xp-media img") as HTMLElement | null) ?? e.currentTarget); }}>
+          <i className={`bi ${inCart(it.id) ? "bi-check-lg" : "bi-plus-lg"}`} aria-hidden />
+        </button>
         <div className="xp-tileacts">
-          <button className="xp-round on-media cartbtn" aria-pressed={inCart(it.id)} aria-label={inCart(it.id) ? t("removeFromCart") : t("addToCart")} onClick={() => toggleCart(it)}>
-            <i className={`bi ${inCart(it.id) ? "bi-check-lg" : "bi-bag-plus"}`} aria-hidden />
-          </button>
           <button className="xp-round on-media" aria-pressed={isSaved} aria-label={isSaved ? t("saved") : t("save")} onClick={() => toggleSave(it.id)}>
             <i className={`bi ${isSaved ? "bi-heart-fill" : "bi-heart"}`} aria-hidden />
           </button>
@@ -690,6 +750,12 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
                   </div>
                 </section>
               )}
+              {f.saved && !savedBusy && savedFresh.length > 0 && (
+                <div className="xp-banner" role="status">
+                  <div><b>{t("savedNotInCart", { n: savedFresh.length })}</b><span className="xp-meta">{t("savedBannerSub", { total: money(savedFresh.reduce((a, i) => a + (i.price.amount || 0), 0), savedFresh[0].price.currency) })}</span></div>
+                  <button className="xp-btn xp-primary" onClick={() => addMany(savedFresh)}><i className="bi bi-bag-plus" aria-hidden /> {t("addAllToCart")}</button>
+                </div>
+              )}
               <div className="xp-masonry" ref={feedRef} style={{ gap }}>
                 {columns.map((idxs, c) => (
                   <div className="xp-col" key={c} style={{ gap }}>
@@ -773,16 +839,35 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           </div>
         )}
 
+        {cart.length > 0 && !drawer && !showPay && !openItem && (
+          <button className="xp-cartpill" onClick={() => setDrawer(true)} aria-label={`${t("cart")} ${cart.length}`}>
+            <i className="bi bi-bag" aria-hidden /> {t("cart")} <span className="xp-pillbadge" key={cart.length}>{cart.length}</span>{cartTotal && <span className="xp-pilltotal"> · {cartTotal}</span>}
+          </button>
+        )}
+        {toast && !drawer && (
+          <div className="xp-toast" role="status" key={toast.key}>
+            <span>{toast.text}</span>
+            {toast.id && <button className="xp-link" onClick={() => { removeFromCart(toast.id); setToast(null); }}><i className="bi bi-arrow-counterclockwise" aria-hidden /> {t("undo")}</button>}
+          </div>
+        )}
+
         {drawer && (
           <>
             <div className="xp-modal" style={{ justifyContent: "flex-end" }} onClick={() => setDrawer(false)} aria-hidden />
-            <aside className="xp-drawer" role="dialog" aria-modal="true" aria-label={t("cart")}>
+            <aside className="xp-drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-label={t("cart")}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h2 style={{ margin: 0 }}>{t("cart")}</h2>
+                <h2 style={{ margin: 0 }}>{t("cart")}{cart.length > 0 ? ` · ${cart.length}` : ""}</h2>
+                {cart.length > 0 && <button className="xp-link" onClick={() => setCartTo([])}>{t("clearCart")}</button>}
                 <button className="xp-round" onClick={() => setDrawer(false)} aria-label={t("close")}><i className="bi bi-x-lg" aria-hidden /></button>
               </div>
               {removedNote > 0 && <p role="status" className="xp-licence">{t("unavailableRemoved", { n: removedNote })}</p>}
-              {cart.length === 0 && <p className="xp-state">{t("cartEmpty")}</p>}
+              {cart.length === 0 && (
+                <div className="xp-state">
+                  <p>{t("cartEmpty")}</p>
+                  <button className="xp-btn" onClick={() => setDrawer(false)}>{t("browseExplore")}</button>
+                  {suggest.length > 0 && <button className="xp-btn xp-primary" onClick={() => addMany(suggest)}>{t("addSaved")}</button>}
+                </div>
+              )}
               {cart.map(c => {
                 const line = quote?.lines.find(l => l.id === c.id);
                 return (
@@ -793,12 +878,15 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
                       <div className="xp-meta">{c.mediaType === "VIDEO" ? t("clip") : t("photo")}{line ? ` · ${money(line.price, quote!.currency || f.cur)}` : ""}</div>
                     </div>
                     <button className="xp-round" aria-label={t("removeFromCart")}
-                      onClick={() => setCart(prev => { const next = prev.filter(x => x.id !== c.id); writeJson(CART_KEY, next); return next; })}>
+                      onClick={() => removeFromCart(c.id)}>
                       <i className="bi bi-trash" aria-hidden />
                     </button>
                   </div>
                 );
               })}
+              {cart.length > 0 && suggest.length > 0 && (
+                <div className="xp-suggest"><i className="bi bi-heart" aria-hidden /><span>{t("savedSuggest", { n: suggest.length })}</span><button className="xp-link" onClick={() => addMany(suggest)}>{t("addWord")}</button></div>
+              )}
               {cart.length > 0 && (
                 <>
                   <div className="xp-total"><span>{t("total")}</span><span>{quoteBusy || !quote ? "…" : money(quote.total, quote.currency || f.cur)}</span></div>

@@ -366,3 +366,32 @@ body.xp-page .btt { display: none !important; }
 .xp-unlockline { align-self: center; }
 @media (prefers-reduced-motion: reduce) { .xp-mv { display: none; } }
 @media (max-width: 859px) { .xp-railhead .xp-meta { display: none; } }
+
+/* ── Cart while browsing ─────────────────────────────────────────── */
+.xp-add { position: absolute; z-index: 5; right: 10px; bottom: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: #fff; color: #083a85; font-size: 18px; cursor: pointer; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.28); transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease; }
+.xp-add:hover { transform: scale(1.06); }
+.xp-add.on { background: #16a34a; color: #fff; }
+.xp-add:focus-visible { outline: 3px solid #f20c8f; outline-offset: 2px; }
+.xp-card { position: relative; }
+.xp-card .xp-add { bottom: calc(var(--xp-capH, 44px) + 10px); }
+.xp-ovpill { align-self: flex-start; padding: 3px 12px; border-radius: 999px; background: #fff; color: #083a85; font-size: 13px; font-weight: 700; }
+.xp-cartpill { position: fixed; z-index: 70; right: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; height: 52px; border: 0; border-radius: 999px; background: #083a85; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 8px 24px rgba(8, 58, 133, 0.4); animation: xp-pillin 0.22s ease-out; }
+.xp-cartpill:focus-visible { outline: 3px solid #f20c8f; outline-offset: 3px; }
+.xp-pillbadge { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; display: inline-grid; place-items: center; background: #f20c8f; font-size: 13px; animation: xp-bounce 0.35s ease-out; }
+.xp-pilltotal { font-weight: 600; opacity: 0.92; }
+.xp-toast { position: fixed; z-index: 71; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: min(520px, calc(100vw - 280px)); padding: 12px 18px; border-radius: 999px; background: #0b1324; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(8, 20, 45, 0.4); animation: xp-pillin 0.2s ease-out; }
+.xp-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xp-toast .xp-link { color: #7fb0ff; white-space: nowrap; text-decoration: none; }
+.xp-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; padding: 14px 18px; border-radius: 14px; background: #eef4ff; border: 1px solid #cfe0ff; }
+.xp-banner div { display: flex; flex-direction: column; gap: 2px; }
+.xp-suggest { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #fdf2f8; color: #9d174d; font-weight: 600; font-size: 14px; }
+.xp-suggest span { flex: 1; }
+@keyframes xp-pillin { from { opacity: 0; transform: translateY(12px) translateX(var(--tx, 0)); } to { opacity: 1; transform: translateY(0) translateX(var(--tx, 0)); } }
+.xp-toast { --tx: -50%; }
+@keyframes xp-bounce { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (max-width: 859px) {
+  .xp-toast { left: 16px; right: 16px; bottom: 88px; transform: none; max-width: none; --tx: 0; }
+  .xp-cartpill { right: 16px; bottom: 16px; }
+  .xp-banner { flex-direction: column; align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { .xp-cartpill, .xp-toast, .xp-pillbadge { animation: none; } .xp-add { transition: none; } }
