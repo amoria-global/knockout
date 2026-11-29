@@ -23,6 +23,9 @@ export interface ExploreItem {
   aspectRatio: number | null;
   durationSeconds?: number;
   previewClipSeconds?: number;
+  /** Seconds of the clip anyone may see before buying (10). The preview file itself is that long, so this is not a client rule. */
+  previewSeconds?: number;
+  fullDurationSeconds?: number | null;
   previewVideoUrl?: string;
   previewIframeUrl?: string;
   price: { listing: number; listingCurrency: string | null; amount: number | null; currency: string };
@@ -74,8 +77,11 @@ export interface UnlockedItem {
   thumbnailUrl: string | null;
   viewUrl?: string;
   downloadUrl?: string;
+  /** A signed link to the FULL clip, only ever in the reply to a valid unlock code. */
+  playUrl?: string;
+  fullDurationSeconds?: number | null;
 }
-export interface Unlocked { refid: string; items: UnlockedItem[]; zipUrl: string }
+export interface Unlocked { refid: string; items: UnlockedItem[]; zipUrl: string; downloadExpiresAt?: string; maxDownloads?: number }
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
