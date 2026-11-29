@@ -16,6 +16,7 @@ import {
 import { columnsFor, layoutColumns } from "./masonry";
 import { cardTitles, normalizeItem } from "./exploreTitles";
 import ExploreViewer from "./ExploreViewer";
+import { ClipTilePreview } from "./MovingPreview";
 
 const CURRENCIES = ["USD", "EUR", "GBP", "RWF", "KES"];
 const PREVIEW_CCYS = ["USD", "RWF", "EUR", "KES", "UGX", "TZS"];
@@ -271,6 +272,17 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
 
   // ── viewer ──────────────────────────────────────────────────────────
   const [hoverId, setHoverId] = useState<string | null>(null);
+  // Clips & highlights rail: a few vertical clip cards above the gallery, shown only on the unfiltered feed.
+  const [railClips, setRailClips] = useState<ExploreItem[]>([]);
+  useEffect(() => {
+    let live = true;
+    // After first paint: the rail is below the fold and must never compete with the feed for the first request.
+    const timer = setTimeout(() => {
+      fetchFeed({ type: "VIDEO", sort: "newest", currency: f.cur, size: 10 })
+        .then(p => { if (live) setRailClips(p.items.map(normalizeItem).slice(0, 10)); }).catch(() => { if (live) setRailClips([]); });
+    }, 1200);
+    return () => { live = false; clearTimeout(timer); };
+  }, [f.cur]);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
@@ -389,7 +401,12 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
   const [recoverSent, setRecoverSent] = useState(false);
   const submitCode = async () => {
     setOwnBusy(true); setOwnError("");
-    try { setUnlocked(await unlockByCode(code)); }
+    try {
+      const u = await unlockByCode(code);
+      setUnlocked(u);
+      // Unlocking from inside a clip viewer goes straight back to it, now playing the full clip.
+      if (openId && u.items.some(i => i.id === openId && i.playUrl)) setOwnOpen(false);
+    }
     catch (e) { setOwnError((e as { status?: number }).status === 429 ? t("tooMany") : t("codeInvalid")); }
     finally { setOwnBusy(false); }
   };
@@ -473,15 +490,13 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
       <article key={it.id} className="xp-card" onMouseEnter={() => onEnter(it)} onMouseLeave={onLeave}>
         <div className="xp-media xp-wm" style={{ aspectRatio: String(ratioOf(it)) }}
           role="button" tabIndex={0} aria-label={`${t("openItem")}: ${title}, ${it.creator.name}`}
-          onClick={e => openTile(e, it)}
+          onClick={e => openTile(e, it)} onFocus={() => { if (video) setHoverId(it.id); }} onBlur={() => setHoverId(null)}
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTile(e, it); } }}>
           {it.thumbnailUrl && (
             <img src={it.thumbnailUrl} alt="" width={640} height={Math.round(640 / ratioOf(it))} loading={order < 6 ? "eager" : "lazy"} fetchPriority={order < 2 ? "high" : undefined} decoding="async"
               srcSet={srcsetOf(it)} sizes={SIZES} />
           )}
-          {video && hoverId === it.id && it.previewIframeUrl && (
-            <iframe title={title} src={`${it.previewIframeUrl}?autoplay=true&muted=true&loop=true&controls=false`} allow="autoplay" tabIndex={-1} />
-          )}
+          {video && it.previewVideoUrl && <ClipTilePreview item={it} label={title} active={hoverId === it.id} />}
           {video && <span className="xp-badge"><i className="bi bi-play-fill" aria-hidden /> {clock(it.durationSeconds) || t("clip")}</span>}
           <div className="xp-ov" aria-hidden>
             <b>{title}</b>
@@ -650,6 +665,31 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
                   {!f.saved && filtersActive && <button className="xp-btn" onClick={clearFilters}>{t("clearFilters")}</button>}
                 </div>
               )}
+              {!f.saved && !filtersActive && railClips.length > 0 && (
+                <section className="xp-rail" aria-labelledby="xp-railt">
+                  <div className="xp-railhead">
+                    <h2 id="xp-railt">{t("clipsHighlights")}</h2>
+                    <span className="xp-meta">{t("railHint", { s: railClips[0]?.previewSeconds || railClips[0]?.previewClipSeconds || 10 })}</span>
+                    <button className="xp-link" onClick={() => patch({ saved: false, type: "VIDEO" })}>{t("seeAll")}</button>
+                  </div>
+                  <div className="xp-railrow">
+                    {railClips.map(it => {
+                      const title = titleOf(it);
+                      return (
+                        <article key={it.id} className="xp-railcard">
+                          <div className="xp-railmedia" role="button" tabIndex={0} aria-label={`${t("openItem")}: ${title}, ${it.creator.name}`}
+                            onClick={e => openTile(e, it)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTile(e, it); } }}>
+                            {it.thumbnailUrl && <img src={it.thumbnailUrl} alt="" width={270} height={480} loading="lazy" decoding="async" />}
+                            <ClipTilePreview item={it} label={title} whenVisible />
+                            <span className="xp-badge"><i className="bi bi-play-fill" aria-hidden /> {clock(it.fullDurationSeconds || it.durationSeconds) || t("clip")}</span>
+                            <div className="xp-ov" aria-hidden><b>{title}</b><span><span className="xp-ovn">{it.creator.name}</span><span className="xp-ovp">{money(it.price.amount, it.price.currency)}</span></span></div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
               <div className="xp-masonry" ref={feedRef} style={{ gap }}>
                 {columns.map((idxs, c) => (
                   <div className="xp-col" key={c} style={{ gap }}>
@@ -727,7 +767,8 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
               <ExploreViewer item={openItem} title={titleOf(openItem)} t={t} currency={f.cur} onClose={closeViewer} index={openIndex} total={list.length}
                 onPrev={openIndex > 0 ? () => step(-1) : undefined} onNext={openIndex >= 0 && openIndex < list.length - 1 ? () => step(1) : undefined}
                 inCart={inCart(openItem.id)} onCart={() => toggleCart(openItem)} onBuy={() => { if (!inCart(openItem.id)) toggleCart(openItem); closeViewer(); setDrawer(true); }}
-                saved={saves.includes(openItem.id)} onSave={() => toggleSave(openItem.id)} onOpen={openAny} />
+                saved={saves.includes(openItem.id)} onSave={() => toggleSave(openItem.id)} onOpen={openAny}
+                owned={unlocked?.items.find(u => u.id === openItem.id && u.playUrl) || null} onUnlock={() => setOwnOpen(true)} />
             </div>
           </div>
         )}
