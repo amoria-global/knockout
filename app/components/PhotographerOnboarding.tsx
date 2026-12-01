@@ -1039,8 +1039,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     </label>
                     {showIgWhy && (
                       <div style={{ fontSize: 12.5, color: TEXT_MUTED, lineHeight: 1.5, background: 'rgba(242,12,143,0.06)', borderRadius: 10, padding: '8px 10px', marginBottom: 6 }}>
-                        Clients who use Post My Event are matched with photographers automatically, and a public Instagram profile helps us recommend you.
-                        We read only your public bio, follower and following counts and profile photo. We never post, message you or ask for your password. You can remove it any time.
+                        Clients who use Post My Event are matched with photographers automatically, and your public Instagram profile is one of the things that helps us get to know your work.
+                        We only look at public profile information. We never post, message you or ask for your password. You can remove it any time.
                       </div>
                     )}
                     <input type="text" value={instagram} onChange={e => setInstagram(e.target.value)}
