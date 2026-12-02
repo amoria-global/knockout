@@ -293,7 +293,7 @@ export function eventSeoDescription(ev: SeoEvent): string {
  * inherits the site defaults and search engines read it as a duplicate of the homepage. `path` is the canonical path.
  * Pass `index: false` for account and tool pages that should stay out of search.
  */
-/** The default share card (app/opengraph-image.tsx). A page that sets its own openGraph must name it, since the file convention is not merged in. */
+/** The default share card (app/opengraph-image.png). A page that sets its own openGraph must name it, since the file convention is not merged in. */
 const DEFAULT_SHARE_IMAGE = `${SITE_URL}/opengraph-image`;
 
 export function staticPageMetadata(opts: {
