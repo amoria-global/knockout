@@ -2,6 +2,8 @@
 
 import MoneyInput from './MoneyInput';
 import React, { useState, useEffect, useReducer, useRef, useCallback } from 'react';
+import PriceListImport from './PriceListImport';
+import type { PackageImportResult } from '@/lib/photographer/ai-package-import';
 import { getCurrencies, type Currency } from '@/lib/APIs/public';
 import { apiClient } from '@/lib/api/client';
 import { getProfileSummary } from '@/lib/APIs/photographers/update-profile/route';
@@ -751,6 +753,39 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   ]);
 
   // ─── SLIDE 5 ───
+  /**
+   * Fills both package steps from a price list the AI read: one upload covers outdoor and indoor, so
+   * the photographer does not upload twice. Only the tiers the document gave are replaced, and the
+   * forms stay editable for review. Returns the sentence the import panel shows.
+   */
+  const applyImportedPackages = (result: PackageImportResult): string => {
+    const merge = (prev: Record<PackageTier, PkgFields>, tiers: PackageImportResult['outdoor']['tiers']) => {
+      const next = { ...prev };
+      (Object.keys(tiers) as PackageTier[]).forEach(t => { next[t] = { ...prev[t], ...tiers[t]! }; });
+      return next;
+    };
+    const outdoorTiers = Object.keys(result.outdoor.tiers) as PackageTier[];
+    const studioTiers = Object.keys(result.studio.tiers) as PackageTier[];
+    if (outdoorTiers.length > 0) { setPkgs(p => merge(p, result.outdoor.tiers)); setPkgTier(outdoorTiers[0]); }
+    if (studioTiers.length > 0) { setStudioPkgs(p => merge(p, result.studio.tiers)); setStudioPkgTier(studioTiers[0]); }
+
+    const currency = currencies.find(c => result.currencyId && c.id === result.currencyId)
+      || currencies.find(c => result.currencyCode && c.code?.toUpperCase() === result.currencyCode);
+    if (currency) setPkgCurrencyId(currency.id);
+    setSlideError('');
+
+    const parts: string[] = [];
+    if (outdoorTiers.length > 0) parts.push(`${outdoorTiers.join(', ')} outdoor`);
+    if (studioTiers.length > 0) parts.push(`${studioTiers.join(', ')} indoor`);
+    if (parts.length === 0) return 'We read the document but found no prices. Enter your packages below.';
+    let text = `Filled ${parts.join(' and ')} package${outdoorTiers.length + studioTiers.length > 1 ? 's' : ''} from your price list. Check each tier before you continue.`;
+    if (outdoorTiers.length > 0 && outdoorTiers.length < 3) text += ' Add the missing outdoor tiers yourself.';
+    const leftOut = [...result.outdoor.leftOut, ...result.studio.leftOut];
+    if (leftOut.length > 0) text += ` Not used here (you can add them later from your dashboard): ${leftOut.join(', ')}.`;
+    if (!currency && result.currencyCode) text += ` Choose the currency (${result.currencyCode}) yourself.`;
+    return text;
+  };
+
   const handleCreatePackage = () => {
     const badTier = (['Silver', 'Gold', 'Diamond'] as PackageTier[]).find(t => !pkgs[t].price || pkgs[t].price <= 0);
     if (badTier) { setSlideError(`Please enter a valid price for the ${badTier} package`); return; }
@@ -1432,6 +1467,12 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                       </div>
                     )}
 
+                    <PriceListImport
+                      defaultServiceType="OUTDOOR"
+                      ensureSession={ensureSessionOnce}
+                      onImported={applyImportedPackages}
+                    />
+
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                       {/* Tier selector */}
                       <div>
@@ -1587,6 +1628,12 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                         <span>{slideError}</span>
                       </div>
                     )}
+
+                    <PriceListImport
+                      defaultServiceType="STUDIO"
+                      ensureSession={ensureSessionOnce}
+                      onImported={applyImportedPackages}
+                    />
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                       {/* Tier selector */}
