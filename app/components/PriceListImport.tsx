@@ -31,7 +31,6 @@ interface PriceListImportProps {
   /** Makes sure the photographer has a session before the upload; the AI reader needs one. */
   ensureSession: () => Promise<{ success: boolean; error?: string }>;
   /** Fills the wizard's tiers with the organized packages. */
-  onApply: (result: PackageImportResult) => void;
 }
 
 const priceText = (d: PriceListDraft) => {
@@ -46,7 +45,7 @@ const draftTitle = (d: PriceListDraft) => (d.originalTitle || d.packageName || '
  * or photos, let the AI organize the packages, sort them into Indoor and Outdoor, then fill the Silver,
  * Gold and Diamond tiers with them. The tiers stay editable under Manual Upload.
  */
-const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange, ensureSession, onApply }) => {
+const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange, ensureSession }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
@@ -94,10 +93,6 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
     background: disabled ? '#d1d5db' : `linear-gradient(135deg, ${NAVY} 0%, ${PINK} 130%)`,
     cursor: disabled ? 'not-allowed' : 'pointer',
   });
-  const secondaryBtn: React.CSSProperties = {
-    padding: '10px 14px', borderRadius: 10, border: `1.5px solid ${BORDER}`, background: '#fff',
-    color: TEXT_SECONDARY, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
-  };
 
   const money = (n: number) => `${n.toLocaleString()}${fitted.currencyCode ? ` ${fitted.currencyCode}` : ''}`;
 
@@ -136,7 +131,10 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
           const active = step === num;
           const done = step > num;
           return (
-            <div key={num} style={{
+            <div key={num} role={done ? 'button' : undefined} tabIndex={done ? 0 : undefined}
+              onClick={done ? () => { setError(''); set({ step: num }); } : undefined}
+              onKeyDown={done ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set({ step: num }); } } : undefined}
+              style={{ cursor: done ? 'pointer' : 'default',
               padding: '8px 6px', borderRadius: 10, textAlign: 'center', fontSize: 11.5, fontWeight: 800,
               border: `1.5px solid ${active || done ? PINK : BORDER}`,
               background: active ? 'rgba(242,12,143,0.08)' : '#fff',
@@ -218,7 +216,7 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
       {step === 2 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 12, color: TEXT_MUTED, lineHeight: 1.45 }}>
-            We found {drafts.length} package{drafts.length === 1 ? '' : 's'}. Put each in Indoor or Outdoor and delete any you don&apos;t want.
+            We found {drafts.length} package{drafts.length === 1 ? '' : 's'}. Put each in Indoor or Outdoor, delete any you don&apos;t want, then press Continue.
           </div>
           {drafts.map(d => (
             <div key={d.tempId} style={{ padding: 14, borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -259,32 +257,18 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
           {drafts.length === 0 && (
             <div style={{ fontSize: 12.5, color: TEXT_MUTED, textAlign: 'center', padding: 12 }}>No packages left. Upload another document or use Manual Upload.</div>
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-            <button type="button" onClick={() => { setError(''); set({ step: 1 }); }} style={secondaryBtn}>
-              <i className="bi bi-arrow-left" style={{ marginRight: 6 }} />Upload again
-            </button>
-            <button type="button" disabled={drafts.length === 0} onClick={() => set({ step: 3 })} style={primaryBtn(drafts.length === 0)}>
-              Continue to Review
-            </button>
-          </div>
         </div>
       )}
 
       {step === 3 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 12, color: TEXT_MUTED, lineHeight: 1.45 }}>
-            As on your profile, your priciest package is Diamond, then Gold and Silver; any more are saved as Premium, Basic and so on. You can change every tier after.
+            <strong style={{ color: '#047857' }}><i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />Your packages are filled in.</strong>{' '}
+            As on your profile, the priciest is Diamond, then Gold and Silver; any more are saved as Premium, Basic and so on.
+            Press Continue below. To change a tier, use Manual Upload.
           </div>
           {reviewSession('Outdoor (Events)', fitted.outdoor, true)}
           {reviewSession('Indoor (Studio)', fitted.studio, false)}
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-            <button type="button" onClick={() => set({ step: 2 })} style={secondaryBtn}>
-              <i className="bi bi-arrow-left" style={{ marginRight: 6 }} />Organize
-            </button>
-            <button type="button" onClick={() => onApply(fitted)} style={primaryBtn(false)}>
-              Use these packages
-            </button>
-          </div>
         </div>
       )}
     </div>

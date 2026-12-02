@@ -3,7 +3,7 @@
 import MoneyInput from './MoneyInput';
 import React, { useState, useEffect, useReducer, useRef, useCallback } from 'react';
 import PriceListImport from './PriceListImport';
-import { initialPriceListImportState, type ExtraImportedPackage, type PackageImportResult, type PriceListImportState } from '@/lib/photographer/ai-package-import';
+import { fitPackagesToTiers, initialPriceListImportState, type ExtraImportedPackage, type PackageImportResult, type PriceListImportState } from '@/lib/photographer/ai-package-import';
 import { getCurrencies, type Currency } from '@/lib/APIs/public';
 import { apiClient } from '@/lib/api/client';
 import { getProfileSummary } from '@/lib/APIs/photographers/update-profile/route';
@@ -297,6 +297,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [extraPackages, setExtraPackages] = useState<ExtraImportedPackage[]>([]);
   // A photographer coming back with priced tiers (saved draft or server profile) sees them, not the upload.
   const pkgModeChosenRef = useRef(false);
+  // Which tiers the last price-list upload filled, so a new upload can replace them.
+  const importedTiersRef = useRef<{ outdoor: Set<PackageTier>; studio: Set<PackageTier> }>({ outdoor: new Set(), studio: new Set() });
   useEffect(() => {
     if (pkgModeChosenRef.current) return;
     if ((['Silver', 'Gold', 'Diamond'] as PackageTier[]).some(t => pkgs[t].price > 0)) {
@@ -789,15 +791,24 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
    * forms stay editable for review. Returns the sentence the import panel shows.
    */
   const applyImportedPackages = (result: PackageImportResult): string => {
-    const merge = (prev: Record<PackageTier, PkgFields>, tiers: PackageImportResult['outdoor']['tiers']) => {
+    // Applying again (after re-organizing) replaces what the last upload filled; tiers the photographer
+    // typed before uploading are kept unless the document fills them.
+    const blank = makeInitialPkgs();
+    const merge = (prev: Record<PackageTier, PkgFields>, tiers: PackageImportResult['outdoor']['tiers'], session: 'outdoor' | 'studio') => {
       const next = { ...prev };
+      importedTiersRef.current[session].forEach(t => { if (!tiers[t]) next[t] = blank[t]; });
       (Object.keys(tiers) as PackageTier[]).forEach(t => { next[t] = { ...prev[t], ...tiers[t]! }; });
+      importedTiersRef.current[session] = new Set(Object.keys(tiers) as PackageTier[]);
       return next;
     };
-    const outdoorTiers = Object.keys(result.outdoor.tiers) as PackageTier[];
-    const studioTiers = Object.keys(result.studio.tiers) as PackageTier[];
-    if (outdoorTiers.length > 0) { setPkgs(p => merge(p, result.outdoor.tiers)); setPkgTier(outdoorTiers[0]); }
-    if (studioTiers.length > 0) { setStudioPkgs(p => merge(p, result.studio.tiers)); setStudioPkgTier(studioTiers[0]); }
+    // The upload is the photographer's choice of mode: filling the tiers must not flip it to Manual Upload.
+    pkgModeChosenRef.current = true;
+    const outdoorTiers = (['Diamond', 'Gold', 'Silver'] as PackageTier[]).filter(t => result.outdoor.tiers[t]);
+    const studioTiers = (['Diamond', 'Gold', 'Silver'] as PackageTier[]).filter(t => result.studio.tiers[t]);
+    setPkgs(p => merge(p, result.outdoor.tiers, 'outdoor'));
+    setStudioPkgs(p => merge(p, result.studio.tiers, 'studio'));
+    if (outdoorTiers.length > 0) setPkgTier(outdoorTiers[0]);
+    if (studioTiers.length > 0) setStudioPkgTier(studioTiers[0]);
 
     const currency = currencies.find(c => result.currencyId && c.id === result.currencyId)
       || currencies.find(c => result.currencyCode && c.code?.toUpperCase() === result.currencyCode);
@@ -860,9 +871,34 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     </div>
   );
 
+  /**
+   * Continue on the upload's Organize step fills the packages and opens Review instead of leaving the
+   * step, so the photographer sees what was filled before moving on. Returns true when it did.
+   */
+  const reviewUploadFirst = (): boolean => {
+    if (pkgMode !== 'upload' || priceListImport.step !== 2 || priceListImport.drafts.length === 0) return false;
+    setImportSummary(applyImportedPackages(fitPackagesToTiers(priceListImport.drafts)));
+    setPriceListImport(prev => ({ ...prev, step: 3 }));
+    setSlideError('');
+    return true;
+  };
+
   const handleCreatePackage = () => {
+    if (reviewUploadFirst()) return;
     const badTier = (['Silver', 'Gold', 'Diamond'] as PackageTier[]).find(t => !pkgs[t].price || pkgs[t].price <= 0);
-    if (badTier) { setPkgTier(badTier); setPkgMode('manual'); setSlideError(`Please enter a valid price for the ${badTier} package`); return; }
+    if (badTier) {
+      // Still on the upload before its Review step: the packages are not filled in yet, so say what to do.
+      if (pkgMode === 'upload' && priceListImport.step < 3) {
+        setSlideError('Upload your price list and scan it, or use Manual Upload to enter your Silver, Gold and Diamond packages.');
+        return;
+      }
+      setPkgTier(badTier);
+      setPkgMode('manual');
+      setSlideError(pkgMode === 'upload'
+        ? `Your price list has no ${badTier} outdoor package yet. Enter its price here.`
+        : `Please enter a valid price for the ${badTier} package`);
+      return;
+    }
     if (!pkgCurrencyId) { setSlideError('Please select a currency'); return; }
     if (!profileFile && !serverHas.profilePhoto) {
       setSlideError('Profile photo is missing - go back to the Photos step'); return;
@@ -872,7 +908,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   };
 
   // ─── SLIDE 6 + final submit ───
-  const handleFinalSubmit = async () => {
+  const handleFinalSubmit = async (skipping?: unknown) => {
+    // Skip means skip: only Continue stops at the upload's Review first.
+    if (skipping !== true && reviewUploadFirst()) return;
     setSlideError('');
     dispatch({ type: 'SET_SUBMITTING', value: true });
     try {
@@ -1551,7 +1589,6 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                         state={priceListImport}
                         onStateChange={setPriceListImport}
                         ensureSession={ensureSessionOnce}
-                        onApply={result => { setImportSummary(applyImportedPackages(result)); setPkgMode('manual'); }}
                       />
                     )}
 
@@ -1732,7 +1769,6 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                         state={priceListImport}
                         onStateChange={setPriceListImport}
                         ensureSession={ensureSessionOnce}
-                        onApply={result => { setImportSummary(applyImportedPackages(result)); setPkgMode('manual'); }}
                       />
                     )}
 
@@ -1839,7 +1875,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     </div>
 
                       <div style={{ display: 'flex', gap: 10, marginTop: pkgMode === 'manual' ? 0 : 18 }}>
-                        <button type="button" onClick={handleFinalSubmit} disabled={state.isSubmitting} style={{
+                        <button type="button" onClick={() => handleFinalSubmit(true)} disabled={state.isSubmitting} style={{
                           flex: '0 0 auto', padding: '12px 18px', borderRadius: 12,
                           border: `1.5px solid ${INPUT_BORDER}`, background: '#ffffff',
                           color: TEXT_SECONDARY, fontSize: 14, fontWeight: 700,
