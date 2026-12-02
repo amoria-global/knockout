@@ -136,8 +136,26 @@ export function checkPriceListFiles(files: File[]): string | null {
   return null;
 }
 
-/** Sends the files to the backend AI reader. Throws with a message the photographer can act on. */
-export async function readPriceListWithAi(files: File[], defaultServiceType: 'OUTDOOR' | 'STUDIO'): Promise<PackageImportResult> {
+/** A package the AI read, as the photographer organizes it before it fills the tiers. */
+export type PriceListDraft = AiExtractedPackage & { tempId: string };
+
+/** Where the photographer is in the upload flow; kept by the wizard so both package steps share it. */
+export type PriceListImportState = {
+  step: 1 | 2 | 3;
+  files: File[];
+  defaultSession: 'OUTDOOR' | 'STUDIO';
+  drafts: PriceListDraft[];
+};
+
+export const initialPriceListImportState = (defaultSession: 'OUTDOOR' | 'STUDIO' = 'OUTDOOR'): PriceListImportState => ({
+  step: 1, files: [], defaultSession, drafts: [],
+});
+
+/**
+ * Sends the files to the backend AI reader and returns the packages it found, priciest first, for the
+ * photographer to organize. Throws with a message the photographer can act on.
+ */
+export async function scanPriceList(files: File[], defaultServiceType: 'OUTDOOR' | 'STUDIO'): Promise<PriceListDraft[]> {
   const { apiClient } = await import('@/lib/api/client');
   const form = new FormData();
   for (const f of files) form.append('files', f, f.name);
@@ -148,14 +166,20 @@ export async function readPriceListWithAi(files: File[], defaultServiceType: 'OU
   );
   const body = res as unknown as { success: boolean; data?: unknown; error?: string; message?: string };
   if (!body.success) {
-    throw new Error(body.error || body.message || 'We could not read that document. Try a clearer photo, or enter your packages below.');
+    throw new Error(body.error || body.message || 'We could not read that document. Try a clearer photo, or use Manual Upload.');
   }
   // The client unwraps the backend envelope in some versions and not in others: accept both shapes.
   const raw = body.data as { extractedPackages?: AiExtractedPackage[]; data?: { extractedPackages?: AiExtractedPackage[] } } | undefined;
   const packages = raw?.extractedPackages ?? raw?.data?.extractedPackages ?? [];
-  const result = fitPackagesToTiers(packages);
-  if (result.found === 0) {
-    throw new Error('No packages were found in that document. Try a clearer photo, or enter your packages below.');
+  if (!Array.isArray(packages) || packages.length === 0) {
+    throw new Error('No packages were found in that document. Try a clearer photo, or use Manual Upload.');
   }
-  return result;
+  const stamp = Date.now();
+  return packages
+    .map((p, i) => ({
+      ...p,
+      serviceType: (p.serviceType || '').toUpperCase() === 'STUDIO' ? 'STUDIO' : (p.serviceType ? 'OUTDOOR' : defaultServiceType),
+      tempId: `scan-${stamp}-${i}`,
+    }))
+    .sort((a, b) => toNumber(b.price) - toNumber(a.price));
 }

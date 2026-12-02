@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { checkPriceListFiles, fitPackagesToTiers, type AiExtractedPackage } from './ai-package-import';
+import { describe, expect, it, vi } from 'vitest';
+import { checkPriceListFiles, fitPackagesToTiers, scanPriceList, type AiExtractedPackage } from './ai-package-import';
+
+const post = vi.fn();
+vi.mock('@/lib/api/client', () => ({ apiClient: { post: (...a: unknown[]) => post(...a) } }));
 
 const pkg = (over: Partial<AiExtractedPackage>): AiExtractedPackage => ({
   serviceType: 'OUTDOOR', currencyCode: 'RWF', durationHours: 4, includedPhotos: 100,
@@ -76,5 +79,25 @@ describe('checkPriceListFiles', () => {
     expect(checkPriceListFiles([file('menu.xlsx', 'application/vnd.ms-excel')])).toMatch(/not a PDF/);
     expect(checkPriceListFiles(Array.from({ length: 6 }, (_, i) => file(`${i}.jpg`, 'image/jpeg')))).toMatch(/at most 5/);
     expect(checkPriceListFiles([file('big.pdf', 'application/pdf', 20 * 1024 * 1024)])).toMatch(/15 MB/);
+  });
+});
+
+describe('scanPriceList', () => {
+  const menu = [new File(['x'], 'menu.jpg', { type: 'image/jpeg' })];
+  it('returns the packages priciest first, unlabelled ones in the chosen session', async () => {
+    post.mockResolvedValueOnce({ success: true, data: { extractedPackages: [
+      { originalTitle: 'Basic', price: 100, serviceType: null },
+      { originalTitle: 'Premium', price: 900, serviceType: 'studio' },
+    ] } });
+    const drafts = await scanPriceList(menu, 'OUTDOOR');
+    expect(drafts.map(d => d.originalTitle)).toEqual(['Premium', 'Basic']);
+    expect(drafts.map(d => d.serviceType)).toEqual(['STUDIO', 'OUTDOOR']);
+    expect(new Set(drafts.map(d => d.tempId)).size).toBe(2);
+  });
+  it('passes on the server message when reading fails, and refuses an empty result', async () => {
+    post.mockResolvedValueOnce({ success: false, error: 'Reading price lists automatically is not available right now.' });
+    await expect(scanPriceList(menu, 'OUTDOOR')).rejects.toThrow(/not available/);
+    post.mockResolvedValueOnce({ success: true, data: { extractedPackages: [] } });
+    await expect(scanPriceList(menu, 'OUTDOOR')).rejects.toThrow(/No packages were found/);
   });
 });

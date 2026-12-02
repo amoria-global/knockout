@@ -3,7 +3,7 @@
 import MoneyInput from './MoneyInput';
 import React, { useState, useEffect, useReducer, useRef, useCallback } from 'react';
 import PriceListImport from './PriceListImport';
-import type { PackageImportResult } from '@/lib/photographer/ai-package-import';
+import { initialPriceListImportState, type PackageImportResult, type PriceListImportState } from '@/lib/photographer/ai-package-import';
 import { getCurrencies, type Currency } from '@/lib/APIs/public';
 import { apiClient } from '@/lib/api/client';
 import { getProfileSummary } from '@/lib/APIs/photographers/update-profile/route';
@@ -283,6 +283,20 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     Diamond: { price: 0, duration: 0, photos: 0, videos: 0, delivery: 0, description: '' },
   });
   const [studioPkgTier, setStudioPkgTier] = useState<PackageTier>('Silver');
+  // Package steps work like the profile's package manager: upload a price list for the AI to organize,
+  // or enter the tiers by hand. Both steps share one upload.
+  const [pkgMode, setPkgMode] = useState<'upload' | 'manual'>('upload');
+  const [priceListImport, setPriceListImport] = useState<PriceListImportState>(() => initialPriceListImportState('OUTDOOR'));
+  const [importSummary, setImportSummary] = useState('');
+  // A photographer coming back with priced tiers (saved draft or server profile) sees them, not the upload.
+  const pkgModeChosenRef = useRef(false);
+  useEffect(() => {
+    if (pkgModeChosenRef.current) return;
+    if ((['Silver', 'Gold', 'Diamond'] as PackageTier[]).some(t => pkgs[t].price > 0)) {
+      pkgModeChosenRef.current = true;
+      setPkgMode('manual');
+    }
+  }, [pkgs]);
   const [studioPkgs, setStudioPkgs] = useState<Record<PackageTier, PkgFields>>(makeInitialStudioPkgs);
   const studioCur = studioPkgs[studioPkgTier];
   const setStudioPkgField = (k: keyof PkgFields, v: number | string) =>
@@ -786,9 +800,25 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     return text;
   };
 
+  const renderPackageModeSwitch = () => (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: 4, borderRadius: 12, background: '#f3f4f6', marginBottom: 14 }}>
+      {([['upload', 'bi-file-earmark-richtext', 'Upload Document'], ['manual', 'bi-sliders', 'Manual Upload']] as const).map(([mode, icon, label]) => {
+        const on = pkgMode === mode;
+        return (
+          <button key={mode} type="button" onClick={() => { pkgModeChosenRef.current = true; setPkgMode(mode); }} style={{
+            padding: '9px 12px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 800,
+            background: on ? PINK : 'transparent', color: on ? '#fff' : TEXT_PRIMARY,
+          }}>
+            <i className={`bi ${icon}`} style={{ marginRight: 6 }} />{label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   const handleCreatePackage = () => {
     const badTier = (['Silver', 'Gold', 'Diamond'] as PackageTier[]).find(t => !pkgs[t].price || pkgs[t].price <= 0);
-    if (badTier) { setSlideError(`Please enter a valid price for the ${badTier} package`); return; }
+    if (badTier) { setPkgTier(badTier); setPkgMode('manual'); setSlideError(`Please enter a valid price for the ${badTier} package`); return; }
     if (!pkgCurrencyId) { setSlideError('Please select a currency'); return; }
     if (!profileFile && !serverHas.profilePhoto) {
       setSlideError('Profile photo is missing - go back to the Photos step'); return;
@@ -1467,13 +1497,24 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                       </div>
                     )}
 
-                    <PriceListImport
-                      defaultServiceType="OUTDOOR"
-                      ensureSession={ensureSessionOnce}
-                      onImported={applyImportedPackages}
-                    />
+                    {renderPackageModeSwitch()}
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    {pkgMode === 'upload' && (
+                      <PriceListImport
+                        state={priceListImport}
+                        onStateChange={setPriceListImport}
+                        ensureSession={ensureSessionOnce}
+                        onApply={result => { setImportSummary(applyImportedPackages(result)); setPkgMode('manual'); }}
+                      />
+                    )}
+
+                    {pkgMode === 'manual' && importSummary && (
+                      <div role="status" style={{ fontSize: 12, color: '#047857', marginBottom: 12, fontWeight: 600, lineHeight: 1.45 }}>
+                        <i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />{importSummary}
+                      </div>
+                    )}
+
+                    <div style={{ display: pkgMode === 'manual' ? 'flex' : 'none', flexDirection: 'column', gap: 14 }}>
                       {/* Tier selector */}
                       <div>
                         <label style={labelStyle}>Package Tier</label>
@@ -1629,13 +1670,24 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                       </div>
                     )}
 
-                    <PriceListImport
-                      defaultServiceType="STUDIO"
-                      ensureSession={ensureSessionOnce}
-                      onImported={applyImportedPackages}
-                    />
+                    {renderPackageModeSwitch()}
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    {pkgMode === 'upload' && (
+                      <PriceListImport
+                        state={priceListImport}
+                        onStateChange={setPriceListImport}
+                        ensureSession={ensureSessionOnce}
+                        onApply={result => { setImportSummary(applyImportedPackages(result)); setPkgMode('manual'); }}
+                      />
+                    )}
+
+                    {pkgMode === 'manual' && importSummary && (
+                      <div role="status" style={{ fontSize: 12, color: '#047857', marginBottom: 12, fontWeight: 600, lineHeight: 1.45 }}>
+                        <i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />{importSummary}
+                      </div>
+                    )}
+
+                    <div style={{ display: pkgMode === 'manual' ? 'flex' : 'none', flexDirection: 'column', gap: 14 }}>
                       {/* Tier selector */}
                       <div>
                         <label style={labelStyle}>Package Tier</label>
