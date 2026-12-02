@@ -153,13 +153,15 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
       {step === 1 && (
         <div style={{ padding: 16, borderRadius: 16, border: `1px solid ${BORDER}`, background: SURFACE, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 7 }}>Default Session Category</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 7 }}>Packages with no Indoor / Outdoor label</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {SESSIONS.map(([st, label]) => (
                 <button key={st} type="button" onClick={() => set({ defaultSession: st })} style={pill(defaultSession === st)}>{label}</button>
               ))}
             </div>
-            <div style={{ fontSize: 11.5, color: TEXT_MUTED, marginTop: 6 }}>Used for packages your document does not label.</div>
+            <div style={{ fontSize: 11.5, color: TEXT_MUTED, marginTop: 6 }}>
+              We read Indoor and Outdoor from your document. A package it doesn&apos;t label goes here; you can move it in the next step.
+            </div>
           </div>
 
           <div>

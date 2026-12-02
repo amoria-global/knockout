@@ -295,14 +295,6 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [importSummary, setImportSummary] = useState('');
   // Price-list packages past Diamond, Gold and Silver, saved too under the dashboard's names.
   const [extraPackages, setExtraPackages] = useState<ExtraImportedPackage[]>([]);
-  // Until something is uploaded, the upload's default session follows the step: Outdoor on step 6, Indoor on step 7.
-  useEffect(() => {
-    const want = state.currentSlide === 6 ? 'STUDIO' : state.currentSlide === 5 ? 'OUTDOOR' : null;
-    if (!want) return;
-    setPriceListImport(prev => (prev.files.length === 0 && prev.drafts.length === 0 && prev.defaultSession !== want
-      ? { ...prev, defaultSession: want } : prev));
-  }, [state.currentSlide]);
-
   // A photographer coming back with priced tiers (saved draft or server profile) sees them, not the upload.
   const pkgModeChosenRef = useRef(false);
   useEffect(() => {
@@ -1534,11 +1526,13 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                       </button>
                       <div>
                         <div style={{ fontSize: 10.5, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2 }}>
-                          Step 6 of 7 · Outdoor Packages
+                          Step 6 of 7 · {pkgMode === 'upload' ? 'Packages' : 'Outdoor Packages'}
                         </div>
-                        <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Outdoor Packages</h3>
+                        <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>{pkgMode === 'upload' ? 'Your Packages' : 'Outdoor Packages'}</h3>
                         <p style={{ color: TEXT_MUTED, fontSize: 12.5, margin: '2px 0 0' }}>
-                          Set your Silver / Gold / Diamond pricing for outdoor event bookings.
+                          {pkgMode === 'upload'
+                            ? 'Upload your price list once: we find your Outdoor (Events) and Indoor (Studio) packages in it.'
+                            : 'Set your Silver / Gold / Diamond pricing for outdoor event bookings.'}
                         </p>
                       </div>
                     </div>
@@ -1713,11 +1707,13 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                       </button>
                       <div>
                         <div style={{ fontSize: 10.5, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2 }}>
-                          Step 7 of 7 · Indoor Packages (Optional)
+                          Step 7 of 7 · {pkgMode === 'upload' ? 'Packages' : 'Indoor Packages (Optional)'}
                         </div>
-                        <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Indoor Packages</h3>
+                        <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>{pkgMode === 'upload' ? 'Your Packages' : 'Indoor Packages'}</h3>
                         <p style={{ color: TEXT_MUTED, fontSize: 12.5, margin: '2px 0 0' }}>
-                          Optional: price your indoor sessions or Skip if you don&apos;t offer them.
+                          {pkgMode === 'upload'
+                            ? 'Upload your price list once: we find your Outdoor (Events) and Indoor (Studio) packages in it. Indoor packages are optional.'
+                            : <>Optional: price your indoor sessions or Skip if you don&apos;t offer them.</>}
                         </p>
                       </div>
                     </div>
