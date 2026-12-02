@@ -35,9 +35,21 @@ export type AiExtractedPackage = {
   ingredients?: string[] | null;
 };
 
+/** A package past the first three, saved under the dashboard's next tier name (Premium, Basic, Tier 6, ...). */
+export type ExtraImportedPackage = ImportedTierFields & {
+  name: string;
+  title: string;
+  serviceType: 'OUTDOOR' | 'STUDIO';
+};
+
 export type SessionImport = {
+  /** Diamond, Gold and Silver: the three tiers the signup form edits. */
   tiers: Partial<Record<PackageTier, ImportedTierFields>>;
-  /** Packages found in the document that did not fit in three tiers, by their original titles. */
+  /** The original title of each tier's package, for the review. */
+  titles: Partial<Record<PackageTier, string>>;
+  /** Further priced packages, saved as well under the dashboard's tier names. */
+  extras: ExtraImportedPackage[];
+  /** Packages without a price, by title: never saved with an invented one. */
   leftOut: string[];
 };
 
@@ -53,7 +65,13 @@ export const ACCEPTED_PRICE_LIST_TYPES = '.pdf,.docx,image/*';
 export const MAX_PRICE_LIST_FILES = 5;
 export const MAX_PRICE_LIST_BYTES = 15 * 1024 * 1024;
 
-const TIER_ORDER: PackageTier[] = ['Silver', 'Gold', 'Diamond'];
+/**
+ * The dashboard's naming policy (salo-run packagesApi POLICY_PACKAGE_TIERS): the priciest package is
+ * Diamond, then Gold, Silver, Premium and Basic; any more are "Tier 6", "Tier 7" and so on.
+ */
+export const POLICY_TIER_NAMES = ['Diamond', 'Gold', 'Silver', 'Premium', 'Basic'] as const;
+const FORM_TIERS: PackageTier[] = ['Diamond', 'Gold', 'Silver'];
+export const policyTierName = (rank: number) => (rank < POLICY_TIER_NAMES.length ? POLICY_TIER_NAMES[rank] : `Tier ${rank + 1}`);
 const DESCRIPTION_LIMIT = 500;
 
 function toNumber(v: unknown): number {
@@ -77,37 +95,38 @@ function describe(p: AiExtractedPackage): string {
   return text.length > DESCRIPTION_LIMIT ? text.slice(0, DESCRIPTION_LIMIT - 1).trimEnd() + '…' : text;
 }
 
+const toFields = (p: AiExtractedPackage): ImportedTierFields => ({
+  price: Math.round(toNumber(p.price)),
+  duration: wholeOrZero(p.durationHours),
+  photos: wholeOrZero(p.includedPhotos),
+  videos: wholeOrZero(p.includedVideos),
+  delivery: wholeOrZero(p.deliveryDays),
+  description: describe(p),
+});
+
+const titleOf = (p: AiExtractedPackage) => (p.originalTitle || p.packageName || 'Untitled package').trim();
+
 /**
- * Picks which packages become Silver, Gold and Diamond: cheapest to dearest. With more than three,
- * the cheapest, the middle one and the dearest are kept so the range the photographer offers stays
- * visible; the others are reported back so they can be added from the dashboard later.
+ * Names the packages as the dashboard does: priciest first, Diamond, Gold, Silver, then Premium,
+ * Basic and "Tier N". Every priced package is kept; the first three fill the signup form.
  */
-function fitSession(packages: AiExtractedPackage[]): SessionImport {
+function fitSession(packages: AiExtractedPackage[], serviceType: 'OUTDOOR' | 'STUDIO'): SessionImport {
   const priced = packages
     .filter(p => toNumber(p.price) > 0)
-    .sort((a, b) => toNumber(a.price) - toNumber(b.price));
-  let chosen: AiExtractedPackage[];
-  if (priced.length <= 3) {
-    chosen = priced;
-  } else {
-    chosen = [priced[0], priced[Math.floor((priced.length - 1) / 2)], priced[priced.length - 1]];
-  }
-  const tiers: Partial<Record<PackageTier, ImportedTierFields>> = {};
-  // One or two packages fill from Silver upwards, so the photographer only has to add the top tiers.
-  chosen.forEach((p, i) => {
-    tiers[TIER_ORDER[i]] = {
-      price: Math.round(toNumber(p.price)),
-      duration: wholeOrZero(p.durationHours),
-      photos: wholeOrZero(p.includedPhotos),
-      videos: wholeOrZero(p.includedVideos),
-      delivery: wholeOrZero(p.deliveryDays),
-      description: describe(p),
-    };
+    .sort((a, b) => toNumber(b.price) - toNumber(a.price));
+  const tiers: SessionImport['tiers'] = {};
+  const titles: SessionImport['titles'] = {};
+  const extras: ExtraImportedPackage[] = [];
+  priced.forEach((p, rank) => {
+    if (rank < FORM_TIERS.length) {
+      tiers[FORM_TIERS[rank]] = toFields(p);
+      titles[FORM_TIERS[rank]] = titleOf(p);
+    } else {
+      extras.push({ ...toFields(p), name: policyTierName(rank), title: titleOf(p), serviceType });
+    }
   });
-  const leftOut = packages
-    .filter(p => !chosen.includes(p))
-    .map(p => (p.originalTitle || p.packageName || 'Untitled package').trim());
-  return { tiers, leftOut };
+  const leftOut = packages.filter(p => !(toNumber(p.price) > 0)).map(titleOf);
+  return { tiers, titles, extras, leftOut };
 }
 
 export function fitPackagesToTiers(extracted: AiExtractedPackage[]): PackageImportResult {
@@ -115,8 +134,8 @@ export function fitPackagesToTiers(extracted: AiExtractedPackage[]): PackageImpo
   const isStudio = (p: AiExtractedPackage) => (p.serviceType || '').toUpperCase() === 'STUDIO';
   const firstWithCurrency = list.find(p => toNumber(p.price) > 0 && (p.currencyId || p.currencyCode));
   return {
-    outdoor: fitSession(list.filter(p => !isStudio(p))),
-    studio: fitSession(list.filter(isStudio)),
+    outdoor: fitSession(list.filter(p => !isStudio(p)), 'OUTDOOR'),
+    studio: fitSession(list.filter(isStudio), 'STUDIO'),
     currencyCode: firstWithCurrency?.currencyCode?.trim().toUpperCase() || null,
     currencyId: firstWithCurrency?.currencyId || null,
     found: list.length,

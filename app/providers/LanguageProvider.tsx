@@ -50,7 +50,7 @@ for (const [enKey, trans] of Object.entries(domTranslations)) {
   }
 }
 
-function getCanonical(raw: string): { canonical: string; leading: string; suffix: string; trailing: string } | null {
+function getCanonical(raw: string): { canonical: string; leading: string; suffix: string; trailing: string; fromOtherLanguage?: boolean } | null {
   if (!raw) return null;
   const leading = raw.match(/^\s*/)?.[0] ?? "";
   const trailing = raw.match(/\s*$/)?.[0] ?? "";
@@ -72,7 +72,7 @@ function getCanonical(raw: string): { canonical: string; leading: string; suffix
   }
   const rev = reverseDict.get(lower);
   if (rev) {
-    return { canonical: rev, leading, suffix, trailing };
+    return { canonical: rev, leading, suffix, trailing, fromOtherLanguage: true };
   }
   return null;
 }
@@ -80,9 +80,11 @@ function getCanonical(raw: string): { canonical: string; leading: string; suffix
 function translateText(raw: string, targetLang: Locale): string {
   const info = getCanonical(raw);
   if (!info) return raw;
-  const { canonical, leading, suffix, trailing } = info;
+  const { canonical, leading, suffix, trailing, fromOtherLanguage } = info;
   if (targetLang === "en") {
-    return `${leading}${canonical}${suffix}${trailing}`;
+    // English text stays exactly as the app wrote it ("DIAMOND" is not re-cased to the dictionary's
+    // "Diamond"); only text in another language is turned back into English.
+    return fromOtherLanguage ? `${leading}${canonical}${suffix}${trailing}` : raw;
   }
   const match = domTranslations[canonical] || normalizedDict.get(canonical.toLowerCase());
   if (!match) return raw;
@@ -153,6 +155,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const origTextMapRef = useRef<WeakMap<Text, string>>(new WeakMap());
   const origPlaceholderMapRef = useRef<WeakMap<Element, string>>(new WeakMap());
+  // What the translator itself last put in each node. Anything else there means the app changed the
+  // text, so the remembered original is stale and must not be written back.
+  const writtenTextMapRef = useRef<WeakMap<Text, string>>(new WeakMap());
+  const writtenPlaceholderMapRef = useRef<WeakMap<Element, string>>(new WeakMap());
   const trackedTextNodesRef = useRef<Set<Text>>(new Set());
   const trackedElementsRef = useRef<Set<Element>>(new Set());
 
@@ -164,26 +170,32 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const origPlaceholderMap = origPlaceholderMapRef.current;
     const trackedNodes = trackedTextNodesRef.current;
     const trackedEls = trackedElementsRef.current;
+    const writtenText = writtenTextMapRef.current;
+    const writtenPh = writtenPlaceholderMapRef.current;
 
     const processTextNode = (node: Text) => {
       const parent = node.parentElement;
       if (!parent || SKIP_TAGS.has(parent.tagName) || parent.closest("[data-no-translate]")) return;
       const current = node.nodeValue ?? "";
-      if (!current.trim()) return;
 
       let orig = origTextMap.get(node);
+      if (orig !== undefined && current !== writtenText.get(node)) {
+        // The app re-rendered this text (a tier name, a count...): follow it, never restore the old one.
+        origTextMap.delete(node);
+        writtenText.delete(node);
+        trackedNodes.delete(node);
+        orig = undefined;
+      }
+      if (!current.trim()) return;
       if (orig === undefined) {
-        const info = getCanonical(current);
-        if (info) {
-          orig = `${info.leading}${info.canonical}${info.suffix}${info.trailing}`;
-          origTextMap.set(node, orig);
-          trackedNodes.add(node);
-        } else {
-          return;
-        }
+        if (!getCanonical(current)) return;
+        orig = current;
+        origTextMap.set(node, orig);
+        trackedNodes.add(node);
       }
 
       const nextVal = translateText(orig, locale);
+      writtenText.set(node, nextVal);
       if (node.nodeValue !== nextVal) {
         node.nodeValue = nextVal;
       }
@@ -192,18 +204,22 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const processElementAttrs = (el: Element) => {
       if (SKIP_TAGS.has(el.tagName) || el.closest("[data-no-translate]")) return;
       const ph = el.getAttribute("placeholder");
+      let orig = origPlaceholderMap.get(el);
+      if (orig !== undefined && ph !== writtenPh.get(el)) {
+        origPlaceholderMap.delete(el);
+        writtenPh.delete(el);
+        trackedEls.delete(el);
+        orig = undefined;
+      }
       if (ph && ph.trim()) {
-        let orig = origPlaceholderMap.get(el);
-        if (orig === undefined) {
-          const info = getCanonical(ph);
-          if (info) {
-            orig = `${info.leading}${info.canonical}${info.suffix}${info.trailing}`;
-            origPlaceholderMap.set(el, orig);
-            trackedEls.add(el);
-          }
+        if (orig === undefined && getCanonical(ph)) {
+          orig = ph;
+          origPlaceholderMap.set(el, orig);
+          trackedEls.add(el);
         }
         if (orig !== undefined) {
           const nextPh = translateText(orig, locale);
+          writtenPh.set(el, nextPh);
           if (el.getAttribute("placeholder") !== nextPh) {
             el.setAttribute("placeholder", nextPh);
           }
@@ -230,11 +246,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         trackedNodes.delete(node);
         return;
       }
-      const orig = origTextMap.get(node);
-      if (orig) {
-        const nextVal = translateText(orig, locale);
-        if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
-      }
+      processTextNode(node);
     });
 
     trackedEls.forEach((el) => {
@@ -242,11 +254,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         trackedEls.delete(el);
         return;
       }
-      const orig = origPlaceholderMap.get(el);
-      if (orig) {
-        const nextPh = translateText(orig, locale);
-        if (el.getAttribute('placeholder') !== nextPh) el.setAttribute('placeholder', nextPh);
-      }
+      processElementAttrs(el);
     });
 
     walk(document.body);

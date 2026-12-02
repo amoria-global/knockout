@@ -10,17 +10,18 @@ const pkg = (over: Partial<AiExtractedPackage>): AiExtractedPackage => ({
 });
 
 describe('fitPackagesToTiers', () => {
-  it('maps three outdoor packages from cheapest to dearest onto Silver, Gold and Diamond', () => {
+  it('names packages as the dashboard does: priciest is Diamond, then Gold and Silver', () => {
     const r = fitPackagesToTiers([
       pkg({ originalTitle: 'Premium', price: 500000 }),
       pkg({ originalTitle: 'Basic', price: 150000, ingredients: ['Edited photos', 'Online gallery'] }),
       pkg({ originalTitle: 'Standard', price: 300000 }),
     ]);
-    expect(r.outdoor.tiers.Silver?.price).toBe(150000);
-    expect(r.outdoor.tiers.Gold?.price).toBe(300000);
     expect(r.outdoor.tiers.Diamond?.price).toBe(500000);
+    expect(r.outdoor.tiers.Gold?.price).toBe(300000);
+    expect(r.outdoor.tiers.Silver?.price).toBe(150000);
+    expect(r.outdoor.titles.Silver).toBe('Basic');
     expect(r.outdoor.tiers.Silver?.description).toContain('Includes: Edited photos, Online gallery.');
-    expect(r.outdoor.leftOut).toEqual([]);
+    expect(r.outdoor.extras).toEqual([]);
     expect(r.studio.tiers).toEqual({});
     expect(r.currencyCode).toBe('RWF');
   });
@@ -31,23 +32,24 @@ describe('fitPackagesToTiers', () => {
       pkg({ serviceType: 'STUDIO', price: 30000, originalTitle: 'Passport' }),
       pkg({ serviceType: 'studio', price: 60000, originalTitle: 'Family' }),
     ]);
-    expect(Object.keys(r.outdoor.tiers)).toEqual(['Silver']);
-    expect(r.studio.tiers.Silver?.price).toBe(30000);
-    expect(r.studio.tiers.Gold?.price).toBe(60000);
-    expect(r.studio.tiers.Diamond).toBeUndefined();
+    expect(Object.keys(r.outdoor.tiers)).toEqual(['Diamond']);
+    expect(r.studio.tiers.Diamond?.price).toBe(60000);
+    expect(r.studio.tiers.Gold?.price).toBe(30000);
+    expect(r.studio.tiers.Silver).toBeUndefined();
   });
 
-  it('keeps the cheapest, middle and dearest of more than three and reports the rest', () => {
-    const r = fitPackagesToTiers([100, 200, 300, 400, 500].map(p => pkg({ price: p * 1000, originalTitle: `P${p}` })));
-    expect(r.outdoor.tiers.Silver?.price).toBe(100000);
-    expect(r.outdoor.tiers.Gold?.price).toBe(300000);
-    expect(r.outdoor.tiers.Diamond?.price).toBe(500000);
-    expect(r.outdoor.leftOut).toEqual(['P200', 'P400']);
+  it('keeps every priced package: past three they become Premium, Basic, then Tier 6', () => {
+    const r = fitPackagesToTiers([100, 200, 300, 400, 500, 600].map(p => pkg({ price: p * 1000, originalTitle: `P${p}` })));
+    expect([r.outdoor.tiers.Diamond?.price, r.outdoor.tiers.Gold?.price, r.outdoor.tiers.Silver?.price]).toEqual([600000, 500000, 400000]);
+    expect(r.outdoor.extras.map(e => [e.name, e.title, e.price, e.serviceType])).toEqual([
+      ['Premium', 'P300', 300000, 'OUTDOOR'], ['Basic', 'P200', 200000, 'OUTDOOR'], ['Tier 6', 'P100', 100000, 'OUTDOOR'],
+    ]);
+    expect(r.outdoor.leftOut).toEqual([]);
   });
 
   it('never invents a price: unpriced packages are left out, not filled with zero', () => {
     const r = fitPackagesToTiers([pkg({ price: null, originalTitle: 'Ask for quote' }), pkg({ price: '250,000 RWF' })]);
-    expect(r.outdoor.tiers.Silver?.price).toBe(250000);
+    expect(r.outdoor.tiers.Diamond?.price).toBe(250000);
     expect(r.outdoor.tiers.Gold).toBeUndefined();
     expect(r.outdoor.leftOut).toEqual(['Ask for quote']);
   });
@@ -60,7 +62,7 @@ describe('fitPackagesToTiers', () => {
 
   it('caps long descriptions', () => {
     const r = fitPackagesToTiers([pkg({ price: 1000, description: 'x'.repeat(900) })]);
-    expect(r.outdoor.tiers.Silver!.description.length).toBeLessThanOrEqual(500);
+    expect(r.outdoor.tiers.Diamond!.description.length).toBeLessThanOrEqual(500);
   });
 });
 

@@ -101,3 +101,47 @@ describe('LanguageProvider switching', () => {
     host.remove();
   });
 });
+
+describe('LanguageProvider and text the app changes', () => {
+  function Changing({ text }: { text: string }) {
+    const { setLocale } = useLanguage();
+    return (
+      <div>
+        <span id="changing">{text}</span>
+        <button id="to-rw" onClick={() => setLocale('rw')}>rw</button>
+      </div>
+    );
+  }
+
+  it('follows a re-rendered text instead of putting the first one back', async () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const render = (text: string) => root.render(<LanguageProvider><Changing text={text} /></LanguageProvider>);
+
+    await act(async () => { render('How It Works'); });
+    await act(async () => { render('Diamond package 4'); });
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    expect(host.querySelector('#changing')?.textContent).toBe('Diamond package 4');
+
+    await act(async () => { (host.querySelector('#to-rw') as HTMLButtonElement).click(); });
+    await act(async () => { render('About Us'); });
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    expect(host.querySelector('#changing')?.textContent).toBe('Ibyerekeye twebwe');
+
+    await act(async () => { root.unmount(); });
+    host.remove();
+  });
+
+  it('keeps English text in the case the app wrote it', async () => {
+    window.localStorage.setItem('locale', 'en');
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<LanguageProvider><Changing text="ABOUT US" /></LanguageProvider>); });
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    expect(host.querySelector('#changing')?.textContent).toBe('ABOUT US');
+    await act(async () => { root.unmount(); });
+    host.remove();
+  });
+});

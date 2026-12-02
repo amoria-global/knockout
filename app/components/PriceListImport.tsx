@@ -99,27 +99,32 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
     color: TEXT_SECONDARY, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
   };
 
+  const money = (n: number) => `${n.toLocaleString()}${fitted.currencyCode ? ` ${fitted.currencyCode}` : ''}`;
+
+  /** One session's packages in the dashboard's order: Diamond, Gold, Silver, then Premium, Basic, Tier 6... */
   const reviewSession = (label: string, session: PackageImportResult['outdoor'], required: boolean) => {
-    const tiers = (['Silver', 'Gold', 'Diamond'] as const);
+    const rows: { name: string; title?: string; value: string; tone: 'ok' | 'missing' | 'muted' }[] = [];
+    (['Diamond', 'Gold', 'Silver'] as const).forEach(t => {
+      const v = session.tiers[t];
+      rows.push(v
+        ? { name: t, title: session.titles[t], value: money(v.price), tone: 'ok' }
+        : { name: t, value: required ? 'You add this' : 'Not offered', tone: required ? 'missing' : 'muted' });
+    });
+    session.extras.forEach(e => rows.push({ name: e.name, title: e.title, value: money(e.price), tone: 'ok' }));
+    session.leftOut.forEach(t => rows.push({ name: 'No price', title: t, value: 'Not saved', tone: 'muted' }));
+    const color = { ok: NAVY, missing: ERROR, muted: TEXT_MUTED };
     return (
       <div style={{ padding: 14, borderRadius: 14, border: `1px solid ${BORDER}`, background: '#fff' }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: TEXT_PRIMARY, marginBottom: 8 }}>{label}</div>
-        {tiers.map(t => {
-          const v = session.tiers[t];
-          return (
-            <div key={t} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, padding: '4px 0', borderTop: `1px solid ${SURFACE}` }}>
-              <span style={{ fontWeight: 700, color: TEXT_SECONDARY }}>{t}</span>
-              <span style={{ fontWeight: 800, color: v ? NAVY : (required ? ERROR : TEXT_MUTED) }}>
-                {v ? `${v.price.toLocaleString()}${fitted.currencyCode ? ` ${fitted.currencyCode}` : ''}` : (required ? 'You add this' : 'Not offered')}
-              </span>
-            </div>
-          );
-        })}
-        {session.leftOut.length > 0 && (
-          <div style={{ fontSize: 11.5, color: TEXT_MUTED, marginTop: 6, lineHeight: 1.45 }}>
-            Not used here, add them later from your dashboard: {session.leftOut.join(', ')}.
+        {rows.map((r, i) => (
+          <div key={`${r.name}-${i}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, fontSize: 12.5, padding: '6px 0', borderTop: `1px solid ${SURFACE}` }}>
+            <span style={{ minWidth: 0 }}>
+              <span style={{ fontWeight: 800, color: TEXT_SECONDARY }}>{r.name}</span>
+              {r.title && <span style={{ color: TEXT_MUTED, marginLeft: 6, wordBreak: 'break-word' }}>{r.title}</span>}
+            </span>
+            <span style={{ fontWeight: 800, color: color[r.tone], whiteSpace: 'nowrap' }}>{r.value}</span>
           </div>
-        )}
+        ))}
       </div>
     );
   };
@@ -266,7 +271,7 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
       {step === 3 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 12, color: TEXT_MUTED, lineHeight: 1.45 }}>
-            Your packages fill Silver, Gold and Diamond from cheapest to dearest. You can change every tier after.
+            As on your profile, your priciest package is Diamond, then Gold and Silver; any more are saved as Premium, Basic and so on. You can change every tier after.
           </div>
           {reviewSession('Outdoor (Events)', fitted.outdoor, true)}
           {reviewSession('Indoor (Studio)', fitted.studio, false)}

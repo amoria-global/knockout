@@ -3,7 +3,7 @@
 import MoneyInput from './MoneyInput';
 import React, { useState, useEffect, useReducer, useRef, useCallback } from 'react';
 import PriceListImport from './PriceListImport';
-import { initialPriceListImportState, type PackageImportResult, type PriceListImportState } from '@/lib/photographer/ai-package-import';
+import { initialPriceListImportState, type ExtraImportedPackage, type PackageImportResult, type PriceListImportState } from '@/lib/photographer/ai-package-import';
 import { getCurrencies, type Currency } from '@/lib/APIs/public';
 import { apiClient } from '@/lib/api/client';
 import { getProfileSummary } from '@/lib/APIs/photographers/update-profile/route';
@@ -50,7 +50,8 @@ export interface OnboardingPayload {
 export type PackageTier = 'Silver' | 'Gold' | 'Diamond';
 
 export interface PackageEntry {
-  tier: PackageTier;
+  /** The package's name: Silver, Gold or Diamond from the form, or Premium, Basic, "Tier 6"... from a price list. */
+  tier: PackageTier | string;
   price: number;
   duration: number;
   photos: number;
@@ -292,6 +293,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [pkgMode, setPkgMode] = useState<'upload' | 'manual'>('upload');
   const [priceListImport, setPriceListImport] = useState<PriceListImportState>(() => initialPriceListImportState('OUTDOOR'));
   const [importSummary, setImportSummary] = useState('');
+  // Price-list packages past Diamond, Gold and Silver, saved too under the dashboard's names.
+  const [extraPackages, setExtraPackages] = useState<ExtraImportedPackage[]>([]);
   // Until something is uploaded, the upload's default session follows the step: Outdoor on step 6, Indoor on step 7.
   useEffect(() => {
     const want = state.currentSlide === 6 ? 'STUDIO' : state.currentSlide === 5 ? 'OUTDOOR' : null;
@@ -442,6 +445,12 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
           setStudioPkgTier(d.studioPkgTier);
         }
 
+        if (Array.isArray(d.extraPackages)) {
+          setExtraPackages((d.extraPackages as ExtraImportedPackage[]).filter(e =>
+            e && typeof e.name === 'string' && typeof e.price === 'number' && e.price > 0
+            && (e.serviceType === 'OUTDOOR' || e.serviceType === 'STUDIO')));
+        }
+
         const savedSlide = typeof d.currentSlide === 'number' ? d.currentSlide : 0;
         const restoredSlide = Math.max(0, Math.min(savedSlide, 2));
         if (restoredSlide > 0) dispatch({ type: 'SET_SLIDE', slide: restoredSlide });
@@ -463,7 +472,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
           expPosition, expCompany, expLocation, expStartDate, expEndDate,
           expIsCurrent, expDescription,
           pkgTier, pkgCurrencyId, pkgs,
-          studioPkgTier, studioPkgs,
+          studioPkgTier, studioPkgs, extraPackages,
           currentSlide: state.currentSlide,
         }));
       } catch {
@@ -476,7 +485,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     selectedSpecialtyIds, selectedLanguages, projTitle, projYear, projDescription,
     expPosition, expCompany, expLocation, expStartDate, expEndDate,
     expIsCurrent, expDescription, pkgTier, pkgCurrencyId, pkgs,
-    studioPkgTier, studioPkgs,
+    studioPkgTier, studioPkgs, extraPackages,
     state.currentSlide,
   ]);
 
@@ -698,7 +707,10 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       expEndDate: expIsCurrent ? '' : expEndDate.trim(),
       expDescription: expDescription.trim(),
       pkgCurrencyId,
-      packages: [...outdoorPackages, ...studioPackagesPayload],
+      packages: [...outdoorPackages, ...studioPackagesPayload, ...extraPackages.map((e): PackageEntry => ({
+        tier: e.name, price: e.price, duration: e.duration, photos: e.photos, videos: e.videos,
+        delivery: e.delivery, description: e.description, features: [], serviceType: e.serviceType,
+      }))],
     };
   };
 
@@ -800,16 +812,44 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     if (currency) setPkgCurrencyId(currency.id);
     setSlideError('');
 
-    const parts: string[] = [];
-    if (outdoorTiers.length > 0) parts.push(`${outdoorTiers.join(', ')} outdoor`);
-    if (studioTiers.length > 0) parts.push(`${studioTiers.join(', ')} indoor`);
-    if (parts.length === 0) return 'We read the document but found no prices. Enter your packages below.';
-    let text = `Filled ${parts.join(' and ')} package${outdoorTiers.length + studioTiers.length > 1 ? 's' : ''} from your price list. Check each tier before you continue.`;
-    if (outdoorTiers.length > 0 && outdoorTiers.length < 3) text += ' Add the missing outdoor tiers yourself.';
+    const extras = [...result.outdoor.extras, ...result.studio.extras];
+    setExtraPackages(extras);
+
+    const filled = outdoorTiers.length + studioTiers.length + extras.length;
+    if (filled === 0) return 'We read the document but found no prices. Enter your packages below.';
+    let text = `Filled ${filled} package${filled > 1 ? 's' : ''} from your price list, named as on your profile. Check each tier before you continue.`;
+    if (outdoorTiers.length < 3) text += ' Outdoor needs Diamond, Gold and Silver: add the missing ones.';
     const leftOut = [...result.outdoor.leftOut, ...result.studio.leftOut];
-    if (leftOut.length > 0) text += ` Not used here (you can add them later from your dashboard): ${leftOut.join(', ')}.`;
+    if (leftOut.length > 0) text += ` No price found for ${leftOut.join(', ')}, so they were not added.`;
     if (!currency && result.currencyCode) text += ` Choose the currency (${result.currencyCode}) yourself.`;
     return text;
+  };
+
+  /** The price-list packages past the three tiers, shown under the tier form so they can be checked or removed. */
+  const renderExtraPackages = (serviceType: 'OUTDOOR' | 'STUDIO') => {
+    const list = extraPackages.filter(e => e.serviceType === serviceType);
+    if (list.length === 0) return null;
+    return (
+      <div style={{ padding: 14, borderRadius: 14, border: `1px solid ${INPUT_BORDER}`, background: '#f9fafb' }}>
+        <label style={labelStyle}>Also saved from your price list</label>
+        {list.map(e => (
+          <div key={`${e.serviceType}-${e.name}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 0', borderTop: '1px solid #eef0f3', fontSize: 12.5 }}>
+            <span style={{ minWidth: 0 }}>
+              <strong style={{ color: TEXT_SECONDARY }}>{e.name}</strong>
+              <span style={{ color: TEXT_MUTED, marginLeft: 6, wordBreak: 'break-word' }}>{e.title}</span>
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }}>
+              <strong style={{ color: '#083A85' }}>{e.price.toLocaleString()} {currencyCode}</strong>
+              <button type="button" aria-label={`Remove ${e.name}`} onClick={() => setExtraPackages(prev => prev.filter(x => x !== e))}
+                style={{ background: 'none', border: 'none', color: '#DC2626', cursor: 'pointer', fontSize: 12, fontWeight: 700, padding: 0 }}>
+                Remove
+              </button>
+            </span>
+          </div>
+        ))}
+        <div style={{ fontSize: 11.5, color: TEXT_MUTED, marginTop: 6 }}>You can edit these from your dashboard after signing up.</div>
+      </div>
+    );
   };
 
   const renderPackageModeSwitch = () => (
@@ -1645,6 +1685,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                           onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
                         />
                       </div>
+
+                      {renderExtraPackages('OUTDOOR')}
                     </div>
 
                       <button onClick={handleCreatePackage} disabled={state.isSubmitting}
@@ -1796,6 +1838,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                           placeholder="Briefly describe what's included in this package"
                           rows={2} style={{ ...inputStyle, resize: 'vertical' }} />
                       </div>
+
+                      {renderExtraPackages('STUDIO')}
                     </div>
 
                       <div style={{ display: 'flex', gap: 10, marginTop: pkgMode === 'manual' ? 0 : 18 }}>
