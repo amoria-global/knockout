@@ -21,7 +21,8 @@ const SURFACE = '#f9fafb';
 const ERROR = '#b91c1c';
 
 const SESSIONS = [['STUDIO', 'Indoor (Studio)'], ['OUTDOOR', 'Outdoor (Events)']] as const;
-const STEPS = [[1, '1. Upload Document'], [2, '2. Organize Packages'], [3, '3. Review']] as const;
+// Short labels so the three steps stay on one line each on a phone.
+const STEPS = [[1, '1. Upload'], [2, '2. Organize'], [3, '3. Review']] as const;
 
 interface PriceListImportProps {
   /** Kept by the wizard, so the Outdoor and Indoor steps share one upload. */
@@ -147,7 +148,7 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
       {step === 1 && (
         <div style={{ padding: 16, borderRadius: 16, border: `1px solid ${BORDER}`, background: SURFACE, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: TEXT_SECONDARY, marginBottom: 6 }}>Default Session Category</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 7 }}>Default Session Category</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {SESSIONS.map(([st, label]) => (
                 <button key={st} type="button" onClick={() => set({ defaultSession: st })} style={pill(defaultSession === st)}>{label}</button>

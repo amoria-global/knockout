@@ -120,6 +120,10 @@ const labelStyle: React.CSSProperties = {
   marginBottom: 7,
 };
 
+const stepEyebrowStyle: React.CSSProperties = {
+  fontSize: 10.5, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2,
+};
+
 const btnPrimary: React.CSSProperties = {
   width: '100%', padding: '13px',
   background: BRAND_GRADIENT,
@@ -288,6 +292,14 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [pkgMode, setPkgMode] = useState<'upload' | 'manual'>('upload');
   const [priceListImport, setPriceListImport] = useState<PriceListImportState>(() => initialPriceListImportState('OUTDOOR'));
   const [importSummary, setImportSummary] = useState('');
+  // Until something is uploaded, the upload's default session follows the step: Outdoor on step 6, Indoor on step 7.
+  useEffect(() => {
+    const want = state.currentSlide === 6 ? 'STUDIO' : state.currentSlide === 5 ? 'OUTDOOR' : null;
+    if (!want) return;
+    setPriceListImport(prev => (prev.files.length === 0 && prev.drafts.length === 0 && prev.defaultSession !== want
+      ? { ...prev, defaultSession: want } : prev));
+  }, [state.currentSlide]);
+
   // A photographer coming back with priced tiers (saved draft or server profile) sees them, not the upload.
   const pkgModeChosenRef = useRef(false);
   useEffect(() => {
@@ -927,14 +939,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
           animation: 'ck-onboarding-card-in 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
         }}>
-          <span aria-hidden style={{
-            position: 'absolute', top: 0, left: 0, right: 0, height: 3,
-            background: BRAND_STRIPE, zIndex: 5,
-          }} />
-
-          <div style={{
-            position: 'absolute', top: 3, left: 0, right: 0, height: 3,
-            background: 'rgba(8,58,133,0.06)', zIndex: 4,
+          <div role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct} style={{
+            position: 'absolute', top: 0, left: 0, right: 0, height: 4,
+            background: 'rgba(8,58,133,0.10)', zIndex: 5,
           }}>
             <div style={{
               height: '100%', width: `${progressPct}%`,
@@ -1189,6 +1196,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
+                    <div style={stepEyebrowStyle}>Step 2 of 7 · Specialties</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Your Specialties</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Select what you specialize in</p>
                   </div>
@@ -1201,6 +1209,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   </div>
                 )}
 
+                <label style={labelStyle}>Specialties <span style={{ color: PINK }}>*</span></label>
+                <p style={{ color: TEXT_MUTED, fontSize: 12, margin: '0 0 8px' }}>Pick at least two.</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
                   {categories.map(cat => {
                     const sel = selectedSpecialtyIds.includes(cat.id);
@@ -1225,7 +1235,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   {categories.length === 0 && <p style={{ color: TEXT_MUTED, fontSize: 13 }}>Loading specialties…</p>}
                 </div>
 
-                <label style={{ display: 'block', color: TEXT_PRIMARY, fontSize: 13, fontWeight: 700, margin: '6px 0 4px', letterSpacing: '-0.005em' }}>
+                <label style={labelStyle}>
                   Languages you speak <span style={{ color: PINK }}>*</span>
                 </label>
                 <p style={{ color: TEXT_MUTED, fontSize: 12, margin: '0 0 8px' }}>
@@ -1255,7 +1265,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                           display: 'inline-flex', alignItems: 'center', gap: 5,
                         }}>
                         {sel && <i className="bi bi-check-circle-fill" style={{ fontSize: 12 }} />}
-                        {opt.label} <span style={{ opacity: 0.7, fontSize: 11 }}>({opt.code})</span>
+                        {opt.label}
                       </button>
                     );
                   })}
@@ -1279,6 +1289,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
+                    <div style={stepEyebrowStyle}>Step 3 of 7 · Photos</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Profile Photos</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Add photos to make your profile stand out</p>
                   </div>
@@ -1293,7 +1304,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
                   <div>
-                    <label style={labelStyle}>Profile Photo</label>
+                    <label style={labelStyle}>Profile Photo <span style={{ color: PINK }}>*</span></label>
                     <input type="file" ref={profileInputRef} accept="image/*" onChange={e => handleFileSelect(e, 'profile')} style={{ display: 'none' }} />
                     <div onClick={() => profileInputRef.current?.click()} style={{
                       width: 100, height: 100, borderRadius: '50%',
@@ -1305,7 +1316,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     </div>
                   </div>
                   <div>
-                    <label style={labelStyle}>Cover Photo</label>
+                    <label style={labelStyle}>Cover Photo <span style={{ color: TEXT_MUTED, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
                     <input type="file" ref={coverInputRef} accept="image/*" onChange={e => handleFileSelect(e, 'cover')} style={{ display: 'none' }} />
                     <div onClick={() => coverInputRef.current?.click()} style={{
                       width: '100%', height: 140, borderRadius: 12,
@@ -1341,6 +1352,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
+                    <div style={stepEyebrowStyle}>Step 4 of 7 · Portfolio</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Your First Project</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Add a recent project clients can browse</p>
                   </div>
@@ -1407,6 +1419,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
+                    <div style={stepEyebrowStyle}>Step 5 of 7 · Experience</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Work Experience</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Tell clients where you&apos;ve shot before</p>
                   </div>
@@ -1567,8 +1580,11 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                       </div>
 
                       {/* Price and currency in one field. Packages are not held to the listing minimum by the server. */}
+                      <div>
+                      <label style={labelStyle} aria-hidden>Price <span style={{ color: PINK }}>*</span></label>
                       <MoneyInput
                         label="Price"
+                        hideLabel
                         required
                         value={pkgPrice ? String(pkgPrice) : ''}
                         onChange={(v) => setPkgPrice(parseInt(v) || 0)}
@@ -1580,6 +1596,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                         wholeNumbersOnly
                         displayCurrency="RWF"
                       />
+                      </div>
 
                       <div style={{ display: 'flex', gap: 10 }}>
                         <div style={{ flex: 1 }}>
@@ -1628,14 +1645,14 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                           onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
                         />
                       </div>
+                    </div>
 
                       <button onClick={handleCreatePackage} disabled={state.isSubmitting}
-                        style={{ ...btnPrimary, marginTop: 4, opacity: state.isSubmitting ? 0.7 : 1, cursor: state.isSubmitting ? 'not-allowed' : 'pointer' }}
+                        style={{ ...btnPrimary, width: '100%', marginTop: 18, opacity: state.isSubmitting ? 0.7 : 1, cursor: state.isSubmitting ? 'not-allowed' : 'pointer' }}
                         onMouseEnter={(e) => { if (!state.isSubmitting) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 12px 28px -6px rgba(242,12,143,0.55)'; }}}
                         onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = BRAND_SHADOW; }}>
                         {state.isSubmitting ? <>Saving&hellip;</> : <>Continue <i className="bi bi-arrow-right"></i></>}
                       </button>
-                    </div>
                   </div>
                 );
               })()
@@ -1779,8 +1796,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                           placeholder="Briefly describe what's included in this package"
                           rows={2} style={{ ...inputStyle, resize: 'vertical' }} />
                       </div>
+                    </div>
 
-                      <div style={{ display: 'flex', gap: 10 }}>
+                      <div style={{ display: 'flex', gap: 10, marginTop: pkgMode === 'manual' ? 0 : 18 }}>
                         <button type="button" onClick={handleFinalSubmit} disabled={state.isSubmitting} style={{
                           flex: '0 0 auto', padding: '12px 18px', borderRadius: 12,
                           border: `1.5px solid ${INPUT_BORDER}`, background: '#ffffff',
@@ -1803,7 +1821,6 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                           {state.isSubmitting ? <>Submitting profile&hellip;</> : <><i className="bi bi-check-circle-fill"></i> Continue &amp; Submit Profile</>}
                         </button>
                       </div>
-                    </div>
                   </div>
                 );
               })()
