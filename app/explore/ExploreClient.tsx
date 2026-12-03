@@ -1,5 +1,6 @@
 "use client";
 
+import { HERO_SLIDE_MS, pickHeroSlides, slidePosition } from "./heroSlides";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -529,8 +530,15 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
   })();
   const emptyShown = !failed && !listLoading && list.length === 0;
 
-  // the hero picture: the first landscape item of the first page, else the first item
-  const hero = useMemo(() => heroItems.current.find(i => i.previewUrl && (i.aspectRatio || 1) >= 1.2 && i.mediaType === "PHOTO") || heroItems.current.find(i => i.previewUrl) || null, []);
+  // the hero pictures: a few landscape photos from the first page, cycled like the photographer cards
+  const slides = useMemo(() => pickHeroSlides(heroItems.current), []);
+  const [slideAt, setSlideAt] = useState(0);
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const id = setInterval(() => { if (!document.hidden) setSlideAt(i => (i + 1) % slides.length); }, HERO_SLIDE_MS);
+    return () => clearInterval(id);
+  }, [slides.length]);
+  const hero = slides[slideAt] ?? null;
   const trending = (facets?.tags.slice(0, 4).map(g => ({ key: g.name, label: g.name, tag: g.name })) ?? []);
   const trendingShown = trending.length ? trending : (facets?.categories.slice(0, 4).map(c => ({ key: c.name, label: c.label, tag: "", category: c.name })) ?? []);
 
@@ -641,9 +649,14 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
       <Navbar />
       <main className="xp" ref={rootRef}>
         <section className="xp-hero" ref={heroRef} aria-labelledby="xp-title">
-          {hero?.previewUrl && (
-            <img className="xp-heroimg" src={hero.previewUrl} alt="" width={hero.width || 1600} height={hero.height || 1067} fetchPriority="high" decoding="async"
-              srcSet={srcsetOf(hero)} sizes="(max-width: 900px) 320px, 100vw" />
+          {slides.length > 0 && (
+            <div className="xp-heroslides" aria-hidden>
+              {slides.map((it, i) => (
+                <img key={it.id} className={`xp-heroimg xp-heroslide--${slidePosition(i, slideAt, slides.length)}`} src={it.previewUrl!} alt="" width={it.width || 1600} height={it.height || 1067}
+                  {...(i === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} decoding="async"
+                  srcSet={srcsetOf(it)} sizes="(max-width: 900px) 320px, 100vw" />
+              ))}
+            </div>
           )}
           <div className="xp-herofade" aria-hidden />
           <div className="xp-herobody">

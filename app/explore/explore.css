@@ -66,7 +66,12 @@ body.xp-page .btt { display: none !important; }
 
 /* ── hero: a full-bleed featured photo under a navy gradient (AA for the white text) ───────── */
 .xp-hero { position: relative; overflow: hidden; background: var(--xp-navy); color: #fff; height: clamp(330px, 42vh, 420px); display: flex; flex-direction: column; justify-content: center; padding: calc(var(--xp-nav) + 4px) 20px 50px; }
-.xp-heroimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.xp-heroslides { position: absolute; inset: 0; overflow: hidden; }
+.xp-heroimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+.xp-heroslide--active { transform: translateX(0); }
+.xp-heroslide--left { transform: translateX(-100%); }
+.xp-heroslide--right { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) { .xp-heroimg { transition: opacity 0.3s ease; transform: none !important; opacity: 0; } .xp-heroslide--active { opacity: 1; } }
 .xp-herofade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 40, 96, 0.9) 0%, rgba(6, 30, 72, 0.7) 40%, rgba(5, 22, 54, 0.9) 100%); }
 .xp-herobody { position: relative; z-index: 1; max-width: 760px; width: 100%; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .xp-herobody h1 { margin: 0; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.05; font-weight: 700; color: #fff; }
