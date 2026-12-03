@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { timeoutForPath } from '@/lib/api/proxy-timeouts';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL as string;
 
@@ -21,7 +22,8 @@ function isAllowedOrigin(origin: string | null): boolean {
   return false;
 }
 
-const REQUEST_TIMEOUT_MS = 30_000;
+// Lets the hosting platform keep this function alive as long as the slowest call above.
+export const maxDuration = 130;
 
 type RouteContext = {
   params: Promise<{ path: string[] }>;
@@ -87,7 +89,7 @@ async function proxyRequest(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutForPath(joined));
 
   try {
     const path = 'api/remote/' + joined;
@@ -180,8 +182,9 @@ async function proxyRequest(
     const aborted = error instanceof Error && error.name === 'AbortError';
     return NextResponse.json(
       {
-        error: aborted ? 'Upstream timeout' : 'Proxy request failed',
-        message: error instanceof Error ? error.message : 'Unknown error',
+        // Shown to people as is: never the runtime's "This operation was aborted".
+        error: aborted ? 'The server took too long to answer. Please try again.' : 'Could not reach the server. Please try again.',
+        message: aborted ? 'The server took too long to answer. Please try again.' : 'Could not reach the server. Please try again.',
       },
       { status: aborted ? 504 : 502, headers: cors }
     );

@@ -170,6 +170,39 @@ export const initialPriceListImportState = (defaultSession: 'OUTDOOR' | 'STUDIO'
   step: 1, files: [], defaultSession, drafts: [],
 });
 
+const MAX_IMAGE_SIDE = 2000;
+const SHRINK_ABOVE_BYTES = 1.5 * 1024 * 1024;
+
+/**
+ * Makes a large photo or screenshot smaller before it is sent: at most 2000 px on the long side, as
+ * JPEG. Prices stay readable, and the upload and the AI reading are much faster. Anything that cannot
+ * be shrunk here (a PDF, an old browser, a decode error) is sent as it is.
+ */
+export async function shrinkImageForUpload(file: File): Promise<File> {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const longSide = Math.max(bitmap.width, bitmap.height);
+    if (longSide <= MAX_IMAGE_SIDE && file.size <= SHRINK_ABOVE_BYTES) { bitmap.close?.(); return file; }
+    const scale = Math.min(1, MAX_IMAGE_SIDE / longSide);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { bitmap.close?.(); return file; }
+    ctx.fillStyle = '#ffffff'; // transparent screenshots would turn black as JPEG
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch {
+    return file;
+  }
+}
+
 /**
  * Sends the files to the backend AI reader and returns the packages it found, priciest first, for the
  * photographer to organize. Throws with a message the photographer can act on.
@@ -177,13 +210,18 @@ export const initialPriceListImportState = (defaultSession: 'OUTDOOR' | 'STUDIO'
 export async function scanPriceList(files: File[], defaultServiceType: 'OUTDOOR' | 'STUDIO'): Promise<PriceListDraft[]> {
   const { apiClient } = await import('@/lib/api/client');
   const form = new FormData();
-  for (const f of files) form.append('files', f, f.name);
+  const ready = await Promise.all(files.map(shrinkImageForUpload));
+  for (const f of ready) form.append('files', f, f.name);
   form.append('defaultServiceType', defaultServiceType);
   // Reading a brochure takes the model a while; the default request timeout is too short for it.
+  // The site's /api/remote proxy allows this path the same two minutes (lib/api/proxy-timeouts.ts).
   const res = await apiClient.post<{ extractedPackages?: AiExtractedPackage[] }>(
     '/api/remote/photographer/packages/ai-extract', form, { timeout: 120_000, retries: 0 },
   );
-  const body = res as unknown as { success: boolean; data?: unknown; error?: string; message?: string };
+  const body = res as unknown as { success: boolean; data?: unknown; error?: string; message?: string; statusCode?: number };
+  if (!body.success && (body.statusCode === 504 || body.statusCode === 408 || /timed out|took too long|aborted/i.test(body.error || ''))) {
+    throw new Error('Reading your price list took too long. Try again, or upload a clearer photo or a PDF.');
+  }
   if (!body.success) {
     throw new Error(body.error || body.message || 'We could not read that document. Try a clearer photo, or use Manual Upload.');
   }

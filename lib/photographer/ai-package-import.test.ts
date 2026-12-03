@@ -101,5 +101,9 @@ describe('scanPriceList', () => {
     await expect(scanPriceList(menu, 'OUTDOOR')).rejects.toThrow(/not available/);
     post.mockResolvedValueOnce({ success: true, data: { extractedPackages: [] } });
     await expect(scanPriceList(menu, 'OUTDOOR')).rejects.toThrow(/No packages were found/);
+    post.mockResolvedValueOnce({ success: false, statusCode: 504, error: 'The server took too long to answer. Please try again.' });
+    await expect(scanPriceList(menu, 'OUTDOOR')).rejects.toThrow(/took too long/);
+    post.mockResolvedValueOnce({ success: false, error: 'This operation was aborted' });
+    await expect(scanPriceList(menu, 'OUTDOOR')).rejects.toThrow(/took too long/);
   });
 });
