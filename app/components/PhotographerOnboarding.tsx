@@ -1,9 +1,8 @@
 'use client';
 
-import MoneyInput from './MoneyInput';
-import React, { useState, useEffect, useReducer, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useReducer, useRef, useCallback } from 'react';
 import PriceListImport from './PriceListImport';
-import { fitPackagesToTiers, initialPriceListImportState, type ExtraImportedPackage, type PackageImportResult, type PriceListImportState } from '@/lib/photographer/ai-package-import';
+import { detectedPackages, fitPackagesToTiers, initialPriceListImportState, type PriceListDraft, type PriceListImportState } from '@/lib/photographer/ai-package-import';
 import { getCurrencies, type Currency } from '@/lib/APIs/public';
 import { apiClient } from '@/lib/api/client';
 import { getProfileSummary } from '@/lib/APIs/photographers/update-profile/route';
@@ -50,8 +49,8 @@ export interface OnboardingPayload {
 export type PackageTier = 'Silver' | 'Gold' | 'Diamond';
 
 export interface PackageEntry {
-  /** The package's name: Silver, Gold or Diamond from the form, or Premium, Basic, "Tier 6"... from a price list. */
-  tier: PackageTier | string;
+  /** The package's name as the dashboard names it: Diamond, Gold, Silver, Premium, Basic, "Tier 6"... */
+  tier: string;
   price: number;
   duration: number;
   photos: number;
@@ -151,24 +150,6 @@ const errorBoxStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'flex-start', gap: 8,
 };
 
-const TIER_GRADIENTS: Record<'Silver' | 'Gold' | 'Diamond', { gradient: string; glow: string; icon: string }> = {
-  Silver: {
-    gradient: 'linear-gradient(135deg, #94A3B8 0%, #CBD5E1 45%, #64748B 100%)',
-    glow: 'rgba(100,116,139,0.32)',
-    icon: 'bi-gem',
-  },
-  Gold: {
-    gradient: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 50%, #D97706 100%)',
-    glow: 'rgba(245,158,11,0.36)',
-    icon: 'bi-award-fill',
-  },
-  Diamond: {
-    gradient: 'linear-gradient(135deg, #06B6D4 0%, #A78BFA 55%, #3B82F6 100%)',
-    glow: 'rgba(59,130,246,0.36)',
-    icon: 'bi-stars',
-  },
-};
-
 // ─── Component ───
 
 const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
@@ -258,58 +239,16 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [expIsCurrent, setExpIsCurrent] = useState(false);
   const [expDescription, setExpDescription] = useState('');
 
-  type PkgFields = { price: number; duration: number; photos: number; videos: number; delivery: number; description: string };
-
-  const makeInitialPkgs = (): Record<PackageTier, PkgFields> => ({
-    Silver:  { price: 0, duration: 0, photos: 0, videos: 0, delivery: 0, description: '' },
-    Gold:    { price: 0, duration: 0, photos: 0, videos: 0, delivery: 0, description: '' },
-    Diamond: { price: 0, duration: 0, photos: 0, videos: 0, delivery: 0, description: '' },
-  });
-
-  const [pkgTier, setPkgTier] = useState<PackageTier>('Silver');
+  // Packages come only from the photographer's price list: the AI reads it, they organize and review,
+  // and exactly the priced packages it found are saved. No tier is required and none is typed by hand.
   const [pkgCurrencyId, setPkgCurrencyId] = useState('');
-  const [pkgs, setPkgs] = useState<Record<PackageTier, PkgFields>>(makeInitialPkgs);
-
-  const cur = pkgs[pkgTier];
-  const pkgPrice = cur.price, pkgDuration = cur.duration, pkgPhotos = cur.photos,
-        pkgVideos = cur.videos, pkgDelivery = cur.delivery, pkgDescription = cur.description;
-  const setPkgField = (k: keyof PkgFields, v: number | string) =>
-    setPkgs(p => ({ ...p, [pkgTier]: { ...p[pkgTier], [k]: v } }));
-  const setPkgPrice = (v: number) => setPkgField('price', v);
-  const setPkgDuration = (v: number) => setPkgField('duration', v);
-  const setPkgPhotos = (v: number) => setPkgField('photos', v);
-  const setPkgVideos = (v: number) => setPkgField('videos', v);
-  const setPkgDelivery = (v: number) => setPkgField('delivery', v);
-  const setPkgDescription = (v: string) => setPkgField('description', v);
-
-  const makeInitialStudioPkgs = (): Record<PackageTier, PkgFields> => ({
-    Silver:  { price: 0, duration: 0, photos: 0, videos: 0, delivery: 0, description: '' },
-    Gold:    { price: 0, duration: 0, photos: 0, videos: 0, delivery: 0, description: '' },
-    Diamond: { price: 0, duration: 0, photos: 0, videos: 0, delivery: 0, description: '' },
-  });
-  const [studioPkgTier, setStudioPkgTier] = useState<PackageTier>('Silver');
-  // Package steps work like the profile's package manager: upload a price list for the AI to organize,
-  // or enter the tiers by hand. Both steps share one upload.
-  const [pkgMode, setPkgMode] = useState<'upload' | 'manual'>('upload');
   const [priceListImport, setPriceListImport] = useState<PriceListImportState>(() => initialPriceListImportState('OUTDOOR'));
-  const [importSummary, setImportSummary] = useState('');
-  // Price-list packages past Diamond, Gold and Silver, saved too under the dashboard's names.
-  const [extraPackages, setExtraPackages] = useState<ExtraImportedPackage[]>([]);
-  // A photographer coming back with priced tiers (saved draft or server profile) sees them, not the upload.
-  const pkgModeChosenRef = useRef(false);
-  // Which tiers the last price-list upload filled, so a new upload can replace them.
-  const importedTiersRef = useRef<{ outdoor: Set<PackageTier>; studio: Set<PackageTier> }>({ outdoor: new Set(), studio: new Set() });
-  useEffect(() => {
-    if (pkgModeChosenRef.current) return;
-    if ((['Silver', 'Gold', 'Diamond'] as PackageTier[]).some(t => pkgs[t].price > 0)) {
-      pkgModeChosenRef.current = true;
-      setPkgMode('manual');
-    }
-  }, [pkgs]);
-  const [studioPkgs, setStudioPkgs] = useState<Record<PackageTier, PkgFields>>(makeInitialStudioPkgs);
-  const studioCur = studioPkgs[studioPkgTier];
-  const setStudioPkgField = (k: keyof PkgFields, v: number | string) =>
-    setStudioPkgs(p => ({ ...p, [studioPkgTier]: { ...p[studioPkgTier], [k]: v } }));
+  // Packages already on the server (a photographer finishing an existing profile): kept unless replaced.
+  const [savedPackageCount, setSavedPackageCount] = useState(0);
+  const reviewedPackages = useMemo(
+    () => (priceListImport.step === 3 ? detectedPackages(priceListImport.drafts) : []),
+    [priceListImport.step, priceListImport.drafts],
+  );
 
   /**
    * Reference data for the specialty and currency selectors (CONN-ONB-6).
@@ -406,43 +345,11 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
         if (typeof d.expIsCurrent === 'boolean') setExpIsCurrent(d.expIsCurrent);
         if (s('expDescription') !== undefined) setExpDescription(d.expDescription as string);
 
-        if (d.pkgTier === 'Silver' || d.pkgTier === 'Gold' || d.pkgTier === 'Diamond') {
-          setPkgTier(d.pkgTier);
-        }
         if (s('pkgCurrencyId') !== undefined) setPkgCurrencyId(d.pkgCurrencyId as string);
-        if (d.pkgs && typeof d.pkgs === 'object') {
-          const draftPkgs = d.pkgs as Record<string, Partial<PkgFields>>;
-          setPkgs(base => {
-            const merged = { ...base };
-            (['Silver', 'Gold', 'Diamond'] as PackageTier[]).forEach(t => {
-              if (draftPkgs[t] && typeof draftPkgs[t] === 'object') {
-                merged[t] = { ...merged[t], ...draftPkgs[t] };
-              }
-            });
-            return merged;
-          });
-        }
-
-        if (d.studioPkgs && typeof d.studioPkgs === 'object') {
-          const draftStudioPkgs = d.studioPkgs as Record<string, Partial<PkgFields>>;
-          setStudioPkgs(base => {
-            const merged = { ...base };
-            (['Silver', 'Gold', 'Diamond'] as PackageTier[]).forEach(t => {
-              if (draftStudioPkgs[t] && typeof draftStudioPkgs[t] === 'object') {
-                merged[t] = { ...merged[t], ...draftStudioPkgs[t] };
-              }
-            });
-            return merged;
-          });
-        }
-        if (d.studioPkgTier === 'Silver' || d.studioPkgTier === 'Gold' || d.studioPkgTier === 'Diamond') {
-          setStudioPkgTier(d.studioPkgTier);
-        }
-
-        if (Array.isArray(d.extraPackages)) {
-          setExtraPackages((d.extraPackages as ExtraImportedPackage[]).filter(e =>
-            e && typeof e.name === 'string' && typeof e.price === 'number' && e.price > 0
-            && (e.serviceType === 'OUTDOOR' || e.serviceType === 'STUDIO')));
+        // The organized packages survive a reload (the uploaded files cannot): back on the Review step.
+        if (Array.isArray(d.importDrafts) && d.importDrafts.length > 0) {
+          const drafts = (d.importDrafts as PriceListDraft[]).filter(x => x && typeof x.tempId === 'string');
+          if (drafts.length > 0) setPriceListImport(prev => ({ ...prev, drafts, step: d.importStep === 3 ? 3 : 2 }));
         }
 
         const savedSlide = typeof d.currentSlide === 'number' ? d.currentSlide : 0;
@@ -465,8 +372,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
           projTitle, projYear, projDescription,
           expPosition, expCompany, expLocation, expStartDate, expEndDate,
           expIsCurrent, expDescription,
-          pkgTier, pkgCurrencyId, pkgs,
-          studioPkgTier, studioPkgs, extraPackages,
+          pkgCurrencyId,
+          importDrafts: priceListImport.drafts, importStep: priceListImport.step,
           currentSlide: state.currentSlide,
         }));
       } catch {
@@ -478,8 +385,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     draftStorageKey, address, about, businessType, companyName, tin, instagram, baseCity,
     selectedSpecialtyIds, selectedLanguages, projTitle, projYear, projDescription,
     expPosition, expCompany, expLocation, expStartDate, expEndDate,
-    expIsCurrent, expDescription, pkgTier, pkgCurrencyId, pkgs,
-    studioPkgTier, studioPkgs, extraPackages,
+    expIsCurrent, expDescription, pkgCurrencyId, priceListImport.drafts, priceListImport.step,
     state.currentSlide,
   ]);
 
@@ -531,38 +437,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
         }
 
         if (Array.isArray(p.packages) && p.packages.length > 0) {
-          let firstSavedTier: PackageTier | null = null;
-          let firstSavedStudioTier: PackageTier | null = null;
-          const mergeInto = (
-            setter: typeof setPkgs,
-            captureFirst: (t: PackageTier) => void,
-            wantStudio: boolean,
-          ) => setter(base => {
-            const merged = { ...base };
-            for (const pk of p.packages!) {
-              const t = pk.packageName;
-              if (t !== 'Silver' && t !== 'Gold' && t !== 'Diamond') continue;
-              const pkServiceType = (pk as { serviceType?: string }).serviceType ?? 'OUTDOOR';
-              const isStudio = pkServiceType === 'STUDIO';
-              if (isStudio !== wantStudio) continue;
-              captureFirst(t);
-              merged[t] = {
-                price: typeof pk.price === 'number' && pk.price > 0 ? pk.price : merged[t].price,
-                duration: typeof pk.durationHours === 'number' ? pk.durationHours : merged[t].duration,
-                photos: typeof pk.includedPhotos === 'number' ? pk.includedPhotos : merged[t].photos,
-                videos: typeof pk.includedVideos === 'number' ? pk.includedVideos : merged[t].videos,
-                delivery: typeof pk.deliveryDays === 'number' ? pk.deliveryDays : merged[t].delivery,
-                description: pk.description || merged[t].description,
-              };
-            }
-            return merged;
-          });
-          mergeInto(setPkgs, t => { if (!firstSavedTier) firstSavedTier = t; }, false);
-          mergeInto(setStudioPkgs, t => { if (!firstSavedStudioTier) firstSavedStudioTier = t; }, true);
+          setSavedPackageCount(p.packages.length);
           const cid = p.packages.find(pk => pk.currencyId)?.currencyId;
           if (cid) setPkgCurrencyId(cid);
-          if (firstSavedTier) setPkgTier(firstSavedTier);
-          if (firstSavedStudioTier) setStudioPkgTier(firstSavedStudioTier);
         }
 
         if (p.profilePicture) setProfilePreview(p.profilePicture);
@@ -654,30 +531,17 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   // ─── Payload builder ───
   const buildPayload = (): OnboardingPayload => {
-    const outdoorPackages: PackageEntry[] = (['Silver', 'Gold', 'Diamond'] as PackageTier[]).map(t => ({
-      tier: t,
-      price: pkgs[t].price,
-      duration: pkgs[t].duration,
-      photos: pkgs[t].photos,
-      videos: pkgs[t].videos,
-      delivery: pkgs[t].delivery,
-      description: pkgs[t].description,
+    const packages: PackageEntry[] = reviewedPackages.map(pk => ({
+      tier: pk.name,
+      price: pk.price,
+      duration: pk.duration,
+      photos: pk.photos,
+      videos: pk.videos,
+      delivery: pk.delivery,
+      description: pk.description,
       features: [],
-      serviceType: 'OUTDOOR',
+      serviceType: pk.serviceType,
     }));
-    const studioPackagesPayload: PackageEntry[] = (['Silver', 'Gold', 'Diamond'] as PackageTier[])
-      .filter(t => studioPkgs[t].price && studioPkgs[t].price > 0)
-      .map(t => ({
-        tier: t,
-        price: studioPkgs[t].price,
-        duration: studioPkgs[t].duration,
-        photos: studioPkgs[t].photos,
-        videos: studioPkgs[t].videos,
-        delivery: studioPkgs[t].delivery,
-        description: studioPkgs[t].description,
-        features: [],
-        serviceType: 'STUDIO',
-      }));
     return {
       address: address.trim(),
       instagramHandle: instagram.trim() || undefined,
@@ -701,10 +565,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       expEndDate: expIsCurrent ? '' : expEndDate.trim(),
       expDescription: expDescription.trim(),
       pkgCurrencyId,
-      packages: [...outdoorPackages, ...studioPackagesPayload, ...extraPackages.map((e): PackageEntry => ({
-        tier: e.name, price: e.price, duration: e.duration, photos: e.photos, videos: e.videos,
-        delivery: e.delivery, description: e.description, features: [], serviceType: e.serviceType,
-      }))],
+      packages,
     };
   };
 
@@ -781,136 +642,44 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     selectedSpecialtyIds, profileFile, coverFile, projTitle, projYear,
     projDescription, projFile, expPosition, expCompany, expLocation,
     expStartDate, expEndDate, expIsCurrent, expDescription,
-    pkgCurrencyId, pkgs, studioPkgs, state.currentSlide,
+    pkgCurrencyId, reviewedPackages, state.currentSlide,
   ]);
 
-  // ─── SLIDE 5 ───
+  // ─── SLIDE 5: Packages, from the price list only ───
   /**
-   * Fills both package steps from a price list the AI read: one upload covers outdoor and indoor, so
-   * the photographer does not upload twice. Only the tiers the document gave are replaced, and the
-   * forms stay editable for review. Returns the sentence the import panel shows.
+   * The one button of the packages step. On Organize it opens Review; on Review (or with nothing
+   * uploaded) it submits the profile with exactly the packages detected. None is required: a
+   * photographer whose document has no prices, or who uploads nothing, adds packages later from the
+   * dashboard.
    */
-  const applyImportedPackages = (result: PackageImportResult): string => {
-    // Applying again (after re-organizing) replaces what the last upload filled; tiers the photographer
-    // typed before uploading are kept unless the document fills them.
-    const blank = makeInitialPkgs();
-    const merge = (prev: Record<PackageTier, PkgFields>, tiers: PackageImportResult['outdoor']['tiers'], session: 'outdoor' | 'studio') => {
-      const next = { ...prev };
-      importedTiersRef.current[session].forEach(t => { if (!tiers[t]) next[t] = blank[t]; });
-      (Object.keys(tiers) as PackageTier[]).forEach(t => { next[t] = { ...prev[t], ...tiers[t]! }; });
-      importedTiersRef.current[session] = new Set(Object.keys(tiers) as PackageTier[]);
-      return next;
-    };
-    // The upload is the photographer's choice of mode: filling the tiers must not flip it to Manual Upload.
-    pkgModeChosenRef.current = true;
-    const outdoorTiers = (['Diamond', 'Gold', 'Silver'] as PackageTier[]).filter(t => result.outdoor.tiers[t]);
-    const studioTiers = (['Diamond', 'Gold', 'Silver'] as PackageTier[]).filter(t => result.studio.tiers[t]);
-    setPkgs(p => merge(p, result.outdoor.tiers, 'outdoor'));
-    setStudioPkgs(p => merge(p, result.studio.tiers, 'studio'));
-    if (outdoorTiers.length > 0) setPkgTier(outdoorTiers[0]);
-    if (studioTiers.length > 0) setStudioPkgTier(studioTiers[0]);
-
-    const currency = currencies.find(c => result.currencyId && c.id === result.currencyId)
-      || currencies.find(c => result.currencyCode && c.code?.toUpperCase() === result.currencyCode);
-    if (currency) setPkgCurrencyId(currency.id);
-    setSlideError('');
-
-    const extras = [...result.outdoor.extras, ...result.studio.extras];
-    setExtraPackages(extras);
-
-    const filled = outdoorTiers.length + studioTiers.length + extras.length;
-    if (filled === 0) return 'We read the document but found no prices. Enter your packages below.';
-    let text = `Filled ${filled} package${filled > 1 ? 's' : ''} from your price list, named as on your profile. Check each tier before you continue.`;
-    if (outdoorTiers.length < 3) text += ' Outdoor needs Diamond, Gold and Silver: add the missing ones.';
-    const leftOut = [...result.outdoor.leftOut, ...result.studio.leftOut];
-    if (leftOut.length > 0) text += ` No price found for ${leftOut.join(', ')}, so they were not added.`;
-    if (!currency && result.currencyCode) text += ` Choose the currency (${result.currencyCode}) yourself.`;
-    return text;
-  };
-
-  /** The price-list packages past the three tiers, shown under the tier form so they can be checked or removed. */
-  const renderExtraPackages = (serviceType: 'OUTDOOR' | 'STUDIO') => {
-    const list = extraPackages.filter(e => e.serviceType === serviceType);
-    if (list.length === 0) return null;
-    return (
-      <div style={{ padding: 14, borderRadius: 14, border: `1px solid ${INPUT_BORDER}`, background: '#f9fafb' }}>
-        <label style={labelStyle}>Also saved from your price list</label>
-        {list.map(e => (
-          <div key={`${e.serviceType}-${e.name}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 0', borderTop: '1px solid #eef0f3', fontSize: 12.5 }}>
-            <span style={{ minWidth: 0 }}>
-              <strong style={{ color: TEXT_SECONDARY }}>{e.name}</strong>
-              <span style={{ color: TEXT_MUTED, marginLeft: 6, wordBreak: 'break-word' }}>{e.title}</span>
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }}>
-              <strong style={{ color: '#083A85' }}>{e.price.toLocaleString()} {currencyCode}</strong>
-              <button type="button" aria-label={`Remove ${e.name}`} onClick={() => setExtraPackages(prev => prev.filter(x => x !== e))}
-                style={{ background: 'none', border: 'none', color: '#DC2626', cursor: 'pointer', fontSize: 12, fontWeight: 700, padding: 0 }}>
-                Remove
-              </button>
-            </span>
-          </div>
-        ))}
-        <div style={{ fontSize: 11.5, color: TEXT_MUTED, marginTop: 6 }}>You can edit these from your dashboard after signing up.</div>
-      </div>
-    );
-  };
-
-  const renderPackageModeSwitch = () => (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: 4, borderRadius: 12, background: '#f3f4f6', marginBottom: 14 }}>
-      {([['upload', 'bi-file-earmark-richtext', 'Upload Document'], ['manual', 'bi-sliders', 'Manual Upload']] as const).map(([mode, icon, label]) => {
-        const on = pkgMode === mode;
-        return (
-          <button key={mode} type="button" onClick={() => { pkgModeChosenRef.current = true; setPkgMode(mode); }} style={{
-            padding: '9px 12px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 800,
-            background: on ? PINK : 'transparent', color: on ? '#fff' : TEXT_PRIMARY,
-          }}>
-            <i className={`bi ${icon}`} style={{ marginRight: 6 }} />{label}
-          </button>
-        );
-      })}
-    </div>
-  );
-
-  /**
-   * Continue on the upload's Organize step fills the packages and opens Review instead of leaving the
-   * step, so the photographer sees what was filled before moving on. Returns true when it did.
-   */
-  const reviewUploadFirst = (): boolean => {
-    if (pkgMode !== 'upload' || priceListImport.step !== 2 || priceListImport.drafts.length === 0) return false;
-    setImportSummary(applyImportedPackages(fitPackagesToTiers(priceListImport.drafts)));
-    setPriceListImport(prev => ({ ...prev, step: 3 }));
-    setSlideError('');
-    return true;
-  };
-
-  const handleCreatePackage = () => {
-    if (reviewUploadFirst()) return;
-    const badTier = (['Silver', 'Gold', 'Diamond'] as PackageTier[]).find(t => !pkgs[t].price || pkgs[t].price <= 0);
-    if (badTier) {
-      // Still on the upload before its Review step: the packages are not filled in yet, so say what to do.
-      if (pkgMode === 'upload' && priceListImport.step < 3) {
-        setSlideError('Upload your price list and scan it, or use Manual Upload to enter your Silver, Gold and Diamond packages.');
-        return;
-      }
-      setPkgTier(badTier);
-      setPkgMode('manual');
-      setSlideError(pkgMode === 'upload'
-        ? `Your price list has no ${badTier} outdoor package yet. Enter its price here.`
-        : `Please enter a valid price for the ${badTier} package`);
+  const handlePackagesContinue = async () => {
+    const imp = priceListImport;
+    if (imp.step === 1 && imp.files.length > 0) {
+      setSlideError('Press Scan & Organize Packages to read your price list first.');
       return;
     }
-    if (!pkgCurrencyId) { setSlideError('Please select a currency'); return; }
-    if (!profileFile && !serverHas.profilePhoto) {
-      setSlideError('Profile photo is missing - go back to the Photos step'); return;
+    if (imp.step === 2 && imp.drafts.length > 0) {
+      const fitted = fitPackagesToTiers(imp.drafts);
+      const currency = currencies.find(c => fitted.currencyId && c.id === fitted.currencyId)
+        || currencies.find(c => fitted.currencyCode && c.code?.toUpperCase() === fitted.currencyCode);
+      const currencyId = currency?.id || fitted.currencyId;
+      if (currencyId) setPkgCurrencyId(currencyId);
+      setPriceListImport(prev => ({ ...prev, step: 3 }));
+      setSlideError('');
+      return;
     }
-    setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 6 });
+    if (reviewedPackages.length > 0 && !pkgCurrencyId) {
+      setSlideError('We could not tell which currency your prices are in. Upload a price list that shows it.');
+      return;
+    }
+    if (!profileFile && !serverHas.profilePhoto) {
+      setSlideError('Profile photo is missing - go back to the Photos step');
+      return;
+    }
+    await handleFinalSubmit();
   };
 
-  // ─── SLIDE 6 + final submit ───
-  const handleFinalSubmit = async (skipping?: unknown) => {
-    // Skip means skip: only Continue stops at the upload's Review first.
-    if (skipping !== true && reviewUploadFirst()) return;
+  const handleFinalSubmit = async () => {
     setSlideError('');
     dispatch({ type: 'SET_SUBMITTING', value: true });
     try {
@@ -970,9 +739,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     );
   }
 
-  const currencyCode = currencies.find(c => c.id === pkgCurrencyId)?.code || 'RWF';
+  const currencyCode = currencies.find(c => c.id === pkgCurrencyId)?.code || '';
 
-  const TOTAL_INPUT_SLIDES = 7;
+  const TOTAL_INPUT_SLIDES = 6;
   const isSuccessSlide = state.currentSlide === 7;
   const progressPct = isSuccessSlide
     ? 100
@@ -1138,7 +907,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   <div style={{
                     fontSize: '0.66rem', fontWeight: 700,
                     color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4,
-                  }}>Step 1 of 7 · Basics</div>
+                  }}>Step 1 of 6 · Basics</div>
                   <h3 style={{ color: TEXT_PRIMARY, fontSize: 22, fontWeight: 800, margin: '0 0 6px', letterSpacing: '-0.015em' }}>
                     Welcome, {firstName}!
                   </h3>
@@ -1266,7 +1035,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
-                    <div style={stepEyebrowStyle}>Step 2 of 7 · Specialties</div>
+                    <div style={stepEyebrowStyle}>Step 2 of 6 · Specialties</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Your Specialties</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Select what you specialize in</p>
                   </div>
@@ -1359,7 +1128,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
-                    <div style={stepEyebrowStyle}>Step 3 of 7 · Photos</div>
+                    <div style={stepEyebrowStyle}>Step 3 of 6 · Photos</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Profile Photos</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Add photos to make your profile stand out</p>
                   </div>
@@ -1422,7 +1191,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
-                    <div style={stepEyebrowStyle}>Step 4 of 7 · Portfolio</div>
+                    <div style={stepEyebrowStyle}>Step 4 of 6 · Portfolio</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Your First Project</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Add a recent project clients can browse</p>
                   </div>
@@ -1489,7 +1258,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <i className="bi bi-arrow-left"></i>
                   </button>
                   <div>
-                    <div style={stepEyebrowStyle}>Step 5 of 7 · Experience</div>
+                    <div style={stepEyebrowStyle}>Step 5 of 6 · Experience</div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Work Experience</h3>
                     <p style={{ color: TEXT_MUTED, fontSize: 12, margin: 0 }}>Tell clients where you&apos;ve shot before</p>
                   </div>
@@ -1550,10 +1319,20 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 </button>
               </div>
 
-            /* ── SLIDE 5: Outdoor Packages ── */
+            /* ── SLIDE 5: Packages, read from the photographer's price list ── */
             ) : state.currentSlide === 5 ? (
               (() => {
-                const activeTier = TIER_GRADIENTS[pkgTier];
+                const step = priceListImport.step;
+                const nothingYet = step === 1 && priceListImport.files.length === 0;
+                const label = state.isSubmitting
+                  ? 'Submitting profile…'
+                  : step === 2
+                    ? 'Continue'
+                    : step === 3 && reviewedPackages.length > 0
+                      ? `Submit profile with ${reviewedPackages.length} package${reviewedPackages.length === 1 ? '' : 's'}`
+                      : savedPackageCount > 0
+                        ? 'Submit profile'
+                        : 'Submit profile without packages';
                 return (
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
@@ -1563,14 +1342,10 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                         <i className="bi bi-arrow-left"></i>
                       </button>
                       <div>
-                        <div style={{ fontSize: 10.5, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2 }}>
-                          Step 6 of 7 · {pkgMode === 'upload' ? 'Packages' : 'Outdoor Packages'}
-                        </div>
-                        <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>{pkgMode === 'upload' ? 'Your Packages' : 'Outdoor Packages'}</h3>
+                        <div style={stepEyebrowStyle}>Step 6 of 6 · Packages</div>
+                        <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>Your Packages</h3>
                         <p style={{ color: TEXT_MUTED, fontSize: 12.5, margin: '2px 0 0' }}>
-                          {pkgMode === 'upload'
-                            ? 'Upload your price list once: we find your Outdoor (Events) and Indoor (Studio) packages in it.'
-                            : 'Set your Silver / Gold / Diamond pricing for outdoor event bookings.'}
+                          Upload your price list: we save the Outdoor (Events) and Indoor (Studio) packages we find in it.
                         </p>
                       </div>
                     </div>
@@ -1582,321 +1357,31 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                       </div>
                     )}
 
-                    {renderPackageModeSwitch()}
-
-                    {pkgMode === 'upload' && (
-                      <PriceListImport
-                        state={priceListImport}
-                        onStateChange={setPriceListImport}
-                        ensureSession={ensureSessionOnce}
-                      />
-                    )}
-
-                    {pkgMode === 'manual' && importSummary && (
-                      <div role="status" style={{ fontSize: 12, color: '#047857', marginBottom: 12, fontWeight: 600, lineHeight: 1.45 }}>
-                        <i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />{importSummary}
+                    {savedPackageCount > 0 && nothingYet && (
+                      <div role="status" style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: 12, lineHeight: 1.45 }}>
+                        <i className="bi bi-info-circle-fill" style={{ color: PINK, marginRight: 6 }} />
+                        You already have {savedPackageCount} package{savedPackageCount === 1 ? '' : 's'} saved. Upload a price list to add or update them, or submit as they are.
                       </div>
                     )}
 
-                    <div style={{ display: pkgMode === 'manual' ? 'flex' : 'none', flexDirection: 'column', gap: 14 }}>
-                      {/* Tier selector */}
-                      <div>
-                        <label style={labelStyle}>Package Tier</label>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          {(['Silver', 'Gold', 'Diamond'] as const).map(tier => {
-                            const sel = pkgTier === tier;
-                            const t = TIER_GRADIENTS[tier];
-                            return (
-                              <button key={tier} onClick={() => setPkgTier(tier)} style={{
-                                flex: 1, padding: '12px 8px', borderRadius: 12,
-                                fontSize: 13.5, fontWeight: 800, letterSpacing: '-0.005em', cursor: 'pointer',
-                                background: sel ? t.gradient : '#f9fafb',
-                                border: sel ? 'none' : `1.5px solid ${INPUT_BORDER}`,
-                                color: sel ? '#fff' : TEXT_SECONDARY,
-                                boxShadow: sel ? `0 8px 20px -6px ${t.glow}` : 'none',
-                                textShadow: sel ? '0 1px 2px rgba(0,0,0,0.18)' : 'none',
-                                transition: 'all 0.2s',
-                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                              }}>
-                                <i className={`bi ${t.icon}`} style={{ fontSize: 13 }} />
-                                {tier}{pkgs[tier].price > 0 ? ' ✓' : ''}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <p style={{ fontSize: 11, color: TEXT_MUTED, margin: '6px 0 0' }}>
-                          The ✓ shows which tiers you&apos;ve priced. All three are required.
-                        </p>
-                      </div>
+                    <PriceListImport
+                      state={priceListImport}
+                      onStateChange={setPriceListImport}
+                      ensureSession={ensureSessionOnce}
+                    />
 
-                      {/* Active tier card */}
-                      <div style={{
-                        position: 'relative', borderRadius: 14, padding: '12px 14px',
-                        background: 'linear-gradient(135deg, rgba(8,58,133,0.04) 0%, rgba(242,12,143,0.04) 100%)',
-                        border: `1.5px solid ${INPUT_BORDER}`, overflow: 'hidden',
-                        display: 'flex', alignItems: 'center', gap: 12,
-                      }}>
-                        <span aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: activeTier.gradient }} />
-                        <div style={{
-                          width: 38, height: 38, borderRadius: 10, background: activeTier.gradient,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                          boxShadow: `0 6px 14px -4px ${activeTier.glow}`,
-                        }}>
-                          <i className={`bi ${activeTier.icon}`} style={{ fontSize: 18, color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,0.18)' }} />
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 10, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Selected tier</div>
-                          <div style={{ fontSize: 15, fontWeight: 800, color: TEXT_PRIMARY, letterSpacing: '-0.01em' }}>{pkgTier} package</div>
-                        </div>
-                      </div>
-
-                      {/* Price and currency in one field. Packages are not held to the listing minimum by the server. */}
-                      <div>
-                      <label style={labelStyle} aria-hidden>Price <span style={{ color: PINK }}>*</span></label>
-                      <MoneyInput
-                        label="Price"
-                        hideLabel
-                        required
-                        value={pkgPrice ? String(pkgPrice) : ''}
-                        onChange={(v) => setPkgPrice(parseInt(v) || 0)}
-                        currencyId={pkgCurrencyId}
-                        onCurrencyChange={setPkgCurrencyId}
-                        currencies={currencies.map(c => ({ value: c.id, code: c.code, name: c.name }))}
-                        placeholder="Enter your price"
-                        showLimits={false}
-                        wholeNumbersOnly
-                        displayCurrency="RWF"
-                      />
-                      </div>
-
-                      <div style={{ display: 'flex', gap: 10 }}>
-                        <div style={{ flex: 1 }}>
-                          <label style={labelStyle}><i className="bi bi-clock-fill" style={{ fontSize: 10, marginRight: 4 }} />Duration (hours)</label>
-                          <input type="number" value={pkgDuration || ''} onChange={e => setPkgDuration(parseInt(e.target.value) || 0)}
-                            placeholder="Hours of coverage" required style={inputStyle}
-                            onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
-                            onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
-                          />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                          <label style={labelStyle}><i className="bi bi-truck" style={{ fontSize: 10, marginRight: 4 }} />Delivery (days)</label>
-                          <input type="number" value={pkgDelivery || ''} onChange={e => setPkgDelivery(parseInt(e.target.value) || 0)}
-                            placeholder="Days to deliver" required style={inputStyle}
-                            onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
-                            onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
-                          />
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: 10 }}>
-                        <div style={{ flex: 1 }}>
-                          <label style={labelStyle}><i className="bi bi-camera-fill" style={{ fontSize: 10, marginRight: 4 }} />Included Photos</label>
-                          <input type="number" value={pkgPhotos || ''} onChange={e => setPkgPhotos(parseInt(e.target.value) || 0)}
-                            placeholder="Number of photos" required style={inputStyle}
-                            onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
-                            onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
-                          />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                          <label style={labelStyle}><i className="bi bi-camera-reels-fill" style={{ fontSize: 10, marginRight: 4 }} />Included Videos</label>
-                          <input type="number" value={pkgVideos || ''} onChange={e => setPkgVideos(parseInt(e.target.value) || 0)}
-                            placeholder="Number of videos" style={inputStyle}
-                            onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
-                            onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label style={labelStyle}>Description</label>
-                        <textarea value={pkgDescription} onChange={e => setPkgDescription(e.target.value)}
-                          placeholder="Briefly describe what's included in this package"
-                          rows={2} style={{ ...inputStyle, resize: 'vertical' as const, fontFamily: 'inherit', lineHeight: 1.5 }}
-                          onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
-                          onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
-                        />
-                      </div>
-
-                      {renderExtraPackages('OUTDOOR')}
-                    </div>
-
-                      <button onClick={handleCreatePackage} disabled={state.isSubmitting}
-                        style={{ ...btnPrimary, width: '100%', marginTop: 18, opacity: state.isSubmitting ? 0.7 : 1, cursor: state.isSubmitting ? 'not-allowed' : 'pointer' }}
-                        onMouseEnter={(e) => { if (!state.isSubmitting) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 12px 28px -6px rgba(242,12,143,0.55)'; }}}
-                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = BRAND_SHADOW; }}>
-                        {state.isSubmitting ? <>Saving&hellip;</> : <>Continue <i className="bi bi-arrow-right"></i></>}
-                      </button>
-                  </div>
-                );
-              })()
-
-            /* ── SLIDE 6: Indoor Packages (optional) ── */
-            ) : state.currentSlide === 6 ? (
-              (() => {
-                const activeStudioTier = TIER_GRADIENTS[studioPkgTier];
-                return (
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-                      <button onClick={() => dispatch({ type: 'SET_SLIDE', slide: 5 })} style={backBtnStyle}
-                        onMouseEnter={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.color = PINK; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.color = TEXT_SECONDARY; }}>
-                        <i className="bi bi-arrow-left"></i>
-                      </button>
-                      <div>
-                        <div style={{ fontSize: 10.5, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2 }}>
-                          Step 7 of 7 · {pkgMode === 'upload' ? 'Packages' : 'Indoor Packages (Optional)'}
-                        </div>
-                        <h3 style={{ color: TEXT_PRIMARY, fontSize: 19, fontWeight: 800, margin: 0, letterSpacing: '-0.015em' }}>{pkgMode === 'upload' ? 'Your Packages' : 'Indoor Packages'}</h3>
-                        <p style={{ color: TEXT_MUTED, fontSize: 12.5, margin: '2px 0 0' }}>
-                          {pkgMode === 'upload'
-                            ? 'Upload your price list once: we find your Outdoor (Events) and Indoor (Studio) packages in it. Indoor packages are optional.'
-                            : <>Optional: price your indoor sessions or Skip if you don&apos;t offer them.</>}
-                        </p>
-                      </div>
-                    </div>
-
-                    {slideError && (
-                      <div style={errorBoxStyle}>
-                        <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }} />
-                        <span>{slideError}</span>
+                    {nothingYet && savedPackageCount === 0 && (
+                      <div style={{ fontSize: 12, color: TEXT_MUTED, marginTop: 12, lineHeight: 1.45 }}>
+                        No price list at hand? You can submit now and add your packages later from your dashboard.
                       </div>
                     )}
 
-                    {renderPackageModeSwitch()}
-
-                    {pkgMode === 'upload' && (
-                      <PriceListImport
-                        state={priceListImport}
-                        onStateChange={setPriceListImport}
-                        ensureSession={ensureSessionOnce}
-                      />
-                    )}
-
-                    {pkgMode === 'manual' && importSummary && (
-                      <div role="status" style={{ fontSize: 12, color: '#047857', marginBottom: 12, fontWeight: 600, lineHeight: 1.45 }}>
-                        <i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />{importSummary}
-                      </div>
-                    )}
-
-                    <div style={{ display: pkgMode === 'manual' ? 'flex' : 'none', flexDirection: 'column', gap: 14 }}>
-                      {/* Tier selector */}
-                      <div>
-                        <label style={labelStyle}>Package Tier</label>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          {(['Silver', 'Gold', 'Diamond'] as const).map(tier => {
-                            const sel = studioPkgTier === tier;
-                            const t = TIER_GRADIENTS[tier];
-                            return (
-                              <button key={tier} onClick={() => setStudioPkgTier(tier)} type="button" style={{
-                                flex: 1, padding: '12px 8px', borderRadius: 12,
-                                fontSize: 13.5, fontWeight: 800, letterSpacing: '-0.005em', cursor: 'pointer',
-                                background: sel ? t.gradient : '#f9fafb',
-                                border: sel ? 'none' : `1.5px solid ${INPUT_BORDER}`,
-                                color: sel ? '#fff' : TEXT_SECONDARY,
-                                boxShadow: sel ? `0 8px 20px -6px ${t.glow}` : 'none',
-                                textShadow: sel ? '0 1px 2px rgba(0,0,0,0.18)' : 'none',
-                                transition: 'all 0.2s',
-                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                              }}>
-                                <i className={`bi ${t.icon}`} style={{ fontSize: 13 }} />
-                                {tier}{studioPkgs[tier].price > 0 ? ' ✓' : ''}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <p style={{ fontSize: 11, color: TEXT_MUTED, margin: '6px 0 0' }}>
-                          The ✓ shows which tiers you&apos;ve priced. Tiers left at 0 are skipped on submit.
-                        </p>
-                      </div>
-
-                      {/* Active tier card */}
-                      <div style={{
-                        position: 'relative', borderRadius: 14, padding: '12px 14px',
-                        background: 'linear-gradient(135deg, rgba(8,58,133,0.04) 0%, rgba(242,12,143,0.04) 100%)',
-                        border: `1.5px solid rgba(8,58,133,0.12)`,
-                        display: 'flex', alignItems: 'center', gap: 12, overflow: 'hidden',
-                      }}>
-                        <span aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, #083A85 0%, #F20C8F 100%)' }} />
-                        <div style={{
-                          width: 38, height: 38, borderRadius: 11, background: activeStudioTier.gradient,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 16,
-                          boxShadow: `0 8px 18px -6px ${activeStudioTier.glow}`,
-                        }}>
-                          <i className={`bi ${activeStudioTier.icon}`} />
-                        </div>
-                        <div>
-                          <div style={{ fontSize: 10.5, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Selected tier</div>
-                          <div style={{ fontSize: 15, fontWeight: 800, color: TEXT_PRIMARY, letterSpacing: '-0.01em' }}>{studioPkgTier} package</div>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 14 }}>
-                        <div>
-                          <label style={labelStyle}>Price ({currencyCode})</label>
-                          <input type="number" min={0} value={studioCur.price || ''}
-                            onChange={e => setStudioPkgField('price', Math.max(0, parseInt(e.target.value, 10) || 0))}
-                            placeholder="Enter your price" style={inputStyle} />
-                        </div>
-                        <div>
-                          <label style={labelStyle}>Duration (hrs)</label>
-                          <input type="number" min={0} value={studioCur.duration || ''}
-                            onChange={e => setStudioPkgField('duration', Math.max(0, parseInt(e.target.value, 10) || 0))}
-                            placeholder="Hours of coverage" style={inputStyle} />
-                        </div>
-                        <div>
-                          <label style={labelStyle}>Photos</label>
-                          <input type="number" min={0} value={studioCur.photos || ''}
-                            onChange={e => setStudioPkgField('photos', Math.max(0, parseInt(e.target.value, 10) || 0))}
-                            placeholder="Number of photos" style={inputStyle} />
-                        </div>
-                        <div>
-                          <label style={labelStyle}>Videos</label>
-                          <input type="number" min={0} value={studioCur.videos || ''}
-                            onChange={e => setStudioPkgField('videos', Math.max(0, parseInt(e.target.value, 10) || 0))}
-                            placeholder="Number of videos" style={inputStyle} />
-                        </div>
-                        <div>
-                          <label style={labelStyle}>Delivery (days)</label>
-                          <input type="number" min={1} value={studioCur.delivery || ''}
-                            onChange={e => setStudioPkgField('delivery', Math.max(1, parseInt(e.target.value, 10) || 1))}
-                            placeholder="Days to deliver" style={inputStyle} />
-                        </div>
-                      </div>
-
-                      <div style={{ marginBottom: 18 }}>
-                        <label style={labelStyle}>Description</label>
-                        <textarea value={studioCur.description}
-                          onChange={e => setStudioPkgField('description', e.target.value)}
-                          placeholder="Briefly describe what's included in this package"
-                          rows={2} style={{ ...inputStyle, resize: 'vertical' }} />
-                      </div>
-
-                      {renderExtraPackages('STUDIO')}
-                    </div>
-
-                      <div style={{ display: 'flex', gap: 10, marginTop: pkgMode === 'manual' ? 0 : 18 }}>
-                        <button type="button" onClick={() => handleFinalSubmit(true)} disabled={state.isSubmitting} style={{
-                          flex: '0 0 auto', padding: '12px 18px', borderRadius: 12,
-                          border: `1.5px solid ${INPUT_BORDER}`, background: '#ffffff',
-                          color: TEXT_SECONDARY, fontSize: 14, fontWeight: 700,
-                          cursor: state.isSubmitting ? 'not-allowed' : 'pointer',
-                          opacity: state.isSubmitting ? 0.6 : 1,
-                          transition: 'border-color 0.15s, color 0.15s',
-                        }}
-                          onMouseEnter={(e) => { if (!state.isSubmitting) { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.color = PINK; } }}
-                          onMouseLeave={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.color = TEXT_SECONDARY; }}>
-                          Skip
-                        </button>
-                        <button type="button" onClick={handleFinalSubmit} disabled={state.isSubmitting} style={{
-                          ...btnPrimary, flex: 1,
-                          opacity: state.isSubmitting ? 0.7 : 1,
-                          cursor: state.isSubmitting ? 'not-allowed' : 'pointer',
-                        }}
-                          onMouseEnter={(e) => { if (!state.isSubmitting) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 12px 28px -6px rgba(242,12,143,0.55)'; } }}
-                          onMouseLeave={(e) => { if (!state.isSubmitting) { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = BRAND_SHADOW; } }}>
-                          {state.isSubmitting ? <>Submitting profile&hellip;</> : <><i className="bi bi-check-circle-fill"></i> Continue &amp; Submit Profile</>}
-                        </button>
-                      </div>
+                    <button onClick={handlePackagesContinue} disabled={state.isSubmitting}
+                      style={{ ...btnPrimary, width: '100%', marginTop: 18, opacity: state.isSubmitting ? 0.7 : 1, cursor: state.isSubmitting ? 'not-allowed' : 'pointer' }}
+                      onMouseEnter={(e) => { if (!state.isSubmitting) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 12px 28px -6px rgba(242,12,143,0.55)'; }}}
+                      onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = BRAND_SHADOW; }}>
+                      {label} {!state.isSubmitting && <i className="bi bi-arrow-right"></i>}
+                    </button>
                   </div>
                 );
               })()
@@ -1921,7 +1406,14 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#10b981', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>All done</div>
                 <h2 style={{ color: TEXT_PRIMARY, fontSize: 24, fontWeight: 800, margin: '0 0 10px', letterSpacing: '-0.015em' }}>Profile Submitted!</h2>
                 <p style={{ color: TEXT_SECONDARY, fontSize: 14, margin: '0 0 6px', lineHeight: 1.5 }}>
-                  Your <strong>Silver</strong>, <strong>Gold</strong> &amp; <strong>Diamond</strong> packages (from <strong>{currencyCode} {pkgs.Silver.price.toLocaleString()}</strong>) have been saved.
+                  {reviewedPackages.length > 0 ? (
+                    <>Your <strong>{reviewedPackages.length}</strong> package{reviewedPackages.length === 1 ? '' : 's'}
+                      {currencyCode ? <> (from <strong>{currencyCode} {Math.min(...reviewedPackages.map(p => p.price)).toLocaleString()}</strong>)</> : null} have been saved.</>
+                  ) : savedPackageCount > 0 ? (
+                    <>Your packages are saved.</>
+                  ) : (
+                    <>Add your packages from your dashboard so clients can book you.</>
+                  )}
                 </p>
                 <p style={{ color: TEXT_MUTED, fontSize: 13, margin: '0 auto 24px', lineHeight: 1.55, maxWidth: 360 }}>
                   Your profile is now under review. Once approved, clients will be able to find and book you.

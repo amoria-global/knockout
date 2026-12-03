@@ -107,3 +107,25 @@ describe('scanPriceList', () => {
     await expect(scanPriceList(menu, 'OUTDOOR')).rejects.toThrow(/took too long/);
   });
 });
+
+describe('detectedPackages', () => {
+  it('returns only what the document has: two indoor packages and nothing outdoor', async () => {
+    const { detectedPackages } = await import('./ai-package-import');
+    const list = detectedPackages([
+      pkg({ serviceType: 'STUDIO', price: 30000, originalTitle: 'Passport' }),
+      pkg({ serviceType: 'STUDIO', price: 80000, originalTitle: 'Family' }),
+      pkg({ price: null, originalTitle: 'Quote only' }),
+    ]);
+    expect(list.map(p => [p.name, p.title, p.price, p.serviceType])).toEqual([
+      ['Diamond', 'Family', 80000, 'STUDIO'], ['Gold', 'Passport', 30000, 'STUDIO'],
+    ]);
+  });
+  it('names outdoor and indoor separately, past three as Premium and Basic', async () => {
+    const { detectedPackages } = await import('./ai-package-import');
+    const list = detectedPackages([1, 2, 3, 4].map(n => pkg({ price: n * 1000, originalTitle: `O${n}` }))
+      .concat([pkg({ serviceType: 'STUDIO', price: 500, originalTitle: 'S1' })]));
+    expect(list.map(p => `${p.serviceType}:${p.name}:${p.title}`)).toEqual([
+      'OUTDOOR:Diamond:O4', 'OUTDOOR:Gold:O3', 'OUTDOOR:Silver:O2', 'OUTDOOR:Premium:O1', 'STUDIO:Diamond:S1',
+    ]);
+  });
+});

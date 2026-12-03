@@ -43,7 +43,7 @@ const draftTitle = (d: PriceListDraft) => (d.originalTitle || d.packageName || '
 /**
  * The profile's "Upload & Create Packages" flow for the signup wizard: upload a menu PDF, Word document
  * or photos, let the AI organize the packages, sort them into Indoor and Outdoor, then fill the Silver,
- * Gold and Diamond tiers with them. The tiers stay editable under Manual Upload.
+ * Gold and Diamond (then Premium, Basic...) named packages. On signup this is the only way to add packages.
  */
 const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange, ensureSession }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -71,7 +71,7 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
       const found = await scanPriceList(files, defaultSession);
       set({ drafts: found, step: 2 });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'We could not read that document. Use Manual Upload instead.');
+      setError(e instanceof Error ? e.message : 'We could not read that document. Try a clearer photo or a PDF.');
     } finally {
       setScanning(false);
     }
@@ -82,6 +82,8 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
   const removeDraft = (tempId: string) => set({ drafts: drafts.filter(d => d.tempId !== tempId) });
 
   const fitted = fitPackagesToTiers(drafts);
+  const savedCount = (['outdoor', 'studio'] as const)
+    .reduce((n, k) => n + Object.keys(fitted[k].tiers).length + fitted[k].extras.length, 0);
 
   const pill = (active: boolean): React.CSSProperties => ({
     padding: '8px 14px', borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
@@ -97,17 +99,17 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
   const money = (n: number) => `${n.toLocaleString()}${fitted.currencyCode ? ` ${fitted.currencyCode}` : ''}`;
 
   /** One session's packages in the dashboard's order: Diamond, Gold, Silver, then Premium, Basic, Tier 6... */
-  const reviewSession = (label: string, session: PackageImportResult['outdoor'], required: boolean) => {
-    const rows: { name: string; title?: string; value: string; tone: 'ok' | 'missing' | 'muted' }[] = [];
+  /** Only what the document has: no tier is required, so missing ones are simply not listed. */
+  const reviewSession = (label: string, session: PackageImportResult['outdoor']) => {
+    const rows: { name: string; title?: string; value: string; tone: 'ok' | 'muted' }[] = [];
     (['Diamond', 'Gold', 'Silver'] as const).forEach(t => {
       const v = session.tiers[t];
-      rows.push(v
-        ? { name: t, title: session.titles[t], value: money(v.price), tone: 'ok' }
-        : { name: t, value: required ? 'You add this' : 'Not offered', tone: required ? 'missing' : 'muted' });
+      if (v) rows.push({ name: t, title: session.titles[t], value: money(v.price), tone: 'ok' });
     });
     session.extras.forEach(e => rows.push({ name: e.name, title: e.title, value: money(e.price), tone: 'ok' }));
     session.leftOut.forEach(t => rows.push({ name: 'No price', title: t, value: 'Not saved', tone: 'muted' }));
-    const color = { ok: NAVY, missing: ERROR, muted: TEXT_MUTED };
+    if (rows.length === 0) return null;
+    const color = { ok: NAVY, muted: TEXT_MUTED };
     return (
       <div style={{ padding: 14, borderRadius: 14, border: `1px solid ${BORDER}`, background: '#fff' }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: TEXT_PRIMARY, marginBottom: 8 }}>{label}</div>
@@ -255,7 +257,7 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
             </div>
           ))}
           {drafts.length === 0 && (
-            <div style={{ fontSize: 12.5, color: TEXT_MUTED, textAlign: 'center', padding: 12 }}>No packages left. Upload another document or use Manual Upload.</div>
+            <div style={{ fontSize: 12.5, color: TEXT_MUTED, textAlign: 'center', padding: 12 }}>No packages left. Upload another document, or submit without packages and add them later from your dashboard.</div>
           )}
         </div>
       )}
@@ -263,12 +265,16 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
       {step === 3 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 12, color: TEXT_MUTED, lineHeight: 1.45 }}>
-            <strong style={{ color: '#047857' }}><i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />Your packages are filled in.</strong>{' '}
-            As on your profile, the priciest is Diamond, then Gold and Silver; any more are saved as Premium, Basic and so on.
-            Press Continue below. To change a tier, use Manual Upload.
+            {savedCount > 0 ? (
+              <strong style={{ color: '#047857' }}><i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />{savedCount} package{savedCount === 1 ? '' : 's'} will be saved.</strong>
+            ) : (
+              <strong style={{ color: ERROR }}>None of these packages has a price, so none will be saved.</strong>
+            )}{' '}
+            As on your profile, the priciest is Diamond, then Gold and Silver; any more are Premium, Basic and so on.
+            To change something, go back to Organize or upload again.
           </div>
-          {reviewSession('Outdoor (Events)', fitted.outdoor, true)}
-          {reviewSession('Indoor (Studio)', fitted.studio, false)}
+          {reviewSession('Outdoor (Events)', fitted.outdoor)}
+          {reviewSession('Indoor (Studio)', fitted.studio)}
         </div>
       )}
     </div>

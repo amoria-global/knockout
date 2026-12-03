@@ -223,13 +223,13 @@ export async function scanPriceList(files: File[], defaultServiceType: 'OUTDOOR'
     throw new Error('Reading your price list took too long. Try again, or upload a clearer photo or a PDF.');
   }
   if (!body.success) {
-    throw new Error(body.error || body.message || 'We could not read that document. Try a clearer photo, or use Manual Upload.');
+    throw new Error(body.error || body.message || 'We could not read that document. Try a clearer photo or a PDF.');
   }
   // The client unwraps the backend envelope in some versions and not in others: accept both shapes.
   const raw = body.data as { extractedPackages?: AiExtractedPackage[]; data?: { extractedPackages?: AiExtractedPackage[] } } | undefined;
   const packages = raw?.extractedPackages ?? raw?.data?.extractedPackages ?? [];
   if (!Array.isArray(packages) || packages.length === 0) {
-    throw new Error('No packages were found in that document. Try a clearer photo, or use Manual Upload.');
+    throw new Error('No packages were found in that document. Try a clearer photo or a PDF.');
   }
   const stamp = Date.now();
   return packages
@@ -239,4 +239,25 @@ export async function scanPriceList(files: File[], defaultServiceType: 'OUTDOOR'
       tempId: `scan-${stamp}-${i}`,
     }))
     .sort((a, b) => toNumber(b.price) - toNumber(a.price));
+}
+
+/** A package detected in the price list, named as the dashboard names it, ready to save. */
+export type DetectedPackage = ImportedTierFields & {
+  name: string;
+  title: string;
+  serviceType: 'OUTDOOR' | 'STUDIO';
+};
+
+/**
+ * Every priced package the photographer kept, Outdoor then Indoor, each session ranked priciest first
+ * as Diamond, Gold, Silver, Premium, Basic, Tier 6... Nothing is required: a document with only indoor
+ * packages, or only two, gives exactly those.
+ */
+export function detectedPackages(drafts: AiExtractedPackage[]): DetectedPackage[] {
+  const fitted = fitPackagesToTiers(drafts);
+  const session = (s: SessionImport, serviceType: 'OUTDOOR' | 'STUDIO'): DetectedPackage[] => [
+    ...FORM_TIERS.filter(t => s.tiers[t]).map(t => ({ ...s.tiers[t]!, name: t, title: s.titles[t] || t, serviceType })),
+    ...s.extras.map(e => ({ ...e })),
+  ];
+  return [...session(fitted.outdoor, 'OUTDOOR'), ...session(fitted.studio, 'STUDIO')];
 }
