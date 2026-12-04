@@ -57,6 +57,7 @@ export function WishComposer({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const cardSent = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<{ rec: MediaRecorder; stream: MediaStream; timer: number } | null>(null);
   const lastFocus = useRef<Element | null>(null);
@@ -145,7 +146,7 @@ export function WishComposer({
     if (!canSend(errors) || !visibility) return;
     const who = { name: (account?.name ?? name).trim() };
     // A text wish is now a designed card: choose a design, preview, send (WishCardFlow)
-    if (kind === 'text') { setCardOpen(true); return; }
+    if (kind === 'text') { cardSent.current = false; setCardOpen(true); return; }
     setBusy(true);
     setError(null);
     try {
@@ -242,11 +243,12 @@ export function WishComposer({
             ) : null}
 
             <div className="lv-field">
-              <label htmlFor="lv-msg">{kind === 'video' ? 'Caption (optional)' : 'Your wish'}</label>
+              <label htmlFor="lv-msg">{kind === 'video' ? 'Caption (optional)' : 'Message on your card'}</label>
               <textarea id="lv-msg" className="lv-textarea" value={message} maxLength={MAX_WISH_TEXT} onChange={(e) => setMessage(e.target.value)} aria-invalid={!!shown('message')} />
               <span className="lv-count" aria-live="polite">
                 {remainingChars(message)} left
               </span>
+              {kind === 'text' ? <span className="lv-sub">This is the text printed on your card. You will see a preview before you send.</span> : null}
               {shown('message') ? <p className="lv-err">{shown('message')}</p> : null}
             </div>
 
@@ -292,8 +294,9 @@ export function WishComposer({
           message={message.trim()}
           visibility={visibility}
           getFingerprint={getFingerprint}
-          onSent={() => { if (!account) saveName((name).trim()); onSent?.(); }}
-          onClose={() => { setCardOpen(false); onClose(); }}
+          onSent={() => { cardSent.current = true; if (!account) saveName((name).trim()); onSent?.(); }}
+          // before sending, closing the steps returns to the message so it can be edited; after sending it closes
+          onClose={() => { setCardOpen(false); if (cardSent.current) onClose(); }}
           onAnother={() => { setCardOpen(false); setMessage(''); setTried(false); setError(null); }}
         />
       ) : null}

@@ -31,6 +31,8 @@ export const WISH_CSS = `
 .wm-row--actions .wm-btn { width:100%; }
 .wm :focus-visible { outline:2px solid #fff; outline-offset:2px; box-shadow:0 0 0 4px rgba(77,141,255,0.6); }
 .wm-note { margin:0; font-size:12px; color:var(--wm-mute); }
+.wm-fieldlabel { font-size:13px; font-weight:700; color:var(--wm-text); margin-bottom:-4px; }
+.wm-note--hint { margin-top:-4px; }
 .wm-msg { margin:0; font-size:13px; font-weight:600; }
 .wm-msg--err { color:#ff8a8a; }
 .wm-msg--ok { color:#6ee7a8; }

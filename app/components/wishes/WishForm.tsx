@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { getDeviceId } from '@/lib/fingerprint';
 import { WishCardFlow } from './WishCardFlow';
@@ -32,6 +32,19 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
   const [showWishVideoRecorder, setShowWishVideoRecorder] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
+  const cardSent = useRef(false);
+  const draftKey = `wishDraft:${eventId}`;
+
+  // An unfinished message is kept for this event, so closing the card steps (or the page) never loses it.
+  useEffect(() => {
+    try { const d = localStorage.getItem(draftKey); if (d) setWishMessage(d); } catch {}
+  }, [draftKey]);
+  const editMessage = (v: string) => {
+    setWishMessage(v);
+    setWishError(null);
+    try { if (v) localStorage.setItem(draftKey, v); else localStorage.removeItem(draftKey); } catch {}
+  };
+  const clearMessage = () => { setWishMessage(''); try { localStorage.removeItem(draftKey); } catch {} };
 
   // Restore cached wish identity from localStorage
   useEffect(() => {
@@ -55,6 +68,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
     if (!eventId) return;
     setWishError(null);
     setWishSuccess(null);
+    cardSent.current = false;
     setCardOpen(true);
   };
 
@@ -140,16 +154,20 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
           className="wm-input"
         />
       </div>
+      <label htmlFor={`wish-msg-${eventId}`} className="wm-fieldlabel">Message on your card</label>
       <textarea
+        id={`wish-msg-${eventId}`}
         value={wishMessage}
-        onChange={(e) => { setWishMessage(e.target.value); setWishError(null); }}
+        onChange={(e) => editMessage(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && wishMessage.trim()) openCard(); }}
-        placeholder="Write your message…"
+        placeholder="Write the message for your card…"
+        maxLength={500}
         aria-label="Your message"
         disabled={wishLoading}
         rows={3}
         className="wm-input wm-textarea"
       />
+      <p className="wm-note wm-note--hint">This is the text printed on your card. You will see a preview before you send, and can come back to edit it. {wishMessage.length}/500</p>
       {wishError && <p className="wm-msg wm-msg--err" role="alert">{wishError}</p>}
       {wishSuccess && <p className="wm-msg wm-msg--ok" role="status">{wishSuccess}</p>}
       {page ? (
@@ -173,9 +191,10 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
           chooseVisibility
           via={page ? 'invite' : undefined}
           getFingerprint={getDeviceId}
-          onSent={() => cacheWishIdentity(wishName.trim())}
-          onClose={() => { setCardOpen(false); setWishMessage(''); }}
-          onAnother={() => { setCardOpen(false); setWishMessage(''); }}
+          onSent={() => { cardSent.current = true; clearMessage(); cacheWishIdentity(wishName.trim()); }}
+          // closing the steps before sending keeps the message, so it can be edited; after sending it starts fresh
+          onClose={() => { setCardOpen(false); if (cardSent.current) clearMessage(); }}
+          onAnother={() => { setCardOpen(false); clearMessage(); }}
         />
       )}
       {showWishVideoRecorder && (

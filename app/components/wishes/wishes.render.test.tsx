@@ -210,3 +210,39 @@ describe('wishes are sent with or without the invite marker', () => {
     expect(body).toMatchObject({ template: 'general.ribbon-gold' });
   });
 });
+
+describe('the card message is never lost', () => {
+  const CAT = { action: 1, data: { caption: 'Wishes', defaultTemplate: 'general.ribbon-gold', tabs: [{ key: 'recommended', label: 'Recommended' }], templates: [{ id: 'general.ribbon-gold', tab: 'classic', label: 'Gold ribbon', recommended: true }] } };
+  const open = async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => CAT }) as unknown as Response));
+    try { localStorage.clear(); } catch {}
+    render(<WishForm eventId="e9" variant="card" />);
+    setValue(host.querySelector('input[aria-label="Your name"]')!, 'Grace');
+    setValue(host.querySelector('textarea')!, 'Congratulations on your day');
+    await act(async () => { ([...host.querySelectorAll('button')].find((b) => b.textContent === 'Create a Wish Card ✨') as HTMLButtonElement).click(); });
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+  };
+
+  it('labels the box as the card text', () => {
+    render(<WishForm eventId="e9" variant="card" />);
+    expect(host.textContent).toContain('Message on your card');
+    expect(host.textContent).toContain('This is the text printed on your card');
+    expect(host.querySelector('textarea')!.getAttribute('placeholder')).toContain('for your card');
+  });
+
+  it('closing the card steps before sending keeps the message so it can be edited', async () => {
+    await open();
+    expect(host.querySelector('.wcf-sheet')).toBeTruthy();
+    await act(async () => { (host.querySelector('.wcf-x') as HTMLButtonElement).click(); });
+    expect(host.querySelector('.wcf-sheet')).toBeNull();
+    expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Congratulations on your day');
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps an unfinished message for the event across a reload', () => {
+    try { localStorage.setItem('wishDraft:e9', 'Half written'); } catch {}
+    render(<WishForm eventId="e9" variant="card" />);
+    expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Half written');
+    try { localStorage.clear(); } catch {}
+  });
+});
