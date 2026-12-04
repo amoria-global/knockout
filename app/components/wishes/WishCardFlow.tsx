@@ -6,7 +6,8 @@
  * "Send Another Wish" screen. The card is drawn by the server, so this only shows pictures: the same card appears on
  * the host's screen, in the feed and on the live stream. Same steps and wording as the app (features/wishes/WishCardFlow).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { screenImages } from '@/lib/imageQuality';
 
 type Tpl = { id: string; tab: string; label: string; recommended: boolean };
 type Catalogue = { caption: string; defaultTemplate: string; tabs: { key: string; label: string }[]; templates: Tpl[] };
@@ -19,8 +20,8 @@ const imgBase = () => process.env.NEXT_PUBLIC_API_URL || 'https://backend.connek
 
 export const sampleUrl = (eventId: string, template: string, w = 420) =>
   `${imgBase()}/api/remote/public/events/${encodeURIComponent(eventId)}/wish-cards/sample?template=${encodeURIComponent(template)}&w=${w}`;
-export const previewUrl = (eventId: string, template: string, name: string, message: string, w = 900) =>
-  `${imgBase()}/api/remote/public/events/${encodeURIComponent(eventId)}/wish-cards/preview?template=${encodeURIComponent(template)}&name=${encodeURIComponent(name)}&message=${encodeURIComponent(message)}&w=${w}`;
+export const previewUrl = (eventId: string, template: string, name: string, message: string, w = 900, photo?: string | null) =>
+  `${imgBase()}/api/remote/public/events/${encodeURIComponent(eventId)}/wish-cards/preview?template=${encodeURIComponent(template)}&name=${encodeURIComponent(name)}&message=${encodeURIComponent(message)}&w=${w}${photo ? `&photo=${encodeURIComponent(photo)}` : ''}`;
 
 /** What to tell the guest for a failed send; the same wording as the plain wish form used. */
 export function wishCardError(msg: string): string {
@@ -54,6 +55,38 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   const [error, setError] = useState<string | null>(null);
   const [imgReady, setImgReady] = useState(false);
   const [vis, setVis] = useState<Visibility>(visibility);
+  // the guest's own photo for the left of the card, instead of the event's photo
+  const [photo, setPhoto] = useState<{ id: string; url: string } | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  /** Checks a chosen photo on the device first (same floor as the server), then uploads it and refreshes the preview. */
+  const addPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoError(null);
+    const { ok, message: why } = await screenImages([file], 'cardPhoto');
+    if (ok.length === 0) { setPhotoError(why); return; }
+    setPhotoBusy(true);
+    try {
+      const form = new FormData();
+      form.append('photo', file);
+      const res = await fetch(`${apiBase()}/api/remote/public/events/${encodeURIComponent(eventId)}/wish-cards/photo`, { method: 'POST', body: form });
+      const body = await res.json().catch(() => ({}));
+      if (body.action === 1 && body.data?.photo) {
+        setPhoto({ id: body.data.photo, url: body.data.url });
+        setImgReady(false);
+      } else {
+        setPhotoError(String(body.message || 'We could not add that photo. Please try another one.'));
+      }
+    } catch {
+      setPhotoError('Connection error. Please try again.');
+    } finally {
+      setPhotoBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+  const useEventPhoto = () => { setPhoto(null); setPhotoError(null); setImgReady(false); };
 
   useEffect(() => {
     let live = true;
@@ -91,7 +124,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
       const res = await fetch(`${apiBase()}/api/remote/public/events/${encodeURIComponent(eventId)}/wishes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, message, visibility: vis, template: pick, deviceFingerprint: fp, ...(via ? { via } : {}) }),
+        body: JSON.stringify({ name, message, visibility: vis, template: pick, ...(photo ? { photo: photo.id } : {}), deviceFingerprint: fp, ...(via ? { via } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (data.action === 1) {
@@ -155,9 +188,27 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
             <div className="wcf-preview">
               {!imgReady && <div className="wcf-skel" aria-hidden="true" />}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={previewUrl(eventId, pick, name, message)} alt={`Your wish card: ${message}`} onLoad={() => setImgReady(true)} style={{ opacity: imgReady ? 1 : 0 }} />
+              <img src={previewUrl(eventId, pick, name, message, 900, photo?.id)} alt={`Your wish card: ${message}`} onLoad={() => setImgReady(true)} style={{ opacity: imgReady ? 1 : 0 }} />
             </div>
             <button type="button" className="wcf-link" onClick={() => setStep('choose')}>Change design</button>
+            <div className="wcf-photo">
+              <div className="wcf-photo-row">
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="wcf-photo-thumb" src={photo.url} alt="Your photo on the card" />
+                ) : null}
+                <div className="wcf-photo-text">
+                  <b>Photo on your card</b>
+                  <small>{photo ? 'Your own photo is shown on the left.' : 'The event photo is shown on the left. Add a clear, good quality photo of your own with your loved one to use instead (at least 800 x 640).'}</small>
+                </div>
+              </div>
+              <div className="wcf-photo-actions">
+                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => void addPhoto(e.target.files?.[0])} aria-label="Choose your photo" />
+                <button type="button" className="wcf-tab" disabled={photoBusy || busy} onClick={() => fileRef.current?.click()}>{photoBusy ? 'Adding…' : photo ? 'Change my photo' : 'Use my own photo'}</button>
+                {photo ? <button type="button" className="wcf-link" disabled={busy} onClick={useEventPhoto}>Use the event photo</button> : null}
+              </div>
+              {photoError ? <p className="wcf-err" role="alert">{photoError}</p> : null}
+            </div>
             {error ? <p className="wcf-err" role="alert">{error}</p> : null}
             <button type="button" className="wcf-send" onClick={send} disabled={busy || !imgReady}>
               <i className="bi bi-send" aria-hidden="true" /> {busy ? 'Sending…' : 'Send Wish Card'}
@@ -221,6 +272,7 @@ const CSS = `
 .wcf-link{border:0;background:transparent;color:#083a85;font-weight:700;cursor:pointer;min-height:44px}
 .wcf-link--light{color:#cfd8f5}
 .wcf-vis{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #cdd5e8;border-radius:14px;padding:12px;cursor:pointer}.wcf-vis input{width:22px;height:22px;accent-color:#083a85}.wcf-vis b{display:block;font-size:.92rem}.wcf-vis small{display:block;color:#5b6784;font-size:.8rem}
+.wcf-photo{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #cdd5e8;border-radius:14px;padding:12px}.wcf-photo-row{display:flex;gap:12px;align-items:center}.wcf-photo-thumb{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}.wcf-photo-text b{display:block;font-size:.92rem}.wcf-photo-text small{display:block;color:#5b6784;font-size:.8rem;line-height:1.35}.wcf-photo-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wcf-photo-actions .wcf-tab:disabled{opacity:.55;cursor:not-allowed}
 .wcf-note{margin:0;font-size:.8rem;color:#5b6784;text-align:center}
 .wcf-err{margin:0;color:#b42318;font-weight:600;font-size:.88rem}
 .wcf-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:22px 8px 8px}

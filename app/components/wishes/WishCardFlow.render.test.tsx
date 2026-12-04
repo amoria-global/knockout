@@ -3,6 +3,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WishCardFlow, previewUrl, sampleUrl, wishCardError } from './WishCardFlow';
 
+vi.mock('@/lib/imageQuality', () => ({
+  screenImages: async (files: File[]) => (files[0].name === 'tiny.jpg'
+    ? { ok: [], rejected: [{ name: 'tiny.jpg', width: 400, height: 300 }], message: '1 photo not added, resolution too low: tiny.jpg (400x300).' }
+    : { ok: files, rejected: [], message: null }),
+}));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const CAT = {
@@ -101,4 +107,71 @@ describe('WishCardFlow', () => {
     expect(wishCardError('You are sending too fast, rate limit')).toContain('too quickly');
     expect(wishCardError('')).toContain('Could not send');
   });
+
+  const setFile = async (name: string) => {
+    const input = host.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File([new Uint8Array([1, 2, 3])], name, { type: 'image/jpeg' });
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    await flush();
+  };
+  const toPreview = async () => {
+    await act(async () => root.render(<WishCardFlow eventId="e1" name="Joel Ma" message="Happy day" visibility="public" getFingerprint={async () => 'fp'} onClose={() => undefined} onAnother={() => undefined} />));
+    await flush();
+    await click(host.querySelector('.wcf-card'));
+    await act(async () => { vi.advanceTimersByTime(400); });
+  };
+
+  it('lets the guest use their own photo on the card, and go back to the event photo', async () => {
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/wish-cards/templates')) return Promise.resolve({ json: async () => CAT });
+      if (String(url).endsWith('/wish-cards/photo')) return Promise.resolve({ json: async () => ({ action: 1, data: { photo: 'ph-1', url: 'https://b.test/uploads/wish/photos/ph-1.jpg' } }) });
+      if (init?.method === 'POST') return Promise.resolve({ json: async () => ({ action: 1 }) });
+      return Promise.resolve({ json: async () => ({}) });
+    });
+    await toPreview();
+    expect(host.textContent).toContain('Photo on your card');
+    expect((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')).not.toContain('photo=');
+    await setFile('us.jpg');
+    expect((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')).toContain('&photo=ph-1');
+    expect(host.textContent).toContain('Your own photo is shown on the left.');
+    // send: the wish carries the photo
+    await act(async () => { host.querySelector('.wcf-preview img')!.dispatchEvent(new Event('load')); });
+    await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send Wish Card')));
+    await flush();
+    const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST' && String(c[0]).endsWith('/wishes'));
+    expect(JSON.parse(post![1].body)).toMatchObject({ template: 'wedding.ribbon-gold', photo: 'ph-1' });
+  });
+
+  it('goes back to the event photo on request', async () => {
+    fetchMock.mockImplementation((url: string) => {
+      if (String(url).endsWith('/wish-cards/templates')) return Promise.resolve({ json: async () => CAT });
+      if (String(url).endsWith('/wish-cards/photo')) return Promise.resolve({ json: async () => ({ action: 1, data: { photo: 'ph-1', url: 'https://b.test/p.jpg' } }) });
+      return Promise.resolve({ json: async () => ({}) });
+    });
+    await toPreview();
+    await setFile('us.jpg');
+    await click([...host.querySelectorAll('button')].find((b) => b.textContent === 'Use the event photo'));
+    expect((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')).not.toContain('photo=');
+  });
+
+  it('refuses a photo that is too small on the device, without uploading it', async () => {
+    await toPreview();
+    const before = fetchMock.mock.calls.length;
+    await setFile('tiny.jpg');
+    expect(host.textContent).toContain('resolution too low');
+    expect(fetchMock.mock.calls.length).toBe(before);
+  });
+
+  it('shows the server reason when a photo is refused', async () => {
+    fetchMock.mockImplementation((url: string) => {
+      if (String(url).endsWith('/wish-cards/templates')) return Promise.resolve({ json: async () => CAT });
+      if (String(url).endsWith('/wish-cards/photo')) return Promise.resolve({ json: async () => ({ action: 0, message: 'Please choose a JPEG, PNG or WebP photo' }) });
+      return Promise.resolve({ json: async () => ({}) });
+    });
+    await toPreview();
+    await setFile('us.jpg');
+    expect(host.textContent).toContain('Please choose a JPEG, PNG or WebP photo');
+  });
 });
+
