@@ -763,7 +763,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
     const type = getStreamType(mainEvent);
     const fromPayment = true;  // always retry once on denial (was: searchParams.get('from') === 'payment')
-    const urlToken = searchParams.get('inviteToken');
+    const urlToken = searchParams.get('inviteToken') || searchParams.get('token');
     // Prefer the path-based watch id (passed as prop from the slug
     // route) over the legacy ?viewerId= query param.
     const urlViewerId = viewerIdProp || searchParams.get('viewerId');
