@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { getDeviceId } from '@/lib/fingerprint';
+import { WishCardFlow } from './WishCardFlow';
 
 const VideoMessageRecorder = dynamic(() => import('../VideoMessageRecorder'), { ssr: false });
 
@@ -30,6 +31,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
   const [wishError, setWishError] = useState<string | null>(null);
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
   const [showWishVideoRecorder, setShowWishVideoRecorder] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
 
   // Restore cached wish identity from localStorage
   useEffect(() => {
@@ -46,41 +48,14 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
   const apiBase = () => (typeof window !== 'undefined' && process.env.NODE_ENV === 'production'
     ? '/api/proxy' : (process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com'));
 
-  const handleSendTextWish = async () => {
-    const name = wishName.trim();
-    const message = wishMessage.trim();
-    if (!name) { setWishError('Please enter your name.'); return; }
-    if (!message) { setWishError('Please write your message.'); return; }
+  // The plain "Send wish" is replaced by a designed card: write, choose a design, preview, send (WishCardFlow).
+  const openCard = () => {
+    if (!wishName.trim()) { setWishError('Please enter your name.'); return; }
+    if (!wishMessage.trim()) { setWishError('Please write your message.'); return; }
     if (!eventId) return;
-    setWishLoading(true);
     setWishError(null);
     setWishSuccess(null);
-    try {
-      const fp = await getDeviceId();
-      const res = await fetch(`${apiBase()}/api/remote/public/events/${eventId}/wishes`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, message, deviceFingerprint: fp, ...(variant === 'page' ? { via: 'invite' } : {}) }),
-      });
-      const data = await res.json();
-      if (data.action === 1) {
-        setWishSuccess('Your wish was sent to the event organizer!');
-        setWishMessage('');
-        cacheWishIdentity(name);
-        setTimeout(() => setWishSuccess(null), 5000);
-      } else {
-        const msg = data.message || '';
-        if (msg.includes('turned off wish invites')) setWishError(msg);
-        else if (msg.includes('closed for this event') || msg.includes('only allowed before')) setWishError('Wishes are closed for this event.');
-        else if (msg.includes('rate') || msg.includes('limit')) setWishError('You’re sending wishes too quickly. Please wait a moment.');
-        else if (msg.includes('restricted') || msg.includes('blocked')) setWishError('Your message contains restricted content (emails, phone numbers, or links).');
-        else setWishError(msg || 'Could not send your wish. Please try again.');
-      }
-    } catch {
-      setWishError('Connection error. Please try again.');
-    } finally {
-      setWishLoading(false);
-    }
+    setCardOpen(true);
   };
 
   const handleSendVideoWish = async (videoBlob: Blob) => {
@@ -127,8 +102,8 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
 
   const page = variant === 'page';
   const sendBtn = (
-    <button type="button" onClick={handleSendTextWish} disabled={wishLoading || !wishMessage.trim()} className={`wm-btn ${page ? 'wm-btn--fill' : 'wm-btn--outline'}`}>
-      {wishLoading ? 'Sending…' : 'Send wish'}
+    <button type="button" onClick={openCard} disabled={wishLoading || !wishMessage.trim()} className={`wm-btn ${page ? 'wm-btn--fill' : 'wm-btn--outline'}`}>
+      Create a Wish Card ✨
     </button>
   );
   const videoBtn = (
@@ -168,7 +143,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
       <textarea
         value={wishMessage}
         onChange={(e) => { setWishMessage(e.target.value); setWishError(null); }}
-        onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && wishMessage.trim()) handleSendTextWish(); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && wishMessage.trim()) openCard(); }}
         placeholder="Write your message…"
         aria-label="Your message"
         disabled={wishLoading}
@@ -189,6 +164,20 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
         </div>
       )}
       <p className="wm-note">{page ? 'With a video, your message becomes its caption. Videos can be up to 1 minute.' : 'With a video, your message becomes its caption.'}</p>
+      {cardOpen && (
+        <WishCardFlow
+          eventId={eventId}
+          name={wishName.trim()}
+          message={wishMessage.trim()}
+          visibility="public"
+          chooseVisibility
+          via={page ? 'invite' : undefined}
+          getFingerprint={getDeviceId}
+          onSent={() => cacheWishIdentity(wishName.trim())}
+          onClose={() => { setCardOpen(false); setWishMessage(''); }}
+          onAnother={() => { setCardOpen(false); setWishMessage(''); }}
+        />
+      )}
       {showWishVideoRecorder && (
         <VideoMessageRecorder onClose={() => setShowWishVideoRecorder(false)} onSend={handleSendVideoWish} />
       )}

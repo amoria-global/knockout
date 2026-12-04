@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { sendTextWish, sendVideoWish } from '@/lib/live/api';
+import { sendVideoWish } from '@/lib/live/api';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft, type Identity } from '@/lib/live/composer';
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/lib/live/types';
 import { Icon } from './icons';
+import { WishCardFlow } from '../wishes/WishCardFlow';
 
 const IDENTITY_KEY = 'eventWishIdentity';
 
@@ -55,6 +56,7 @@ export function WishComposer({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<{ rec: MediaRecorder; stream: MediaStream; timer: number } | null>(null);
   const lastFocus = useRef<Element | null>(null);
@@ -142,12 +144,13 @@ export function WishComposer({
     setTried(true);
     if (!canSend(errors) || !visibility) return;
     const who = { name: (account?.name ?? name).trim() };
+    // A text wish is now a designed card: choose a design, preview, send (WishCardFlow)
+    if (kind === 'text') { setCardOpen(true); return; }
     setBusy(true);
     setError(null);
     try {
       const fingerprint = await getFingerprint();
-      if (kind === 'text') await sendTextWish(eventId, { ...who, message: message.trim(), visibility, fingerprint });
-      else await sendVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.seconds ?? undefined, video: clip!.blob, fingerprint });
+      await sendVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.seconds ?? undefined, video: clip!.blob, fingerprint });
       if (!account) saveName(who.name);
       setSent(sentNotice(visibility));
       onSent?.();
@@ -167,7 +170,7 @@ export function WishComposer({
       <div className="lv-dialog" role="dialog" aria-modal="true" aria-labelledby="lv-wish-title" ref={dialogRef}>
         <div className="lv-dialog-head">
           <div>
-            <h3 id="lv-wish-title">{sent ? 'Wish sent' : kind === 'video' ? 'Video wish' : 'Text wish'}</h3>
+            <h3 id="lv-wish-title">{sent ? 'Wish sent' : kind === 'video' ? 'Video wish' : 'Wish card'}</h3>
             {kind === 'video' && !sent ? <p className="lv-sub">Record or upload up to {MAX_WISH_VIDEO_SECONDS} seconds.</p> : null}
           </div>
           <button type="button" className="lv-icon-btn" onClick={onClose} disabled={busy} aria-label="Close">
@@ -277,11 +280,23 @@ export function WishComposer({
               </p>
             ) : null}
             <button type="button" className="lv-btn lv-btn--primary" onClick={send} disabled={busy || recording || (tried && !canSend(errors))}>
-              {busy ? 'Sending…' : 'Send wish'}
+              {busy ? 'Sending…' : kind === 'text' ? 'Create a Wish Card ✨' : 'Send wish'}
             </button>
           </>
         )}
       </div>
+      {cardOpen && visibility ? (
+        <WishCardFlow
+          eventId={eventId}
+          name={(account?.name ?? name).trim()}
+          message={message.trim()}
+          visibility={visibility}
+          getFingerprint={getFingerprint}
+          onSent={() => { if (!account) saveName((name).trim()); onSent?.(); }}
+          onClose={() => { setCardOpen(false); onClose(); }}
+          onAnother={() => { setCardOpen(false); setMessage(''); setTried(false); setError(null); }}
+        />
+      ) : null}
     </div>
   );
 }

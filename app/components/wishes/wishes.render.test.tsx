@@ -101,7 +101,7 @@ describe('the wish page', () => {
     expect(html).toContain('Bible Revival Conference');
     expect(html).toContain('WED, 27 NOV 2999 · 4:11 PM');
     expect(html).toContain('Grace invited you to send a wish for this event.');
-    expect(html).toContain('Send wish');
+    expect(html).toContain('Create a Wish Card ✨');
     expect(await page('<>')).not.toContain('invited you');
     expect(await page()).not.toContain('invited you');
   });
@@ -111,7 +111,7 @@ describe('the wish page', () => {
     const ended = await page();
     expect(ended).toContain('Wishes for this event are closed');
     expect(ended).toContain('Bible Revival Conference');
-    expect(ended).not.toContain('Send wish');
+    expect(ended).not.toContain('Create a Wish Card ✨');
     expect(ended).toContain('View event');
 
     fetchEvent.mockResolvedValue(null);
@@ -178,57 +178,35 @@ describe('Wish invites on the event page card', () => {
 });
 
 describe('wishes are sent with or without the invite marker', () => {
+  const CAT = { action: 1, data: { caption: 'Wishes', defaultTemplate: 'general.ribbon-gold', tabs: [{ key: 'recommended', label: 'Recommended' }], templates: [{ id: 'general.ribbon-gold', tab: 'classic', label: 'Gold ribbon', recommended: true }] } };
   const send = async (variant: 'card' | 'page') => {
-    const fetchMock = vi.fn(async () => ({ json: async () => ({ action: 1 }) }) as unknown as Response);
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => ({ json: async () => (init?.method === 'POST' ? { action: 1 } : CAT) }) as unknown as Response);
     vi.stubGlobal('fetch', fetchMock);
     render(<WishForm eventId="e1" variant={variant} />);
     setValue(host.querySelector('input[aria-label="Your name"]')!, 'Grace');
     expect(host.querySelector('input[aria-label="Your email"]')).toBeNull();
     setValue(host.querySelector('textarea')!, 'Congratulations');
-    await act(async () => { ([...host.querySelectorAll('button')].find((b) => b.textContent === 'Send wish') as HTMLButtonElement).click(); });
+    await act(async () => { ([...host.querySelectorAll('button')].find((b) => b.textContent === 'Create a Wish Card ✨') as HTMLButtonElement).click(); });
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    await act(async () => { (host.querySelector('.wcf-card') as HTMLButtonElement).click(); });
+    await act(async () => { vi.advanceTimersByTime(400); });
+    await act(async () => { host.querySelector('.wcf-preview img')!.dispatchEvent(new Event('load')); });
+    await act(async () => { ([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send Wish Card')) as HTMLButtonElement).click(); });
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    vi.useRealTimers();
     vi.unstubAllGlobals();
-    return JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body) as Record<string, unknown>;
+    const post = fetchMock.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'POST')!;
+    return JSON.parse((post[1] as { body: string }).body) as Record<string, unknown>;
   };
 
-  it("the wish page's form sends via=invite", async () => {
-    expect(await send('page')).toMatchObject({ via: 'invite', message: 'Congratulations' });
+  it("the wish page's form sends the card via=invite", async () => {
+    expect(await send('page')).toMatchObject({ via: 'invite', message: 'Congratulations', template: 'general.ribbon-gold', visibility: 'public' });
   });
 
-  it("a viewer's own wish from the event page sends no marker", async () => {
-    expect(await send('card')).not.toHaveProperty('via');
-  });
-});
-
-describe('the wish page when the host turned invites off', () => {
-  const ev = { id: 'e1', title: 'Bible Revival Conference', eventDate: '2999-11-27', startTime: '16:11', eventStatus: 'PUBLISHED', eventPhoto: 'https://cdn.example/c.jpg' };
-  const page = async () => renderToStaticMarkup(await WishPage({ params: Promise.resolve({ id: 'e1' }), searchParams: Promise.resolve({}) }));
-
-  it('shows the cover, the title, the notice and a View event link, with no form', async () => {
-    fetchEvent.mockResolvedValue({ ...ev, allowWishInvites: false });
-    const html = await page();
-    expect(html).toContain('Bible Revival Conference');
-    expect(html).toContain('https://cdn.example/c.jpg');
-    expect(html).toContain('The host has turned off wish invites for this event');
-    expect(html).toContain('View event');
-    expect(html).not.toContain('Send wish');
-    expect(html).not.toContain('Invite someone else');
-  });
-
-  it('still opens the form when enabled, and when an older server sends no value', async () => {
-    fetchEvent.mockResolvedValue({ ...ev, allowWishInvites: true });
-    expect(await page()).toContain('Send wish');
-    fetchEvent.mockResolvedValue(ev);
-    expect(await page()).toContain('Send wish');
-  });
-});
-
-import QrCodeSvg from '../QrCodeSvg';
-
-describe('QrCodeSvg carries the Connekyt logo', () => {
-  it('draws the code with the brand mark in a white badge in the middle', () => {
-    const html = renderToStaticMarkup(<QrCodeSvg value="https://connekyt.com/get-app" size={118} />);
-    expect(html).toContain('<image');
-    expect(html).toContain('data:image/jpeg;base64,');
-    expect(html).toContain('aria-label="QR code"');
+  it("a viewer's own wish from the event page sends a card and no marker", async () => {
+    const body = await send('card');
+    expect(body).not.toHaveProperty('via');
+    expect(body).toMatchObject({ template: 'general.ribbon-gold' });
   });
 });

@@ -109,7 +109,7 @@ describe('SendWishes', () => {
       set.call(area, 'Happy birthday');
       area.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await act(async () => btn('Send wish')!.click());
+    await act(async () => btn('Create a Wish Card ✨')!.click());
     expect(document.body.textContent).toContain('Choose who can see your wish.');
     expect(send).not.toHaveBeenCalled();
   });
