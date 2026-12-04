@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { getDeviceId } from '@/lib/fingerprint';
 import { WishCardFlow } from './WishCardFlow';
+import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
+import { applySuggestion } from '@/lib/wishes/suggestions';
 
 const VideoMessageRecorder = dynamic(() => import('../VideoMessageRecorder'), { ssr: false });
 
@@ -33,6 +35,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
   const [showWishVideoRecorder, setShowWishVideoRecorder] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const cardSent = useRef(false);
+  const suggestions = useWishSuggestions(eventId);
   const draftKey = `wishDraft:${eventId}`;
 
   // An unfinished message is kept for this event, so closing the card steps (or the page) never loses it.
@@ -167,6 +170,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
         rows={3}
         className="wm-input wm-textarea"
       />
+      <WishSuggestions lines={suggestions} disabled={wishLoading} onPick={(line) => editMessage(applySuggestion(wishMessage, line, suggestions))} />
       <p className="wm-note wm-note--hint">This is the text printed on your card. You will see a preview before you send, and can come back to edit it. {wishMessage.length}/500</p>
       {wishError && <p className="wm-msg wm-msg--err" role="alert">{wishError}</p>}
       {wishSuccess && <p className="wm-msg wm-msg--ok" role="status">{wishSuccess}</p>}

@@ -6,6 +6,8 @@ import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type C
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/lib/live/types';
 import { Icon } from './icons';
 import { WishCardFlow } from '../wishes/WishCardFlow';
+import { WishSuggestions, useWishSuggestions } from '../wishes/WishSuggestions';
+import { applySuggestion } from '@/lib/wishes/suggestions';
 
 const IDENTITY_KEY = 'eventWishIdentity';
 
@@ -58,6 +60,7 @@ export function WishComposer({
   const [sent, setSent] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
   const cardSent = useRef(false);
+  const suggestions = useWishSuggestions(kind === 'text' ? eventId : '');
   const dialogRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<{ rec: MediaRecorder; stream: MediaStream; timer: number } | null>(null);
   const lastFocus = useRef<Element | null>(null);
@@ -249,6 +252,7 @@ export function WishComposer({
                 {remainingChars(message)} left
               </span>
               {kind === 'text' ? <span className="lv-sub">This is the text printed on your card. You will see a preview before you send.</span> : null}
+              {kind === 'text' ? <WishSuggestions lines={suggestions} disabled={busy} onPick={(line) => setMessage(applySuggestion(message, line, suggestions))} /> : null}
               {shown('message') ? <p className="lv-err">{shown('message')}</p> : null}
             </div>
 

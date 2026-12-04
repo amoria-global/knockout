@@ -246,3 +246,49 @@ describe('the card message is never lost', () => {
     try { localStorage.clear(); } catch {}
   });
 });
+
+describe('ready-made lines for the card message', () => {
+  const LINES = ['Congratulations on your wedding day!', 'Wishing you a lifetime of love and happiness.'];
+  const stub = () => vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ action: 1, data: { suggestions: LINES, templates: [], tabs: [] } }) }) as unknown as Response));
+  const flushAll = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve(); }); };
+  const chips = () => [...host.querySelectorAll('.wm-sugg-chip')] as HTMLButtonElement[];
+  const box = () => host.querySelector('textarea') as HTMLTextAreaElement;
+
+  it('shows the lines the server picked for the event and fills the box on a tap', async () => {
+    stub();
+    try { localStorage.clear(); } catch {}
+    render(<WishForm eventId="e7" variant="card" />);
+    await flushAll();
+    expect(host.textContent).toContain('Need ideas? Tap a line to use it.');
+    expect(chips().map((c) => c.textContent)).toEqual(LINES);
+    await act(async () => chips()[0].click());
+    expect(box().value).toBe(LINES[0]);
+    // another suggestion replaces it instead of stacking
+    await act(async () => chips()[1].click());
+    expect(box().value).toBe(LINES[1]);
+    vi.unstubAllGlobals();
+    try { localStorage.clear(); } catch {}
+  });
+
+  it('adds after the words the guest typed and keeps them', async () => {
+    stub();
+    try { localStorage.clear(); } catch {}
+    render(<WishForm eventId="e7" variant="card" />);
+    await flushAll();
+    setValue(box(), 'Grace and Paul, we love you.');
+    await act(async () => chips()[0].click());
+    expect(box().value).toBe('Grace and Paul, we love you. Congratulations on your wedding day!');
+    vi.unstubAllGlobals();
+    try { localStorage.clear(); } catch {}
+  });
+
+  it('shows no chips when the lines cannot load, and the box still works', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    render(<WishForm eventId="e7" variant="card" />);
+    await flushAll();
+    expect(host.querySelector('.wm-sugg')).toBeNull();
+    expect(box()).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+});
+
