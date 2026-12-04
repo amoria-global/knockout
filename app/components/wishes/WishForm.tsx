@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { getDeviceId } from '@/lib/fingerprint';
 import { WishCardFlow } from './WishCardFlow';
+import { videoFileName } from '@/lib/live/video';
 import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
 import { applySuggestion } from '@/lib/wishes/suggestions';
 
@@ -84,7 +85,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
     setWishSuccess(null);
     try {
       const fp = await getDeviceId();
-      const videoFile = new File([videoBlob], `wish-${Date.now()}.webm`, { type: videoBlob.type || 'video/webm' });
+      const videoFile = new File([videoBlob], videoFileName(videoBlob.type), { type: videoBlob.type || 'video/webm' });
       const formData = new FormData();
       formData.append('name', name);
       formData.append('video', videoFile);

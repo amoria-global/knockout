@@ -4,6 +4,7 @@
  * Every call checks `action`: HTTP 200 with action 0 is a refusal.
  */
 import { wishErrorMessage } from './composer';
+import { videoFileName } from './video';
 import type { Wish, WishPage, WishStatus, WishVisibility } from './types';
 
 type Raw = Record<string, unknown>;
@@ -88,7 +89,7 @@ export async function sendVideoWish(
 ): Promise<void> {
   const form = new FormData();
   form.append('name', data.name);
-  form.append('video', new File([data.video], `wish-${Date.now()}.webm`, { type: data.video.type || 'video/webm' }));
+  form.append('video', new File([data.video], videoFileName(data.video.type), { type: data.video.type || 'video/webm' }));
   form.append('deviceFingerprint', data.fingerprint);
   form.append('visibility', data.visibility);
   if (data.durationSeconds && data.durationSeconds > 0) form.append('duration', String(Math.ceil(data.durationSeconds)));

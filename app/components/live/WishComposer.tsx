@@ -6,6 +6,7 @@ import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type C
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/lib/live/types';
 import { Icon } from './icons';
 import { WishCardFlow } from '../wishes/WishCardFlow';
+import { recorderMimeType } from '@/lib/live/video';
 import { WishSuggestions, useWishSuggestions } from '../wishes/WishSuggestions';
 import { applySuggestion } from '@/lib/wishes/suggestions';
 
@@ -120,7 +121,8 @@ export function WishComposer({
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       const chunks: Blob[] = [];
-      const rec = new MediaRecorder(stream);
+      const mime = recorderMimeType((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported?.(t));
+      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       const startedAt = Date.now();
       rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       rec.onstop = () => {
