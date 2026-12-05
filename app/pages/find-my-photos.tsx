@@ -99,6 +99,9 @@ const FindMyPhotos = () => {
 
   // Invite code flow
   const [inviteCode, setInviteCode] = useState('');
+  // Opened from an event's Find Photos button (?eventId=...): the search is for that event only, until the person widens it.
+  const [scopeEventId, setScopeEventId] = useState<string | null>(() => searchParams.get('eventId')?.trim() || null);
+  const scopeTitle = searchParams.get('eventTitle')?.trim() || null;
   const [inviteError, setInviteError] = useState('');
   const [isCodeSubmitted, setIsCodeSubmitted] = useState(false);
   const [isLoadingAlbum, setIsLoadingAlbum] = useState(false);
@@ -543,6 +546,7 @@ const FindMyPhotos = () => {
       const response = await uploadSelfieForRecognition(inviteCode.trim(), uploadedFile, {
         buyerId: buyerId || undefined,
         refid: purchaseRefid || undefined,
+        eventId: scopeEventId || undefined,
       });
       if (response.success && response.data) {
         const rawData = response.data as unknown as Record<string, unknown>;
@@ -2535,6 +2539,13 @@ const FindMyPhotos = () => {
                 Your photographer captured the moment. Enter your event code,
                 or let your face find every frame you appear in.
               </p>
+              {scopeEventId ? (
+                <p role="status" data-testid="event-scope" style={{ margin: '18px auto 0', display: 'inline-flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'center', padding: '10px 16px', borderRadius: 999, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.22)', color: '#fff', fontSize: 14, fontWeight: 600 }}>
+                  <i className="bi bi-calendar-event" aria-hidden="true" />
+                  {scopeTitle ? `Searching only in ${scopeTitle}` : 'Searching only in this event'}
+                  <button type="button" onClick={() => setScopeEventId(null)} style={{ background: 'none', border: 0, color: '#FF9C9C', font: 'inherit', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}>Search all events</button>
+                </p>
+              ) : null}
             </div>
 
             <div className="fr-sprockets" aria-hidden />

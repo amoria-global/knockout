@@ -38,7 +38,8 @@ export interface FacialRecognitionResponse {
 export async function uploadSelfieForRecognition(
   inviteCode: string,
   selfieFile: File,
-  options?: { refid?: string; buyerId?: string }
+  // eventId: search only that event (the Find Photos button on an event); ignored when a code is given, which names its own event
+  options?: { refid?: string; buyerId?: string; eventId?: string }
 ): Promise<ApiResponse<FacialRecognitionResponse>> {
   const formData = new FormData();
   if (inviteCode.trim()) {
@@ -49,6 +50,7 @@ export async function uploadSelfieForRecognition(
   const params = new URLSearchParams();
   if (options?.buyerId) params.set('buyerId', options.buyerId);
   if (options?.refid) params.set('refid', options.refid);
+  if (options?.eventId && !inviteCode.trim()) params.set('eventId', options.eventId);
   const qs = params.toString();
   const url = qs ? `${API_ENDPOINTS.PUBLIC.FACE_SEARCH}?${qs}` : API_ENDPOINTS.PUBLIC.FACE_SEARCH;
 

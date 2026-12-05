@@ -1455,7 +1455,8 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
         type CTA = { label: string; sub?: string; icon: string; onClick: () => void; tone: 'live' | 'reserve' | 'owned' | 'ended' | 'cancelled' };
         const primaryCTA: CTA | null = (() => {
           if (isCancelled) return { label: 'Event cancelled', icon: 'bi-x-circle', onClick: () => {}, tone: 'cancelled' };
-          if (isCompleted) return { label: 'Event ended', icon: 'bi-archive', onClick: () => {}, tone: 'ended' };
+          // An ended event offers its own photo search, for this event only, instead of a dead "Event ended" button
+          if (isCompleted) return { label: 'Find my photos', sub: 'From this event', icon: 'bi-search', onClick: () => { window.location.href = `/user/find-my-photos?eventId=${encodeURIComponent(String(selectedEvent.id))}&eventTitle=${encodeURIComponent(String(selectedEvent.title || ''))}`; }, tone: 'reserve' };
           if (isLive) {
             if (!isPaid) return { label: 'Watch live', icon: 'bi-play-circle-fill', onClick: () => { if (blockedByGeo()) return; window.location.href = `/user/events/join-event?id=${selectedEvent.id}`; }, tone: 'live' };
             if (hasPurchasedAccess) return { label: 'Start watching', icon: 'bi-play-circle-fill', onClick: () => { if (blockedByGeo()) return; {

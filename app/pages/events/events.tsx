@@ -1411,6 +1411,13 @@ const Events: React.FC = () => {
            anchor makes the whole card clickable while keeping the bookmark
            a valid sibling button (interactive content inside an <a> is
            invalid HTML and unreliable for assistive tech). */
+        .ev-card-findphotos {
+          position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px;
+          min-height: 44px; margin-top: 12px; border-radius: 999px; background: #083A85; color: #fff;
+          font-weight: 700; font-size: 0.92rem; text-decoration: none;
+        }
+        .ev-card-findphotos:hover { background: #0a4aa8; }
+        .ev-card-findphotos:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
         .ev-card-link {
           position: absolute;
           inset: 0;
@@ -2487,6 +2494,16 @@ const Events: React.FC = () => {
                           </span>
                         </span>
                       </div>
+                      {/* An ended event: its own photo search, for this event only */}
+                      {ended ? (
+                        <a
+                          className="ev-card-findphotos"
+                          href={`/user/find-my-photos?eventId=${encodeURIComponent(event.id)}&eventTitle=${encodeURIComponent(event.title || '')}`}
+                          aria-label={`Find my photos from ${event.title}`}
+                        >
+                          <i className="bi bi-search" aria-hidden="true" /> Find Photos
+                        </a>
+                      ) : null}
                     </div>
                     {/* Stretched link rendered last so it sits above the
                         meta; the TL/TR rails (z-index 3) stay clickable. */}
