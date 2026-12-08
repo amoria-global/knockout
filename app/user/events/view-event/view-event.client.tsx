@@ -1,5 +1,6 @@
 'use client';
 
+import { showVerifyAccess } from '@/lib/events/verifyAccess';
 import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
@@ -1524,7 +1525,7 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
                     Hidden once the event is COMPLETED or CANCELLED —
                     there's nothing to verify access to, and the button
                     misleads visitors into thinking they can still join. */}
-                {!isCompleted && !isCancelled && (
+                {showVerifyAccess({ isPaid, hasPurchasedAccess, isCompleted, isCancelled }) && (
                   <button
                     type="button"
                     className="ve-btn ve-btn--verify ve-btn--md ve-sticky-verify"
@@ -1646,7 +1647,7 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
                         Once the event has COMPLETED or been CANCELLED
                         there's nothing to verify access to, and the
                         button confuses visitors. */}
-                    {!isCompleted && !isCancelled && (
+                    {showVerifyAccess({ isPaid, hasPurchasedAccess, isCompleted, isCancelled }) && (
                       <button
                         type="button"
                         className="ve-btn ve-btn--verify ve-btn--lg"
@@ -1901,7 +1902,7 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
                             events when the user hasn't purchased yet. Equal weight to the
                             primary "Buy Access" so users with prior payment can recover
                             their access from the same surface. */}
-                        {isPaid && !hasPurchasedAccess && (isUpcoming || isLive) && (
+                        {showVerifyAccess({ isPaid, hasPurchasedAccess, isCompleted, isCancelled }) && (
                           <button
                             type="button"
                             className="ve-btn ve-btn--verify ve-btn--lg ve-btn--block"
