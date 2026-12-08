@@ -17,6 +17,12 @@ describe('scrubSdkEvent: noise', () => {
     ['a browser extension', event({}, 'x is not a function', 'chrome-extension://abcdef/content.js')],
     ['a cross-origin script error', event({}, 'Script error.', '')],
     ['a dropped connection', event({}, 'Failed to fetch', 'https://connekyt.com/_next/static/chunks/app.js')],
+    ['a headless crawler runtime frame', event({}, "Cannot read properties of null (reading 'replace')", 'ext:core/01_core.js')],
+    ['a DOM constructor a crawler lacks', event({}, 'NotSupportedError: This constructor is not implemented yet.', 'https://connekyt.com/_next/static/chunks/app.js')],
+    ['the iOS Firefox reader missing', event({}, "Can't find variable: __firefox__", 'https://connekyt.com/user/browse-photos/x')],
+    ['a killed timer', event({}, 'callback `timer callback` was terminated', 'https://connekyt.com/_next/static/chunks/app.js')],
+    ['a missing manifest while a deploy swaps the build', event({}, 'Invariant: The client reference manifest for route "/user/auth/signup" does not exist. This is a bug in Next.js.', '/var/www/x.js')],
+    ['a missing client module while a deploy swaps the build', event({}, 'Could not find the module "[project]/node_modules/next/x.js#IconMark" in the React Client Manifest.', '/var/www/x.js')],
   ])('drops %s', (_n, e) => {
     expect(scrubSdkEvent(e)).toBeNull();
   });

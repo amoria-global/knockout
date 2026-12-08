@@ -103,6 +103,14 @@ export function isNoise(report: ErrorReport): boolean {
   if (message === 'Script error.' || message === 'Script error') return true;
   // The iOS in-app browser's bridge missing from a page it did not inject into, with no frame from our bundle.
   if (/window\.webkit\.messageHandlers/.test(message) && !stack.includes('/_next/')) return true;
+  // A headless crawler's own runtime (frames from `ext:core/` or `<obscura:`, or a DOM constructor it never built), the
+  // iOS Firefox reader that is missing from a page it did not inject into, and a timer an isolate killed. None run our code
+  // in a real visitor's browser (Sentry CONNEKYT-LANDING-B, -C, -D, -F, -J).
+  if (/(^|\n)(ext:core\/|<obscura:)/.test(stack) || /This constructor is not implemented yet/.test(message)) return true;
+  if (/__firefox__/.test(message) || /callback `timer callback` was terminated/.test(message)) return true;
+  // A request that lands while a deploy swaps `.next`: Next cannot find a manifest that is being replaced. The next request
+  // is fine, and a build that is truly broken fails the deploy (Sentry CONNEKYT-LANDING-8, -9, -A).
+  if (/client reference manifest for route .* does not exist/.test(message) || /Could not find the module .* in the React Client Manifest/.test(message)) return true;
   // A dropped connection or a cancelled request, not a defect.
   if (/^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?)$/.test(message)) return true;
   return false;
