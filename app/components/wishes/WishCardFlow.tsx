@@ -13,10 +13,12 @@ type Tpl = { id: string; tab: string; label: string; recommended: boolean };
 type Catalogue = { caption: string; defaultTemplate: string; tabs: { key: string; label: string }[]; templates: Tpl[] };
 type Visibility = 'public' | 'private';
 
+/** The configured API address without a trailing slash: production's ends in one, and `//api/...` answers 400. */
+const configuredApi = () => (process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com').replace(/\/+$/, '');
 const apiBase = () => (typeof window !== 'undefined' && process.env.NODE_ENV === 'production'
-  ? '/api/proxy' : (process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com'));
+  ? '/api/proxy' : configuredApi());
 /** Pictures load straight from the backend: the proxy is for JSON. */
-const imgBase = () => process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com';
+const imgBase = () => configuredApi();
 
 export const sampleUrl = (eventId: string, template: string, w = 420) =>
   `${imgBase()}/api/remote/public/events/${encodeURIComponent(eventId)}/wish-cards/sample?template=${encodeURIComponent(template)}&w=${w}`;

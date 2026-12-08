@@ -101,6 +101,17 @@ describe('WishCardFlow', () => {
     expect(host.textContent).toContain('Private cards are only seen by the host');
   });
 
+  it('never puts a double slash in a picture address when the API address ends in one', () => {
+    // Production's NEXT_PUBLIC_API_URL ends in "/", and the backend answers 400 to "//api/...": every design thumbnail showed a broken picture.
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://backend.connekyt.com/');
+    try {
+      expect(sampleUrl('e1', 'wedding.navy-gold')).toBe('https://backend.connekyt.com/api/remote/public/events/e1/wish-cards/sample?template=wedding.navy-gold&w=420');
+      expect(previewUrl('e1', 't', 'A', 'b')).toMatch(/^https:\/\/backend\.connekyt\.com\/api\/remote\//);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('builds picture addresses and error wording', () => {
     expect(sampleUrl('e1', 'wedding.navy-gold')).toContain('/wish-cards/sample?template=wedding.navy-gold&w=420');
     expect(previewUrl('e1', 't', 'A B', 'x&y')).toContain('name=A%20B&message=x%26y');

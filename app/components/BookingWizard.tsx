@@ -1731,7 +1731,7 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
     const pic = p.profilePicture;
     if (!pic || pic === 'null' || pic === 'undefined') return null;
     if (pic.startsWith('http')) return pic;
-    const base = process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com';
+    const base = (process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com').replace(/\/+$/, '');
     return `${base}/${pic.replace(/^\//, '')}`;
   };
 
