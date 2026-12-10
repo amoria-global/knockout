@@ -1173,6 +1173,7 @@ const Photographers: React.FC = () => {
               alignItems: 'center',
               gap: 8,
               padding: '9px 18px',
+              textAlign: 'center',
               borderRadius: 999,
               background: '#F20C8F',
               border: '1.5px solid rgba(255, 255, 255, 0.25)',

@@ -1293,12 +1293,18 @@ body {
 }
 
 /* ============================================================
-   Fully-rounded (pill) buttons — app-wide.
+   Rounded (pill) buttons — app-wide.
 
    Most buttons in this app are inline-styled (`style={{ borderRadius }}`),
    and inline styles outrank stylesheet rules, so `!important` is required
    for this to take effect. Removing this block reverts every button to
    whatever radius its own inline style declares.
+
+   The radius is capped at 22px, not 9999px. A button up to 44px tall (every
+   normal single-line button, and every round icon button) is still a full pill,
+   because CSS clamps the radius to half the height. A button taller than that is
+   one whose label wrapped onto a second line; at 9999px it became a deep capsule
+   that took a lot of room, and at 22px it is a softly rounded bar instead.
 
    Scoped to real <button> elements and the .btn/.ap-btn classes only —
    deliberately NOT [role="button"], which would turn clickable cards
@@ -1307,5 +1313,17 @@ body {
 button:not([data-ck-shape="card"]):not(.ck-keep-radius *),
 .btn:not([data-ck-shape="card"]):not(.ck-keep-radius *),
 .ap-btn:not([data-ck-shape="card"]):not(.ck-keep-radius *) {
-  border-radius: 9999px !important;
+  border-radius: 22px !important;
+}
+
+/* Buttons inherited the page's 1.5 line height, which added about 4px to every button and
+   spread a wrapped label into loosely spaced lines. A button label is short, so it is set
+   tighter. A component that sets its own line-height (a class, or an inline style) still
+   wins, because this is one element selector with no !important. A wrapped label is also
+   balanced so it does not leave one word on its own line. */
+button,
+.btn,
+.ap-btn {
+  line-height: 1.25;
+  text-wrap: balance;
 }

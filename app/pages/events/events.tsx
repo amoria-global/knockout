@@ -1011,7 +1011,7 @@ const Events: React.FC = () => {
         .ev-tab {
           flex: 1;
           display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-          padding: 0.85rem 0.85rem;
+          padding: 0.7rem 0.85rem;
           border-radius: 12px;
           border: none;
           background: transparent;
@@ -1274,6 +1274,8 @@ const Events: React.FC = () => {
           display: inline-flex; align-items: center; gap: 6px;
           transition: all 0.18s;
           font-family: inherit;
+          /* A flex item beside the result count: never squeezed into a two-line pill. */
+          flex: none; white-space: nowrap;
         }
         .ev-clear-btn:hover {
           border-color: ${BRAND};
