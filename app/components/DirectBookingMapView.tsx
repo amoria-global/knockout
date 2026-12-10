@@ -1,5 +1,6 @@
 'use client';
 
+import { displayName } from '@/lib/utils/publicName';
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import 'leaflet/dist/leaflet.css';
@@ -152,8 +153,8 @@ export default function DirectBookingMapView({
 
           return {
             photographerId: p.id,
-            fullName: `${p.firstName} ${p.lastName}`.trim() || 'Verified Creator',
-            businessName: (p as any).organizationName || `${p.firstName}'s Studio`,
+            fullName: displayName(p) || 'Verified Creator',
+            businessName: (p as any).organizationName || `${displayName(p)}'s Studio`,
             profilePicture: p.profilePicture || undefined,
             coverImage: p.coverPicture || p.projects?.[0]?.images?.[0] || undefined,
             latitude: pLat,

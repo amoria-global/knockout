@@ -1,5 +1,6 @@
 'use client';
 
+import { displayName } from '@/lib/utils/publicName';
 import { currencyFlagCountry } from '../../lib/currencyFlag';
 import FlagCurrencySelect from './CurrencySelect';
 import { WishInvitesField, focusWishInvitesField } from './wishes/WishInvitesField';
@@ -923,10 +924,7 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
   const photographerDisplayName = (() => {
     const p = selectedPhotographer;
     if (!p) return 'this photographer';
-    const first = (p.firstName || '').trim();
-    const last = (p.lastName || '').trim();
-    const full = `${first} ${last}`.trim();
-    return full || 'this photographer';
+    return displayName(p) || 'this photographer';
   })();
   const photographerAvatar = selectedPhotographer?.profilePicture || null;
   const gateDateLabel = gateDate && !gateDateConflict && !gateDateIsPast
@@ -1884,7 +1882,7 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
                     fontSize: 18, fontWeight: 700, border: '2px solid #fff',
                     boxShadow: '0 2px 8px rgba(8,58,133,0.2)',
                   }}>
-                    {!photographerAvatar && (selectedPhotographer?.firstName?.charAt(0) || '?').toUpperCase()}
+                    {!photographerAvatar && (displayName(selectedPhotographer).charAt(0) || '?').toUpperCase()}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12, color: '#1e40af', fontWeight: 600, letterSpacing: 0.2 }}>
@@ -2347,7 +2345,7 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
                             </div>
                             <div style={{ minWidth: 0 }}>
                               <p style={{ color: TEXT_PRIMARY, fontSize: 14, fontWeight: 600, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {p.firstName} {p.lastName}
+                                {displayName(p)}
                               </p>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
                                 <i className="bi bi-star-fill" style={{ color: '#FBBF24', fontSize: 11 }}></i>
@@ -3148,7 +3146,7 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
                   </div>
                   <div>
                     <h3 style={{ color: TEXT_PRIMARY, fontSize: 18, fontWeight: 700, margin: '0 0 4px' }}>
-                      {previewPhotographer.firstName} {previewPhotographer.lastName}
+                      {displayName(previewPhotographer)}
                     </h3>
                     {previewPhotographer.city && <p style={{ color: TEXT_MUTED, fontSize: 13, margin: '0 0 4px' }}><i className="bi bi-geo-alt" style={{ marginRight: 4 }}></i>{previewPhotographer.city}</p>}
                     <div style={{ display: 'flex', gap: 12, fontSize: 13 }}>

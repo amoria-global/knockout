@@ -1,4 +1,5 @@
 'use client';
+import { displayName, realNameBelowUsername } from '@/lib/utils/publicName';
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -266,10 +267,9 @@ function ViewProfileContent({ photographerIdProp }: { photographerIdProp?: strin
 
   // ----- Photographer display data (preserved 1:1) -----
   const photographerData = {
-    name: photographer
-      ? (photographer.preferredUsername
-          || `${photographer.firstName ?? ''} ${photographer.lastName ?? ''}`.trim())
-      : '',
+    name: photographer ? displayName(photographer) : '',
+    // Like the name under an Instagram handle: the real name shows on the profile page only.
+    realName: photographer ? realNameBelowUsername(photographer) : '',
     location: (() => {
       if (!photographer) return '';
       if (photographer.city && cities.length > 0) {
@@ -563,6 +563,9 @@ function ViewProfileContent({ photographerIdProp }: { photographerIdProp?: strin
               <h1 id="vp-name" className="vp-name">
                 {photographerData.name}
               </h1>
+              {photographerData.realName && (
+                <p className="vp-realname" style={{ margin: '2px 0 6px', fontSize: '14px', opacity: 0.8 }}>{photographerData.realName}</p>
+              )}
               <p className="vp-headline">
                 {photographerData.customerType && (
                   <span className="vp-headline-role">{photographerData.customerType}</span>

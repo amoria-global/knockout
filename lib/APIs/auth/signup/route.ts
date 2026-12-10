@@ -19,6 +19,8 @@ export interface SignupRequest {
   email: string;
   phone: string;
   customerType: string; // Backend expects 'customerType', not 'userType'
+  /** Photographers choose the username other people see (cards, lists, chats). Optional for other roles. */
+  preferredUsername?: string;
   password: string;
   invitedBy?: string; // Inviter's customer ID (photographer invite flow)
   referralCode?: string; // Optional photographer referral code or link (server validates, never blocks)

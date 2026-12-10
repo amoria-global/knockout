@@ -19,6 +19,10 @@ export interface Photographer {
   firstName: string;
   lastName: string;
   preferredUsername?: string | null;
+  /** What to show: the photographer's username, or the real name when none is set. */
+  displayName?: string | null;
+  /** The real full name, for the profile page only. */
+  fullName?: string | null;
   email: string;
   phone?: string;
   profileImage?: string;

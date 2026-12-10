@@ -23,6 +23,7 @@ import UserTypeModal from '@/app/components/UserTypeModal';
 import dynamic from 'next/dynamic';
 
 import ReferralCodeField from '@/app/components/ReferralCodeField';
+import { usernameProblem } from '@/lib/utils/publicName';
 const PhotographerOnboarding = dynamic(() => import('@/app/components/PhotographerOnboarding'), { ssr: false });
 import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { resolvePostAuthDestination, goToPostAuthDestination } from '@/lib/utils/post-auth-destination';
@@ -596,6 +597,8 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
   // ═══════════════════════════════════════════════════════════════
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  // A photographer's username: the name clients see on cards and chats, instead of their real name.
+  const [username, setUsername] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   // Optional photographer referral code or link. Prefilled from ?ref= (connekyt.com/join?ref=CODE).
   const [referralCode, setReferralCode] = useState(() => searchParams.get('ref') || '');
@@ -793,6 +796,10 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
     const newErrors: { [key: string]: string } = {};
     if (!firstName.trim()) newErrors.firstName = tSignup('firstNameRequired');
     if (!lastName.trim()) newErrors.lastName = tSignup('lastNameRequired');
+    if (signupUserType.toLowerCase() === 'photographer') {
+      const usernameIssue = usernameProblem(username);
+      if (usernameIssue) newErrors.username = username.trim() ? usernameIssue : tSignup('usernameRequired');
+    }
     if (!phoneVal?.nsn) newErrors.phoneNumber = tSignup('phoneRequired');
     else if (!phoneVal.isValid) newErrors.phoneNumber = 'Please enter a valid phone number';
     // Email is REQUIRED at registration (product decision). The backend and
@@ -866,6 +873,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
             firstName, lastName, email: signupEmail,
             phone: phoneDigits,
             customerType: signupUserType, password: signupPassword,
+            ...(username.trim() ? { preferredUsername: username.trim() } : {}),
             ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
           });
           if (!resp.success || !resp.data || !resp.data.customerId || !resp.data.token) {
@@ -926,6 +934,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
         firstName, lastName, email: signupEmail,
         phone: phoneDigits,
         customerType: signupUserType, password: signupPassword,
+        ...(username.trim() ? { preferredUsername: username.trim() } : {}),
         ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
       });
       if (!response.success || !response.data) {
@@ -1345,6 +1354,16 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
                 {signupErrors.lastName && <p style={errorStyle}>{signupErrors.lastName}</p>}
               </div>
             </div>
+
+            {/* Username: photographers only. It is the name clients see; the real name stays on the profile page. */}
+            {signupUserType.toLowerCase() === 'photographer' && (
+              <div>
+                <label htmlFor="username" style={labelStyle}>{tSignup('usernameLabel')}</label>
+                <input className="auth-input" type="text" id="username" autoComplete="nickname" required maxLength={40} value={username} onChange={e => setUsername(e.target.value)} placeholder={tSignup('usernamePlaceholder')} aria-describedby="username-help" style={{ ...inputStyle, backgroundColor: '#eef2f9' }} />
+                <p id="username-help" style={{ fontSize: '12px', color: '#475569', marginTop: '4px' }}>{tSignup('usernameHelp')}</p>
+                {signupErrors.username && <p style={errorStyle}>{signupErrors.username}</p>}
+              </div>
+            )}
 
             {/* Email */}
             <div>

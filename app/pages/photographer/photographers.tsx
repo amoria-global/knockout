@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import AmoriaKNavbar from '../../components/navbar';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
+import { displayName } from '@/lib/utils/publicName';
 import {
   getLocationFromStorage,
   getDistrictsForCountry,
@@ -353,8 +354,7 @@ const Photographers: React.FC = () => {
     (searchInput.trim() || searchTerm.trim() ? 1 : 0);
 
   // ----- Display helpers (preserved) -----
-  const getPhotographerDisplayName = (photographer: Photographer) =>
-    `${photographer.firstName} ${photographer.lastName}`;
+  const getPhotographerDisplayName = (photographer: Photographer) => displayName(photographer);
 
   const getPhotographerLocation = (photographer: Photographer) =>
     photographer.city || 'Location not specified';
