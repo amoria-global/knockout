@@ -1089,7 +1089,7 @@ const AmoriaKNavbar = () => {
         @media (max-width: 1023px) {
           .nav-shell { padding-left: 16px !important; padding-right: 16px !important; }
           .nav-shell .nav-logo-icon { left: 0 !important; top: 0 !important; }
-          .nav-shell .nav-logo-text { margin-left: 2px !important; }
+          .nav-shell .nav-logo-text { margin-left: -6px !important; }
         }
         @media (max-width: 359px) {
           .nav-shell { padding-left: 12px !important; padding-right: 12px !important; }
@@ -1121,8 +1121,14 @@ const AmoriaKNavbar = () => {
           border-radius: 9999px; background: #083A85; box-shadow: 0 4px 10px -3px rgba(8, 58, 133, 0.45);
         }
         .nav-auth-login:focus-visible, .nav-auth-signup:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
-        /* Signed-out phones: Log in and Sign up take the room; the App pill returns when there is space (the drawer keeps a Get App card). */
-        @media (max-width: 439px) { .nav-app-pill[data-signed-out] { display: none; } }
+        /* Signed-out phones: Log in, Sign up and the menu need the room, so the App pill shrinks to its download icon. */
+        @media (max-width: 439px) {
+          .nav-mobile-cluster { gap: 4px; }
+          .nav-app-pill[data-signed-out] { width: 36px; padding: 0; justify-content: center; }
+          .nav-app-pill[data-signed-out] span { display: none; }
+          .nav-app-pill[data-signed-out] i { font-size: 16px; }
+          .nav-auth-signup { padding: 0 12px; }
+        }
         .nav-app-pill:focus-visible, .nav-menu-btn:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
       `}</style>
       {/* Main navbar container */}
