@@ -1089,7 +1089,7 @@ const AmoriaKNavbar = () => {
         @media (max-width: 1023px) {
           .nav-shell { padding-left: 16px !important; padding-right: 16px !important; }
           .nav-shell .nav-logo-icon { left: 0 !important; top: 0 !important; }
-          .nav-shell .nav-logo-text { margin-left: 8px !important; }
+          .nav-shell .nav-logo-text { margin-left: 2px !important; }
         }
         @media (max-width: 359px) {
           .nav-shell { padding-left: 12px !important; padding-right: 12px !important; }
@@ -1111,6 +1111,18 @@ const AmoriaKNavbar = () => {
           width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; cursor: pointer; color: #374151;
         }
         .nav-menu-btn:hover { background: rgba(8, 58, 133, 0.07); }
+        .nav-auth-login {
+          display: inline-flex; align-items: center; height: 36px; padding: 0 6px; flex: none;
+          color: #083A85; font-size: 13.5px; font-weight: 700; white-space: nowrap; text-decoration: none;
+        }
+        .nav-auth-signup {
+          display: inline-flex; align-items: center; height: 36px; padding: 0 14px; flex: none;
+          color: #fff; font-size: 13.5px; font-weight: 700; white-space: nowrap; text-decoration: none;
+          border-radius: 9999px; background: #083A85; box-shadow: 0 4px 10px -3px rgba(8, 58, 133, 0.45);
+        }
+        .nav-auth-login:focus-visible, .nav-auth-signup:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
+        /* Signed-out phones: Log in and Sign up take the room; the App pill returns when there is space (the drawer keeps a Get App card). */
+        @media (max-width: 439px) { .nav-app-pill[data-signed-out] { display: none; } }
         .nav-app-pill:focus-visible, .nav-menu-btn:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
       `}</style>
       {/* Main navbar container */}
@@ -1907,10 +1919,17 @@ const AmoriaKNavbar = () => {
 
           {/* Mobile Right: Get App Pill + Hamburger Menu */}
           <div className="lg:hidden nav-mobile-cluster" style={{ zIndex: 1 }}>
+            {!isAuthenticated && (
+              <>
+                <Link href={`${getLocalePath('/user/auth/login')}?redirect=${encodeURIComponent(pathname)}`} onClick={handleLinkClick} className="nav-auth-login">{t('login')}</Link>
+                <Link href={`${getLocalePath('/user/auth/signup')}?redirect=${encodeURIComponent(pathname)}`} onClick={handleLinkClick} className="nav-auth-signup">{t('signup')}</Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setIsGetAppModalOpen(true)}
               data-mobile-getapp-pill
+              {...(!isAuthenticated ? { 'data-signed-out': '' } : {})}
               className="nav-app-pill"
               aria-label="Get the mobile app"
             >
