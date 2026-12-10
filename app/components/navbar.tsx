@@ -2016,6 +2016,7 @@ const AmoriaKNavbar = () => {
           left: 0,
           right: 0,
           bottom: 0,
+          height: 'calc(100dvh - 64px)',
           backgroundColor: 'rgba(255, 255, 255, 0.97)',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
@@ -2033,8 +2034,8 @@ const AmoriaKNavbar = () => {
           pointerEvents: isMobileMenuOpen ? 'auto' : 'none',
         }}
       >
-          <div style={{ paddingLeft: isMobile ? '0.75rem' : '1rem', paddingRight: isMobile ? '0.75rem' : '1rem', paddingTop: '0.75rem', paddingBottom: isMobile ? '1.5rem' : '2rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-            {/* Photographers Dropdown - Mobile */}
+          <div style={{ paddingLeft: isMobile ? '0.75rem' : '1rem', paddingRight: isMobile ? '0.75rem' : '1rem', paddingTop: '0.75rem', paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            {/* Photographers Dropdown - Mobile. Bottom padding clears Safari's floating toolbar, which sits over the page on iPhone and hid Log In and Sign Up. */}
             <div>
               <button
                 onClick={() => setIsPhotographersDropdownOpen(prev => !prev)}
