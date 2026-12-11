@@ -22,7 +22,7 @@ const TermsAndConditionsPage = () => {
     if (!id) return;
     const i = sections.findIndex((x) => x.id === id);
     if (i < 0) return;
-    const timer = window.setTimeout(() => sectionRefs.current[i]?.scrollIntoView({ block: 'center' }), 400);
+    const timer = window.setTimeout(() => sectionRefs.current[i]?.scrollIntoView({ block: 'start' }), 400);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
