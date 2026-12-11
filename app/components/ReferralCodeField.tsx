@@ -105,7 +105,7 @@ export default function ReferralCodeField({ value, onChange, disabled, inputStyl
       <p id="referralCodeStatus" role="status" aria-live="polite" style={{ fontSize: 12, marginTop: 4, minHeight: 16, color }}>
         {message}
       </p>
-      <Link href="/referral-program" target="_blank" style={{ fontSize: 12, color: '#083A85', textDecoration: 'underline' }}>
+      <Link href="/user/terms-of-service#referral-program" target="_blank" style={{ fontSize: 12, color: '#083A85', textDecoration: 'underline' }}>
         {t('policy')}
       </Link>
     </div>

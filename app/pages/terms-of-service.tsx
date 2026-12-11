@@ -3,14 +3,29 @@
 import { useState, useRef, useEffect } from 'react';
 import Navbar from '../components/navbar';
 import Footer from '../components/footer';
+import { useLocale } from 'next-intl';
+import { policyModel } from '@/lib/referral/copy';
 
 const TermsAndConditionsPage = () => {
+  const referral = policyModel(useLocale());
+  const NL = String.fromCharCode(10);
   const [isAgreed, setIsAgreed] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 }); // normalized 0–1
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Deep links such as /user/terms-of-service#referral-program scroll to that section.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const i = sections.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    const timer = window.setTimeout(() => sectionRefs.current[i]?.scrollIntoView({ block: 'center' }), 400);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Scroll tracking with requestAnimationFrame
   useEffect(() => {
@@ -359,7 +374,7 @@ We're committed to making our platform accessible to users with disabilities. Th
 Operating globally means respecting diverse cultural norms and practices. While we maintain universal anti-discrimination standards, we also recognize and respect cultural differences in how creative services are experienced and appreciated across different communities.`
     },
     {
-      id: 'referral-program',
+      id: 'intellectual-property',
       title: 'Intellectual Property',
       content: `Intellectual property rights are fundamental to the creative services marketplace. This section clarifies ownership, licensing, and usage rights for all content on the Amoria Connekyt platform.
 
@@ -377,6 +392,17 @@ Content uploaded by users (reviews, comments, messages, profile information) gra
 
 5. DMCA and Takedown Procedures
 We respect intellectual property rights and respond to valid infringement notices. If you believe your intellectual property has been infringed on our platform, contact us with a detailed description of the claimed infringement, and we will investigate and take appropriate action.`
+    },
+    {
+      id: 'referral-program',
+      title: referral.title,
+      content: [
+        referral.intro,
+        [referral.tiersTitle, ...referral.tiers.map((t) => t.range + ': ' + t.share + (t.note ? ' (' + t.note + ')' : ''))].join(NL),
+        [referral.rulesTitle, ...referral.steps.map((x, i) => (i + 1) + '. ' + x), referral.stepsFooter].join(NL),
+        ...referral.sections.map((x) => x.h + NL + x.p),
+        referral.contactTitle + NL + referral.contact,
+      ].join(NL + NL),
     },
     {
       id: 'policies-compliance',
