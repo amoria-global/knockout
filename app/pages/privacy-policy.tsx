@@ -3,12 +3,14 @@
 import { useState, useRef, useEffect } from 'react';
 import Navbar from '../components/navbar';
 import Footer from '../components/footer';
+import PolicySearch, { highlight } from '../components/PolicySearch';
 
 const PrivacyPolicyPage = () => {
   const [scrollY, setScrollY] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const container = containerRef.current;
@@ -1235,6 +1237,11 @@ Previous versions available upon request for comparison and transparency purpose
         </div>
 
         {/* ===== SECTIONS ===== */}
+        <PolicySearch
+          sections={sections}
+          onQueryChange={setSearchQuery}
+          onSelect={(i) => sectionRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        />
         {sections.map((section, index) => {
           const palette = palettes[index % palettes.length];
           const isDark = index % palettes.length === 2;
@@ -1292,7 +1299,7 @@ Previous versions available upon request for comparison and transparency purpose
                 <div className="pp-plx-card-label" style={{ color: isDark ? 'rgba(255,255,255,0.35)' : '#94a3b8' }}>Section {index + 1} of {sections.length}</div>
                 <h2 className="pp-plx-card-title" style={{ color: isDark ? '#fff' : '#083A85' }}>{section.title}</h2>
                 <div className="pp-plx-card-divider" style={{ background: isDark ? 'rgba(255,255,255,0.15)' : 'linear-gradient(90deg, #083A85, #0a4da3)' }} />
-                <div className="pp-plx-card-text" style={{ color: isDark ? 'rgba(255,255,255,0.75)' : '#374151', whiteSpace: 'pre-wrap' as const }}>{section.content}</div>
+                <div className="pp-plx-card-text" style={{ color: isDark ? 'rgba(255,255,255,0.75)' : '#374151', whiteSpace: 'pre-wrap' as const }}>{highlight(section.content, searchQuery)}</div>
               </div>
             </div>
           );

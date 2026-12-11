@@ -3,12 +3,14 @@
 import { useState, useRef, useEffect } from 'react';
 import Navbar from '../components/navbar';
 import Footer from '../components/footer';
+import PolicySearch, { highlight } from '../components/PolicySearch';
 
 const TrustSafetyPage = () => {
   const [scrollY, setScrollY] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Scroll tracking
   useEffect(() => {
@@ -2232,6 +2234,11 @@ Trust and safety work is never finished. As long as Amoria Connekyt serves users
         </div>
 
         {/* ===== SECTIONS ===== */}
+        <PolicySearch
+          sections={sections}
+          onQueryChange={setSearchQuery}
+          onSelect={(i) => sectionRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        />
         {sections.map((section, index) => {
           const palette = palettes[index % palettes.length];
           const isDark = index % palettes.length === 2;
@@ -2302,7 +2309,7 @@ Trust and safety work is never finished. As long as Amoria Connekyt serves users
                 </h2>
                 <div className="ts-plx-card-divider" style={{ background: isDark ? 'rgba(255,255,255,0.15)' : 'linear-gradient(90deg, #083A85, #0a4da3)' }} />
                 <div className="ts-plx-card-text" style={{ color: isDark ? 'rgba(255,255,255,0.75)' : '#374151', whiteSpace: 'pre-wrap' as const }}>
-                  {section.content}
+                  {highlight(section.content, searchQuery)}
                 </div>
               </div>
             </div>

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Navbar from '../components/navbar';
 import Footer from '../components/footer';
+import PolicySearch, { highlight } from '../components/PolicySearch';
 import { useLocale } from 'next-intl';
 import { policyModel } from '@/lib/referral/copy';
 
@@ -14,6 +15,7 @@ const TermsAndConditionsPage = () => {
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 }); // normalized 0–1
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Deep links such as /user/terms-of-service#referral-program scroll to that section.
@@ -885,6 +887,11 @@ Amoria Connekyt is owned and operated by Amoria Global Tech Ltd., registered in 
         </div>
 
         {/* ===================== SECTIONS ===================== */}
+        <PolicySearch
+          sections={sections}
+          onQueryChange={setSearchQuery}
+          onSelect={(i) => sectionRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        />
         {sections.map((section, index) => {
           const palette = palettes[index % palettes.length];
           const isDark = index % palettes.length === 2;
@@ -1033,7 +1040,7 @@ Amoria Connekyt is owned and operated by Amoria Global Tech Ltd., registered in 
                 </h2>
                 <div className="tos-plx-card-divider" style={{ background: isDark ? 'rgba(255,255,255,0.15)' : 'linear-gradient(90deg, #083A85, #0a4da3)' }} />
                 <div className="tos-plx-card-text" style={{ color: isDark ? 'rgba(255,255,255,0.75)' : '#374151' }}>
-                  {section.content}
+                  {highlight(section.content, searchQuery)}
                 </div>
               </div>
             </div>
