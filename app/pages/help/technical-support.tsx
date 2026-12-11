@@ -1,13 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../../components/navbar';
 import Footer from '../../components/footer';
 import Link from 'next/link';
+import LiveGuideSection from '../../components/help/LiveGuideSection';
 
 const TechnicalSupportHelp: React.FC = () => {
   const [openSection, setOpenSection] = useState<string | null>(null);
   const toggleSection = (id: string) => setOpenSection(prev => prev === id ? null : id);
+
+  // /user/help/technical-support#livestream opens the livestream guide.
+  useEffect(() => {
+    if (window.location.hash === '#livestream') {
+      setOpenSection('livestream');
+      window.setTimeout(() => document.getElementById('livestream')?.scrollIntoView({ block: 'start' }), 300);
+    }
+  }, []);
 
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 50%, #e5e7eb 100%)' }}>
@@ -33,7 +42,7 @@ const TechnicalSupportHelp: React.FC = () => {
             </h1>
           </div>
           <p style={{ fontSize: 'clamp(13px, 1.1vw, 15px)', color: 'rgba(255,255,255,0.4)', margin: '0 0 12px', lineHeight: 1.5 }}>
-            Troubleshoot technical issues and get your account running smoothly
+            Troubleshoot technical issues, set up a livestream and get your account running smoothly
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
             <Link href="/user/help-center" style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>Help Center</Link>
@@ -286,6 +295,32 @@ const TechnicalSupportHelp: React.FC = () => {
                 </div>
               </div>
             </div>
+            </section>
+
+            {/* Section 2: Livestream guide */}
+            <section id="livestream" style={{ borderBottom: '1px solid #E5E7EB' }}>
+              <button
+                onClick={() => toggleSection('livestream')}
+                aria-expanded={openSection === 'livestream'}
+                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '16px', padding: '1.5rem 3rem', background: openSection === 'livestream' ? 'rgba(8, 58, 133, 0.03)' : 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' }}
+                className="!px-6 md:!px-12 !py-4 md:!py-6 hover:bg-gray-50"
+              >
+                <div style={{ width: '44px', height: '44px', background: 'linear-gradient(135deg, #083A85 0%, #0a4aa3 100%)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <i className="bi bi-broadcast-pin text-white" style={{ fontSize: '1.2rem' }}></i>
+                </div>
+                <span style={{ flex: 1, fontSize: 'clamp(1rem, 2vw, 1.25rem)', fontWeight: '700', color: '#111827' }}>
+                  Livestream Guide
+                </span>
+                <i className={`bi ${openSection === 'livestream' ? 'bi-chevron-up' : 'bi-chevron-down'}`} style={{ fontSize: '1.1rem', color: '#6B7280' }}></i>
+              </button>
+              <div style={{
+                maxHeight: openSection === 'livestream' ? '6000px' : '0',
+                overflow: 'hidden',
+                transition: 'max-height 0.4s ease',
+                padding: openSection === 'livestream' ? '0 3rem 3rem' : '0 3rem',
+              }} className={openSection === 'livestream' ? '!px-6 md:!px-12 !pb-6 md:!pb-12' : '!px-6 md:!px-12'}>
+                <LiveGuideSection />
+              </div>
             </section>
 
           </div>
