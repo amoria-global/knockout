@@ -76,6 +76,23 @@ export async function getFreeAlbum(
   return response;
 }
 
+/**
+ * A PUBLIC free album: anyone with the link opens it. No code, no email, no session cookie.
+ * GET /api/remote/public/albums/free/public/{token}
+ */
+export async function getPublicFreeAlbum(token: string): Promise<ApiResponse<FreeAlbumData>> {
+  const response = await apiClient.get<FreeAlbumData>(
+    `/api/remote/public/albums/free/public/${encodeURIComponent(token)}`,
+    { retries: 1, skipAuth: true },
+  );
+  if (response.success && response.data) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const raw = response.data as any;
+    if (raw?.data && typeof raw.data === 'object') response.data = raw.data as FreeAlbumData;
+  }
+  return response;
+}
+
 /** Persist the client's photo selection (so a regenerated grant is
  *  scoped to exactly these). Capped albums only; no-op otherwise. */
 export async function selectFreeAlbumPhotos(albumId: string, photoIds: string[]) {

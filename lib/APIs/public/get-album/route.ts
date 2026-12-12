@@ -32,6 +32,8 @@ export interface AlbumData {
   pricePerPhoto?: number;
   pricing?: AlbumPricing | null;
   albumType?: 'event' | 'free' | 'paid' | string;
+  /** Free albums only: PUBLIC opens with the link alone, PRIVATE needs the access code. */
+  accessMode?: 'PUBLIC' | 'PRIVATE' | string;
   photographerName?: string;
   photos: AlbumPhoto[];
 }

@@ -20,6 +20,7 @@ import { useCountdown } from '@/lib/useCountdown';
 import { attemptsText, formatCountdown, localDeadline, lockText, OTP_LENGTH, refusalFrom, sentFromResponse } from '@/lib/otp';
 import {
   getFreeAlbum,
+  getPublicFreeAlbum,
   logFreeAlbumDownload,
   type FreeAlbumPhoto,
 } from '@/lib/APIs/public/get-free-album/route';
@@ -229,6 +230,8 @@ const FindMyPhotos = () => {
   const [freeAlbumExpiresAt, setFreeAlbumExpiresAt] = useState('');
   const [freeAlbumError, setFreeAlbumError] = useState('');
   const [freeAlbumLoading, setFreeAlbumLoading] = useState(false);
+  // A public free album opens with the link alone: no code check, no viewer session, nothing to log.
+  const [freeAlbumPublic, setFreeAlbumPublic] = useState(false);
   const [freeAlbumOtp, setFreeAlbumOtp] = useState('');
   // The server decides tries, locks and the resend gap; these only hold what it said.
   const [freeAttemptsLeft, setFreeAttemptsLeft] = useState<number | null>(null);
@@ -296,6 +299,29 @@ const FindMyPhotos = () => {
       setIsLoadingAlbum(true);
       getAlbumByCode(codeFromUrl).then(response => {
         if (response.success && response.data) {
+          if (response.data.albumType === 'free' && response.data.accessMode === 'PUBLIC') {
+            setFreeAlbumPublic(true);
+            setFreeAlbumLoading(true);
+            getPublicFreeAlbum(codeFromUrl).then((pub) => {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const d = pub.success ? (pub.data as any) : null;
+              if (d?.photos) {
+                setFreeAlbumId(d.id || '');
+                setFreeAlbumPhotos(d.photos);
+                if (d.title) setFreeAlbumTitle(d.title);
+                if (d.photographerName) setFreeAlbumPhotographer(d.photographerName);
+                if (d.expiresAt) setFreeAlbumExpiresAt(d.expiresAt);
+                setFreeAlbumFlow('verified');
+              } else {
+                setFreeAlbumError(pub.error || 'This album link is not valid.');
+              }
+              setFreeAlbumLoading(false);
+            }).catch(() => {
+              setFreeAlbumError('We could not open this album. Check your connection and try again.');
+              setFreeAlbumLoading(false);
+            });
+            return;
+          }
           if (response.data.albumType === 'free') {
             setFreeAlbumId(response.data.albumId || response.data.eventId || '');
             setFreeAlbumTitle(response.data.eventTitle || response.data.title || '');
@@ -825,7 +851,9 @@ const FindMyPhotos = () => {
     // photos as OWNED. Capped albums only; the backend no-ops anyway when
     // there's no grant row for non-capped albums.
     const ids = chosen.map(p => p.id);
-    try { await logFreeAlbumDownload(freeAlbumId, ids); } catch { /* best effort */ }
+    if (!freeAlbumPublic) {
+      try { await logFreeAlbumDownload(freeAlbumId, ids); } catch { /* best effort */ }
+    }
     // Optimistically grow the local OWNED set so the next click already
     // treats these as acquired (won't count against cap).
     setFreeAcquiredIds(prev => {
