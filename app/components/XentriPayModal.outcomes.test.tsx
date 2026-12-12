@@ -20,6 +20,10 @@ vi.mock('@/lib/APIs/payments/xentripay', () => ({
     return stopPolling;
   },
 }));
+const unlockInitiate = vi.fn();
+vi.mock('@/lib/APIs/public/free-album-unlock/route', () => ({
+  initiateFreeAlbumUnlock: (...a: unknown[]) => unlockInitiate(...a),
+}));
 vi.mock('@/lib/api/config', () => ({ API_ENDPOINTS: { PUBLIC: { DONATION_TIERS: '/tiers' } } }));
 vi.mock('./PaymentCurrencyPreview', () => ({
   default: () => null,
@@ -162,6 +166,30 @@ describe('when the start itself goes wrong', () => {
     await openAndPay();
     expect(polled).toBeNull();
     expect(onSuccess).not.toHaveBeenCalled();
+  });
+});
+
+describe('unlocking an archived free album', () => {
+  it('pays with the album code only, never an amount, and polls the PUBLIC status route', async () => {
+    unlockInitiate.mockResolvedValue({ success: true, data: { refid: 'UNL-1', status: 'PENDING' } });
+    await act(async () => {
+      root.render(
+        <XentriPayModal isOpen onClose={onClose} onSuccess={onSuccess} amount={5000} currencyCode="RWF"
+          currencyId="" paymentType="free_album_unlock" unlockCode="123456" />,
+      );
+    });
+    await act(async () => { (container.querySelector('[data-testid="method-mtn"]') as HTMLElement).click(); });
+    await act(async () => { (container.querySelector('[data-testid="phone"]') as HTMLElement).click(); });
+    await act(async () => { byText('Pay ')!.click(); });
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(unlockInitiate).toHaveBeenCalledTimes(1);
+    const sent = unlockInitiate.mock.calls[0][0] as Record<string, unknown>;
+    expect(sent.code).toBe('123456');
+    expect(sent).not.toHaveProperty('amount');
+    expect(polled?.refid).toBe('UNL-1');
+    expect(polled?.usePublic).toBe(true);
+    await act(async () => { polled!.callbacks.onError('timed out'); });
+    expect(byText('Try a different way')).toBeUndefined();
   });
 });
 

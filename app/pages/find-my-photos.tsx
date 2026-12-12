@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Navbar from '../components/navbar';
 import XentriPayModal from '../components/XentriPayModal';
+import FreeAlbumUnlockCard from '../components/FreeAlbumUnlockCard';
 import { getAlbumByCode, type AlbumPhoto } from '@/lib/APIs/public/get-album/route';
 import { uploadSelfieForRecognition, type MatchedPhoto } from '@/lib/APIs/customer/facial-recognition/route';
 import { getCurrencies, type Currency } from '@/lib/APIs/public';
@@ -636,6 +637,13 @@ const FindMyPhotos = () => {
     setUploadedPreview(null);
     setScanError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  // After an archived album was unlocked, load it again from its link (code only, never an email).
+  const reopenWithCode = () => {
+    const code = inviteCode.trim();
+    if (!code) return;
+    window.location.assign(`${window.location.pathname}?code=${encodeURIComponent(code)}`);
   };
 
   // Free album handlers
@@ -2239,6 +2247,7 @@ const FindMyPhotos = () => {
                 }}
               />
               {freeAlbumError && <p style={{ color: '#ef4444', fontSize: 13, margin: '0 0 12px' }}>{freeAlbumError}</p>}
+              <FreeAlbumUnlockCard code={inviteCode.trim()} message={freeAlbumError} onUnlocked={reopenWithCode} />
               <button
                 className="fr-btn-brand"
                 style={{ width: '100%', padding: 14 }}
@@ -2600,6 +2609,7 @@ const FindMyPhotos = () => {
                   </button>
                 </div>
                 {inviteError && <p style={{ color: '#ef4444', fontSize: 13, margin: '10px 0 0' }}>{inviteError}</p>}
+                <FreeAlbumUnlockCard code={inviteCode.trim()} message={inviteError} onUnlocked={reopenWithCode} />
               </div>
 
               {/* Mirror door - face match */}

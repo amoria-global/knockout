@@ -28,7 +28,7 @@ import InternationalPhoneInput, { type PhoneValue } from './phone/InternationalP
 
 // ==================== Types ====================
 
-export type PaymentType = 'booking' | 'tip' | 'streaming' | 'donation' | 'photo_purchase' | 'album_purchase' | 'multi_album_purchase';
+export type PaymentType = 'booking' | 'tip' | 'streaming' | 'donation' | 'photo_purchase' | 'album_purchase' | 'multi_album_purchase' | 'free_album_unlock';
 
 export interface XentriPayModalProps {
   isOpen: boolean;
@@ -60,6 +60,8 @@ export interface XentriPayModalProps {
    * the right amount instead of falling back to per-viewer.
    */
   viewerCount?: number;
+  // For free_album_unlock - the archived free album's code or public link token
+  unlockCode?: string;
   // For album_purchase - paid face-search photos
   albumId?: string;
   photoIds?: string[];
@@ -152,6 +154,7 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
   donationId,
   viewerId,
   viewerCount,
+  unlockCode,
   albumId,
   photoIds,
   buyerId,
@@ -451,7 +454,8 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
     // and offered them a Retry button that charges them again.
     const usePublicStatus = paymentType === 'donation'
       || paymentType === 'album_purchase'
-      || paymentType === 'multi_album_purchase';
+      || paymentType === 'multi_album_purchase'
+      || paymentType === 'free_album_unlock';
     stopPollingRef.current = pollXentriPayStatus(
       paymentRefid,
       {
@@ -597,6 +601,17 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
           amount,
           currencyId,
           ...(hasEffectiveDonation ? { donationAmount: effectiveDonation } : {}),
+          ...(isCard ? {} : { phone, telecomProvider: method.provider }),
+          paymentMethod: paymentMethodType,
+          redirectUrl,
+          ...countryField,
+        });
+      } else if (paymentType === 'free_album_unlock' && unlockCode) {
+        // A viewer of an archived free album pays the archive fee. No account, so the code is the key.
+        const { initiateFreeAlbumUnlock } = await import('@/lib/APIs/public/free-album-unlock/route');
+        response = await initiateFreeAlbumUnlock({
+          code: unlockCode,
+          ...(viewerEmail ? { email: viewerEmail } : {}),
           ...(isCard ? {} : { phone, telecomProvider: method.provider }),
           paymentMethod: paymentMethodType,
           redirectUrl,
