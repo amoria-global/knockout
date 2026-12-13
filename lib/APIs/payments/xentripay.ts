@@ -144,7 +144,7 @@ export async function initiateXentriPayment(
   return apiClient.post<XentriPayResponse>(
     API_ENDPOINTS.PAYMENTS.XENTRIPAY_INITIATE,
     data,
-    { retries: 1 }
+    { retries: 0 }
   );
 }
 
@@ -161,7 +161,7 @@ export async function initiateXentriPayTip(
   return apiClient.post<XentriPayResponse>(
     API_ENDPOINTS.PAYMENTS.XENTRIPAY_INITIATE_TIP,
     data,
-    { retries: 1 }
+    { retries: 0 }
   );
 }
 
@@ -178,7 +178,7 @@ export async function initiateXentriPayStreaming(
   return apiClient.post<XentriPayResponse>(
     API_ENDPOINTS.PAYMENTS.XENTRIPAY_INITIATE_STREAMING,
     data,
-    { retries: 1 }
+    { retries: 0 }
   );
 }
 
@@ -196,7 +196,7 @@ export async function initiateXentriPayGift(
   return apiClient.post<XentriPayResponse>(
     API_ENDPOINTS.PAYMENTS.XENTRIPAY_INITIATE_GIFT,
     data,
-    { retries: 1 }
+    { retries: 0 }
   );
 }
 
@@ -209,7 +209,7 @@ export async function initiateXentriPayDonation(
   return apiClient.post<XentriPayResponse>(
     API_ENDPOINTS.PAYMENTS.XENTRIPAY_INITIATE_DONATION,
     data,
-    { skipAuth: true, retries: 1 }
+    { skipAuth: true, retries: 0 }
   );
 }
 
@@ -222,7 +222,7 @@ export async function initiateXentriPayPhotoPurchase(
   return apiClient.post<XentriPayResponse>(
     API_ENDPOINTS.PAYMENTS.XENTRIPAY_INITIATE_PHOTO_PURCHASE,
     data,
-    { skipAuth: true, retries: 1 }
+    { skipAuth: true, retries: 0 }
   );
 }
 
@@ -235,7 +235,7 @@ export async function initiateXentriPayAlbumPurchase(
   return apiClient.post<XentriPayResponse>(
     API_ENDPOINTS.PAYMENTS.XENTRIPAY_INITIATE_ALBUM_PURCHASE,
     data,
-    { skipAuth: true, retries: 1 }
+    { skipAuth: true, retries: 0 }
   );
 }
 
@@ -340,7 +340,7 @@ export async function initiateAnonymousStreamingPayment(
   return apiClient.post<XentriPayResponse>(
     `/api/remote/public/anonymous-viewer/${eventId}/initiate-payment`,
     data,
-    { skipAuth: true, retries: 1 }
+    { skipAuth: true, retries: 0 }
   );
 }
 

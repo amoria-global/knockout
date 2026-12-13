@@ -50,6 +50,11 @@ describe('XentriPayModal failure outcome', () => {
     });
 
     it('treats a dropped connection while initiating as unknown', () => {
-        expect(SRC).toMatch(/lower\.includes\('network'\) \|\| lower\.includes\('fetch'\)\) \{[\s\S]{0,400}?fail\('unknown'/);
+        expect(SRC).toMatch(/isUnknownStartOutcome\(undefined, err\)\) \{[\s\S]{0,400}?fail\('unknown'/);
+    });
+
+    it('treats a start the backend or our proxy could not confirm as unknown, never as a form with Pay', () => {
+        // AMBIGUOUS, a 504 or a timeout goes to the unknown state before the generic throw that re-opens the form.
+        expect(SRC).toMatch(/isUnknownStartOutcome\(response\)\) \{[\s\S]{0,300}?fail\('unknown'[\s\S]{0,200}?return;\s*\}\s*throw new Error\(response\.error/);
     });
 });

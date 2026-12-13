@@ -24,6 +24,7 @@ import { usePaymentOptions } from '@/lib/payments/usePaymentOptions';
 import { CountryPicker } from './payments/CountryPicker';
 import { PaymentMethodChooser } from './payments/PaymentMethodChooser';
 import { findCountry } from '@/lib/payments/supportedCountries';
+import { isUnknownStartOutcome } from '@/lib/APIs/payments/startOutcome';
 import InternationalPhoneInput, { type PhoneValue } from './phone/InternationalPhoneInput';
 
 // ==================== Types ====================
@@ -646,6 +647,14 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
           if (cardPaymentWindow && !cardPaymentWindow.closed) cardPaymentWindow.close();
           return;
         }
+        // The request did not come back clean and a prompt may already be on the buyer's phone: an unknown outcome,
+        // never a form with a Pay button (docs/PAYMENTS.md rules 2 and 3).
+        if (isUnknownStartOutcome(response)) {
+          if (cardPaymentWindow && !cardPaymentWindow.closed) cardPaymentWindow.close();
+          fail('unknown', 'We could not confirm that this payment started.');
+          onError?.('We could not confirm that this payment started.');
+          return;
+        }
         throw new Error(response.error || 'Failed to initiate payment');
       }
 
@@ -680,9 +689,8 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
     } catch (err) {
       if (cardPaymentWindow && !cardPaymentWindow.closed) cardPaymentWindow.close();
       const raw = err instanceof Error ? err.message : '';
-      const lower = raw.toLowerCase();
       let msg: string;
-      if (lower.includes('network') || lower.includes('fetch')) {
+      if (isUnknownStartOutcome(undefined, err)) {
         // The initiate POST may have reached the gateway before the
         // connection dropped, so a prompt may already be on the buyer's
         // phone. That is an unknown outcome (docs/PAYMENTS.md rule 3).
