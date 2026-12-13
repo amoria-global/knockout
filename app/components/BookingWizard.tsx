@@ -39,6 +39,7 @@ import { useOtpRefusal } from '@/lib/auth/useOtpRefusal';
 import { googleAuth } from '@/lib/APIs/auth/google/route';
 import { saveDraft, loadDraft, clearDraft, type BookingDraft } from '@/lib/utils/bookingDraft';
 import { useLocationSearch, type LocationSuggestion } from '@/lib/hybrid/locationSearch';
+import { getPackageEffectivePrices, type EffectivePrice } from '@/lib/geoPricing';
 
 // ─── Types ───
 
@@ -778,7 +779,37 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
   // ── Data state ──
   const [photographers, setPhotographers] = useState<Photographer[]>([]);
   const [photographersLoading, setPhotographersLoading] = useState(false);
-  const [packages, setPackages] = useState<PublicPackage[]>([]);
+  // The packages as the photographer lists them (base prices).
+  const [rawPackages, setPackages] = useState<PublicPackage[]>([]);
+  // A booker is CHARGED the price for their country, so the wizard lists that price, not the base one: the package step,
+  // the totals and the proof then match what the booking charges. A package with no answer keeps its base price.
+  const [geoPkgPrices, setGeoPkgPrices] = useState<Record<string, EffectivePrice>>({});
+  useEffect(() => {
+    const ids = rawPackages.map((pkg) => pkg.id).filter(Boolean);
+    if (ids.length === 0) return;
+    let cancelled = false;
+    getPackageEffectivePrices(ids).then((m) => {
+      if (!cancelled) setGeoPkgPrices((prev) => ({ ...prev, ...m }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [rawPackages]);
+  const packages = React.useMemo(
+    () =>
+      rawPackages.map((pkg) => {
+        const e = geoPkgPrices[pkg.id];
+        if (!e || e.price == null || !e.currencyAbbreviation) return pkg;
+        return {
+          ...pkg,
+          price: e.price,
+          currencyAbbreviation: e.currencyAbbreviation,
+          currencySymbol: e.currencySymbol ?? pkg.currencySymbol,
+          currencyId: e.currencyId ?? pkg.currencyId,
+        };
+      }),
+    [rawPackages, geoPkgPrices],
+  );
   const [packagesLoading, setPackagesLoading] = useState(false);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [eventTypes, setEventTypes] = useState<EventType[]>([]);
