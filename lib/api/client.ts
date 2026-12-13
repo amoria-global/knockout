@@ -381,6 +381,9 @@ class ApiClient {
           success: false,
           error: errorMessage !== 'Operation failed' ? errorMessage : `HTTP ${response.status}: ${response.statusText}`,
           errors: data.errors,
+          // Keep the whole body, as an action: 0 answer already does. It carries errorCode, code, canUnlock,
+          // alreadyPurchased and retryAfterSeconds, which callers need to tell "refused" from "unknown".
+          data: (data && typeof data === 'object' ? data : undefined) as unknown as T,
           statusCode: response.status,
           requestId,
         };
