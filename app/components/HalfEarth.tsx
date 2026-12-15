@@ -3,6 +3,7 @@
 import React, { useRef, useMemo, useState, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { supportsWebGL } from "@/lib/webgl";
 
 // ── Location markers (lon, lat) ──
 const LOCATIONS: [number, number][] = [
@@ -426,6 +427,20 @@ interface HalfEarthProps {
   scrollProgress?: number;
 }
 
+/**
+ * The globe is decoration. If its scene fails for any reason (no WebGL, a lost context, a driver fault) the page carries on
+ * without it instead of reporting an error: the glow and the content around it are untouched.
+ */
+class GlobeBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 const HalfEarth: React.FC<HalfEarthProps> = ({
   height = 700,
   progressRef,
@@ -441,10 +456,13 @@ const HalfEarth: React.FC<HalfEarthProps> = ({
   }
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  // The 3D scene is only mounted where the browser can make a WebGL context; elsewhere the page is whole without it.
+  const [can3d, setCan3d] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     setIsMobile(window.innerWidth < 768);
+    setCan3d(supportsWebGL());
   }, []);
 
   if (!mounted) {
@@ -486,6 +504,8 @@ const HalfEarth: React.FC<HalfEarthProps> = ({
         filter: "blur(4px)",
       }} />
 
+      {can3d ? (
+      <GlobeBoundary>
       <Canvas
         camera={{
           position: [0, -0.4, 4.8],
@@ -506,6 +526,8 @@ const HalfEarth: React.FC<HalfEarthProps> = ({
       >
         <EarthScene progressRef={usedRef} />
       </Canvas>
+      </GlobeBoundary>
+      ) : null}
     </div>
   );
 };
