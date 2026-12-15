@@ -103,6 +103,9 @@ export function isNoise(report: ErrorReport): boolean {
   if (message === 'Script error.' || message === 'Script error') return true;
   // The iOS in-app browser's bridge missing from a page it did not inject into, with no frame from our bundle.
   if (/window\.webkit\.messageHandlers/.test(message) && !stack.includes('/_next/')) return true;
+  // A native in-app browser that expects a page to define its JavaScript bridge, which our pages never do
+  // (CONNEKYT-LANDING-M). It fails inside the host app's own injected code.
+  if (/WebViewJavascriptBridge is not defined/.test(message)) return true;
   // A headless crawler's own runtime (frames from `ext:core/` or `<obscura:`, or a DOM constructor it never built), the
   // iOS Firefox reader that is missing from a page it did not inject into, and a timer an isolate killed. None run our code
   // in a real visitor's browser (Sentry CONNEKYT-LANDING-B, -C, -D, -F, -J).

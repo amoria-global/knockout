@@ -162,6 +162,7 @@ describe('isNoise', () => {
     ['a cross-origin script error', crash('Script error.')],
     ['the iOS in-app bridge with no frame of ours', crash("undefined is not an object (evaluating 'window.webkit.messageHandlers')")],
     ['a dropped connection', crash('Failed to fetch')],
+    ['an in-app browser bridge our pages never define', crash('WebViewJavascriptBridge is not defined')],
   ])('drops %s', (_name, report) => {
     expect(isNoise(report)).toBe(true);
   });
