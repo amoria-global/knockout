@@ -110,7 +110,7 @@ Authentication and user management.
 | `setNewPassword()` | `auth/set-new-password/route.ts` | POST `/api/remote/auth/set-new-password` | Set new password |
 | `resendOtp()` | `auth/resend-otp/route.ts` | POST `/api/remote/auth/resend-otp` | Resend OTP code |
 | `validateToken()` | `auth/validate-token/route.ts` | GET `/api/remote/auth/validate-token` | Check token validity |
-| `refreshToken()` | `auth/refresh-token/route.ts` | GET `/api/remote/auth/refresh-token` | Get new access token |
+| `refreshToken()` | `auth/refresh-token/route.ts` | POST `/api/remote/auth/refresh-token` | Get new access token |
 
 **Usage Example:**
 ```typescript
@@ -148,7 +148,7 @@ Contact form submission.
 
 | Function | File | Endpoint | Description |
 |----------|------|----------|-------------|
-| `submitContactForm()` | `contact/submit/route.ts` | POST `/api/remote/contact` | Submit contact inquiry |
+| `submitContactForm()` | `contact/submit/route.ts` | POST `/api/remote/public/contact-us` | Submit contact inquiry |
 
 **Usage Example:**
 ```typescript
@@ -171,8 +171,8 @@ Event creation, browsing, and participation.
 |----------|------|----------|-------------|
 | `getEvents()` | `events/get-events/route.ts` | GET `/api/remote/events` | Get all events with filters |
 | `getEventDetails()` | `events/get-event-details/route.ts` | GET `/api/remote/events/:id` | Get specific event |
-| `createEvent()` | `events/create-event/route.ts` | POST `/api/remote/events` | Create new event |
-| `joinEvent()` | `events/join-event/route.ts` | POST `/api/remote/events/:id/join` | Join an event |
+| `createEvent()` | `events/create-event/route.ts` | POST `/api/remote/customer/events/book` | Create new event |
+| `joinEvent()` | `events/join-event/route.ts` | POST `/api/remote/customer/events/join` | Join an event |
 | `getLiveStreamInfo()` | `events/live-stream/route.ts` | GET `/api/remote/events/:id/live-stream` | Get live stream details |
 | `startLiveStream()` | `events/live-stream/route.ts` | POST `/api/remote/events/:id/start-stream` | Start live streaming |
 | `endLiveStream()` | `events/live-stream/route.ts` | POST `/api/remote/events/:id/end-stream` | End live streaming |

@@ -100,3 +100,21 @@ export async function getEffectivePrices(eventIds: string[]): Promise<Record<str
   }
   return out;
 }
+
+/**
+ * The price to show for an event, and whether it is paid. The server's resolved price for the visitor's place is the
+ * truth whenever the lookup answered, and that includes 0: a region the host set to free is free, and a region with a
+ * price on an event whose default is free is paid. The event's own default fee is only the fallback when the lookup did
+ * not answer (no price came back), so a failed lookup never turns a free region into a priced one on screen.
+ */
+export function displayPriceFor(
+  event: { streamFee?: number | null; price?: number | null },
+  geo: Pick<EffectivePrice, 'price' | 'block'> | null | undefined,
+): { price: number; paid: boolean; fromGeo: boolean } {
+  if (geo && !geo.block && geo.price != null) {
+    return { price: geo.price, paid: geo.price > 0, fromGeo: true };
+  }
+  const fallback = event.price || event.streamFee || 0;
+  const paid = (event.streamFee || 0) > 0 || (event.price || 0) > 0;
+  return { price: fallback, paid, fromGeo: false };
+}

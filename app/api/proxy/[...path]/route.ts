@@ -49,6 +49,7 @@ const ALLOWED_PATH_PREFIXES = [
   // photographers). Public, unauthenticated backend endpoints - proxied so
   // local dev (which routes everything through this proxy) sees real data.
   'api/public/content/',
+  'api/public/explore/',
 ];
 
 const REQUEST_TIMEOUT_MS = 30_000;

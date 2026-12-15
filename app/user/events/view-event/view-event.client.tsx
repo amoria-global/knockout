@@ -17,7 +17,7 @@ import { hostRows } from '@/lib/events/hostRows';
 import { invitesOn } from '@/lib/wishes/wishInvites';
 import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import { getPublicEventById, type PublicEvent } from '@/lib/APIs/public';
-import { getEffectivePrice, type EffectivePrice } from '@/lib/geoPricing';
+import { getEffectivePrice, displayPriceFor, type EffectivePrice } from '@/lib/geoPricing';
 import { isAuthenticated } from '@/lib/api/client';
 import { classifyEventLoadError } from './loadError';
 import { clearEventReminder, getEventReminder, setEventReminder } from '@/lib/APIs/events/reminder/route';
@@ -1256,12 +1256,11 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
   const isCancelled = rawStatus === 'CANCELLED';
   const isUpcoming = !isLive && !isCompleted && !isCancelled; // PUBLISHED or UPCOMING
   const streamFee = selectedEvent.streamFee || 0;
-  const isPaid = streamFee > 0 || (selectedEvent.price || 0) > 0;
-  // Geo-resolved price/currency to display (falls back to the event default).
-  const displayPrice =
-    geoPrice?.price != null && geoPrice.price > 0
-      ? geoPrice.price
-      : selectedEvent.price || streamFee || 0;
+  // The visitor's resolved price decides what is shown and whether the event is paid, zero included. The event's default
+  // fee is only the fallback when the lookup did not answer.
+  const resolvedPrice = displayPriceFor(selectedEvent, geoPrice);
+  const isPaid = resolvedPrice.paid;
+  const displayPrice = resolvedPrice.price;
   const displayCurrency =
     geoPrice?.currencyAbbreviation || selectedEvent.streamFeeCurrencyAbbreviation || 'RWF';
   // Defensive ownership check - require PER-EVENT local proof of purchase.

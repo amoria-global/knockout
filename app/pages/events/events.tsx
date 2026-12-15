@@ -2372,7 +2372,9 @@ const Events: React.FC = () => {
                   if (geo?.block) {
                     return { label: '', amount: geo.block.unknown ? 'Location not confirmed' : 'Not available in your region' };
                   }
-                  if (geo && geo.price != null && geo.price > 0) {
+                  if (geo && geo.price != null) {
+                    // A region set to free is free, so a resolved 0 shows Free instead of falling back to the default fee.
+                    if (geo.price <= 0) return { label: '', amount: 'Free' };
                     const gCode = geo.currencyAbbreviation || event.streamFeeCurrencyAbbreviation || 'RWF';
                     return { label: 'From', amount: `${gCode} ${geo.price.toLocaleString()}` };
                   }
