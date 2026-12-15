@@ -54,36 +54,8 @@ const all = endpoints(API_ENDPOINTS).filter(([, url]) => url.startsWith('/api/')
  *
  * Maps each entry to the ONLY files allowed to mention it.
  */
-const KNOWN_STALE: Record<string, string[]> = {
-    // A whole profile-editing block that never matched the backend, which names
-    // these add-equipment, update-equipment/{id} and so on, all POST. Nothing
-    // in the app references any of them.
-    'PHOTOGRAPHER.ADD_EQUIPMENT': [],
-    'PHOTOGRAPHER.UPDATE_EQUIPMENT': [],
-    'PHOTOGRAPHER.DELETE_EQUIPMENT': [],
-    'PHOTOGRAPHER.ADD_SKILL': [],
-    'PHOTOGRAPHER.UPDATE_SKILL': [],
-    'PHOTOGRAPHER.DELETE_SKILL': [],
-    'PHOTOGRAPHER.ADD_AVAILABILITY': [],
-    'PHOTOGRAPHER.UPDATE_AVAILABILITY': [],
-    'PHOTOGRAPHER.DELETE_AVAILABILITY': [],
-    'PHOTOGRAPHER.ADD_EDUCATION': [],
-    'PHOTOGRAPHER.UPDATE_EDUCATION': [],
-    'PHOTOGRAPHER.DELETE_EDUCATION': [],
-    'PHOTOGRAPHER.ADD_CERTIFICATION': [],
-    'PHOTOGRAPHER.UPDATE_CERTIFICATION': [],
-    'PHOTOGRAPHER.ADD_PROJECT': [],
-    'PHOTOGRAPHER.UPDATE_PROJECT': [],
-    'PHOTOGRAPHER.DELETE_PROJECT': [],
-
-    // Wrapped by functions nothing calls. Production answers 404 Not Found for
-    // all three (checked with GET: a real POST-only route answers 405). Pinned
-    // by "stale wrappers stay uncalled" below.
-    'PUBLIC.ANONYMOUS_VIEWER_CHAT': ['lib/APIs/streams/anonymous-viewer.ts'],
-    'PUBLIC.ANONYMOUS_VIEWER_RATE': ['lib/APIs/streams/anonymous-viewer.ts'],
-    'PUBLIC.STREAM_GROUP_CODE_STATUS': ['lib/APIs/streams/route.ts'],
-
-};
+// Empty on purpose: every endpoint constant resolves to a route the backend has. Add an entry only with a reason.
+const KNOWN_STALE: Record<string, string[]> = {};
 
 /**
  * Repo-relative path with forward slashes. The allow-lists above are written
@@ -136,25 +108,6 @@ describe('backend contract', () => {
             }
         }
         expect(offenders, 'a request to a route the backend does not have ships as a 404').toEqual([]);
-    });
-
-    it('stale wrappers stay uncalled', () => {
-        // The constant-level check above cannot see a new caller of a wrapper
-        // that already references a stale constant. These three wrap routes the
-        // backend does not have; a call to any of them is a request that 404s.
-        const wrappers: Record<string, string> = {
-            sendAnonymousChatMessage: 'lib/APIs/streams/anonymous-viewer.ts',
-            rateStreamAnonymous: 'lib/APIs/streams/anonymous-viewer.ts',
-            getGroupCodeStatus: 'lib/APIs/streams/route.ts',
-        };
-        const calls: string[] = [];
-        for (const [fn, home] of Object.entries(wrappers)) {
-            const call = new RegExp(`\\b${fn}\\s*\\(`);
-            for (const { rel, src } of sources()) {
-                if (rel !== home && call.test(src)) calls.push(`${fn} called in ${rel}`);
-            }
-        }
-        expect(calls).toEqual([]);
     });
 
     // OPEN DEFECT, expected to fail. it.fails passes while the assertion fails

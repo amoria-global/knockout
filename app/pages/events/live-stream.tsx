@@ -40,7 +40,7 @@ import { LiveV2Initial } from '@/app/components/live/v2/LiveV2Initial';
 import { nameColor } from '@/lib/live/nameColor';
 import { AccessChip, EventHeader, EventInfo, WatchOnTv, EventTabs, InviteOthers, LiveSectionsStyles, PrivacyNote, SendWishes, WishesFeed, WishVideoDialog, useWishFeed } from '../../components/live';
 import type { LiveTab, Wish } from '@/lib/live/types';
-import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousChatMessage, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
+import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
 import ViewerInfoModal from '../../components/ViewerInfoModal';
 import type { ViewerInfoData } from '../../components/ViewerInfoModal';
 import DeviceSwitchModal from '../../components/DeviceSwitchModal';
@@ -1902,13 +1902,17 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   };
   const lvReport = async (w: Wish) => {
     if (!mainEvent?.id || !window.confirm('Report this wish as inappropriate?')) return;
+    // The server answers HTTP 200 with action 0 for a refused report (bad target, rate limit), so read the envelope.
     try {
-      if (isAuthenticated) {
-        await apiClient.post('/api/remote/customer/moderation/reports', { targetType: 'STREAM_CHAT', targetId: w.id, reason: 'Inappropriate content', description: '' });
-      } else {
-        await apiClient.post(`/api/remote/public/events/${mainEvent.id}/chats/${w.id}/report`, { viewerId: anonymousViewerId, deviceFingerprint: await getDeviceId(), reason: 'Inappropriate content' });
-      }
-    } catch { /* best effort, like the other stream reports */ }
+      const res: any = isAuthenticated
+        ? await apiClient.post('/api/remote/customer/moderation/reports', { targetType: 'STREAM_CHAT', targetId: w.id, reason: 'Inappropriate content', description: '' })
+        : await apiClient.post(`/api/remote/public/events/${mainEvent.id}/chats/${w.id}/report`, { viewerId: anonymousViewerId, deviceFingerprint: await getDeviceId(), reason: 'Inappropriate content' });
+      const body = res?.data ?? res;
+      const failed = res?.success === false || body?.action === 0;
+      window.alert(failed ? (body?.message || res?.error || 'We could not send your report. Please try again.') : 'Thank you. Your report was sent.');
+    } catch {
+      window.alert('We could not send your report. Please try again.');
+    }
   };
   // Gift modal state
   const [showGiftModal, setShowGiftModal] = useState(false);
@@ -2666,6 +2670,9 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     // Also block on the backend if authenticated and we have a user ID
     if (isAuthenticated && senderId && mainEvent?.id) {
       blockUserInStream(mainEvent.id, senderId).catch(() => { /* local block still applies */ });
+      // The account-wide block list is what the mobile app and the chat inbox read, and it is a different store from the
+      // per-stream block above. Write both so a block made here holds everywhere.
+      apiClient.post('/api/remote/customer/moderation/blocks', { blockedUserId: senderId }).catch(() => { /* local block still applies */ });
     }
   };
 

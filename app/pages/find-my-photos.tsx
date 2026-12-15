@@ -1740,10 +1740,12 @@ const FindMyPhotos = () => {
       handleSingleBuy(photo);
       return;
     }
-    // Legacy paid photo (invite-code album without albumId/currencyId) → old inline modal
+    // Legacy paid photo (invite-code album without albumId/currencyId). The old inline "Pay & download" modal called an
+    // endpoint the server now refuses for everyone, so it could only fail after the buyer had picked a payment method.
+    // Say so up front and point to the album code instead.
     if ((photo.price ?? 0) > 0) {
-      setDownloadTarget(photo);
-      setShowDownloadModal(true);
+      setPurchaseNotice('This photo cannot be bought here. Open its album with the album code to buy it.');
+      setTimeout(() => setPurchaseNotice(null), 6000);
       return;
     }
     // Free photo → photo.url is already the direct backend image URL
