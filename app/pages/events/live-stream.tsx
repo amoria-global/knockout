@@ -9,7 +9,7 @@ import dynamic from 'next/dynamic';
 import { WHEPClient } from '@/lib/streaming/WHEPClient';
 import { getCurrencies, getGiftCatalog, type Currency as APICurrency, type GiftCatalogItem } from '@/lib/APIs/public';
 import { recordTip, recordStreamingPayment } from '@/lib/APIs/payments/route';
-import { initiateXentriPayStreaming, initiateXentriPayGift, pollXentriPayStatus, type XentriPayStatusResponse } from '@/lib/APIs/payments/xentripay';
+import { initiateXentriPayGift, pollXentriPayStatus, type XentriPayStatusResponse } from '@/lib/APIs/payments/xentripay';
 import GiftGrid from '@/app/components/gifting/GiftGrid';
 import GiftOverlay, { parseGiftChatRow, type LiveGiftEvent } from '@/app/components/gifting/GiftOverlay';
 import { usePaymentCountry } from '@/lib/payments/usePaymentCountry';
@@ -2215,12 +2215,15 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           ...giftCountryField,
         });
       } else if (isAuthenticated) {
-        // Authenticated + legacy free-form amount - use standard streaming payment
-        response = await initiateXentriPayStreaming({
+        // Authenticated + free-form amount: the gift endpoint takes the typed amount when there is no giftCode.
+        // The streaming endpoint ignores it and charges the ticket price, so a custom gift of 500 used to be
+        // billed as a ticket (or refused as a free stream).
+        response = await initiateXentriPayGift({
           eventId: targetEvent.id,
           amount: parseInt(giftAmount),
           currencyId,
           ...(donAmt > 0 ? { donationAmount: donAmt } : {}),
+          ...(giftMessage.trim() ? { message: giftMessage.trim() } : {}),
           ...(isCard ? {} : { phone: paymentPhoneVal?.digits ?? '', telecomProvider: provider }),
           paymentMethod: paymentMethodType,
           ...(isCard ? { redirectUrl } : {}),
@@ -2245,7 +2248,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             ...(isCard ? {} : { phone: paymentPhoneVal?.digits ?? '', telecomProvider: provider }),
             paymentMethod: paymentMethodType,
             ...(isCard ? { redirectUrl } : {}),
-            ...(giftMessage.trim() ? { giftMessage: giftMessage.trim() } : {}),
+            ...(giftMessage.trim() ? { message: giftMessage.trim() } : {}),
             ...giftCountryField,
           }),
         });
