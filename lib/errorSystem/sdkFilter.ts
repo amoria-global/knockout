@@ -23,6 +23,7 @@ export function scrubSdkEvent<T extends ErrorEvent>(event: T): T | null {
   const stack = (first?.stacktrace?.frames ?? []).map((f) => f.filename ?? f.abs_path ?? '').join('\n');
   if (isNoise({ kind: 'crash', where: 'window.error', detail: { message, stack } })) return null;
   if (isServerActionProbe(event, message)) return null;
+  if (isBotPostOnNotFound(event, message)) return null;
 
   event.user = undefined;
   if (event.request) {
@@ -52,5 +53,20 @@ function isServerActionProbe(event: ErrorEvent, message: string): boolean {
     event.request?.method === 'POST' &&
     nextjs?.route_type === 'action' &&
     /must be used within (a )?[A-Za-z]*Provider/.test(message)
+  );
+}
+
+/**
+ * A bot POSTing to a path that does not exist (here `/api?_cb=...`). Next renders its not-found page for the POST and
+ * trips its own invariant, "Expected RSC response, got text/plain" (Sentry CONNEKYT-LANDING-K, three events in two seconds,
+ * never again). No visitor POSTs to the not-found page. Narrow on purpose: a POST, rendered as the not-found page, with
+ * exactly that invariant.
+ */
+function isBotPostOnNotFound(event: ErrorEvent, message: string): boolean {
+  const nextjs = (event.contexts as Record<string, { router_path?: unknown } | undefined> | undefined)?.nextjs;
+  return (
+    event.request?.method === 'POST' &&
+    nextjs?.router_path === '/_not-found/page' &&
+    /Expected RSC response, got text\/plain/.test(message)
   );
 }

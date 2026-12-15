@@ -50,6 +50,22 @@ describe('scrubSdkEvent: scanner probes', () => {
   });
 });
 
+describe('scrubSdkEvent: bots posting to a path that does not exist', () => {
+  const invariant = 'Invariant: Expected RSC response, got text/plain. This is a bug in Next.js.';
+  const post = (over: Partial<ErrorEvent> = {}) =>
+    event({ request: { method: 'POST', url: 'https://connekyt.com/api' }, contexts: { nextjs: { router_path: '/_not-found/page' } }, ...over }, invariant);
+
+  it('drops the invariant a POST to the not-found page trips', () => {
+    expect(scrubSdkEvent(post())).toBeNull();
+  });
+
+  it('keeps it anywhere else, or for a GET, or any other error on the not-found page', () => {
+    expect(scrubSdkEvent(post({ contexts: { nextjs: { router_path: '/events/page' } } }))).not.toBeNull();
+    expect(scrubSdkEvent(post({ request: { method: 'GET', url: 'https://connekyt.com/api' } }))).not.toBeNull();
+    expect(scrubSdkEvent(event({ request: { method: 'POST', url: 'https://connekyt.com/api' }, contexts: { nextjs: { router_path: '/_not-found/page' } } }, 'db is down'))).not.toBeNull();
+  });
+});
+
 describe('scrubSdkEvent: personal data', () => {
   it('removes the user, cookies, headers and the URL query, and scrubs emails and phone numbers in messages', () => {
     const e = scrubSdkEvent(
