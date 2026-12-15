@@ -161,7 +161,7 @@ export const API_ENDPOINTS = {
     ANONYMOUS_VIEWER_RESOLVE_BY_FINGERPRINT: (eventId: string) => `/api/remote/public/anonymous-viewer/${eventId}/resolve-by-fingerprint`,
     ANONYMOUS_VIEWER_COUNT: (eventId: string) => `/api/remote/public/anonymous-viewer/${eventId}/viewer-count`,
     ANONYMOUS_VIEWER_CHAT: (eventId: string) => `/api/remote/public/anonymous-viewer/${eventId}/chat`,
-    ANONYMOUS_VIEWER_CHAT_VIDEO: (eventId: string) => `/api/remote/public/anonymous-viewer/${eventId}/chat/video`,
+    ANONYMOUS_VIEWER_CHAT_VIDEO: (eventId: string) => `/api/remote/public/events/${eventId}/chats/video`,
     ANONYMOUS_VIEWER_RATE: (eventId: string) => `/api/remote/public/anonymous-viewer/${eventId}/rate`,
   },
 

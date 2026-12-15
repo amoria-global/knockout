@@ -83,9 +83,6 @@ const KNOWN_STALE: Record<string, string[]> = {
     'PUBLIC.ANONYMOUS_VIEWER_RATE': ['lib/APIs/streams/anonymous-viewer.ts'],
     'PUBLIC.STREAM_GROUP_CODE_STATUS': ['lib/APIs/streams/route.ts'],
 
-    // LIVE DEFECT, see the it.fails test below. Called by sendAnonymousVideoChat
-    // from the live-stream page.
-    'PUBLIC.ANONYMOUS_VIEWER_CHAT_VIDEO': ['lib/APIs/streams/anonymous-viewer.ts'],
 };
 
 /**
@@ -172,7 +169,7 @@ describe('backend contract', () => {
     // POST /api/remote/public/events/{eventId}/chats/video, taking viewerId,
     // deviceFingerprint, video and an optional content: exactly what the app
     // already sends. The fix is the path in API_ENDPOINTS alone.
-    it.fails('anonymous video chat posts to a route the backend has', () => {
+    it('anonymous video chat posts to a route the backend has', () => {
         const url = API_ENDPOINTS.PUBLIC.ANONYMOUS_VIEWER_CHAT_VIDEO('sample0');
         expect(inContract(url)).toBe(true);
     });
