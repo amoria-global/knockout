@@ -87,6 +87,7 @@ export const API_ENDPOINTS = {
     VERIFY_OTP: '/api/remote/auth/verify-otp',
     RESEND_OTP: '/api/remote/auth/resend-otp',
     FORGOT_PASSWORD: '/api/remote/auth/forgot-password',
+    FORGOT_PASSWORD_VERIFY_CODE: '/api/remote/auth/forgot-password/verify-code',
     RESET_PASSWORD: '/api/remote/auth/reset-password',
     SET_NEW_PASSWORD: '/api/remote/auth/set-new-password',
     VALIDATE_TOKEN: '/api/remote/auth/validate-token',
