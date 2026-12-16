@@ -204,8 +204,10 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [cityOptions, setCityOptions] = useState<string[]>([]);
   const [showIgWhy, setShowIgWhy] = useState(false);
   useEffect(() => {
-    apiClient.get<{ action?: number; data?: { cities?: { name: string }[] } }>('/api/remote/public/hybrid/options')
-      .then((r) => { const list = r.success ? r.data?.data?.cities : undefined; if (list) setCityOptions(list.map((c) => c.name)); })
+    // The client has already unwrapped the envelope, so the cities sit at data.cities. An older read of
+    // data.data.cities was always empty, which left this list blank and skipped the required-city check.
+    apiClient.get<{ cities?: { name: string }[]; data?: { cities?: { name: string }[] } }>('/api/remote/public/hybrid/options')
+      .then((r) => { const list = r.success ? (r.data?.cities ?? r.data?.data?.cities) : undefined; if (list) setCityOptions(list.map((c) => c.name)); })
       .catch(() => { /* the field stays empty; it is optional */ });
   }, []);
   const [about, setAbout] = useState('');
@@ -473,7 +475,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   // Suggested wording for the specialties picked so far.
   const chosenNames = useMemo(
-    () => categories.filter(c => selectedSpecialtyIds.includes(c.id)).map(c => c.name),
+    // In the order the photographer picked them, so the first pick leads the suggestions.
+    () => selectedSpecialtyIds.map(id => categories.find(c => c.id === id)?.name).filter((n): n is string => !!n),
     [categories, selectedSpecialtyIds],
   );
   const suggestionSet = useMemo(() => setFor(suggestionsPayload, chosenNames), [suggestionsPayload, chosenNames]);
@@ -512,8 +515,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   // ─── SLIDE 0 ───
   const handleLocationNext = () => {
-    if (!address.trim()) { setSlideError('Please enter your working area/location'); return; }
     if (!baseCity && cityOptions.length > 0) { setSlideError('Please choose the city you are based in'); return; }
+    if (!address.trim()) { setSlideError('Please choose where you work'); return; }
     const ig = instagram.trim().replace(/^@/, '');
     if (ig && !/^(https?:\/\/)?(www\.)?(instagram\.com\/)?[A-Za-z0-9._]{1,30}\/?(\?.*)?$/.test(ig)) {
       setSlideError('That Instagram doesn\u2019t look right. Use @yourname or instagram.com/yourname, or leave it empty.');
