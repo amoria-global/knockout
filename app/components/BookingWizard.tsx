@@ -1480,7 +1480,6 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
         maxGuests: details.guestCount || undefined,
         notes: details.notes || undefined,
         price: effectiveTotal || undefined,
-        priceCurrency: selectedPkg?.currencyAbbreviation || 'RWF',
         ...(isStudio ? { serviceType: 'STUDIO' } : {}),
         // Coordinator-specific fields
         ...(details.organizer ? { eventOrganizer: details.organizer } : {}),
