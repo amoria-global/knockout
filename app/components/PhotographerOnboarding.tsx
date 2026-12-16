@@ -549,7 +549,19 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       if (!tin.trim()) { invalid('onb-tin', 'Please enter your TIN number'); return; }
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 1 });
+    goToSlide(1);
+  };
+
+  /**
+   * Moves to a slide and saves what was just filled in right away. The 5 second autosave only runs
+   * after the person has stopped, so someone who fills a step and leaves (the common drop off) used
+   * to lose it. The slide changes at once; the save runs behind it and never blocks Continue.
+   */
+  const goToSlide = (slide: number) => {
+    dispatch({ type: 'SET_SLIDE', slide });
+    if (shouldAutosave({ serverSync, isOpen, finalized: draftFinalizedRef.current, currentSlide: state.currentSlide })) {
+      void runServerSync(false);
+    }
   };
 
   // ─── SLIDE 1 ───
@@ -557,7 +569,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     if (selectedSpecialtyIds.length < 2) { invalid('onb-specialties', 'Please select at least two specialties'); return; }
     if (selectedLanguages.length === 0) { invalid('onb-languages', 'Please select at least one spoken language'); return; }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 2 });
+    goToSlide(2);
   };
 
   // ─── SLIDE 2 ───
@@ -577,7 +589,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       invalid('onb-profile-photo', 'Please upload a profile photo'); return;
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 3 });
+    goToSlide(3);
   };
 
   // ─── SLIDE 3 ───
@@ -588,7 +600,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       return;
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 4 });
+    goToSlide(4);
   };
 
   // ─── SLIDE 4 ───
@@ -600,7 +612,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       return;
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 5 });
+    goToSlide(5);
   };
 
   // ─── Payload builder ───

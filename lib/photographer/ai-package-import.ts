@@ -33,6 +33,8 @@ export type AiExtractedPackage = {
   enhancedDescription?: string | null;
   originalDescription?: string | null;
   ingredients?: string[] | null;
+  /** Numbers the reader did not find in the document and filled in with a typical value: durationHours, includedPhotos, includedVideos, deliveryDays. */
+  assumedFields?: string[] | null;
 };
 
 /** A package past the first three, saved under the dashboard's next tier name (Premium, Basic, Tier 6, ...). */
@@ -170,11 +172,11 @@ export const initialPriceListImportState = (defaultSession: 'OUTDOOR' | 'STUDIO'
   step: 1, files: [], defaultSession, drafts: [],
 });
 
-const MAX_IMAGE_SIDE = 2000;
-const SHRINK_ABOVE_BYTES = 1.5 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 1800;
+const SHRINK_ABOVE_BYTES = 0.8 * 1024 * 1024;
 
 /**
- * Makes a large photo or screenshot smaller before it is sent: at most 2000 px on the long side, as
+ * Makes a large photo or screenshot smaller before it is sent: at most 1800 px on the long side, as
  * JPEG. Prices stay readable, and the upload and the AI reading are much faster. Anything that cannot
  * be shrunk here (a PDF, an old browser, a decode error) is sent as it is.
  */
@@ -195,7 +197,7 @@ export async function shrinkImageForUpload(file: File): Promise<File> {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
     if (!blob || blob.size >= file.size) return file;
     return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
   } catch {
@@ -260,4 +262,36 @@ export function detectedPackages(drafts: AiExtractedPackage[]): DetectedPackage[
     ...s.extras.map(e => ({ ...e })),
   ];
   return [...session(fitted.outdoor, 'OUTDOOR'), ...session(fitted.studio, 'STUDIO')];
+}
+
+
+const ASSUMED_LABEL: Record<string, string> = {
+  durationHours: 'hours',
+  includedPhotos: 'photos',
+  includedVideos: 'videos',
+  deliveryDays: 'delivery days',
+};
+
+/** The plain-words warning for numbers the reader filled in itself, or '' when it guessed none. */
+export function assumedNote(fields: readonly string[] | null | undefined): string {
+  const names = Array.from(new Set((fields ?? []).filter(f => f in ASSUMED_LABEL).map(f => ASSUMED_LABEL[f])));
+  if (names.length === 0) return '';
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `Your price list did not say the ${list}, so we filled in typical values. Please check them.`;
+}
+
+/** Once the photographer edits a number the reader guessed, it is theirs and stops being flagged. */
+export function withoutAssumed(draft: AiExtractedPackage, patch: Partial<AiExtractedPackage>): Partial<AiExtractedPackage> {
+  const current = draft.assumedFields ?? [];
+  const edited = Object.keys(ASSUMED_LABEL).filter(k => k in patch);
+  if (current.length === 0 || edited.length === 0) return patch;
+  return { ...patch, assumedFields: current.filter(f => !edited.includes(f)) };
+}
+
+/** What to say while the reader works, by seconds elapsed, so the wait is never a silent spinner. */
+export function readingStage(seconds: number): string {
+  if (seconds < 3) return 'Preparing your file';
+  if (seconds < 20) return 'Reading your packages';
+  if (seconds < 40) return 'Still reading, long price lists take a little longer';
+  return 'Almost there, thank you for waiting';
 }
