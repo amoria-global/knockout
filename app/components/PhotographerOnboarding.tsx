@@ -793,6 +793,36 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     }
   };
 
+  // A modal dialog: Escape closes it, Tab stays inside it, the heading takes focus on each step so a screen reader
+  // announces where it is, and focus returns to what opened it.
+  useEffect(() => {
+    if (!isOpen) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    return () => { returnFocusRef.current?.focus?.(); };
+  }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const h = dialogRef.current?.querySelector<HTMLElement>('h3');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }, [isOpen, state.currentSlide]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !state.isSubmitting) { onClose(); return; }
+      if (e.key !== 'Tab') return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose, state.isSubmitting]);
+
   if (!isOpen) return null;
 
   if (prefillFromServer && prefillLoading) {
@@ -829,35 +859,6 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   const TOTAL_INPUT_SLIDES = 6;
 
-  // A modal dialog: Escape closes it, Tab stays inside it, the heading takes focus on each step so a screen reader
-  // announces where it is, and focus returns to what opened it.
-  useEffect(() => {
-    if (!isOpen) return;
-    returnFocusRef.current = document.activeElement as HTMLElement | null;
-    return () => { returnFocusRef.current?.focus?.(); };
-  }, [isOpen]);
-  useEffect(() => {
-    if (!isOpen) return;
-    const h = dialogRef.current?.querySelector<HTMLElement>('h3');
-    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-  }, [isOpen, state.currentSlide]);
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !state.isSubmitting) { onClose(); return; }
-      if (e.key !== 'Tab') return;
-      const root = dialogRef.current;
-      if (!root) return;
-      const items = Array.from(root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-        .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
-      if (items.length === 0) return;
-      const first = items[0], last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose, state.isSubmitting]);
   const isSuccessSlide = state.currentSlide === 7;
   const progressPct = isSuccessSlide
     ? 100
