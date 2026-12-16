@@ -28,7 +28,7 @@ import { useOtpRefusal } from '@/lib/auth/useOtpRefusal';
 import { googleAuth } from '@/lib/APIs/auth/google/route';
 import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import { getStreamChats, type StreamChatMessage } from '@/lib/APIs/streams/chat/route';
-import { sendStreamChat, sendStreamVideoChat, getStreamViewerCount, getPublicViewerCount, requestStreamAccess, checkDeviceAccess, sendHeartbeat, reportStreamIssue, blockUserInStream } from '@/lib/APIs/streams/route';
+import { sendStreamChat, sendStreamVideoChat, getStreamViewerCount, getPublicViewerCount, requestStreamAccess, checkDeviceAccess, sendHeartbeat, reportStreamIssue, reportStreamContent, blockUserInStream } from '@/lib/APIs/streams/route';
 import { getDeviceId } from '@/lib/fingerprint';
 import { invitesOn } from '@/lib/wishes/wishInvites';
 import { useLiveV2 } from '@/lib/live/useLiveV2';
@@ -1847,6 +1847,14 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   const [adScheduleInterval, setAdScheduleInterval] = useState(300);
   const [adsEnabled, setAdsEnabled] = useState(false);
   const [showReportIssues, setShowReportIssues] = useState(false);
+  // Which report the submenu is for: a playback problem (support) or the stream's content (moderation, EVT-11).
+  const [reportKind, setReportKind] = useState<'playback' | 'content'>('playback');
+  const [reportNotice, setReportNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    if (!reportNotice) return;
+    const t = setTimeout(() => setReportNotice(null), 6000);
+    return () => clearTimeout(t);
+  }, [reportNotice]);
   const [lowLatencyMode, setLowLatencyMode] = useState(true);
   // Device access state
   const [deviceError, setDeviceError] = useState<string | null>(null);
@@ -3630,15 +3638,31 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
   // Handle report issue - sends via stream interaction API
   const handleReportIssue = async (issueType: string) => {
+    const kind = reportKind;
     setShowSettings(false);
     setShowReportIssues(false);
+    if (!mainEvent.id) return;
 
+    const failed = (text: string) => setReportNotice({ ok: false, text });
     try {
-      if (isAuthenticated && mainEvent.id) {
-        await reportStreamIssue(mainEvent.id, issueType);
+      if (kind === 'content') {
+        const res = await reportStreamContent(mainEvent.id, issueType, {
+          viewerId: anonymousViewerId,
+          deviceFingerprint: await getDeviceId(),
+        });
+        if (res.success) setReportNotice({ ok: true, text: 'Thanks for telling us. Our team will review this stream.' });
+        else failed(res.error || 'We could not send your report. Please try again.');
+        return;
       }
+      if (!isAuthenticated) {
+        failed('Sign in to report a playback problem.');
+        return;
+      }
+      const res = await reportStreamIssue(mainEvent.id, issueType);
+      if (res.success) setReportNotice({ ok: true, text: 'Thanks. We will look into the playback problem.' });
+      else failed(res.error || 'We could not send your report. Please try again.');
     } catch {
-      // Silent fail - best-effort report
+      failed('We could not send your report. Please try again.');
     }
   };
 
@@ -8093,10 +8117,41 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                           margin: '8px 0'
                         }}></div>
 
+                        {/* Report the stream's content (EVT-11) */}
+                        <div style={{ padding: '8px 8px 0' }}>
+                          <button
+                            onClick={() => { setReportKind('content'); setShowReportIssues(true); }}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              backgroundColor: 'transparent',
+                              border: 'none',
+                              borderRadius: '12px',
+                              color: '#ef4444',
+                              fontSize: '14px',
+                              cursor: 'pointer',
+                              textAlign: 'left',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '8px',
+                              transition: 'all 0.2s'
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)'}
+                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <i className="bi bi-flag-fill"></i>
+                              Report this stream
+                            </div>
+                            <i className="bi bi-chevron-right"></i>
+                          </button>
+                        </div>
+
                         {/* Report Issue */}
                         <div style={{ padding: '8px' }}>
                           <button
-                            onClick={() => setShowReportIssues(true)}
+                            onClick={() => { setReportKind('playback'); setShowReportIssues(true); }}
                             style={{
                               width: '100%',
                               padding: '10px 12px',
@@ -8123,6 +8178,31 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                             <i className="bi bi-chevron-right"></i>
                           </button>
                         </div>
+                      </div>,
+                      document.body
+                    )}
+
+                    {reportNotice && typeof document !== 'undefined' && createPortal(
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        style={{
+                          position: 'fixed',
+                          left: '50%',
+                          bottom: '24px',
+                          transform: 'translateX(-50%)',
+                          maxWidth: 'min(90vw, 420px)',
+                          padding: '12px 16px',
+                          borderRadius: '12px',
+                          backgroundColor: '#18181b',
+                          border: `1px solid ${reportNotice.ok ? 'rgba(34, 197, 94, 0.6)' : 'rgba(239, 68, 68, 0.6)'}`,
+                          color: '#efeff1',
+                          fontSize: '14px',
+                          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+                          zIndex: 2147483647
+                        }}
+                      >
+                        {reportNotice.text}
                       </div>,
                       document.body
                     )}
@@ -8173,7 +8253,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                             fontSize: '14px',
                             fontWeight: '600',
                             color: '#efeff1'
-                          }}>Report Playback Issue</div>
+                          }}>{reportKind === 'content' ? 'Report this stream' : 'Report Playback Issue'}</div>
                         </div>
 
                         <div style={{
@@ -8183,7 +8263,14 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                         }}></div>
 
                         <div style={{ padding: '8px' }}>
-                          {[
+                          {(reportKind === 'content' ? [
+                            { icon: 'bi-exclamation-octagon', text: 'Sexual content', value: 'Sexual content' },
+                            { icon: 'bi-lightning-fill', text: 'Violence or graphic content', value: 'Violence or graphic content' },
+                            { icon: 'bi-chat-square-text', text: 'Hate speech', value: 'Hate speech' },
+                            { icon: 'bi-c-circle', text: 'Copyright infringement', value: 'Copyright infringement' },
+                            { icon: 'bi-envelope-exclamation', text: 'Spam or scam', value: 'Spam or scam' },
+                            { icon: 'bi-three-dots', text: 'Other', value: 'Other' }
+                          ] : [
                             { icon: 'bi-skip-forward-fill', text: 'Buffering or lag', value: 'Buffering or lag' },
                             { icon: 'bi-file-play', text: 'Video not playing', value: 'Video not playing' },
                             { icon: 'bi-badge-hd', text: 'Poor video quality', value: 'Poor video quality' },
@@ -8192,7 +8279,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                             { icon: 'bi-pip', text: 'Video player issues', value: 'Video player issues' },
                             { icon: 'bi-wifi-off', text: 'Connection issues', value: 'Connection issues' },
                             { icon: 'bi-three-dots', text: 'Other issue', value: 'Other issue' }
-                          ].map((issue, index) => (
+                          ]).map((issue, index) => (
                             <button
                               key={index}
                               onClick={() => handleReportIssue(issue.value)}

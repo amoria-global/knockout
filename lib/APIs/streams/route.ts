@@ -152,11 +152,40 @@ export async function reportStreamIssue(eventId: string, issueType: string, desc
   const queryParams = new URLSearchParams({ issueType });
   if (description) queryParams.append('description', description);
 
+  // No retry: a repeated POST would file the same report twice.
   return apiClient.post(
     `${API_ENDPOINTS.STREAMS.REPORTS(eventId)}?${queryParams.toString()}`,
     undefined,
-    { retries: 1 }
+    { retries: 0 }
   );
+}
+
+/**
+ * Report the stream itself for what it shows (EVT-11), as opposed to a playback problem. A signed-in viewer reports through
+ * their account; a guest reports as the viewer record the backend already holds for this stream, proven by the device
+ * fingerprint, the same trust the chat report uses. With neither there is nothing to prove who is reporting, so nothing is
+ * sent and the caller says why.
+ */
+export async function reportStreamContent(
+  eventId: string,
+  reason: string,
+  guest?: { viewerId?: string | null; deviceFingerprint?: string | null },
+): Promise<ApiResponse<{ action: number; message: string }>> {
+  if (isAuthenticated()) {
+    return apiClient.post(
+      '/api/remote/customer/moderation/reports',
+      { targetType: 'STREAM', targetId: eventId, reason },
+      { retries: 0 }
+    );
+  }
+  if (guest?.viewerId && guest.deviceFingerprint) {
+    return apiClient.post(
+      `/api/remote/public/events/${eventId}/report`,
+      { viewerId: guest.viewerId, deviceFingerprint: guest.deviceFingerprint, reason },
+      { retries: 0, skipAuth: true }
+    );
+  }
+  return { success: false, error: 'Join the stream or sign in to report it.' };
 }
 
 // --- Stream Ratings ---
