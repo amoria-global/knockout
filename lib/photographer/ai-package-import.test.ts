@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkPriceListFiles, fitPackagesToTiers, scanPriceList, type AiExtractedPackage } from './ai-package-import';
+import { assumedNote, checkPriceListFiles, fitPackagesToTiers, readingStage, scanPriceList, withoutAssumed, type AiExtractedPackage } from './ai-package-import';
 
 const post = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiClient: { post: (...a: unknown[]) => post(...a) } }));
@@ -127,5 +127,33 @@ describe('detectedPackages', () => {
     expect(list.map(p => `${p.serviceType}:${p.name}:${p.title}`)).toEqual([
       'OUTDOOR:Diamond:O4', 'OUTDOOR:Gold:O3', 'OUTDOOR:Silver:O2', 'OUTDOOR:Premium:O1', 'STUDIO:Diamond:S1',
     ]);
+  });
+});
+
+describe('numbers the reader filled in', () => {
+  it('says which ones in plain words, and nothing when none', () => {
+    expect(assumedNote(undefined)).toBe('');
+    expect(assumedNote(['bogus'])).toBe('');
+    expect(assumedNote(['durationHours'])).toContain('the hours,');
+    expect(assumedNote(['durationHours', 'includedPhotos', 'deliveryDays'])).toContain('hours, photos and delivery days');
+  });
+
+  it('stops flagging a number once the photographer changes it', () => {
+    const d = pkg({ assumedFields: ['durationHours', 'includedPhotos'] });
+    expect(withoutAssumed(d, { includedPhotos: 80 }).assumedFields).toEqual(['durationHours']);
+    expect(withoutAssumed(d, { price: 5 })).toEqual({ price: 5 });
+  });
+
+  it('keeps the flags through scanning so the review can show them', async () => {
+    post.mockResolvedValueOnce({ success: true, data: { extractedPackages: [pkg({ price: 100, assumedFields: ['includedPhotos'] })] } });
+    const out = await scanPriceList([new File(['x'], 'a.pdf', { type: 'application/pdf' })], 'OUTDOOR');
+    expect(out[0].assumedFields).toEqual(['includedPhotos']);
+  });
+
+  it('words the wait by how long it has been', () => {
+    expect(readingStage(0)).toMatch(/Preparing/);
+    expect(readingStage(10)).toMatch(/Reading/);
+    expect(readingStage(25)).toMatch(/Still reading/);
+    expect(readingStage(50)).toMatch(/Almost/);
   });
 });
