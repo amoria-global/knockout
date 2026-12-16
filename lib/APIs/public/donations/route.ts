@@ -15,6 +15,8 @@ export interface PublicDonationRequest {
   message?: string;
   paymentMethod?: string;
   eventId?: string;
+  /** Replay handle. A retry of the same submit passes the same key so the server returns the first donation. */
+  idempotencyKey?: string;
 }
 
 export interface PublicDonationResponse {
@@ -27,6 +29,11 @@ export interface PublicDonationResponse {
   paymentMethod: string;
   status: string;
   createdAt: string;
+}
+
+function newIdempotencyKey(): string {
+  const c = typeof crypto !== 'undefined' ? crypto : undefined;
+  return c && 'randomUUID' in c ? c.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 /**
@@ -46,6 +53,12 @@ export async function createPublicDonation(data: PublicDonationRequest): Promise
   return apiClient.post<PublicDonationResponse>(
     `${API_ENDPOINTS.PUBLIC.DONATIONS}?${queryParams.toString()}`,
     undefined,
-    { skipAuth: true, retries: 1 }
+    {
+      skipAuth: true,
+      // Never auto-retry a create: a dropped answer would leave a second pending donation. The key lets a deliberate retry
+      // of the same submit reach the first row (the server replays it while it is still pending).
+      retries: 0,
+      headers: { 'Idempotency-Key': data.idempotencyKey || newIdempotencyKey() },
+    }
   );
 }
