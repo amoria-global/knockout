@@ -16,6 +16,9 @@ import Footer from '../components/footer';
 
 const SUPPORT_EMAIL = 'privacy@amoriaglobal.com';
 
+/** The dashboard's sign-in. Preferences > Security > Delete account lives behind it, for every role. */
+const DASHBOARD_URL = (process.env.NEXT_PUBLIC_DASHBOARD_URL || 'https://dashboard.connekyt.com').replace(/\/$/, '');
+
 const REMOVED = [
   'Your name, replaced with “Deleted User”',
   'Your email address and phone number',
@@ -110,9 +113,32 @@ const DeleteAccountPage = () => {
         </section>
 
         <section style={styles.card}>
-          <h2 style={styles.h2}>Option 2 — ask us to delete it</h2>
+          <h2 style={styles.h2}>Option 2 — delete it yourself on the web</h2>
+          <p style={styles.sub}>The same, from a browser. Takes effect immediately.</p>
+          <ol style={styles.ol}>
+            <li>Sign in to your Connekyt dashboard.</li>
+            <li>Open <strong>Preferences</strong>, then the <strong>Security</strong> tab.</li>
+            <li>Under <strong>Delete account</strong>, type <strong>DELETE</strong> and confirm.</li>
+          </ol>
+          <a style={styles.emailBtn} href={DASHBOARD_URL}>
+            Open the dashboard
+          </a>
+        </section>
+
+        <section style={styles.card}>
+          <h2 style={styles.h2}>Before you delete</h2>
+          <p style={{ ...styles.sub, marginBottom: 0 }}>
+            We can&apos;t delete an account while money is still in the wallet, a withdrawal is on its way, a booking is
+            unfinished, a payment is waiting to be paid, booking money is held in escrow, or you have a live or upcoming
+            stream. Both the app and the dashboard list what is in the way and link to where you finish it. Once those
+            are done, you can delete the account.
+          </p>
+        </section>
+
+        <section style={styles.card}>
+          <h2 style={styles.h2}>Option 3 — ask us to delete it</h2>
           <p style={styles.sub}>
-            Use this if you can&apos;t install the app or can&apos;t sign in. We respond within 30
+            Use this if you can&apos;t install the app, can&apos;t reach the dashboard or can&apos;t sign in. We respond within 30
             days.
           </p>
           <p style={{ ...styles.sub, marginBottom: 0 }}>
