@@ -549,7 +549,19 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       if (!tin.trim()) { invalid('onb-tin', 'Please enter your TIN number'); return; }
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 1 });
+    goToSlide(1);
+  };
+
+  /**
+   * Moves to a slide and saves what was just filled in right away. The 5 second autosave only runs
+   * after the person has stopped, so someone who fills a step and leaves (the common drop off) used
+   * to lose it. The slide changes at once; the save runs behind it and never blocks Continue.
+   */
+  const goToSlide = (slide: number) => {
+    dispatch({ type: 'SET_SLIDE', slide });
+    if (shouldAutosave({ serverSync, isOpen, finalized: draftFinalizedRef.current, currentSlide: state.currentSlide })) {
+      void runServerSync(false);
+    }
   };
 
   // ─── SLIDE 1 ───
@@ -557,7 +569,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     if (selectedSpecialtyIds.length < 2) { invalid('onb-specialties', 'Please select at least two specialties'); return; }
     if (selectedLanguages.length === 0) { invalid('onb-languages', 'Please select at least one spoken language'); return; }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 2 });
+    goToSlide(2);
   };
 
   // ─── SLIDE 2 ───
@@ -577,7 +589,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       invalid('onb-profile-photo', 'Please upload a profile photo'); return;
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 3 });
+    goToSlide(3);
   };
 
   // ─── SLIDE 3 ───
@@ -588,7 +600,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       return;
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 4 });
+    goToSlide(4);
   };
 
   // ─── SLIDE 4 ───
@@ -600,7 +612,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
       return;
     }
     setSlideError('');
-    dispatch({ type: 'SET_SLIDE', slide: 5 });
+    goToSlide(5);
   };
 
   // ─── Payload builder ───
@@ -781,6 +793,36 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     }
   };
 
+  // A modal dialog: Escape closes it, Tab stays inside it, the heading takes focus on each step so a screen reader
+  // announces where it is, and focus returns to what opened it.
+  useEffect(() => {
+    if (!isOpen) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    return () => { returnFocusRef.current?.focus?.(); };
+  }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const h = dialogRef.current?.querySelector<HTMLElement>('h3');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }, [isOpen, state.currentSlide]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !state.isSubmitting) { onClose(); return; }
+      if (e.key !== 'Tab') return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose, state.isSubmitting]);
+
   if (!isOpen) return null;
 
   if (prefillFromServer && prefillLoading) {
@@ -817,35 +859,6 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   const TOTAL_INPUT_SLIDES = 6;
 
-  // A modal dialog: Escape closes it, Tab stays inside it, the heading takes focus on each step so a screen reader
-  // announces where it is, and focus returns to what opened it.
-  useEffect(() => {
-    if (!isOpen) return;
-    returnFocusRef.current = document.activeElement as HTMLElement | null;
-    return () => { returnFocusRef.current?.focus?.(); };
-  }, [isOpen]);
-  useEffect(() => {
-    if (!isOpen) return;
-    const h = dialogRef.current?.querySelector<HTMLElement>('h3');
-    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-  }, [isOpen, state.currentSlide]);
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !state.isSubmitting) { onClose(); return; }
-      if (e.key !== 'Tab') return;
-      const root = dialogRef.current;
-      if (!root) return;
-      const items = Array.from(root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-        .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
-      if (items.length === 0) return;
-      const first = items[0], last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose, state.isSubmitting]);
   const isSuccessSlide = state.currentSlide === 7;
   const progressPct = isSuccessSlide
     ? 100

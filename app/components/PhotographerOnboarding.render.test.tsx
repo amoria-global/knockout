@@ -26,6 +26,12 @@ vi.mock('@/lib/api/client', () => ({
     post: vi.fn(),
   },
 }));
+let releaseProfile: () => void = () => {};
+vi.mock('@/lib/APIs/photographers/update-profile/route', () => ({
+  getProfileSummary: () => new Promise(resolve => {
+    releaseProfile = () => resolve({ success: true, data: { data: { city: 'Kigali' } } });
+  }),
+}));
 vi.mock('@/lib/APIs/public', () => ({ getCurrencies: async () => ({ success: true, data: [{ id: 'c1', code: 'RWF' }] }) }));
 
 import PhotographerOnboarding from './PhotographerOnboarding';
@@ -121,5 +127,22 @@ describe('profile wizard accessibility', () => {
     const src = require('node:fs').readFileSync(require('node:path').join(__dirname, 'PhotographerOnboarding.tsx'), 'utf8') as string;
     expect(src).toContain("const PINK_TEXT = '#C70874'");
     expect(src).toMatch(/labelStyle[^}]*color: PINK_TEXT/);
+  });
+});
+
+describe('profile wizard while saved details load', () => {
+  it('shows the loading card, then the wizard, without a hooks-order crash when the details arrive', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await act(async () => {
+      root.render(<PhotographerOnboarding isOpen prefillFromServer onClose={onClose} onComplete={vi.fn()} onFinalize={vi.fn()} firstName="Aline" lastName="U" phone="250788000000" />);
+    });
+    expect(host.textContent).toContain('Loading your saved details');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    await act(async () => { releaseProfile(); await new Promise(r => setTimeout(r, 30)); });
+    expect(host.textContent).not.toContain('Loading your saved details');
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    const hookErrors = errors.mock.calls.filter(c => String(c[0]).includes('more hooks') || String(c[0]).includes('hooks'));
+    expect(hookErrors).toHaveLength(0);
+    errors.mockRestore();
   });
 });

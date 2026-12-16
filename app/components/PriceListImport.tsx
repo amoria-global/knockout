@@ -1,14 +1,17 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ACCEPTED_PRICE_LIST_TYPES,
+  assumedNote,
   checkPriceListFiles,
   fitPackagesToTiers,
+  readingStage,
   scanPriceList,
   type PackageImportResult,
   type PriceListDraft,
   type PriceListImportState,
+  withoutAssumed,
 } from '@/lib/photographer/ai-package-import';
 
 const PINK = '#F20C8F';
@@ -19,6 +22,8 @@ const TEXT_MUTED = '#6b7280';
 const BORDER = '#e5e7eb';
 const SURFACE = '#f9fafb';
 const ERROR = '#b91c1c';
+const WARN = '#92400E';
+const WARN_BG = '#FEF3C7';
 
 const SESSIONS = [['STUDIO', 'Indoor (Studio)'], ['OUTDOOR', 'Outdoor (Events)']] as const;
 // Short labels so the three steps stay on one line each on a phone.
@@ -49,26 +54,38 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
   const inputRef = useRef<HTMLInputElement>(null);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
+  const [waited, setWaited] = useState(0);
   const { step, files, defaultSession, drafts } = state;
+  // What the reader is doing, so the wait is never a silent spinner.
+  useEffect(() => {
+    if (!scanning) { setWaited(0); return; }
+    const startedAt = Date.now();
+    const timer = setInterval(() => setWaited(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [scanning]);
   const set = (patch: Partial<PriceListImportState>) => onStateChange(prev => ({ ...prev, ...patch }));
 
   const addFiles = (list: FileList | null) => {
     const picked = list ? Array.from(list) : [];
     if (picked.length === 0) return;
     const next = [...files, ...picked];
-    setError(checkPriceListFiles(next) ?? '');
+    const problem = checkPriceListFiles(next);
+    setError(problem ?? '');
     set({ files: next });
+    // One less button to press: a valid choice starts reading at once. The files stay listed, so a failed
+    // reading can be retried, and a second file can still be added before pressing the button on a retry.
+    if (!problem && !scanning) void scan(next);
   };
 
-  const scan = async () => {
-    const problem = checkPriceListFiles(files);
+  const scan = async (list: File[] = files) => {
+    const problem = checkPriceListFiles(list);
     if (problem) { setError(problem); return; }
     setError('');
     setScanning(true);
     try {
       const session = await ensureSession();
       if (!session.success) throw new Error(session.error || 'Could not start your session. Please try again.');
-      const found = await scanPriceList(files, defaultSession);
+      const found = await scanPriceList(list, defaultSession);
       set({ drafts: found, step: 2 });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'We could not read that document. Try a clearer photo or a PDF.');
@@ -78,7 +95,7 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
   };
 
   const updateDraft = (tempId: string, patch: Partial<PriceListDraft>) =>
-    set({ drafts: drafts.map(d => (d.tempId === tempId ? { ...d, ...patch } : d)) });
+    set({ drafts: drafts.map(d => (d.tempId === tempId ? { ...d, ...withoutAssumed(d, patch) } : d)) });
   const removeDraft = (tempId: string) => set({ drafts: drafts.filter(d => d.tempId !== tempId) });
 
   const fitted = fitPackagesToTiers(drafts);
@@ -208,10 +225,12 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
             )}
           </div>
 
-          <button type="button" onClick={scan} disabled={scanning || files.length === 0} style={primaryBtn(scanning || files.length === 0)}>
-            {scanning ? 'Scanning & Organizing Packages…' : 'Scan & Organize Packages'}
+          <button type="button" onClick={() => void scan()} disabled={scanning || files.length === 0} style={primaryBtn(scanning || files.length === 0)}>
+            {scanning ? `${readingStage(waited)}…` : error ? 'Try again' : 'Scan & Organize Packages'}
           </button>
-          {scanning && <div style={{ fontSize: 11.5, color: TEXT_MUTED, textAlign: 'center', marginTop: -6 }}>This can take up to a minute.</div>}
+          <div role="status" aria-live="polite" style={{ fontSize: 11.5, color: TEXT_MUTED, textAlign: 'center', marginTop: -6, minHeight: 16 }}>
+            {scanning ? 'Most price lists take under 20 seconds. You can keep this page open.' : ''}
+          </div>
         </div>
       )}
 
@@ -225,15 +244,42 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 800, color: TEXT_PRIMARY }}>{draftTitle(d)}</div>
-                  {(d.durationHours || d.includedPhotos) ? (
-                    <div style={{ fontSize: 11.5, color: TEXT_MUTED }}>
-                      {[d.durationHours ? `${d.durationHours} h` : '', d.includedPhotos ? `${d.includedPhotos} photos` : '', d.deliveryDays ? `delivery in ${d.deliveryDays} days` : '']
-                        .filter(Boolean).join(' · ')}
-                    </div>
-                  ) : null}
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 900, color: priceText(d) === 'Price needed' ? ERROR : NAVY }}>{priceText(d)}</div>
               </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 8 }}>
+                {([
+                  ['price', 'Price', d.price],
+                  ['durationHours', 'Hours', d.durationHours],
+                  ['includedPhotos', 'Photos', d.includedPhotos],
+                  ['deliveryDays', 'Delivery days', d.deliveryDays],
+                ] as const).map(([key, label, value]) => {
+                  const flagged = (d.assumedFields ?? []).includes(key);
+                  const missingPrice = key === 'price' && !(Number(value) > 0);
+                  return (
+                    <label key={key} style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11, fontWeight: 700, color: flagged || missingPrice ? (missingPrice ? ERROR : WARN) : TEXT_MUTED }}>
+                      {label}{flagged ? ' (check)' : ''}
+                      <input
+                        type="text" inputMode="numeric" value={value ? String(value) : ''}
+                        placeholder={key === 'price' ? 'Needed' : '0'}
+                        onChange={e => {
+                          const n = Number(e.target.value.replace(/\D/g, ''));
+                          updateDraft(d.tempId, { [key]: n > 0 ? n : null } as Partial<PriceListDraft>);
+                        }}
+                        style={{
+                          padding: '7px 9px', borderRadius: 8, fontSize: 13, fontWeight: 700, color: TEXT_PRIMARY, background: '#fff',
+                          border: `1.5px solid ${flagged ? '#D97706' : missingPrice ? ERROR : BORDER}`,
+                        }}
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+              {assumedNote(d.assumedFields) && (
+                <div role="note" style={{ fontSize: 11.5, fontWeight: 600, color: WARN, background: WARN_BG, borderRadius: 8, padding: '6px 9px', lineHeight: 1.4 }}>
+                  {assumedNote(d.assumedFields)}
+                </div>
+              )}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {SESSIONS.map(([st, label]) => {
