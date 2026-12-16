@@ -314,7 +314,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
       try {
         const viewerParam = anonymousViewerId ? `?viewerId=${anonymousViewerId}` : '';
         const res = await fetch(`/api/remote/public/streams/${mainEvent.id}/rating${viewerParam}`);
-        const result = await res.json();
+        const result = res.ok ? await res.json() : null;
         if (result?.data?.userRating) {
           setUserHasRated(true);
           setRating(result.data.userRating);
@@ -1867,6 +1867,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   const [ratingComment, setRatingComment] = useState("");
   const [userHasRated, setUserHasRated] = useState(false);
   const [ratingSubmitting, setRatingSubmitting] = useState(false);
+  const [ratingError, setRatingError] = useState('');
   const [ratingSuccess, setRatingSuccess] = useState(false);
   // Emoji reactions state. fromMe distinguishes the sender's own
   // float-up (rendered prominently for tap feedback) from incoming
@@ -3715,13 +3716,21 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const result = await res.json();
+      const result = await res.json().catch(() => null);
+
+      // A refusal (not watched, bad rating, unknown event) is not a rating. Keep the sheet open with the reason so
+      // the viewer can fix it or try again, instead of showing success and locking the rating for the session.
+      if (!res.ok || result?.action !== 1) {
+        setRatingError(result?.message || 'We could not save your rating. Please try again.');
+        return;
+      }
 
       if (result?.data?.userRating) {
         setRating(result.data.userRating);
         if (result.data.userRatingComment) setRatingComment(result.data.userRatingComment);
       }
 
+      setRatingError('');
       setUserHasRated(true);
       setRatingSuccess(true);
 
@@ -3731,10 +3740,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         setRatingSuccess(false);
       }, 1500);
     } catch {
-      // On error, close modal but don't mark as rated (allow retry)
-      setShowRatingModal(false);
-      setRating(0);
-      setRatingComment('');
+      setRatingError('We could not reach the server. Check your connection and try again.');
     } finally {
       setRatingSubmitting(false);
     }
@@ -8930,7 +8936,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                     invitesOn={!!mainEvent.id && invitesOn(lvWishes.allowInvites ?? mainEvent.allowWishInvites)}
                     userHasRated={userHasRated}
                     onBack={confirmLeaveStream}
-                    onRate={() => setShowRatingModal(true)}
+                    onRate={() => { setRatingError(""); setShowRatingModal(true); }}
                   />
                 </>
               )}
@@ -8996,7 +9002,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                   }}>
                   <button
                     className="stream-action-btn"
-                    onClick={() => { if (!userHasRated) setShowRatingModal(true); }}
+                    onClick={() => { if (!userHasRated) { setRatingError(""); setShowRatingModal(true); } }}
                     disabled={userHasRated}
                     style={{
                       backgroundColor: userHasRated ? '#052047' : '#083A85',
@@ -10175,6 +10181,10 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                 {ratingComment.length}/500
               </div>
             </div>
+
+            {ratingError ? (
+              <p role="alert" style={{ margin: '0 0 12px', fontSize: '13px', color: '#fca5a5', lineHeight: 1.4 }}>{ratingError}</p>
+            ) : null}
 
             {/* Action Buttons */}
             <div style={{
