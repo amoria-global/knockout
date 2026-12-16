@@ -99,6 +99,10 @@ export function isNoise(report: ErrorReport): boolean {
   // Scripts injected by a reader or "declutter" extension (frames on an `app://` URL) and the in-app browser frame probe
   // (`window._META.IABInnerFrame`), neither of which comes from our bundle.
   if (/(^|\n)app:\/\/(?!\/)/.test(stack) || /_META\.IABInnerFrame/.test(message)) return true;
+  // A script served from an `executors/<n>.js` path, a folder this site does not have (Sentry CONNEKYT-LANDING-R, 219 events
+  // from one visitor on the home page, a TypeError reading `M_ID` of undefined). No frame comes from our `/_next/` bundle, so
+  // the browser or network injected it.
+  if (/(^|[\\/])executors\/\d+\.js/.test(stack) && !stack.includes('/_next/')) return true;
   // Cross-origin script failure: the browser hides the message and the stack, so there is nothing to act on.
   if (message === 'Script error.' || message === 'Script error') return true;
   // The iOS in-app browser's bridge missing from a page it did not inject into, with no frame from our bundle.
