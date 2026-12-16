@@ -1,0 +1,103 @@
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * The photographer profile wizard as a modal dialog: it announces itself as one, closes on Escape, keeps focus
+ * inside, names the step it is on, ties every label to its field, reports toggle state, and clears AA contrast
+ * for its small pink text. It runs over fake reference data, so it also pins the pick-instead-of-type behaviour.
+ */
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+vi.mock('@/lib/api/client', () => ({
+  apiClient: {
+    get: vi.fn(async (url: string) => {
+      if (url.includes('suggestions')) {
+        const set = (n: string) => ({
+          about: [`${n} about one`], projectTitles: [`${n} title`], projectDescriptions: [`${n} project`],
+          experienceRoles: [`${n} role`], experienceDescriptions: [`${n} experience`],
+        });
+        return { success: true, data: { defaultKey: 'Default', categories: { Default: set('Default'), Wedding: set('Wedding') }, experienceCompanies: ['My own studio'] } };
+      }
+      if (url.includes('photographer-categories')) return { success: true, data: [{ id: 'w', name: 'Wedding' }, { id: 'p', name: 'Portrait' }] };
+      if (url.includes('hybrid/options')) return { success: true, data: { cities: [{ name: 'Kigali' }] } };
+      return { success: false };
+    }),
+    post: vi.fn(),
+  },
+}));
+vi.mock('@/lib/APIs/public', () => ({ getCurrencies: async () => ({ success: true, data: [{ id: 'c1', code: 'RWF' }] }) }));
+
+import PhotographerOnboarding from './PhotographerOnboarding';
+
+let host: HTMLDivElement;
+let root: Root;
+const onClose = vi.fn();
+
+async function mount() {
+  await act(async () => {
+    root.render(<PhotographerOnboarding isOpen onClose={onClose} onComplete={vi.fn()} onFinalize={vi.fn()} firstName="Aline" lastName="U" phone="250788000000" />);
+  });
+  await act(async () => { await new Promise(r => setTimeout(r, 30)); });
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+});
+
+describe('profile wizard accessibility', () => {
+  it('is a modal dialog and names the step in its progress value', async () => {
+    await mount();
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog?.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toBe('Step 1 of 6');
+  });
+
+  it('closes on Escape', async () => {
+    await mount();
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves focus to the step heading', async () => {
+    await mount();
+    expect(document.activeElement?.tagName).toBe('H3');
+  });
+
+  it('ties every label to a field and keeps the close button a 44px target', async () => {
+    await mount();
+    const labels = Array.from(document.querySelectorAll('label[for]'));
+    expect(labels.length).toBeGreaterThanOrEqual(3);
+    for (const l of labels) expect(document.getElementById(l.getAttribute('for') as string)).not.toBeNull();
+    const close = document.querySelector('button[aria-label="Close"]') as HTMLButtonElement;
+    expect(close.style.width).toBe('44px');
+    expect(close.style.height).toBe('44px');
+  });
+
+  it('says how long it takes and that progress is saved', async () => {
+    await mount();
+    expect(document.body.textContent).toContain('About 3 minutes');
+    expect(document.body.textContent).toContain('progress is saved');
+  });
+
+  it('announces a validation error', async () => {
+    await mount();
+    const next = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Continue')) as HTMLButtonElement;
+    await act(async () => { next.click(); });
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('city');
+  });
+
+  it('uses the AA-safe pink for small text', () => {
+    // #C70874 on white is 5.6:1; the brand #F20C8F is 4.0:1 and must not be used for small text.
+    const src = require('node:fs').readFileSync(require('node:path').join(__dirname, 'PhotographerOnboarding.tsx'), 'utf8') as string;
+    expect(src).toContain("const PINK_TEXT = '#C70874'");
+    expect(src).toMatch(/labelStyle[^}]*color: PINK_TEXT/);
+  });
+});

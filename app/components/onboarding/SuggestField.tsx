@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 const PINK = '#F20C8F';
+const PINK_TEXT = '#C70874'; // 5.6:1 on white; the brand pink is 4.0:1, short of AA for small text
 const INPUT_BG = '#f9fafb';
 const INPUT_BORDER = '#e5e7eb';
 const TEXT_PRIMARY = '#111827';
@@ -17,7 +18,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 const labelStyle: React.CSSProperties = {
-  display: 'block', color: PINK, fontSize: 11, fontWeight: 700,
+  display: 'block', color: PINK_TEXT, fontSize: 11, fontWeight: 700,
   letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 7,
 };
 
@@ -37,6 +38,7 @@ interface SelectProps {
  * options (the list failed to load) it is a plain text box, so nobody is stuck.
  */
 export function SuggestSelect({ label, required, value, onChange, options, placeholder = 'Choose one', typePlaceholder }: SelectProps) {
+  const id = useId();
   const [typing, setTyping] = useState(false);
   const known = options.includes(value);
   const custom = typing || (value !== '' && !known);
@@ -45,16 +47,16 @@ export function SuggestSelect({ label, required, value, onChange, options, place
   if (options.length === 0) {
     return (
       <div>
-        <label style={labelStyle}>{label}{star}</label>
-        <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={typePlaceholder} style={inputStyle} />
+        <label htmlFor={id} style={labelStyle}>{label}{star}</label>
+        <input id={id} type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={typePlaceholder} style={inputStyle} />
       </div>
     );
   }
   return (
     <div>
-      <label style={labelStyle}>{label}{star}</label>
+      <label htmlFor={id} style={labelStyle}>{label}{star}</label>
       <select
-        aria-label={label}
+        id={id}
         value={custom ? OTHER : value}
         onChange={e => {
           if (e.target.value === OTHER) { setTyping(true); onChange(''); return; }
@@ -89,9 +91,10 @@ interface TextProps {
 
 /** A text box with tap-to-use suggestion chips. The text stays editable. */
 export function SuggestText({ label, required, optional, value, onChange, suggestions, rows = 4, placeholder }: TextProps) {
+  const id = useId();
   return (
     <div>
-      <label style={labelStyle}>
+      <label htmlFor={id} style={labelStyle}>
         {label}
         {required && <span style={{ color: '#DC2626' }}> *</span>}
         {optional && <span style={{ color: TEXT_MUTED, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}> (optional)</span>}
@@ -107,10 +110,10 @@ export function SuggestText({ label, required, optional, value, onChange, sugges
               return (
                 <button type="button" key={s} onClick={() => onChange(s)} aria-pressed={sel}
                   style={{
-                    padding: '6px 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
+                    padding: '10px 14px', minHeight: 44, borderRadius: 999, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
                     background: sel ? 'rgba(242,12,143,0.08)' : '#fff',
                     border: sel ? `1.5px solid ${PINK}` : `1.5px solid ${INPUT_BORDER}`,
-                    color: sel ? PINK : TEXT_SECONDARY,
+                    color: sel ? PINK_TEXT : TEXT_SECONDARY,
                   }}>
                   Option {i + 1}
                 </button>
@@ -119,7 +122,7 @@ export function SuggestText({ label, required, optional, value, onChange, sugges
           </div>
         </>
       )}
-      <textarea value={value} onChange={e => onChange(e.target.value)} rows={rows} placeholder={placeholder}
+      <textarea id={id} value={value} onChange={e => onChange(e.target.value)} rows={rows} placeholder={placeholder}
         style={{ ...inputStyle, resize: 'vertical' as const, fontFamily: 'inherit', lineHeight: 1.5 }} />
     </div>
   );

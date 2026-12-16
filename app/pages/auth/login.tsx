@@ -1006,7 +1006,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
       <style>{`
         .auth-input:focus { border-color: #083A85 !important; box-shadow: 0 0 0 3px rgba(8,58,133,0.1) !important; background-color: #fff !important; }
         .auth-input:hover:not(:focus) { border-color: #cbd5e1 !important; }
-        .auth-input::placeholder { color: #94a3b8; }
+        .auth-input::placeholder { color: #566579; }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes pulseHighlight { 0%,100% { border-color: #e2e8f0; } 50% { border-color: #083A85; } }
         @keyframes fadeInDown { from { opacity:0; transform: translateX(-50%) translateY(-1rem); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
@@ -1061,8 +1061,8 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
             </div>
             {/* Tab toggle */}
             <div style={{ display: 'flex', marginBottom: '14px', borderRadius: '12px', overflow: 'hidden', border: '1px solid #e2e8f0', background: '#f1f5f9' }}>
-              <button onClick={() => { setIsLogin(true); window.history.replaceState(null, '', '/user/auth/login'); }} style={{ flex: 1, padding: '11px', fontSize: '14px', fontWeight: '600', border: 'none', cursor: 'pointer', background: isLogin ? 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)' : 'transparent', color: isLogin ? '#fff' : '#94a3b8', transition: 'all 0.3s', borderRadius: '11px', margin: '2px' }}>Sign In</button>
-              <button onClick={() => { setIsLogin(false); window.history.replaceState(null, '', '/user/auth/signup'); }} style={{ flex: 1, padding: '11px', fontSize: '14px', fontWeight: '600', border: 'none', cursor: 'pointer', background: !isLogin ? 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)' : 'transparent', color: !isLogin ? '#fff' : '#94a3b8', transition: 'all 0.3s', borderRadius: '11px', margin: '2px' }}>Sign Up</button>
+              <button aria-pressed={isLogin} onClick={() => { setIsLogin(true); window.history.replaceState(null, '', '/user/auth/login'); }} style={{ flex: 1, padding: '11px', fontSize: '14px', fontWeight: '600', border: 'none', cursor: 'pointer', background: isLogin ? 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)' : 'transparent', color: isLogin ? '#fff' : '#475569', transition: 'all 0.3s', borderRadius: '11px', margin: '2px' }}>Sign In</button>
+              <button aria-pressed={!isLogin} onClick={() => { setIsLogin(false); window.history.replaceState(null, '', '/user/auth/signup'); }} style={{ flex: 1, padding: '11px', fontSize: '14px', fontWeight: '600', border: 'none', cursor: 'pointer', background: !isLogin ? 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)' : 'transparent', color: !isLogin ? '#fff' : '#475569', transition: 'all 0.3s', borderRadius: '11px', margin: '2px' }}>Sign Up</button>
             </div>
             {isLogin ? renderLoginForm() : renderSignupForm()}
           </div>
@@ -1220,7 +1220,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
               style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '10px', fontWeight: 600, cursor: 'pointer', background: 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)', color: '#fff', border: 'none', letterSpacing: '0.5px', boxShadow: '0 4px 12px rgba(8,58,133,0.25)' }}>
               Open {/^(connektstudio:|http:\/\/(127\.0\.0\.1|localhost))/i.test(appHandbackUrl) ? 'Connekt Studio' : 'the Connekt app'}
             </button>
-            <p style={{ fontSize: '12px', color: '#94a3b8', margin: '16px 0 0' }}>You can close this tab once the app opens.</p>
+            <p style={{ fontSize: '12px', color: '#566579', margin: '16px 0 0' }}>You can close this tab once the app opens.</p>
           </div>
         </div>
       )}
@@ -1244,13 +1244,13 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
         {invitePlan && <WorkspaceInviteBanner tone={invitePlan.notice.tone} text={invitePlan.notice.text} />}
 
         <form onSubmit={handleLoginSubmit}>
-          {loginError && <div style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', borderRadius: '8px', padding: '8px 12px', marginBottom: '10px' }}><p style={{ fontSize: '12px', color: '#991b1b', margin: 0 }}>{loginError}</p></div>}
+          {loginError && <div role="alert" style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', borderRadius: '8px', padding: '8px 12px', marginBottom: '10px' }}><p style={{ fontSize: '12px', color: '#991b1b', margin: 0 }}>{loginError}</p></div>}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '10px' : '14px' }}>
             <div>
               <label htmlFor="loginEmail" style={labelStyle}>{t('yourEmail')}</label>
               <div style={{ position: 'relative' }}>
-                <div style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', display: 'flex', alignItems: 'center' }}>
+                <div style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#6b7280', display: 'flex', alignItems: 'center' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="currentColor"/></svg>
                 </div>
                 <input className="auth-input" type="text" inputMode="email" autoComplete="username" id="loginEmail" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={{ ...inputStyle, paddingLeft: '42px' }} />
@@ -1259,11 +1259,11 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
             <div>
               <label htmlFor="loginPassword" style={labelStyle}>{tAuth('password')}</label>
               <div style={{ position: 'relative' }}>
-                <div style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', display: 'flex', alignItems: 'center' }}>
+                <div style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#6b7280', display: 'flex', alignItems: 'center' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z" fill="currentColor"/></svg>
                 </div>
                 <input className="auth-input" type={showPassword ? 'text' : 'password'} id="loginPassword" autoComplete="current-password" required value={loginPassword} onChange={e => setLoginPassword(e.target.value)} placeholder={t('passwordPlaceholder')} style={{ ...inputStyle, paddingLeft: '42px', paddingRight: '42px' }} />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', cursor: 'pointer', border: 'none', background: 'transparent', padding: '4px', minWidth: '44px', minHeight: '44px', justifyContent: 'center', display: 'flex', alignItems: 'center' }}>
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#6b7280', cursor: 'pointer', border: 'none', background: 'transparent', padding: '4px', minWidth: '44px', minHeight: '44px', justifyContent: 'center', display: 'flex', alignItems: 'center' }}>
                   <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`} style={{ fontSize: '16px' }} />
                 </button>
               </div>
@@ -1345,13 +1345,13 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
             <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '10px' }}>
               <div style={{ flex: 1 }}>
                 <label htmlFor="firstName" style={labelStyle}>{tSignup('firstName')} {isGooglePreFilled && <span style={{ fontSize: '12px', color: '#10b981' }}>(from Google)</span>}</label>
-                <input className="auth-input" type="text" id="firstName" autoComplete="given-name" required value={firstName} onChange={e => !isGooglePreFilled && setFirstName(e.target.value)} placeholder={tSignup('firstNamePlaceholder')} readOnly={isGooglePreFilled} style={{ ...inputStyle, backgroundColor: isGooglePreFilled ? '#f1f5f9' : '#eef2f9', cursor: isGooglePreFilled ? 'not-allowed' : 'text' }} />
-                {signupErrors.firstName && <p style={errorStyle}>{signupErrors.firstName}</p>}
+                <input className="auth-input" type="text" id="firstName" autoComplete="given-name" required aria-invalid={!!signupErrors.firstName} aria-describedby={signupErrors.firstName ? 'err-firstName' : undefined} value={firstName} onChange={e => !isGooglePreFilled && setFirstName(e.target.value)} placeholder={tSignup('firstNamePlaceholder')} readOnly={isGooglePreFilled} style={{ ...inputStyle, backgroundColor: isGooglePreFilled ? '#f1f5f9' : '#eef2f9', cursor: isGooglePreFilled ? 'not-allowed' : 'text' }} />
+                {signupErrors.firstName && <p id="err-firstName" role="alert" style={errorStyle}>{signupErrors.firstName}</p>}
               </div>
               <div style={{ flex: 1 }}>
                 <label htmlFor="lastName" style={labelStyle}>{tSignup('lastName')} {isGooglePreFilled && <span style={{ fontSize: '12px', color: '#10b981' }}>(from Google)</span>}</label>
-                <input className="auth-input" type="text" id="lastName" autoComplete="family-name" required value={lastName} onChange={e => !isGooglePreFilled && setLastName(e.target.value)} placeholder={tSignup('lastNamePlaceholder')} readOnly={isGooglePreFilled} style={{ ...inputStyle, backgroundColor: isGooglePreFilled ? '#f1f5f9' : '#eef2f9', cursor: isGooglePreFilled ? 'not-allowed' : 'text' }} />
-                {signupErrors.lastName && <p style={errorStyle}>{signupErrors.lastName}</p>}
+                <input className="auth-input" type="text" id="lastName" autoComplete="family-name" required aria-invalid={!!signupErrors.lastName} aria-describedby={signupErrors.lastName ? 'err-lastName' : undefined} value={lastName} onChange={e => !isGooglePreFilled && setLastName(e.target.value)} placeholder={tSignup('lastNamePlaceholder')} readOnly={isGooglePreFilled} style={{ ...inputStyle, backgroundColor: isGooglePreFilled ? '#f1f5f9' : '#eef2f9', cursor: isGooglePreFilled ? 'not-allowed' : 'text' }} />
+                {signupErrors.lastName && <p id="err-lastName" role="alert" style={errorStyle}>{signupErrors.lastName}</p>}
               </div>
             </div>
 
@@ -1359,18 +1359,18 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
             {signupUserType.toLowerCase() === 'photographer' && (
               <div>
                 <label htmlFor="username" style={labelStyle}>{tSignup('usernameLabel')}</label>
-                <input className="auth-input" type="text" id="username" autoComplete="nickname" required maxLength={40} value={username} onChange={e => setUsername(e.target.value)} placeholder={tSignup('usernamePlaceholder')} aria-describedby="username-help" style={{ ...inputStyle, backgroundColor: '#eef2f9' }} />
+                <input className="auth-input" type="text" id="username" autoComplete="nickname" required maxLength={40} value={username} onChange={e => setUsername(e.target.value)} placeholder={tSignup('usernamePlaceholder')} aria-invalid={!!signupErrors.username} aria-describedby={signupErrors.username ? 'username-help err-username' : 'username-help'} style={{ ...inputStyle, backgroundColor: '#eef2f9' }} />
                 <p id="username-help" style={{ fontSize: '12px', color: '#475569', marginTop: '4px' }}>{tSignup('usernameHelp')}</p>
-                {signupErrors.username && <p style={errorStyle}>{signupErrors.username}</p>}
+                {signupErrors.username && <p id="err-username" role="alert" style={errorStyle}>{signupErrors.username}</p>}
               </div>
             )}
 
             {/* Email */}
             <div>
               <label htmlFor="signupEmail" style={labelStyle}>{tSignup('yourEmail')} {isGooglePreFilled && <span style={{ fontSize: '12px', color: '#10b981' }}>(from Google)</span>}</label>
-              <input className="auth-input" type="email" id="signupEmail" autoComplete="email" required value={signupEmail} onChange={e => !(isGooglePreFilled || inviteLocksEmail) && setSignupEmail(e.target.value)} placeholder={tSignup('emailPlaceholder')} readOnly={isGooglePreFilled || inviteLocksEmail} aria-describedby={inviteLocksEmail ? 'invite-email-note' : undefined} style={{ ...inputStyle, backgroundColor: (isGooglePreFilled || inviteLocksEmail) ? '#f1f5f9' : '#eef2f9', cursor: (isGooglePreFilled || inviteLocksEmail) ? 'not-allowed' : 'text' }} />
+              <input className="auth-input" type="email" id="signupEmail" autoComplete="email" required value={signupEmail} onChange={e => !(isGooglePreFilled || inviteLocksEmail) && setSignupEmail(e.target.value)} placeholder={tSignup('emailPlaceholder')} readOnly={isGooglePreFilled || inviteLocksEmail} aria-invalid={!!signupErrors.email} aria-describedby={[inviteLocksEmail ? 'invite-email-note' : '', signupErrors.email ? 'err-email' : ''].filter(Boolean).join(' ') || undefined} style={{ ...inputStyle, backgroundColor: (isGooglePreFilled || inviteLocksEmail) ? '#f1f5f9' : '#eef2f9', cursor: (isGooglePreFilled || inviteLocksEmail) ? 'not-allowed' : 'text' }} />
               {inviteLocksEmail && <p id="invite-email-note" style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0 0' }}>The invitation was sent to this address, so your account must use it.</p>}
-              {signupErrors.email && <p style={errorStyle}>{signupErrors.email}</p>}
+              {signupErrors.email && <p id="err-email" role="alert" style={errorStyle}>{signupErrors.email}</p>}
             </div>
 
             {/* Phone */}
@@ -1382,14 +1382,14 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
                 disabled={signupLoading}
                 ariaLabel="Phone number"
               />
-              {signupErrors.phoneNumber && <p style={errorStyle}>{signupErrors.phoneNumber}</p>}
+              {signupErrors.phoneNumber && <p id="err-phoneNumber" role="alert" style={errorStyle}>{signupErrors.phoneNumber}</p>}
             </div>
 
             {/* Password */}
             <div>
               <label htmlFor="signupPassword" style={labelStyle}>{tAuth('password')} {isGooglePreFilled && !signupPassword && <span style={{ fontSize: '12px', color: '#2563eb' }}>(required)</span>}</label>
               <div style={{ position: 'relative' }}>
-                <input className="auth-input" type={showSignupPassword ? 'text' : 'password'} id="signupPassword" autoComplete="new-password" required value={signupPassword} onChange={e => setSignupPassword(e.target.value)} placeholder={tSignup('passwordPlaceholder')} style={{ ...inputStyle, paddingRight: '44px', borderColor: isGooglePreFilled && !signupPassword ? '#083A85' : undefined, animation: isGooglePreFilled && !signupPassword ? 'pulseHighlight 2s ease-in-out 3' : 'none' }} />
+                <input className="auth-input" type={showSignupPassword ? 'text' : 'password'} id="signupPassword" autoComplete="new-password" required aria-invalid={!!signupErrors.password} aria-describedby={signupErrors.password ? 'err-password' : undefined} value={signupPassword} onChange={e => setSignupPassword(e.target.value)} placeholder={tSignup('passwordPlaceholder')} style={{ ...inputStyle, paddingRight: '44px', borderColor: isGooglePreFilled && !signupPassword ? '#083A85' : undefined, animation: isGooglePreFilled && !signupPassword ? 'pulseHighlight 2s ease-in-out 3' : 'none' }} />
                 <button type="button" onClick={() => setShowSignupPassword(!showSignupPassword)} aria-label={showSignupPassword ? "Hide password" : "Show password"} aria-pressed={showSignupPassword} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#6b7280', cursor: 'pointer', border: 'none', background: 'transparent', padding: '4px', minWidth: '44px', minHeight: '44px', justifyContent: 'center' }}>
                   <i className={`bi ${showSignupPassword ? 'bi-eye-slash' : 'bi-eye'}`} style={{ fontSize: '16px' }} />
                 </button>
@@ -1434,7 +1434,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
                         alignItems: 'center',
                         gap: 6,
                         fontSize: 11,
-                        color: c.ok ? '#10b981' : (c.bonus ? '#9ca3af' : '#6b7280'),
+                        color: c.ok ? '#10b981' : (c.bonus ? '#6b7280' : '#4b5563'),
                         opacity: c.bonus && !c.ok ? 0.75 : 1,
                       }}>
                         <i className={`bi ${c.ok ? 'bi-check-circle-fill' : 'bi-circle'}`} style={{ fontSize: 12 }} />
@@ -1447,14 +1447,14 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
               {signupPassword.length === 0 && (
                 <p style={{ fontSize: '11px', color: '#6b7280', marginTop: '3px', lineHeight: '1.4' }}>{tSignup('passwordHelper')}</p>
               )}
-              {signupErrors.password && <p style={errorStyle}>{signupErrors.password}</p>}
+              {signupErrors.password && <p id="err-password" role="alert" style={errorStyle}>{signupErrors.password}</p>}
             </div>
 
             {/* Confirm Password */}
             <div>
               <label htmlFor="confirmPassword" style={labelStyle}>{tSignup('confirmPasswordLabel')} {isGooglePreFilled && !confirmPassword && <span style={{ fontSize: '12px', color: '#2563eb' }}>(required)</span>}</label>
               <div style={{ position: 'relative' }}>
-                <input className="auth-input" type={showConfirmPassword ? 'text' : 'password'} id="confirmPassword" autoComplete="new-password" required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder={tSignup('confirmPasswordPlaceholder')} style={{ ...inputStyle, paddingRight: '44px', borderColor: isGooglePreFilled && !confirmPassword ? '#083A85' : undefined, animation: isGooglePreFilled && !confirmPassword ? 'pulseHighlight 2s ease-in-out 3' : 'none' }} />
+                <input className="auth-input" type={showConfirmPassword ? 'text' : 'password'} id="confirmPassword" autoComplete="new-password" required aria-invalid={!!signupErrors.confirmPassword} aria-describedby={signupErrors.confirmPassword ? 'err-confirmPassword' : undefined} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder={tSignup('confirmPasswordPlaceholder')} style={{ ...inputStyle, paddingRight: '44px', borderColor: isGooglePreFilled && !confirmPassword ? '#083A85' : undefined, animation: isGooglePreFilled && !confirmPassword ? 'pulseHighlight 2s ease-in-out 3' : 'none' }} />
                 <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} aria-label={showConfirmPassword ? "Hide password" : "Show password"} aria-pressed={showConfirmPassword} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#6b7280', cursor: 'pointer', border: 'none', background: 'transparent', padding: '4px', minWidth: '44px', minHeight: '44px', justifyContent: 'center' }}>
                   <i className={`bi ${showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'}`} style={{ fontSize: '16px' }} />
                 </button>
@@ -1473,7 +1473,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
                   Passwords match
                 </p>
               )}
-              {signupErrors.confirmPassword && <p style={errorStyle}>{signupErrors.confirmPassword}</p>}
+              {signupErrors.confirmPassword && <p id="err-confirmPassword" role="alert" style={errorStyle}>{signupErrors.confirmPassword}</p>}
             </div>
 
             {/* Referral code (photographers only, optional, never blocks sign-up) */}

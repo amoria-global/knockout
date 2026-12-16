@@ -100,6 +100,8 @@ function reducer(state: OnboardingState, action: OnboardingAction): OnboardingSt
 // ─── Styles ───
 
 const PINK = '#F20C8F';
+// Small pink text on white measured 4.0:1; this shade of the same pink is 5.6:1 (WCAG AA needs 4.5:1).
+const PINK_TEXT = '#C70874';
 const BRAND_GRADIENT = 'linear-gradient(135deg, #083A85 0%, #F20C8F 130%)';
 const BRAND_STRIPE = 'linear-gradient(90deg, #083A85 0%, #F20C8F 100%)';
 const BRAND_SHADOW = '0 8px 22px -6px rgba(242,12,143,0.42)';
@@ -117,13 +119,13 @@ const inputStyle: React.CSSProperties = {
 };
 
 const labelStyle: React.CSSProperties = {
-  display: 'block', color: PINK, fontSize: 11, fontWeight: 700,
+  display: 'block', color: PINK_TEXT, fontSize: 11, fontWeight: 700,
   letterSpacing: '0.08em', textTransform: 'uppercase',
   marginBottom: 7,
 };
 
 const stepEyebrowStyle: React.CSSProperties = {
-  fontSize: 10.5, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2,
+  fontSize: 10.5, fontWeight: 700, color: PINK_TEXT, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2,
 };
 
 const btnPrimary: React.CSSProperties = {
@@ -163,6 +165,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const draftStorageKey =
     'connekyt:onb-draft:v1:' + (phone ? phone.replace(/\D/g, '') || 'default' : 'default');
   const draftHydratedRef = useRef(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const draftFinalizedRef = useRef(false);
 
   const [prefillLoading, setPrefillLoading] = useState(prefillFromServer);
@@ -794,6 +798,36 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const currencyCode = currencies.find(c => c.id === pkgCurrencyId)?.code || '';
 
   const TOTAL_INPUT_SLIDES = 6;
+
+  // A modal dialog: Escape closes it, Tab stays inside it, the heading takes focus on each step so a screen reader
+  // announces where it is, and focus returns to what opened it.
+  useEffect(() => {
+    if (!isOpen) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    return () => { returnFocusRef.current?.focus?.(); };
+  }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const h = dialogRef.current?.querySelector<HTMLElement>('h3');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }, [isOpen, state.currentSlide]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !state.isSubmitting) { onClose(); return; }
+      if (e.key !== 'Tab') return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose, state.isSubmitting]);
   const isSuccessSlide = state.currentSlide === 7;
   const progressPct = isSuccessSlide
     ? 100
@@ -810,8 +844,14 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
           from { opacity: 0; transform: translateY(10px) scale(0.985); }
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
+        @media (prefers-reduced-motion: reduce) {
+          .ck-onb, .ck-onb * { animation: none !important; transition: none !important; }
+        }
+        .ck-onb button:focus-visible, .ck-onb input:focus-visible, .ck-onb select:focus-visible, .ck-onb textarea:focus-visible {
+          outline: 3px solid #083A85; outline-offset: 2px;
+        }
       `}</style>
-      <div style={{
+      <div className="ck-onb" style={{
         position: 'fixed', inset: 0, zIndex: 9998,
         background: 'rgba(0,0,0,0.50)',
         backdropFilter: 'blur(6px)',
@@ -820,7 +860,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
         padding: 16,
         animation: 'ck-onboarding-fade-in 0.25s ease-out',
       }}>
-        <div style={{
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Set up your photographer profile" style={{
           width: '100%', maxWidth: 600, maxHeight: '92vh',
           background: '#ffffff',
           border: '1px solid rgba(8,58,133,0.10)',
@@ -830,7 +870,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
           animation: 'ck-onboarding-card-in 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
         }}>
-          <div role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct} style={{
+          <div role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct} aria-valuetext={isSuccessSlide ? 'Profile sent' : `Step ${Math.min(state.currentSlide + 1, TOTAL_INPUT_SLIDES)} of ${TOTAL_INPUT_SLIDES}`} style={{
             position: 'absolute', top: 0, left: 0, right: 0, height: 4,
             background: 'rgba(8,58,133,0.10)', zIndex: 5,
           }}>
@@ -847,10 +887,10 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
             aria-label="Close"
             style={{
               position: 'absolute', top: 16, right: 16, zIndex: 10,
-              width: 34, height: 34, borderRadius: '50%',
+              width: 44, height: 44, borderRadius: '50%',
               background: '#ffffff',
               border: '1px solid rgba(8,58,133,0.18)',
-              color: PINK, fontSize: 13, cursor: 'pointer',
+              color: PINK_TEXT, fontSize: 13, cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: '0 4px 10px -2px rgba(8,58,133,0.18)',
               transition: 'transform 0.15s',
@@ -958,7 +998,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   </div>
                   <div style={{
                     fontSize: '0.66rem', fontWeight: 700,
-                    color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4,
+                    color: PINK_TEXT, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4,
                   }}>Step 1 of 6 · Basics</div>
                   <h3 style={{ color: TEXT_PRIMARY, fontSize: 22, fontWeight: 800, margin: '0 0 6px', letterSpacing: '-0.015em' }}>
                     Welcome, {firstName}!
@@ -966,10 +1006,13 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   <p style={{ color: TEXT_MUTED, fontSize: 13.5, margin: 0, lineHeight: 1.5 }}>
                     Let&rsquo;s set up your profile so clients can find you.
                   </p>
+                  <p style={{ color: TEXT_MUTED, fontSize: 12.5, margin: '6px 0 0', lineHeight: 1.5 }}>
+                    About 3 minutes. Most answers are pre-filled for you to confirm, and your progress is saved, so you can leave and come back.
+                  </p>
                 </div>
 
                 {slideError && (
-                  <div style={errorBoxStyle}>
+                  <div role="alert" style={errorBoxStyle}>
                     <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }} />
                     <span>{slideError}</span>
                   </div>
@@ -977,8 +1020,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
-                    <label style={labelStyle}>City you are based in <span style={{ color: '#DC2626' }}>*</span></label>
-                    <select value={baseCity} onChange={e => pickCity(e.target.value)} style={{ ...inputStyle, appearance: 'auto' as const }}>
+                    <label htmlFor="onb-city" style={labelStyle}>City you are based in <span style={{ color: '#DC2626' }}>*</span></label>
+                    <select id="onb-city" value={baseCity} onChange={e => pickCity(e.target.value)} style={{ ...inputStyle, appearance: 'auto' as const }}>
                       <option value="">Choose your city</option>
                       {cityOptions.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
@@ -987,20 +1030,22 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   <SuggestSelect label="Where do you work?" required value={address} onChange={setAddress}
                     options={workingAreaOptions(baseCity)} placeholder="Choose your working area" typePlaceholder="e.g. Kigali, Rwanda" />
                   <div>
-                    <label style={labelStyle}>
-                      Instagram <span style={{ color: TEXT_MUTED, fontWeight: 500 }}>(optional)</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <label htmlFor="onb-instagram" style={{ ...labelStyle, marginBottom: 0 }}>
+                        Instagram <span style={{ color: TEXT_MUTED, fontWeight: 500 }}>(optional)</span>
+                      </label>
                       <button type="button" onClick={() => setShowIgWhy(v => !v)} aria-expanded={showIgWhy}
-                        style={{ marginLeft: 8, background: 'none', border: 'none', color: PINK, fontWeight: 700, fontSize: 12, cursor: 'pointer', padding: 0 }}>
+                        style={{ background: 'none', border: 'none', color: PINK_TEXT, fontWeight: 700, fontSize: 12, cursor: 'pointer', padding: '10px 4px' }}>
                         Why we ask
                       </button>
-                    </label>
+                    </div>
                     {showIgWhy && (
                       <div style={{ fontSize: 12.5, color: TEXT_MUTED, lineHeight: 1.5, background: 'rgba(242,12,143,0.06)', borderRadius: 10, padding: '8px 10px', marginBottom: 6 }}>
                         Clients who use Post My Event are matched with photographers automatically, and your public Instagram profile is one of the things that helps us get to know your work.
                         We only look at public profile information. We never post, message you or ask for your password. You can remove it any time.
                       </div>
                     )}
-                    <input type="text" value={instagram} onChange={e => setInstagram(e.target.value)}
+                    <input id="onb-instagram" autoComplete="off" type="text" value={instagram} onChange={e => setInstagram(e.target.value)}
                       placeholder="@yourstudio or instagram.com/yourstudio" style={inputStyle} autoCapitalize="none" spellCheck={false}
                       onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
                       onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
@@ -1013,7 +1058,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                         const sel = businessType === type;
                         const icon = type === 'Freelancer' ? 'bi-person-fill' : 'bi-building-fill';
                         return (
-                          <button key={type} type="button" onClick={() => setBusinessType(type)} style={{
+                          <button key={type} type="button" aria-pressed={sel} onClick={() => setBusinessType(type)} style={{
                             position: 'relative', flex: 1, padding: '12px 8px', borderRadius: 12,
                             fontSize: 13.5, fontWeight: 700, letterSpacing: '-0.005em', cursor: 'pointer',
                             background: sel ? 'linear-gradient(135deg, rgba(8,58,133,0.06) 0%, rgba(242,12,143,0.05) 100%)' : '#f9fafb',
@@ -1035,16 +1080,16 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   {businessType === 'Registered Company' && (
                     <>
                       <div>
-                        <label style={labelStyle}>Company Name <span style={{ color: '#DC2626' }}>*</span></label>
-                        <input type="text" value={companyName} onChange={e => setCompanyName(e.target.value)}
+                        <label htmlFor="onb-company" style={labelStyle}>Company Name <span style={{ color: '#DC2626' }}>*</span></label>
+                        <input id="onb-company" autoComplete="organization" type="text" value={companyName} onChange={e => setCompanyName(e.target.value)}
                           placeholder="e.g. Studio Kigali Ltd" style={inputStyle}
                           onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
                           onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
                         />
                       </div>
                       <div>
-                        <label style={labelStyle}>TIN (Tax Identification Number) <span style={{ color: '#DC2626' }}>*</span></label>
-                        <input type="text" value={tin} onChange={e => setTin(e.target.value)}
+                        <label htmlFor="onb-tin" style={labelStyle}>TIN (Tax Identification Number) <span style={{ color: '#DC2626' }}>*</span></label>
+                        <input id="onb-tin" inputMode="numeric" autoComplete="off" type="text" value={tin} onChange={e => setTin(e.target.value)}
                           placeholder="e.g. 123456789" style={inputStyle}
                           onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
                           onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
@@ -1079,19 +1124,19 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 </div>
 
                 {slideError && (
-                  <div style={errorBoxStyle}>
+                  <div role="alert" style={errorBoxStyle}>
                     <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }} />
                     <span>{slideError}</span>
                   </div>
                 )}
 
-                <label style={labelStyle}>Specialties <span style={{ color: PINK }}>*</span></label>
+                <label style={labelStyle}>Specialties <span style={{ color: PINK_TEXT }}>*</span></label>
                 <p style={{ color: TEXT_MUTED, fontSize: 12, margin: '0 0 8px' }}>Pick at least two.</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
                   {categories.map(cat => {
                     const sel = selectedSpecialtyIds.includes(cat.id);
                     return (
-                      <button key={cat.id}
+                      <button key={cat.id} type="button" aria-pressed={sel}
                         onClick={() => setSelectedSpecialtyIds(prev => sel ? prev.filter(id => id !== cat.id) : [...prev, cat.id])}
                         style={{
                           padding: '8px 14px', borderRadius: 999,
@@ -1112,7 +1157,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 </div>
 
                 <label style={labelStyle}>
-                  Languages you speak <span style={{ color: PINK }}>*</span>
+                  Languages you speak <span style={{ color: PINK_TEXT }}>*</span>
                 </label>
                 <p style={{ color: TEXT_MUTED, fontSize: 12, margin: '0 0 8px' }}>
                   Pick at least one. Clients see this on your public profile.
@@ -1128,7 +1173,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   ] as { code: string; label: string }[]).map(opt => {
                     const sel = selectedLanguages.includes(opt.code);
                     return (
-                      <button type="button" key={opt.code}
+                      <button type="button" key={opt.code} aria-pressed={sel}
                         onClick={() => setSelectedLanguages(prev => sel ? prev.filter(c => c !== opt.code) : [...prev, opt.code])}
                         style={{
                           padding: '8px 14px', borderRadius: 999,
@@ -1177,7 +1222,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 </div>
 
                 {slideError && (
-                  <div style={errorBoxStyle}>
+                  <div role="alert" style={errorBoxStyle}>
                     <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }} />
                     <span>{slideError}</span>
                   </div>
@@ -1185,7 +1230,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
                   <div>
-                    <label style={labelStyle}>Profile Photo <span style={{ color: PINK }}>*</span></label>
+                    <label style={labelStyle}>Profile Photo <span style={{ color: PINK_TEXT }}>*</span></label>
                     <input type="file" ref={profileInputRef} accept="image/*" onChange={e => handleFileSelect(e, 'profile')} style={{ display: 'none' }} />
                     <div onClick={() => profileInputRef.current?.click()} style={{
                       width: 100, height: 100, borderRadius: '50%',
@@ -1240,7 +1285,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 </div>
 
                 {slideError && (
-                  <div style={errorBoxStyle}>
+                  <div role="alert" style={errorBoxStyle}>
                     <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }} />
                     <span>{slideError}</span>
                   </div>
@@ -1298,7 +1343,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 </div>
 
                 {slideError && (
-                  <div style={errorBoxStyle}>
+                  <div role="alert" style={errorBoxStyle}>
                     <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }} />
                     <span>{slideError}</span>
                   </div>
@@ -1374,7 +1419,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     </div>
 
                     {slideError && (
-                      <div style={errorBoxStyle}>
+                      <div role="alert" style={errorBoxStyle}>
                         <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }} />
                         <span>{slideError}</span>
                       </div>
