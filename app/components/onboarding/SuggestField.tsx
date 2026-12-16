@@ -23,6 +23,10 @@ const labelStyle: React.CSSProperties = {
 };
 
 interface SelectProps {
+  /** The field's id, so a page can move focus to it. */
+  id?: string;
+  /** What is wrong with this field, shown under it and announced. */
+  error?: string;
   label: string;
   required?: boolean;
   value: string;
@@ -37,8 +41,12 @@ interface SelectProps {
  * A dropdown that keeps a way out: "Something else" opens a text box. With no
  * options (the list failed to load) it is a plain text box, so nobody is stuck.
  */
-export function SuggestSelect({ label, required, value, onChange, options, placeholder = 'Choose one', typePlaceholder }: SelectProps) {
-  const id = useId();
+export function SuggestSelect({ id: idProp, error, label, required, value, onChange, options, placeholder = 'Choose one', typePlaceholder }: SelectProps) {
+  const auto = useId();
+  const id = idProp ?? auto;
+  const bad = error ? { 'aria-invalid': true as const, 'aria-describedby': `${id}-err` } : {};
+  const border = error ? { borderColor: '#B91C1C' } : {};
+  const msg = error ? <p id={`${id}-err`} role="alert" style={{ color: '#B91C1C', fontSize: 12.5, fontWeight: 600, margin: '6px 0 0' }}>{error}</p> : null;
   const [typing, setTyping] = useState(false);
   const known = options.includes(value);
   const custom = typing || (value !== '' && !known);
@@ -48,7 +56,8 @@ export function SuggestSelect({ label, required, value, onChange, options, place
     return (
       <div>
         <label htmlFor={id} style={labelStyle}>{label}{star}</label>
-        <input id={id} type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={typePlaceholder} style={inputStyle} />
+        <input id={id} {...bad} type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={typePlaceholder} style={{ ...inputStyle, ...border }} />
+        {msg}
       </div>
     );
   }
@@ -57,13 +66,14 @@ export function SuggestSelect({ label, required, value, onChange, options, place
       <label htmlFor={id} style={labelStyle}>{label}{star}</label>
       <select
         id={id}
+        {...bad}
         value={custom ? OTHER : value}
         onChange={e => {
           if (e.target.value === OTHER) { setTyping(true); onChange(''); return; }
           setTyping(false);
           onChange(e.target.value);
         }}
-        style={{ ...inputStyle, appearance: 'auto' as const }}
+        style={{ ...inputStyle, appearance: 'auto' as const, ...border }}
       >
         <option value="">{placeholder}</option>
         {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -74,11 +84,14 @@ export function SuggestSelect({ label, required, value, onChange, options, place
           placeholder={typePlaceholder ?? 'Type it here'} aria-label={`${label}, your own wording`}
           style={{ ...inputStyle, marginTop: 8 }} />
       )}
+      {msg}
     </div>
   );
 }
 
 interface TextProps {
+  id?: string;
+  error?: string;
   label: string;
   required?: boolean;
   optional?: boolean;
@@ -90,8 +103,9 @@ interface TextProps {
 }
 
 /** A text box with tap-to-use suggestion chips. The text stays editable. */
-export function SuggestText({ label, required, optional, value, onChange, suggestions, rows = 4, placeholder }: TextProps) {
-  const id = useId();
+export function SuggestText({ id: idProp, error, label, required, optional, value, onChange, suggestions, rows = 4, placeholder }: TextProps) {
+  const auto = useId();
+  const id = idProp ?? auto;
   return (
     <div>
       <label htmlFor={id} style={labelStyle}>
@@ -122,8 +136,9 @@ export function SuggestText({ label, required, optional, value, onChange, sugges
           </div>
         </>
       )}
-      <textarea id={id} value={value} onChange={e => onChange(e.target.value)} rows={rows} placeholder={placeholder}
-        style={{ ...inputStyle, resize: 'vertical' as const, fontFamily: 'inherit', lineHeight: 1.5 }} />
+      <textarea id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined} value={value} onChange={e => onChange(e.target.value)} rows={rows} placeholder={placeholder}
+        style={{ ...inputStyle, resize: 'vertical' as const, fontFamily: 'inherit', lineHeight: 1.5, ...(error ? { borderColor: '#B91C1C' } : {}) }} />
+      {error && <p id={`${id}-err`} role="alert" style={{ color: '#B91C1C', fontSize: 12.5, fontWeight: 600, margin: '6px 0 0' }}>{error}</p>}
     </div>
   );
 }

@@ -87,11 +87,33 @@ describe('profile wizard accessibility', () => {
     expect(document.body.textContent).toContain('progress is saved');
   });
 
-  it('announces a validation error', async () => {
+  it('puts a validation error under its field, marks the field invalid and moves focus to it', async () => {
     await mount();
     const next = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Continue')) as HTMLButtonElement;
     await act(async () => { next.click(); });
-    expect(document.querySelector('[role="alert"]')?.textContent).toContain('city');
+    await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+    const city = document.getElementById('onb-city') as HTMLSelectElement;
+    const alert = document.getElementById('onb-city-err');
+    expect(alert?.getAttribute('role')).toBe('alert');
+    expect(alert?.textContent).toContain('city');
+    expect(city.getAttribute('aria-invalid')).toBe('true');
+    expect(city.getAttribute('aria-describedby')).toBe('onb-city-err');
+    expect(document.activeElement).toBe(city);
+    // one message, not a banner and a field message saying the same thing
+    expect(document.querySelectorAll('[role="alert"]').length).toBe(1);
+  });
+
+  it('clears the message once the person changes the field', async () => {
+    await mount();
+    const next = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Continue')) as HTMLButtonElement;
+    await act(async () => { next.click(); });
+    const city = document.getElementById('onb-city') as HTMLSelectElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(city, 'Kigali');
+      city.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(document.getElementById('onb-city-err')).toBeNull();
+    expect(document.getElementById('onb-city')?.getAttribute('aria-invalid')).toBeNull();
   });
 
   it('uses the AA-safe pink for small text', () => {

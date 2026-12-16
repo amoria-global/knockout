@@ -221,6 +221,18 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [selectedSpecialtyIds, setSelectedSpecialtyIds] = useState<string[]>([]);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const [slideError, setSlideError] = useState('');
+  // An error tied to one field: shown under it, announced, and the field takes focus. slideError stays for
+  // problems that belong to no field (a failed save, a missing price list).
+  const [fieldError, setFieldError] = useState<{ id: string; message: string } | null>(null);
+  const invalid = (id: string, message: string) => {
+    setSlideError('');
+    setFieldError({ id, message });
+    window.setTimeout(() => document.getElementById(id)?.focus(), 0);
+  };
+  const errAttrs = (id: string) => (fieldError?.id === id ? { 'aria-invalid': true as const, 'aria-describedby': `${id}-err` } : {});
+  const fieldMsg = (id: string) => (fieldError?.id === id
+    ? <p id={`${id}-err`} role="alert" style={{ color: '#B91C1C', fontSize: 12.5, fontWeight: 600, margin: '6px 0 0' }}>{fieldError.message}</p>
+    : null);
 
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [suggestionsPayload, setSuggestionsPayload] = useState<SuggestionsPayload | null>(null);
@@ -477,6 +489,12 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     return () => { cancelled = true; };
   }, [prefillFromServer]);
 
+  // The message goes away as soon as the person changes anything or moves to another step.
+  useEffect(() => { setFieldError(null); }, [
+    state.currentSlide, address, baseCity, instagram, companyName, tin, businessType, selectedSpecialtyIds, selectedLanguages,
+    profileFile, projTitle, projDescription, expPosition, expCompany, expDescription,
+  ]);
+
   // Suggested wording for the specialties picked so far.
   const chosenNames = useMemo(
     // In the order the photographer picked them, so the first pick leads the suggestions.
@@ -519,16 +537,16 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   // ─── SLIDE 0 ───
   const handleLocationNext = () => {
-    if (!baseCity && cityOptions.length > 0) { setSlideError('Please choose the city you are based in'); return; }
-    if (!address.trim()) { setSlideError('Please choose where you work'); return; }
+    if (!baseCity && cityOptions.length > 0) { invalid('onb-city', 'Please choose the city you are based in'); return; }
+    if (!address.trim()) { invalid('onb-address', 'Please choose where you work'); return; }
     const ig = instagram.trim().replace(/^@/, '');
     if (ig && !/^(https?:\/\/)?(www\.)?(instagram\.com\/)?[A-Za-z0-9._]{1,30}\/?(\?.*)?$/.test(ig)) {
-      setSlideError('That Instagram doesn\u2019t look right. Use @yourname or instagram.com/yourname, or leave it empty.');
+      invalid('onb-instagram', 'That Instagram doesn\u2019t look right. Use @yourname or instagram.com/yourname, or leave it empty.');
       return;
     }
     if (businessType === 'Registered Company') {
-      if (!companyName.trim()) { setSlideError('Please enter your company name'); return; }
-      if (!tin.trim()) { setSlideError('Please enter your TIN number'); return; }
+      if (!companyName.trim()) { invalid('onb-company', 'Please enter your company name'); return; }
+      if (!tin.trim()) { invalid('onb-tin', 'Please enter your TIN number'); return; }
     }
     setSlideError('');
     dispatch({ type: 'SET_SLIDE', slide: 1 });
@@ -536,8 +554,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   // ─── SLIDE 1 ───
   const handleSpecialtiesNext = () => {
-    if (selectedSpecialtyIds.length < 2) { setSlideError('Please select at least two specialties'); return; }
-    if (selectedLanguages.length === 0) { setSlideError('Please select at least one spoken language'); return; }
+    if (selectedSpecialtyIds.length < 2) { invalid('onb-specialties', 'Please select at least two specialties'); return; }
+    if (selectedLanguages.length === 0) { invalid('onb-languages', 'Please select at least one spoken language'); return; }
     setSlideError('');
     dispatch({ type: 'SET_SLIDE', slide: 2 });
   };
@@ -556,7 +574,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   const handlePhotosNext = () => {
     if (!profileFile && !serverHas.profilePhoto) {
-      setSlideError('Please upload a profile photo'); return;
+      invalid('onb-profile-photo', 'Please upload a profile photo'); return;
     }
     setSlideError('');
     dispatch({ type: 'SET_SLIDE', slide: 3 });
@@ -564,9 +582,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   // ─── SLIDE 3 ───
   const handleProjectNext = () => {
-    if (!projTitle.trim()) { setSlideError('Please enter a project title'); return; }
+    if (!projTitle.trim()) { invalid('onb-proj-title', 'Please choose or enter a project title'); return; }
     if (!projDescription.trim() || projDescription.trim().length < 10) {
-      setSlideError('Please write a short description of the project');
+      invalid('onb-proj-desc', 'Please write a short description of the project');
       return;
     }
     setSlideError('');
@@ -575,10 +593,10 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
   // ─── SLIDE 4 ───
   const handleExperienceNext = () => {
-    if (!expPosition.trim()) { setSlideError('Please enter your role / position'); return; }
-    if (!expCompany.trim()) { setSlideError('Please enter the company or studio name'); return; }
+    if (!expPosition.trim()) { invalid('onb-exp-position', 'Please choose or enter your role'); return; }
+    if (!expCompany.trim()) { invalid('onb-exp-company', 'Please choose or enter the company or studio'); return; }
     if (expDescription.trim().length < 50) {
-      setSlideError('Please write at least a short paragraph (50+ chars) about this role');
+      invalid('onb-exp-desc', 'Please write at least a short paragraph (50+ characters) about this role');
       return;
     }
     setSlideError('');
@@ -1021,13 +1039,14 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
                     <label htmlFor="onb-city" style={labelStyle}>City you are based in <span style={{ color: '#DC2626' }}>*</span></label>
-                    <select id="onb-city" value={baseCity} onChange={e => pickCity(e.target.value)} style={{ ...inputStyle, appearance: 'auto' as const }}>
+                    <select id="onb-city" {...errAttrs('onb-city')} value={baseCity} onChange={e => pickCity(e.target.value)} style={{ ...inputStyle, appearance: 'auto' as const }}>
                       <option value="">Choose your city</option>
                       {cityOptions.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
+                    {fieldMsg('onb-city')}
                     <span style={{ fontSize: 12, color: TEXT_MUTED }}>We send you Post My Event opportunities near this city.</span>
                   </div>
-                  <SuggestSelect label="Where do you work?" required value={address} onChange={setAddress}
+                  <SuggestSelect id="onb-address" error={fieldError?.id === 'onb-address' ? fieldError.message : undefined} label="Where do you work?" required value={address} onChange={setAddress}
                     options={workingAreaOptions(baseCity)} placeholder="Choose your working area" typePlaceholder="e.g. Kigali, Rwanda" />
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1045,11 +1064,12 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                         We only look at public profile information. We never post, message you or ask for your password. You can remove it any time.
                       </div>
                     )}
-                    <input id="onb-instagram" autoComplete="off" type="text" value={instagram} onChange={e => setInstagram(e.target.value)}
+                    <input id="onb-instagram" {...errAttrs('onb-instagram')} autoComplete="off" type="text" value={instagram} onChange={e => setInstagram(e.target.value)}
                       placeholder="@yourstudio or instagram.com/yourstudio" style={inputStyle} autoCapitalize="none" spellCheck={false}
                       onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
                       onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
                     />
+                    {fieldMsg('onb-instagram')}
                   </div>
                   <div>
                     <label style={labelStyle}>Business Type <span style={{ color: '#DC2626' }}>*</span></label>
@@ -1081,19 +1101,21 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     <>
                       <div>
                         <label htmlFor="onb-company" style={labelStyle}>Company Name <span style={{ color: '#DC2626' }}>*</span></label>
-                        <input id="onb-company" autoComplete="organization" type="text" value={companyName} onChange={e => setCompanyName(e.target.value)}
+                        <input id="onb-company" {...errAttrs('onb-company')} autoComplete="organization" type="text" value={companyName} onChange={e => setCompanyName(e.target.value)}
                           placeholder="e.g. Studio Kigali Ltd" style={inputStyle}
                           onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
                           onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
                         />
+                        {fieldMsg('onb-company')}
                       </div>
                       <div>
                         <label htmlFor="onb-tin" style={labelStyle}>TIN (Tax Identification Number) <span style={{ color: '#DC2626' }}>*</span></label>
-                        <input id="onb-tin" inputMode="numeric" autoComplete="off" type="text" value={tin} onChange={e => setTin(e.target.value)}
+                        <input id="onb-tin" {...errAttrs('onb-tin')} inputMode="numeric" autoComplete="off" type="text" value={tin} onChange={e => setTin(e.target.value)}
                           placeholder="e.g. 123456789" style={inputStyle}
                           onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
                           onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
                         />
+                        {fieldMsg('onb-tin')}
                       </div>
                     </>
                   )}
@@ -1132,7 +1154,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
                 <label style={labelStyle}>Specialties <span style={{ color: PINK_TEXT }}>*</span></label>
                 <p style={{ color: TEXT_MUTED, fontSize: 12, margin: '0 0 8px' }}>Pick at least two.</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+                <div id="onb-specialties" role="group" aria-label="Specialties" tabIndex={-1} {...errAttrs('onb-specialties')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: fieldError?.id === 'onb-specialties' ? 4 : 20, outline: 'none' }}>
                   {categories.map(cat => {
                     const sel = selectedSpecialtyIds.includes(cat.id);
                     return (
@@ -1155,6 +1177,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   })}
                   {categories.length === 0 && <p style={{ color: TEXT_MUTED, fontSize: 13 }}>Loading specialties…</p>}
                 </div>
+                {fieldError?.id === 'onb-specialties' && <div style={{ marginBottom: 16 }}>{fieldMsg('onb-specialties')}</div>}
 
                 <label style={labelStyle}>
                   Languages you speak <span style={{ color: PINK_TEXT }}>*</span>
@@ -1162,7 +1185,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 <p style={{ color: TEXT_MUTED, fontSize: 12, margin: '0 0 8px' }}>
                   Pick at least one. Clients see this on your public profile.
                 </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
+                <div id="onb-languages" role="group" aria-label="Languages you speak" tabIndex={-1} {...errAttrs('onb-languages')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: fieldError?.id === 'onb-languages' ? 4 : 18, outline: 'none' }}>
                   {([
                     { code: 'EN', label: 'English' },
                     { code: 'FR', label: 'French' },
@@ -1191,6 +1214,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     );
                   })}
                 </div>
+                {fieldError?.id === 'onb-languages' && <div style={{ marginBottom: 14 }}>{fieldMsg('onb-languages')}</div>}
 
                 <div style={{ marginBottom: 20 }}>
                   <SuggestText label="About you" optional value={about} onChange={setAbout}
@@ -1232,7 +1256,10 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   <div>
                     <label style={labelStyle}>Profile Photo <span style={{ color: PINK_TEXT }}>*</span></label>
                     <input type="file" ref={profileInputRef} accept="image/*" onChange={e => handleFileSelect(e, 'profile')} style={{ display: 'none' }} />
-                    <div onClick={() => profileInputRef.current?.click()} style={{
+                    <div id="onb-profile-photo" role="button" tabIndex={0} aria-label="Choose a profile photo" {...errAttrs('onb-profile-photo')}
+                      onClick={() => profileInputRef.current?.click()}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); profileInputRef.current?.click(); } }}
+                      style={{
                       width: 100, height: 100, borderRadius: '50%',
                       border: `1.5px dashed ${profilePreview ? PINK : 'rgba(8,58,133,0.32)'}`,
                       background: profilePreview ? `url(${profilePreview}) center/cover` : INPUT_BG,
@@ -1240,11 +1267,15 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     }}>
                       {!profilePreview && <i className="bi bi-camera" style={{ fontSize: 24, color: TEXT_MUTED }}></i>}
                     </div>
+                    {fieldMsg('onb-profile-photo')}
                   </div>
                   <div>
                     <label style={labelStyle}>Cover Photo <span style={{ color: TEXT_MUTED, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
                     <input type="file" ref={coverInputRef} accept="image/*" onChange={e => handleFileSelect(e, 'cover')} style={{ display: 'none' }} />
-                    <div onClick={() => coverInputRef.current?.click()} style={{
+                    <div role="button" tabIndex={0} aria-label="Choose a cover photo"
+                      onClick={() => coverInputRef.current?.click()}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); coverInputRef.current?.click(); } }}
+                      style={{
                       width: '100%', height: 140, borderRadius: 12,
                       border: `1.5px dashed ${coverPreview ? PINK : 'rgba(8,58,133,0.32)'}`,
                       background: coverPreview ? `url(${coverPreview}) center/cover` : INPUT_BG,
@@ -1292,17 +1323,20 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
-                  <SuggestSelect label="Project title" required value={projTitle} onChange={setProjTitle}
+                  <SuggestSelect id="onb-proj-title" error={fieldError?.id === 'onb-proj-title' ? fieldError.message : undefined} label="Project title" required value={projTitle} onChange={setProjTitle}
                     options={suggestionSet.projectTitles} placeholder="Choose a project" typePlaceholder="e.g. Bella & Eric's Wedding" />
                   <SuggestSelect label="Year" required value={projYear} onChange={setProjYear}
                     options={recentYears()} placeholder="Choose the year" />
-                  <SuggestText label="Description" required value={projDescription} onChange={setProjDescription}
+                  <SuggestText id="onb-proj-desc" error={fieldError?.id === 'onb-proj-desc' ? fieldError.message : undefined} label="Description" required value={projDescription} onChange={setProjDescription}
                     suggestions={suggestionSet.projectDescriptions} rows={3}
                     placeholder="What was the brief? Where was it? What made it memorable?" />
                   <div>
                     <label style={labelStyle}>Cover Image (optional)</label>
                     <input type="file" ref={projInputRef} accept="image/*" onChange={e => handleFileSelect(e, 'project')} style={{ display: 'none' }} />
-                    <div onClick={() => projInputRef.current?.click()} style={{
+                    <div role="button" tabIndex={0} aria-label="Choose a cover image for the project"
+                      onClick={() => projInputRef.current?.click()}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); projInputRef.current?.click(); } }}
+                      style={{
                       width: '100%', height: 120, borderRadius: 12,
                       border: `1.5px dashed ${projPreview ? PINK : 'rgba(8,58,133,0.32)'}`,
                       background: projPreview ? `url(${projPreview}) center/cover` : INPUT_BG,
@@ -1350,9 +1384,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
-                  <SuggestSelect label="Role / position" required value={expPosition} onChange={setExpPosition}
+                  <SuggestSelect id="onb-exp-position" error={fieldError?.id === 'onb-exp-position' ? fieldError.message : undefined} label="Role / position" required value={expPosition} onChange={setExpPosition}
                     options={suggestionSet.experienceRoles} placeholder="Choose your role" typePlaceholder="e.g. Lead Photographer" />
-                  <SuggestSelect label="Company / studio" required value={expCompany} onChange={setExpCompany}
+                  <SuggestSelect id="onb-exp-company" error={fieldError?.id === 'onb-exp-company' ? fieldError.message : undefined} label="Company / studio" required value={expCompany} onChange={setExpCompany}
                     options={suggestionsPayload?.experienceCompanies ?? []} placeholder="Choose where you worked" typePlaceholder="e.g. Studio Kigali" />
                   <SuggestSelect label="Location" value={expLocation} onChange={setExpLocation}
                     options={cityOptions} placeholder="Choose a city" typePlaceholder="e.g. Kigali, Rwanda" />
@@ -1372,7 +1406,7 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     I currently work here
                   </label>
                   <div>
-                    <SuggestText label="What did you do?" required value={expDescription} onChange={setExpDescription}
+                    <SuggestText id="onb-exp-desc" error={fieldError?.id === 'onb-exp-desc' ? fieldError.message : undefined} label="What did you do?" required value={expDescription} onChange={setExpDescription}
                       suggestions={suggestionSet.experienceDescriptions} rows={4}
                       placeholder="Describe the work, kinds of shoots, scale, results... (50+ characters)" />
                     <p style={{ color: TEXT_MUTED, fontSize: 11, margin: '4px 0 0' }}>{expDescription.length} / 50 minimum</p>
