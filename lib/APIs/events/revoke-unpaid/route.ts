@@ -18,6 +18,22 @@ export async function revokeUnpaidEvent(eventId: string): Promise<ApiResponse<Re
   return apiClient.post<RevokeUnpaidResponse>(
     `/api/remote/customer/events/${eventId}/revoke-unpaid`,
     undefined,
-    { retries: 1 }
+    { retries: 0 }
   );
+}
+
+export type RevokeOutcome = 'revoked' | 'prompt-live' | 'failed';
+
+/**
+ * Revoke only as a clean-up, never as a verdict on the payment. The server refuses (409 PAYMENT_IN_PROGRESS) while a
+ * prompt may still be approved on the buyer's phone; that answer means "do not tell the buyer it failed". Anything else
+ * that is not a success leaves the event for the server's own expiry (EVT-06, docs/PAYMENTS.md).
+ */
+export async function revokeUnpaidOutcome(eventId: string): Promise<RevokeOutcome> {
+  const res = await revokeUnpaidEvent(eventId);
+  const body = (res.data ?? {}) as { code?: string; errorCode?: string };
+  if (res.statusCode === 409 || body.code === 'PAYMENT_IN_PROGRESS' || body.errorCode === 'PAYMENT_IN_PROGRESS') {
+    return 'prompt-live';
+  }
+  return res.success ? 'revoked' : 'failed';
 }

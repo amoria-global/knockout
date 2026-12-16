@@ -26,7 +26,7 @@ import {
 import { getPublicPhotographerPackages, type PublicPackage } from '@/lib/APIs/packages/get-packages/route';
 import { sendCustomPackageRequest } from '@/lib/APIs/messages/custom-package-request/route';
 import { createEvent, type CreateEventResponse } from '@/lib/APIs/events/create-event/route';
-import { revokeUnpaidEvent } from '@/lib/APIs/events/revoke-unpaid/route';
+import { revokeUnpaidOutcome } from '@/lib/APIs/events/revoke-unpaid/route';
 import XentriPayModal from './XentriPayModal';
 import InternationalPhoneInput, { type PhoneValue } from './phone/InternationalPhoneInput';
 import { login } from '@/lib/APIs/auth/login/route';
@@ -1584,32 +1584,36 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
     dispatch({ type: 'SET_SUCCESS', eventId: paymentEventId || undefined });
   };
 
-  const handlePaymentError = async (error: string) => {
-    setShowPaymentModal(false);
-    if (paymentEventId) {
-      setIsRevoking(true);
-      try {
-        await revokeUnpaidEvent(paymentEventId);
-      } catch {
-        // Revocation failed - event may need manual cleanup
-      }
+  // Clean-up only. The server refuses while a payment prompt may still be approved, and then the buyer must not be told
+  // the booking was cancelled: it completes if they approve (EVT-06).
+  const cleanUpUnpaid = async (): Promise<'revoked' | 'prompt-live' | 'failed'> => {
+    if (!paymentEventId) return 'failed';
+    setIsRevoking(true);
+    try {
+      return await revokeUnpaidOutcome(paymentEventId);
+    } finally {
       setIsRevoking(false);
     }
-    setSubmitError(`Payment failed: ${error}. The booking has been cancelled. Please try again.`);
+  };
+
+  const handlePaymentError = async (error: string) => {
+    setShowPaymentModal(false);
+    const outcome = await cleanUpUnpaid();
+    setSubmitError(
+      outcome === 'prompt-live'
+        ? 'We could not confirm your payment yet. If you approved it on your phone, your booking will complete. Check your email in a few minutes before trying again.'
+        : `Payment failed: ${error}. Please try again.`,
+    );
   };
 
   const handlePaymentClose = async () => {
     setShowPaymentModal(false);
-    if (paymentEventId) {
-      setIsRevoking(true);
-      try {
-        await revokeUnpaidEvent(paymentEventId);
-      } catch {
-        // Revocation failed
-      }
-      setIsRevoking(false);
-    }
-    setSubmitError('Payment was not completed. The booking has been cancelled.');
+    const outcome = await cleanUpUnpaid();
+    setSubmitError(
+      outcome === 'prompt-live'
+        ? 'Your payment prompt may still be waiting on your phone. If you approve it, your booking will complete. Check your email in a few minutes before trying again.'
+        : 'Payment was not completed. Please try again.',
+    );
   };
 
   // ─── AUTH HANDLERS ───
