@@ -8,6 +8,8 @@ import { apiClient } from '@/lib/api/client';
 import { getProfileSummary } from '@/lib/APIs/photographers/update-profile/route';
 import { syncPhotographerProfile, initialSyncState, type SyncState } from '@/lib/photographer/sync-profile';
 import { shouldAutosave } from '@/lib/photographer/autosave';
+import { parseSuggestions, setFor, workingAreaOptions, recentYears, type SuggestionsPayload } from '@/lib/photographer/suggestions';
+import { SuggestSelect, SuggestText } from '@/app/components/onboarding/SuggestField';
 
 // ─── Types ───
 
@@ -215,6 +217,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
   const [slideError, setSlideError] = useState('');
 
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [suggestionsPayload, setSuggestionsPayload] = useState<SuggestionsPayload | null>(null);
+  const lastAuto = useRef<Record<string, string>>({});
   const [currencies, setCurrenciesList] = useState<Currency[]>([]);
 
   const [profileFile, setProfileFile] = useState<File | null>(null);
@@ -272,6 +276,12 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
         return false;
       })
       .catch(() => false);
+
+    // Suggested wording is a convenience: if it fails the fields are plain typing, so it is not an error.
+    apiClient
+      .get<unknown>('/api/remote/photographer-categories/suggestions', { skipAuth: true, retries: 2 })
+      .then(r => { if (r.success) setSuggestionsPayload(parseSuggestions(r.data)); })
+      .catch(() => {});
 
     const curr = getCurrencies()
       .then(r => {
@@ -460,6 +470,45 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
     })();
     return () => { cancelled = true; };
   }, [prefillFromServer]);
+
+  // Suggested wording for the specialties picked so far.
+  const chosenNames = useMemo(
+    () => categories.filter(c => selectedSpecialtyIds.includes(c.id)).map(c => c.name),
+    [categories, selectedSpecialtyIds],
+  );
+  const suggestionSet = useMemo(() => setFor(suggestionsPayload, chosenNames), [suggestionsPayload, chosenNames]);
+
+  // Fill each field with the first suggestion while it is empty or still the
+  // untouched earlier suggestion, so changing specialties refreshes the text
+  // but never overwrites something the photographer wrote.
+  useEffect(() => {
+    const fill = (key: string, cur: string, set: (v: string) => void, first: string | undefined) => {
+      if (!first) return;
+      if (cur === '' || cur === lastAuto.current[key]) {
+        if (cur !== first) set(first);
+        lastAuto.current[key] = first;
+      }
+    };
+    fill('about', about, setAbout, suggestionSet.about[0]);
+    fill('projTitle', projTitle, setProjTitle, suggestionSet.projectTitles[0]);
+    fill('projDescription', projDescription, setProjDescription, suggestionSet.projectDescriptions[0]);
+    fill('expPosition', expPosition, setExpPosition, suggestionSet.experienceRoles[0]);
+    fill('expDescription', expDescription, setExpDescription, suggestionSet.experienceDescriptions[0]);
+    fill('expCompany', expCompany, setExpCompany, suggestionsPayload?.experienceCompanies[0]);
+    fill('expLocation', expLocation, setExpLocation, baseCity || undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggestionSet, suggestionsPayload, baseCity]);
+
+  // The working area follows the chosen city until the photographer picks their own.
+  const pickCity = (city: string) => {
+    setBaseCity(city);
+    const stillAuto = address === '' || address === lastAuto.current.address;
+    if (stillAuto && city) {
+      const next = workingAreaOptions(city)[0];
+      setAddress(next);
+      lastAuto.current.address = next;
+    }
+  };
 
   // ─── SLIDE 0 ───
   const handleLocationNext = () => {
@@ -925,21 +974,15 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
-                    <label style={labelStyle}>Working Area / Location <span style={{ color: '#DC2626' }}>*</span></label>
-                    <input type="text" value={address} onChange={e => setAddress(e.target.value)}
-                      placeholder="e.g. Kigali, Rwanda" style={inputStyle}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
-                    />
-                  </div>
-                  <div>
                     <label style={labelStyle}>City you are based in <span style={{ color: '#DC2626' }}>*</span></label>
-                    <select value={baseCity} onChange={e => setBaseCity(e.target.value)} style={{ ...inputStyle, appearance: 'auto' as const }}>
+                    <select value={baseCity} onChange={e => pickCity(e.target.value)} style={{ ...inputStyle, appearance: 'auto' as const }}>
                       <option value="">Choose your city</option>
                       {cityOptions.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                     <span style={{ fontSize: 12, color: TEXT_MUTED }}>We send you Post My Event opportunities near this city.</span>
                   </div>
+                  <SuggestSelect label="Where do you work?" required value={address} onChange={setAddress}
+                    options={workingAreaOptions(baseCity)} placeholder="Choose your working area" typePlaceholder="e.g. Kigali, Rwanda" />
                   <div>
                     <label style={labelStyle}>
                       Instagram <span style={{ color: TEXT_MUTED, fontWeight: 500 }}>(optional)</span>
@@ -956,15 +999,6 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     )}
                     <input type="text" value={instagram} onChange={e => setInstagram(e.target.value)}
                       placeholder="@yourstudio or instagram.com/yourstudio" style={inputStyle} autoCapitalize="none" spellCheck={false}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>About You</label>
-                    <textarea value={about} onChange={e => setAbout(e.target.value)}
-                      placeholder="Tell clients about your experience and style…"
-                      rows={3} style={{ ...inputStyle, resize: 'vertical' as const, fontFamily: 'inherit', lineHeight: 1.5 }}
                       onFocus={(e) => { e.currentTarget.style.borderColor = PINK; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(242,12,143,0.12)'; }}
                       onBlur={(e) => { e.currentTarget.style.borderColor = INPUT_BORDER; e.currentTarget.style.boxShadow = 'none'; }}
                     />
@@ -1110,6 +1144,11 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                   })}
                 </div>
 
+                <div style={{ marginBottom: 20 }}>
+                  <SuggestText label="About you" optional value={about} onChange={setAbout}
+                    suggestions={suggestionSet.about} rows={4} placeholder="Tell clients about your experience and style…" />
+                </div>
+
                 <button onClick={handleSpecialtiesNext} disabled={state.isSubmitting}
                   style={{ ...btnPrimary, opacity: state.isSubmitting ? 0.7 : 1, cursor: state.isSubmitting ? 'not-allowed' : 'pointer' }}
                   onMouseEnter={(e) => { if (!state.isSubmitting) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 12px 28px -6px rgba(242,12,143,0.55)'; }}}
@@ -1205,22 +1244,13 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
-                  <div>
-                    <label style={labelStyle}>Project Title *</label>
-                    <input type="text" value={projTitle} onChange={e => setProjTitle(e.target.value)}
-                      placeholder="e.g. Bella & Eric's Wedding" style={inputStyle} />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Year *</label>
-                    <input type="number" min="1990" max={String(new Date().getFullYear())}
-                      value={projYear} onChange={e => setProjYear(e.target.value)} style={inputStyle} />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Description *</label>
-                    <textarea value={projDescription} onChange={e => setProjDescription(e.target.value)}
-                      placeholder="What was the brief? Where was it? What made it memorable?"
-                      rows={3} style={{ ...inputStyle, resize: 'vertical' as const }} />
-                  </div>
+                  <SuggestSelect label="Project title" required value={projTitle} onChange={setProjTitle}
+                    options={suggestionSet.projectTitles} placeholder="Choose a project" typePlaceholder="e.g. Bella & Eric's Wedding" />
+                  <SuggestSelect label="Year" required value={projYear} onChange={setProjYear}
+                    options={recentYears()} placeholder="Choose the year" />
+                  <SuggestText label="Description" required value={projDescription} onChange={setProjDescription}
+                    suggestions={suggestionSet.projectDescriptions} rows={3}
+                    placeholder="What was the brief? Where was it? What made it memorable?" />
                   <div>
                     <label style={labelStyle}>Cover Image (optional)</label>
                     <input type="file" ref={projInputRef} accept="image/*" onChange={e => handleFileSelect(e, 'project')} style={{ display: 'none' }} />
@@ -1272,21 +1302,12 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
-                  <div>
-                    <label style={labelStyle}>Role / Position *</label>
-                    <input type="text" value={expPosition} onChange={e => setExpPosition(e.target.value)}
-                      placeholder="e.g. Lead Photographer" style={inputStyle} />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Company / Studio *</label>
-                    <input type="text" value={expCompany} onChange={e => setExpCompany(e.target.value)}
-                      placeholder="e.g. Studio Kigali" style={inputStyle} />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Location</label>
-                    <input type="text" value={expLocation} onChange={e => setExpLocation(e.target.value)}
-                      placeholder="e.g. Kigali, Rwanda" style={inputStyle} />
-                  </div>
+                  <SuggestSelect label="Role / position" required value={expPosition} onChange={setExpPosition}
+                    options={suggestionSet.experienceRoles} placeholder="Choose your role" typePlaceholder="e.g. Lead Photographer" />
+                  <SuggestSelect label="Company / studio" required value={expCompany} onChange={setExpCompany}
+                    options={suggestionsPayload?.experienceCompanies ?? []} placeholder="Choose where you worked" typePlaceholder="e.g. Studio Kigali" />
+                  <SuggestSelect label="Location" value={expLocation} onChange={setExpLocation}
+                    options={cityOptions} placeholder="Choose a city" typePlaceholder="e.g. Kigali, Rwanda" />
                   <div style={{ display: 'flex', gap: 10 }}>
                     <div style={{ flex: 1 }}>
                       <label style={labelStyle}>Start date</label>
@@ -1303,10 +1324,9 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
                     I currently work here
                   </label>
                   <div>
-                    <label style={labelStyle}>What did you do? *</label>
-                    <textarea value={expDescription} onChange={e => setExpDescription(e.target.value)}
-                      placeholder="Describe the work, kinds of shoots, scale, results... (50+ characters)"
-                      rows={4} style={{ ...inputStyle, resize: 'vertical' as const }} />
+                    <SuggestText label="What did you do?" required value={expDescription} onChange={setExpDescription}
+                      suggestions={suggestionSet.experienceDescriptions} rows={4}
+                      placeholder="Describe the work, kinds of shoots, scale, results... (50+ characters)" />
                     <p style={{ color: TEXT_MUTED, fontSize: 11, margin: '4px 0 0' }}>{expDescription.length} / 50 minimum</p>
                   </div>
                 </div>
