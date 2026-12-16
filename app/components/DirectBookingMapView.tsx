@@ -149,7 +149,7 @@ export default function DirectBookingMapView({
           const pLat = clientLat + offset[0];
           const pLng = clientLng + offset[1];
           const dist = calculateHaversineDistanceKm(clientLat, clientLng, pLat, pLng);
-          const startingPrice = p.packages?.[0]?.price ?? 120000;
+          const startingPrice = p.packages?.[0]?.price ?? 0;
 
           return {
             photographerId: p.id,
@@ -283,7 +283,8 @@ export default function DirectBookingMapView({
     const bounds = L.latLngBounds([ [client.latitude, client.longitude] ]);
 
     mapData.photographers.forEach((p) => {
-      const priceText = `from ${p.startingPrice ? p.startingPrice.toLocaleString() : '100,000'} ${p.currency || 'RWF'}`;
+      // No priced package means no price to show. An invented "from 100,000" fallback used to stand in (BKG-09).
+      const priceText = p.startingPrice ? `from ${p.startingPrice.toLocaleString()} ${p.currency || 'RWF'}` : 'Price on request';
       const avatarSrc = p.profilePicture || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
       const isSelected = selectedPhotographer?.photographerId === p.photographerId;
 
@@ -454,7 +455,7 @@ export default function DirectBookingMapView({
               <span className="text-sm font-extrabold text-[#083A85]">
                 {selectedPhotographer.startingPrice
                   ? `${selectedPhotographer.startingPrice.toLocaleString()} ${selectedPhotographer.currency || 'RWF'}`
-                  : 'Contact for price'}
+                  : 'Price on request'}
               </span>
             </div>
 
