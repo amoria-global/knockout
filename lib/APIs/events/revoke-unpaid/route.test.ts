@@ -9,11 +9,15 @@ beforeEach(() => post.mockReset());
 
 describe('revokeUnpaidOutcome (EVT-06)', () => {
   it('a live prompt (409) is never reported as a failed payment', async () => {
-    post.mockResolvedValue({ success: false, statusCode: 409, data: { code: 'PAYMENT_IN_PROGRESS' } });
+    post.mockResolvedValue({ success: false, statusCode: 409, data: { code: 'IN_PROGRESS' } });
     expect(await revokeUnpaidOutcome('e1')).toBe('prompt-live');
   });
   it('the code alone is enough, whatever the status', async () => {
-    post.mockResolvedValue({ success: false, data: { errorCode: 'PAYMENT_IN_PROGRESS' } });
+    post.mockResolvedValue({ success: false, data: { errorCode: 'IN_PROGRESS' } });
+    expect(await revokeUnpaidOutcome('e1')).toBe('prompt-live');
+  });
+  it('the 409 body the backend really sends (code and errorCode IN_PROGRESS) is a live prompt', async () => {
+    post.mockResolvedValue({ success: false, statusCode: 409, data: { action: 0, code: 'IN_PROGRESS', errorCode: 'IN_PROGRESS' } });
     expect(await revokeUnpaidOutcome('e1')).toBe('prompt-live');
   });
   it('a clean revoke is revoked and any other failure is left to the server expiry', async () => {
