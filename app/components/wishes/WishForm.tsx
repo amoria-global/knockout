@@ -7,6 +7,7 @@ import { WishCardFlow } from './WishCardFlow';
 import { videoFileName } from '@/lib/live/video';
 import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
 import { applySuggestion } from '@/lib/wishes/suggestions';
+import { MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT } from '@/lib/live/types';
 
 const VideoMessageRecorder = dynamic(() => import('../VideoMessageRecorder'), { ssr: false });
 
@@ -137,10 +138,10 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
       }}
       disabled={wishLoading}
       className="wm-btn wm-btn--video"
-      aria-label="Record a 1 minute video wish"
+      aria-label="Record a 90 second video wish"
     >
       <i className="bi bi-camera-video" aria-hidden="true" />
-      {page ? 'Record a 1-minute video wish' : 'Video · 1 min'}
+      {page ? 'Record a 90-second video wish' : 'Video · 90 sec'}
     </button>
   );
 
@@ -186,7 +187,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
           {videoBtn}
         </div>
       )}
-      <p className="wm-note">{page ? 'With a video, your message becomes its caption. Videos can be up to 1 minute.' : 'With a video, your message becomes its caption.'}</p>
+      <p className="wm-note">{page ? 'With a video, your message becomes its caption. Videos can be up to 90 seconds.' : 'With a video, your message becomes its caption.'}</p>
       {cardOpen && (
         <WishCardFlow
           eventId={eventId}
@@ -203,7 +204,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
         />
       )}
       {showWishVideoRecorder && (
-        <VideoMessageRecorder onClose={() => setShowWishVideoRecorder(false)} onSend={handleSendVideoWish} />
+        <VideoMessageRecorder onClose={() => setShowWishVideoRecorder(false)} onSend={handleSendVideoWish} maxSeconds={MAX_WISH_VIDEO_SECONDS} consentNote={WISH_VIDEO_CONSENT} />
       )}
     </div>
   );

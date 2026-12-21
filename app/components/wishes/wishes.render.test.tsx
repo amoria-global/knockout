@@ -42,7 +42,7 @@ describe('WishesMemoriesCard', () => {
     expect(host.textContent).toContain('Shown on screen during the event');
     expect(tab('Send my wish').getAttribute('aria-selected')).toBe('true');
     expect(host.querySelector('input[aria-label="Your name"]')).toBeTruthy();
-    expect(host.textContent).toContain('Video · 1 min');
+    expect(host.textContent).toContain('Video · 90 sec');
     expect(host.textContent).toContain("Some of the people you love can't be here.");
 
     await act(async () => tab('Invite loved ones').click());
@@ -173,7 +173,7 @@ describe('Wish invites on the event page card', () => {
     expect(host.textContent).not.toContain('Invite loved ones');
     expect(host.textContent).not.toContain("Some of the people you love can't be here.");
     expect(host.querySelector('input[aria-label="Your name"]')).toBeTruthy();
-    expect(host.textContent).toContain('Video · 1 min');
+    expect(host.textContent).toContain('Video · 90 sec');
   });
 });
 

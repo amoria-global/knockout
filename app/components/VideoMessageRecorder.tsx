@@ -5,6 +5,10 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 interface VideoMessageRecorderProps {
   onClose: () => void;
   onSend: (videoBlob: Blob) => void;
+  /** Longest recording in seconds. Defaults to one minute (live chat video messages). */
+  maxSeconds?: number;
+  /** When set, shown above Send Video so the sender knows where the clip may be used. */
+  consentNote?: string;
 }
 
 // CSS-only filters (like record.tsx)
@@ -44,7 +48,7 @@ const VIDEO_FILTERS: VideoFilter[] = [
   { id: 'lavender', name: 'Lavender', filter: 'hue-rotate(250deg) saturate(1.2) brightness(1.1)', icon: '💜' },
 ];
 
-const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, onSend }) => {
+const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, onSend, maxSeconds = 60, consentNote }) => {
   // Refs
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -63,7 +67,7 @@ const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, on
   const [showFilters, setShowFilters] = useState(false);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
 
-  const MAX_DURATION = 60; // 60 seconds = 1 minute
+  const MAX_DURATION = maxSeconds;
 
   // Initialize camera (based on record.tsx but with better quality)
   const initializeCamera = useCallback(async () => {
@@ -865,6 +869,22 @@ const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, on
           gap: '16px',
           borderTop: '1px solid rgba(255, 255, 255, 0.1)'
         }}>
+          {consentNote ? (
+            <p role="note" data-testid="video-consent" style={{
+              margin: 0,
+              padding: '10px 14px',
+              borderRadius: '12px',
+              backgroundColor: 'rgba(255, 255, 255, 0.07)',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
+              color: '#e4e4e7',
+              fontSize: '13px',
+              lineHeight: 1.45,
+              textAlign: 'center'
+            }}>
+              <i className="bi bi-info-circle" aria-hidden="true" style={{ marginRight: '6px' }}></i>
+              {consentNote} By sending it you agree.
+            </p>
+          ) : null}
           <div style={{
             display: 'flex',
             gap: '16px',
