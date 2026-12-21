@@ -93,6 +93,8 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
       formData.append('deviceFingerprint', fp);
       if (variant === 'page') formData.append('via', 'invite');
       if (wishMessage.trim()) formData.append('message', wishMessage.trim());
+      // the recorder only sends once its agreement box is ticked; the backend stores the time and the wording
+      formData.append('consent', 'true');
       const res = await fetch(`${apiBase()}/api/remote/public/events/${eventId}/wishes/video`, {
         method: 'POST',
         body: formData,
