@@ -244,7 +244,8 @@ export const API_ENDPOINTS = {
   // Stream endpoints (coordinator streams)
   STREAMS: {
     CHATS: (streamId: string) => `/api/remote/coordinator/streams/${streamId}/chats`,
-    CHAT_VIDEO: (streamId: string) => `/api/remote/coordinator/streams/${streamId}/chats/video`,
+    // The signed-in viewer route (any signed-in viewer). The coordinator route this used to point at only lets the event's owner send.
+    CHAT_VIDEO: (streamId: string) => `/api/remote/customer/events/${streamId}/chats/video`,
     VIEWERS: (streamId: string) => `/api/remote/coordinator/streams/${streamId}/viewers`,
     PARTICIPANTS: (streamId: string) => `/api/remote/coordinator/streams/${streamId}/participants`,
     URL: (streamId: string) => `/api/remote/coordinator/streams/${streamId}/url`,

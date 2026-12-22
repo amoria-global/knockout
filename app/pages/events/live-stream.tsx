@@ -2592,7 +2592,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
       let success = false;
 
       if (isAuthenticated) {
-        const res = await sendStreamVideoChat(eventId, videoFile);
+        const res = await sendStreamVideoChat(eventId, videoFile, undefined, true);
         success = !!res.success;
       } else if (isAnonymousViewer && anonymousViewerId) {
         const fingerprint = await getDeviceId();
