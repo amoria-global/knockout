@@ -167,12 +167,12 @@ export default function DirectBookingMapView({
             country: 'Rwanda',
             specialties: (p.specialties || []).map((s: any) => typeof s === 'string' ? s : s.name),
             rating: p.rating ?? 4.8,
-            reviewCount: p.reviews?.length ?? 14,
+            reviewCount: p.reviewCount ?? 0,
             verified: p.isVerified ?? true,
             startingPrice,
             currency: 'RWF',
             directBookingEnabled: true,
-            packages: (p.packages || []).map((pkg) => ({
+            packages: (p.packages || []).filter((pkg) => pkg.id).map((pkg) => ({
               packageId: pkg.id,
               name: pkg.packageName,
               price: pkg.price,

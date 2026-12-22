@@ -1126,9 +1126,6 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
   useEffect(() => {
     if (!state.selectedPhotographerId) { setSelectedPhotographer(null); return; }
     // Try local list first (non-preselected flow already loaded it)
-    const fromList = photographers.find(p => p.id === state.selectedPhotographerId);
-    if (fromList) { setSelectedPhotographer(fromList); return; }
-    // Otherwise fetch (preselected flow, list may not be loaded)
     getPhotographerById(state.selectedPhotographerId).then(res => {
       if (res.success && res.data) {
         const raw = res.data as unknown as Record<string, unknown>;

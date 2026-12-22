@@ -37,6 +37,8 @@ export type {
 // Photographers
 export {
   getPhotographers,
+  getPhotographerFilterOptions,
+  fromCard,
   getPhotographerById,
   formatTimeValue,
   getSpecialtyName,
@@ -50,6 +52,7 @@ export type {
   PhotographerPackageFeature,
   ProfessionalSkill,
   PaginatedPhotographers,
+  CardPage,
   GetPhotographersRequest,
   Review,
   Availability,

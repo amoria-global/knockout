@@ -2677,7 +2677,8 @@ const About = () => {
                   </div>
 
                   {/* Main content */}
-                  <div style={{ flex: 1, padding: 'clamp(14px, 1.8vw, 22px)', background: 'linear-gradient(180deg, #FAFBFD 0%, #F4F6FB 100%)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {/* A picture of the dashboard with example figures. Search engines must not quote them. */}
+                  <div data-nosnippet="" aria-hidden="true" style={{ flex: 1, padding: 'clamp(14px, 1.8vw, 22px)', background: 'linear-gradient(180deg, #FAFBFD 0%, #F4F6FB 100%)', display: 'flex', flexDirection: 'column', gap: 14 }}>
                     {/* Top bar - welcome + live + bell */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>

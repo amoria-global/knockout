@@ -11,7 +11,7 @@ import { getAuthToken } from '@/lib/api/client';
 import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { locales, languageNames, type Locale } from '../../i18n';
-import { getPublicEvents, getPhotographers, getPhotographerById } from '@/lib/APIs/public';
+import { getPublicEvents, getPhotographerFilterOptions } from '@/lib/APIs/public';
 import { APP_STORE_URL, PLAY_STORE_URL, GET_APP_PAGE_URL, detectMobilePlatform } from '@/lib/qr/eventQr';
 import QrCodeSvg from './QrCodeSvg';
 import GetAppModal from './GetAppModal';
@@ -212,54 +212,12 @@ const AmoriaKNavbar = () => {
   useEffect(() => {
     const fetchCategoriesAndSpecialties = async () => {
       try {
-        const pgResponse = await getPhotographers({ size: 100 });
-
-        if (!pgResponse.success || !pgResponse.data) {
-          setCategoriesLoading(false);
-          return;
-        }
-
-        const allPhotographers = pgResponse.data.content;
-        const seen = new Map<string, { value: string; translationKey: string; icon: string }>();
-
-        // If list response includes specialties, derive cards from them
-        allPhotographers.forEach((p) => {
-          (p.specialties ?? []).forEach((s) => {
-            const name = typeof s === 'string' ? s : (s as { id: string; name: string }).name;
-            const key = name.toLowerCase();
-            if (!seen.has(key)) {
-              seen.set(key, {
-                value: key,
-                translationKey: getCategoryTranslationKey(name),
-                icon: getIconForCategory(name),
-              });
-            }
-          });
-        });
-
-        // If list response doesn't include specialties, fetch detail for each photographer
-        if (seen.size === 0 && allPhotographers.length > 0) {
-          const details = await Promise.allSettled(
-            allPhotographers.map((p) => getPhotographerById(p.id))
-          );
-          details.forEach((result) => {
-            if (result.status === 'fulfilled' && result.value.success && result.value.data) {
-              (result.value.data.specialties ?? []).forEach((s) => {
-                const name = typeof s === 'string' ? s : (s as { id: string; name: string }).name;
-                const key = name.toLowerCase();
-                if (!seen.has(key)) {
-                  seen.set(key, {
-                    value: key,
-                    translationKey: getCategoryTranslationKey(name),
-                    icon: getIconForCategory(name),
-                  });
-                }
-              });
-            }
-          });
-        }
-
-        setPhotographerCategories([...seen.values()]);
+        const options = await getPhotographerFilterOptions();
+        setPhotographerCategories((options.data?.categories ?? []).map((name) => ({
+          value: name.toLowerCase(),
+          translationKey: getCategoryTranslationKey(name),
+          icon: getIconForCategory(name),
+        })));
       } catch (error) {
         console.error('Failed to fetch categories:', error);
       } finally {

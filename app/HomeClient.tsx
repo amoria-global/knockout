@@ -9,7 +9,7 @@ import GlobalNetwork from "./components/GlobalNetwork";
 import DotGrid from "./components/DotGrid";
 // import Preloader from "./components/Preloader"; // Commented out - client requested no preloader
 import { getPublicEvents } from '@/lib/APIs/public';
-import { getPhotographers } from '@/lib/APIs/photographers/get-photographers/route';
+import { getPhotographerFilterOptions } from '@/lib/APIs/public';
 import TextType from './components/TextType';
 import { startSmoothWheel } from '@/lib/motion/smoothWheel';
 import LazyVideo from './components/LazyVideo';
@@ -24,7 +24,7 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function Home() {
+export default function Home({ glance }: { glance?: React.ReactNode }) {
   const t = useTranslations();
   const { locale } = useLanguage();
 
@@ -230,7 +230,7 @@ export default function Home() {
   useEffect(() => {
     const fetchPhotographerStats = async () => {
       try {
-        const res = await getPhotographers({ size: 100 });
+        const res = await getPhotographerFilterOptions();
         if (!res.success || !res.data) {
           // API failed - set safe zeros so UI doesn't dangle on "-"
           setStats(prev => ({
@@ -240,31 +240,11 @@ export default function Home() {
           }));
           return;
         }
-        // The real backend response is Spring Boot pagination
-        // ({ content, totalElements, totalPages }) - the TS interface in
-        // the route.ts is outdated. Read both shapes defensively so we
-        // work whichever the backend returns.
-        const raw = res.data as unknown as {
-          content?: Array<{ rating?: number; reviewCount?: number }>;
-          photographers?: Array<{ rating?: number; reviewCount?: number }>;
-          totalElements?: number;
-          total?: number;
-        };
-        const list = raw.content ?? raw.photographers ?? [];
-        const total = (typeof raw.totalElements === 'number' ? raw.totalElements
-          : (typeof raw.total === 'number' ? raw.total : list.length));
-        // Compute average rating from the sample (only count photographers
-        // who have at least one review so newcomers don't drag it to 0).
-        // Default to 5.0 (perfect) if no rated photographers yet - better
-        // marketing optics for a platform with limited reviews.
-        const rated = list.filter((p) => (p.reviewCount || 0) > 0 && (p.rating || 0) > 0);
-        const avg = rated.length > 0
-          ? rated.reduce((sum, p) => sum + (p.rating || 0), 0) / rated.length
-          : 5.0;
+        const { total, averageRating: avg = null } = res.data;
         setStats(prev => ({
           ...prev,
           photographers: total,
-          avgRating: Math.round(avg * 10) / 10,
+          avgRating: avg, // nothing is shown as a rating until somebody has been rated
         }));
       } catch {
         // Network error - keep previous values, but ensure they're never null
@@ -5696,6 +5676,7 @@ export default function Home() {
           }} />
         </section>
       </main>
+      {glance}
       <Footer />
       </div>
       )}

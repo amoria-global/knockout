@@ -12,8 +12,8 @@ const BACKEND_BASE = (process.env.BACKEND_API_URL
     || process.env.NEXT_PUBLIC_API_URL
     || "https://backend.connekyt.com/").replace(/\/$/, "");
 
-const DEFAULT_TITLE = "Amoria Connekyt";
-const DEFAULT_DESC = "Connecting moments, creating memories. Your trusted platform for connekyt.com";
+const DEFAULT_TITLE = "Find Your Event Photos with a Selfie, Free";
+const DEFAULT_DESC = "Take a selfie and see the event photos you appear in. Search one event or all published events, free and without an account. Your selfie is compared, then deleted.";
 
 type AlbumMeta = {
     type?: string;
@@ -91,6 +91,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     return {
         title,
         description,
+        // an album opened by its code is for the people who have the code, not for search results
+        robots: { index: false, follow: false },
         openGraph: {
             title,
             description,
@@ -108,7 +110,10 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     };
 }
 
-const FindMyPhotosPage = () => {
+type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const FindMyPhotosPage = async ({ searchParams }: PageProps) => {
+    await searchParams; // the page depends on its link (album code, event), so it is drawn per request
     return (
         <div>
             <FindMyPhotos />

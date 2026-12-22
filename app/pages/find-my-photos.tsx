@@ -2619,8 +2619,8 @@ const FindMyPhotos = () => {
                 <span className="fr-door-tag" style={{ border: '1px solid rgba(255,107,107,0.5)', color: '#ff9c9c' }}>Mirror</span>
                 <h2 className="fr-serif" style={{ margin: '6px 0 6px', color: '#fff', fontSize: 24, fontWeight: 600 }}>Match my face</h2>
                 <p style={{ margin: '0 0 16px', color: 'rgba(255,255,255,0.55)', fontSize: 13.5, lineHeight: 1.6 }}>
-                  One selfie finds every frame you appear in. Your selfie is
-                  matched, then discarded. never stored.
+                  One selfie finds the event photos you appear in. Your selfie is
+                  compared, then deleted. It is never stored.
                 </p>
                 <div className="fr-finder" style={{ minHeight: 120, padding: 16 }}>
                   <span className="fr-corner tl" aria-hidden /><span className="fr-corner tr" aria-hidden />
@@ -3486,6 +3486,11 @@ const FindMyPhotos = () => {
                     </div>
                   </div>
                 )}
+
+                <p style={{ margin: '0 0 12px', textAlign: 'center', fontSize: 12.5, lineHeight: 1.5, color: 'rgba(255,255,255,0.7)' }}>
+                  We compare your photo with event photos, then delete it.{' '}
+                  <a href="/user/privacy-policy" target="_blank" rel="noopener" style={{ color: '#ff9fd2', textDecoration: 'underline' }}>Privacy policy</a>
+                </p>
 
                 <button
                   className="fr-btn-brand"
