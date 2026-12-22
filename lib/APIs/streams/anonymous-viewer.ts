@@ -193,12 +193,16 @@ export async function sendAnonymousVideoChat(
   eventId: string,
   viewerId: string,
   video: File,
-  deviceFingerprint: string
+  deviceFingerprint: string,
+  // True when the sender ticked the agreement that the video may appear on the host's social media pages. The backend
+  // stores it as proof; leaving it out (an old caller) sends no consent at all.
+  consent?: boolean
 ): Promise<ApiResponse<{ action: number; message: string }>> {
   const formData = new FormData();
   formData.append('viewerId', viewerId);
   formData.append('deviceFingerprint', deviceFingerprint);
   formData.append('video', video);
+  if (consent) formData.append('consent', 'true');
   return apiClient.post(
     API_ENDPOINTS.PUBLIC.ANONYMOUS_VIEWER_CHAT_VIDEO(eventId),
     formData,
