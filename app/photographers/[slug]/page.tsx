@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { scriptJson } from "@/lib/seo/safeHtml";
 import { Suspense } from 'react';
+import type { Photographer } from '@/lib/APIs/public';
 import { notFound, redirect } from 'next/navigation';
 import ViewProfilePage, { ProfilePendingScreen } from '../../pages/photographer/view-profile';
 import {
@@ -99,7 +100,7 @@ export default async function Page({ params }: { params: Params }) {
         />
       )}
       <Suspense fallback={null}>
-        <ViewProfilePage photographerId={r.id} />
+        <ViewProfilePage photographerId={r.id} initial={p as Photographer | null} />
       </Suspense>
     </>
   );

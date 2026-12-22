@@ -5,8 +5,8 @@ import { isServerPage, serverPages } from './serverPages';
 
 describe('pages that arrive with their content', () => {
   it('covers the public pages people search for, and not a page that needs a sign-in or a payment', () => {
-    for (const p of ['/', '/user/photographers', '/user/photographers/', '/user/events', '/user/find-my-photos', '/user/about']) expect(isServerPage(p)).toBe(true);
-    for (const p of [null, '/user/auth/login', '/user/complete-payment', '/user/events/some-event']) expect(isServerPage(p)).toBe(false);
+    for (const p of ['/', '/user/photographers', '/user/photographers/', '/user/events', '/user/find-my-photos', '/user/about', '/photographers/legacy-studio', '/user/events/some-event']) expect(isServerPage(p)).toBe(true);
+    for (const p of [null, '/user/auth/login', '/user/complete-payment', '/user/events/live-stream', '/user/events/join-event', '/user/events/livestream/some-event', '/photographers/a/b']) expect(isServerPage(p)).toBe(false);
   });
   it('every one of them exists', () => {
     for (const p of serverPages) expect(fs.existsSync(p === '/' ? 'app/page.tsx' : `app${p}/page.tsx`), p).toBe(true);
