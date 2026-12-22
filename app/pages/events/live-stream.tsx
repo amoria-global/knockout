@@ -80,6 +80,7 @@ const EMOJI_THEME_DARK = 'dark' as unknown as EmojiPickerThemeT;
 const EMOJI_STYLE_NATIVE = 'native' as unknown as EmojiPickerStyleT;
 import { PlayIcon, PauseIcon, VolumeHighIcon, VolumeLowIcon, VolumeOffIcon, FullscreenEnterIcon, FullscreenExitIcon, PipEnterIcon, SpinnerIcon, EmojiIcon, PeopleIcon, GearIcon } from '@/app/components/player-icons';
 import { PaymentMethodChooser } from '@/app/components/payments/PaymentMethodChooser';
+import { pollWhileWatching } from '@/lib/live/pollWhileWatching';
 
 // Dynamically import VideoMessageRecorder to avoid SSR issues
 const VideoMessageRecorder = dynamic(() => import('../../components/VideoMessageRecorder'), { ssr: false });
@@ -1052,8 +1053,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     };
 
     pollViewerCount();
-    const interval = setInterval(pollViewerCount, 500);
-    return () => clearInterval(interval);
+    return pollWhileWatching(pollViewerCount, 10_000);
   }, [searchParams, mainEvent?.eventStatus]);
 
   // Device access check + heartbeat every 30 seconds
@@ -1242,16 +1242,23 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     // moment the viewer joined. We still record their IDs as "seen"
     // so future polls don't re-trigger them.
     let isInitialPoll = true;
+    // How far this page got. Each answer names it, and the next question asks only for what came after.
+    let cursor: string | null = null;
+    let polls = 0;
+    const senderMap = new Map<string, string>();
 
     const pollChat = async () => {
       try {
+        // Now and then the whole page is read again, in case an answer was lost on the way.
+        const after = cursor && ++polls % 30 !== 0 ? cursor : undefined;
         let chatMessages: Array<Record<string, unknown>> = [];
 
         if (isAuthenticated) {
           // Authenticated: use coordinator endpoint via apiClient
-          const response = await getStreamChats(mainEvent.streamId, 0, 500);
+          const response = await getStreamChats(mainEvent.streamId, 0, 500, after);
           if (response.success && response.data) {
             const rawData = response.data as unknown;
+            cursor = (rawData as { cursor?: string }).cursor ?? (response as { cursor?: string }).cursor ?? cursor;
             chatMessages = Array.isArray(rawData)
               ? rawData
               : (rawData as Record<string, unknown>)?.data
@@ -1267,9 +1274,10 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           // to its correct UI (REACTION → float-up, others → bubble).
           const chatBase = typeof window !== 'undefined' && process.env.NODE_ENV === 'production'
             ? '/api/proxy' : (process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com');
-          const res = await fetch(`${chatBase}/api/remote/public/events/${mainEvent.id}/chats?page=0&size=500`);
+          const res = await fetch(`${chatBase}/api/remote/public/events/${mainEvent.id}/chats?page=0&size=500${after ? `&after=${encodeURIComponent(after)}` : ''}`);
           if (res.ok) {
             const json = await res.json();
+            cursor = json?.cursor ?? cursor;
             const chats = Array.isArray(json?.data) ? json.data : [];
             const reactions = Array.isArray(json?.reactions) ? json.reactions : [];
             chatMessages = [...chats, ...reactions];
@@ -1412,7 +1420,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           }
 
           // Update participants from all senders
-          const senderMap = new Map<string, string>();
           chatMessages.forEach(m => {
             const sender = (m.viewerUsername || m.sender || 'Unknown') as string;
             if (!senderMap.has(sender)) {
@@ -1443,13 +1450,8 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
     // Initial fetch
     pollChat();
-    // Tighter cadence (1s) - viewers reported that some messages from
-    // other devices took noticeably longer than the speaker's send
-    // animation to appear. 1s halves worst-case latency while still
-    // being comfortable for the backend (the public endpoint is
-    // read-only + paginated).
-    const interval = setInterval(pollChat, 1000);
-    return () => clearInterval(interval);
+    // Every two seconds while the page is in view. A message still shows within about two seconds, and asking costs the server little.
+    return pollWhileWatching(pollChat, 2_000);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mainEvent?.streamId, mainEvent?.id, mainEventIndex, blockedUsers, isAuthenticated, isAnonymousViewer, viewerIdProp]);
 

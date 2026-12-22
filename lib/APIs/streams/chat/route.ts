@@ -18,6 +18,8 @@ export interface StreamChatMessage {
 
 export interface GetStreamChatsResponse {
   data: StreamChatMessage[];
+  /** How far this answer goes. Sent back as `after`, only what came later is returned. */
+  cursor?: string;
 }
 
 export interface SendStreamChatRequest {
@@ -30,11 +32,13 @@ export interface SendStreamChatRequest {
 export async function getStreamChats(
   streamId: string,
   page?: number,
-  size?: number
+  size?: number,
+  after?: string
 ): Promise<ApiResponse<GetStreamChatsResponse>> {
   const queryParams = new URLSearchParams();
   if (page !== undefined) queryParams.append('page', page.toString());
   if (size !== undefined) queryParams.append('size', size.toString());
+  if (after) queryParams.append('after', after);
 
   const queryString = queryParams.toString();
   const endpoint = queryString
@@ -61,8 +65,8 @@ export function normalizeChatList(raw: unknown): GetStreamChatsResponse {
       .filter((k) => /^\d+$/.test(k))
       .sort((a, b) => Number(a) - Number(b))
       .map((k) => o[k] as StreamChatMessage);
-    const { page, size, total } = o as { page?: number; size?: number; total?: number };
-    return { data: keyed, ...(page !== undefined ? { page } : {}), ...(size !== undefined ? { size } : {}), ...(total !== undefined ? { total } : {}) } as GetStreamChatsResponse;
+    const { page, size, total, cursor } = o as { page?: number; size?: number; total?: number; cursor?: string };
+    return { data: keyed, ...(page !== undefined ? { page } : {}), ...(size !== undefined ? { size } : {}), ...(total !== undefined ? { total } : {}), ...(cursor ? { cursor } : {}) } as GetStreamChatsResponse;
   }
   return { data: [] };
 }
