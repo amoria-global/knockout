@@ -40,6 +40,7 @@ import { googleAuth } from '@/lib/APIs/auth/google/route';
 import { saveDraft, loadDraft, clearDraft, type BookingDraft } from '@/lib/utils/bookingDraft';
 import { useLocationSearch, type LocationSuggestion } from '@/lib/hybrid/locationSearch';
 import { getPackageEffectivePrices, type EffectivePrice } from '@/lib/geoPricing';
+import { radioProps } from '@/lib/a11y/radio';
 
 // ─── Types ───
 
@@ -2442,8 +2443,8 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
                       : 'No packages available for this photographer.'}
                   </p>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                    {sortedPackages.map(pkg => {
+                  <div role="radiogroup" aria-label="Choose a package" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    {sortedPackages.map((pkg, i) => {
                       const color = tierColors[pkg.packageName] || ACCENT;
                       const isSelected = state.selectedPackageId === pkg.id;
                       return (
@@ -2451,7 +2452,7 @@ const BookingWizard: React.FC<BookingWizardProps> = ({
                           background: isSelected ? '#eff6ff' : '#f9fafb',
                           border: `1px solid ${isSelected ? ACCENT : INPUT_BORDER}`, borderRadius: 14, padding: 18,
                           cursor: 'pointer', transition: 'all 0.2s',
-                        }} onClick={() => handleSelectPackage(pkg.id)}>
+                        }} {...radioProps({ checked: isSelected, onSelect: () => handleSelectPackage(pkg.id), first: i === 0 && !sortedPackages.some(p => p.id === state.selectedPackageId) })}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <span style={{ padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700, color: '#fff', background: color }}>

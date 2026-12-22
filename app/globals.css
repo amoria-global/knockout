@@ -1342,3 +1342,14 @@ button,
   line-height: 1.25;
   text-wrap: balance;
 }
+
+/* Cards that work as radio buttons show where the keyboard is. */
+[data-radio-card]:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
+
+/* Decorations stand still while their section is out of view (lib/motion/pauseOffscreen.ts). */
+[data-offscreen], [data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }
+
+/* People who ask their device for less motion get none of the endless decorations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}

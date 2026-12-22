@@ -16,6 +16,7 @@ import LazyVideo from './components/LazyVideo';
 import { useLanguage } from './providers/LanguageProvider';
 import domTranslationsData from '@/lib/domTranslations.json';
 import { getEventStatus } from '@/lib/events/eventStatus';
+import { pauseOffscreen } from '@/lib/motion/pauseOffscreen';
 
 const domTranslations = domTranslationsData as unknown as Record<string, [string, string, string, string]>;
 
@@ -82,6 +83,8 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
 
   // Ref for Why Amoria section peel effect
   const whyAmoriaSectionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => pauseOffscreen(document), [])
 
   const phoneRef = useRef<HTMLDivElement>(null)
   const tabletRef = useRef<HTMLDivElement>(null)
@@ -554,7 +557,6 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             border-radius: 50%;
             pointer-events: none;
             z-index: 0;
-            filter: blur(80px);
             opacity: 0.45;
             mix-blend-mode: screen;
             will-change: transform, opacity;
@@ -564,7 +566,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             left: 10%;
             width: 480px;
             height: 480px;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.55) 0%, rgba(59, 130, 246, 0.18) 50%, rgba(59, 130, 246, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(59, 130, 246, 0.55) 0%, rgba(59, 130, 246, 0.18) 50%, rgba(59, 130, 246, 0) 100%);
             animation: mockups-halo-drift 18s ease-in-out infinite;
           }
           .mockups-halo--b {
@@ -572,7 +574,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             right: 8%;
             width: 420px;
             height: 420px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.40) 0%, rgba(255, 107, 107, 0.15) 50%, rgba(255, 107, 107, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(139, 92, 246, 0.40) 0%, rgba(255, 107, 107, 0.15) 50%, rgba(255, 107, 107, 0) 100%);
             animation: mockups-halo-drift 22s ease-in-out infinite reverse;
             animation-delay: -6s;
           }
@@ -699,7 +701,6 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             border-radius: 50%;
             pointer-events: none;
             z-index: 0;
-            filter: blur(70px);
             opacity: 0.50;
             mix-blend-mode: multiply;
             will-change: transform;
@@ -709,7 +710,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             left: 5%;
             width: 460px;
             height: 460px;
-            background: radial-gradient(circle, rgba(8, 58, 133, 0.30) 0%, rgba(59, 130, 246, 0.12) 50%, rgba(59, 130, 246, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(8, 58, 133, 0.30) 0%, rgba(59, 130, 246, 0.12) 50%, rgba(59, 130, 246, 0) 100%);
             animation: wa-halo-drift 18s ease-in-out infinite;
           }
           .wa-halo--b {
@@ -717,7 +718,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             right: 5%;
             width: 420px;
             height: 420px;
-            background: radial-gradient(circle, rgba(119, 99, 255, 0.22) 0%, rgba(255, 99, 99, 0.10) 50%, rgba(255, 99, 99, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(119, 99, 255, 0.22) 0%, rgba(255, 99, 99, 0.10) 50%, rgba(255, 99, 99, 0) 100%);
             animation: wa-halo-drift 22s ease-in-out infinite reverse;
             animation-delay: -6s;
           }
@@ -1444,7 +1445,6 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             opacity: heroMousePos ? 1 : 0,
             zIndex: 1,
             pointerEvents: 'none',
-            filter: 'blur(25px)',
             transition: 'opacity 0.15s ease'
           }} />
 
@@ -1481,9 +1481,8 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
                 left: '-135px',
                 width: '612px',
                 height: '212.5px',
-                background: 'radial-gradient(circle, rgba(4, 25, 255, 0.3) 0% 10%, rgba(37, 17, 220, 0.43) 4% 10%, rgba(37, 17, 220, 0) 90% 90%)',
+                background: 'radial-gradient(closest-side, rgba(37, 17, 220, 0.30) 0%, rgba(37, 17, 220, 0.18) 45%, rgba(37, 17, 220, 0) 100%)',
                 borderRadius: '50%',
-                filter: 'blur(55px)',
                 zIndex: -1,
                 pointerEvents: 'none'
               }} />
@@ -4603,7 +4602,6 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
           .hero-orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(60px);
             pointer-events: none;
             z-index: 1;
             mix-blend-mode: screen;
@@ -4615,7 +4613,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             right: -100px;
             width: 360px;
             height: 360px;
-            background: radial-gradient(circle, rgba(8, 58, 133, 0.55) 0%, rgba(31, 107, 255, 0.30) 50%, rgba(31, 107, 255, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(8, 58, 133, 0.55) 0%, rgba(31, 107, 255, 0.30) 50%, rgba(31, 107, 255, 0) 100%);
             animation-duration: 16s;
           }
           .hero-orb--coral {
@@ -4623,7 +4621,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             left: -60px;
             width: 280px;
             height: 280px;
-            background: radial-gradient(circle, rgba(255, 99, 99, 0.45) 0%, rgba(244, 63, 94, 0.25) 50%, rgba(244, 63, 94, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(255, 99, 99, 0.45) 0%, rgba(244, 63, 94, 0.25) 50%, rgba(244, 63, 94, 0) 100%);
             animation-duration: 22s;
             animation-direction: reverse;
             animation-delay: -4s;
@@ -4633,7 +4631,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             left: 38%;
             width: 220px;
             height: 220px;
-            background: radial-gradient(circle, rgba(96, 165, 250, 0.30) 0%, rgba(96, 165, 250, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(96, 165, 250, 0.30) 0%, rgba(96, 165, 250, 0) 100%);
             animation-duration: 26s;
             animation-delay: -8s;
             opacity: 0.40;
@@ -4895,8 +4893,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             inset: 8%;
             border-radius: 50%;
             background:
-              radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.30) 0%, rgba(59, 130, 246, 0.18) 35%, rgba(8, 58, 133, 0) 70%);
-            filter: blur(20px);
+              radial-gradient(circle closest-side at 50% 50%, rgba(96, 165, 250, 0.30) 0%, rgba(59, 130, 246, 0.18) 50%, rgba(8, 58, 133, 0) 100%);
             z-index: 0;
             pointer-events: none;
             animation: hiw-halo-breathe 4s ease-in-out infinite;
@@ -5081,7 +5078,6 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
           .hiw-pro-orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(60px);
             pointer-events: none;
             z-index: 0;
             mix-blend-mode: screen;
@@ -5091,12 +5087,12 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
           .hiw-pro-orb--a {
             top: -80px; right: -60px;
             width: 280px; height: 280px;
-            background: radial-gradient(circle, rgba(96, 165, 250, 0.55) 0%, rgba(59, 130, 246, 0.30) 50%, rgba(59, 130, 246, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(96, 165, 250, 0.55) 0%, rgba(59, 130, 246, 0.30) 50%, rgba(59, 130, 246, 0) 100%);
           }
           .hiw-pro-orb--b {
             bottom: -100px; left: -40px;
             width: 240px; height: 240px;
-            background: radial-gradient(circle, rgba(147, 197, 253, 0.45) 0%, rgba(96, 165, 250, 0.25) 50%, rgba(96, 165, 250, 0) 80%);
+            background: radial-gradient(circle closest-side, rgba(147, 197, 253, 0.45) 0%, rgba(96, 165, 250, 0.25) 50%, rgba(96, 165, 250, 0) 100%);
             animation-delay: -6s;
             animation-duration: 20s;
             animation-direction: reverse;
@@ -5656,9 +5652,8 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             left: '10%',
             width: '400px',
             height: '400px',
-            background: 'radial-gradient(circle, rgba(0, 212, 255, 0.15) 0%, transparent 70%)',
+            background: 'radial-gradient(circle closest-side, rgba(0, 212, 255, 0.13) 0%, transparent 100%)',
             borderRadius: '50%',
-            filter: 'blur(60px)',
             pointerEvents: 'none',
             zIndex: 1
           }} />
@@ -5668,9 +5663,8 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             right: '15%',
             width: '500px',
             height: '500px',
-            background: 'radial-gradient(circle, rgba(0, 168, 204, 0.12) 0%, transparent 70%)',
+            background: 'radial-gradient(circle closest-side, rgba(0, 168, 204, 0.10) 0%, transparent 100%)',
             borderRadius: '50%',
-            filter: 'blur(80px)',
             pointerEvents: 'none',
             zIndex: 1
           }} />
