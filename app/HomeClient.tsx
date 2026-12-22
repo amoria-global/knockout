@@ -11,7 +11,8 @@ import DotGrid from "./components/DotGrid";
 import { getPublicEvents } from '@/lib/APIs/public';
 import { getPhotographers } from '@/lib/APIs/photographers/get-photographers/route';
 import TextType from './components/TextType';
-import Lenis from 'lenis';
+import { startSmoothWheel } from '@/lib/motion/smoothWheel';
+import LazyVideo from './components/LazyVideo';
 import { useLanguage } from './providers/LanguageProvider';
 import domTranslationsData from '@/lib/domTranslations.json';
 import { getEventStatus } from '@/lib/events/eventStatus';
@@ -178,59 +179,8 @@ export default function Home() {
     return () => clearInterval(liveInterval);
   }, []);
 
-  // ─── LENIS smooth scroll for the home page ──────────────────────────
-  // The landing page has multiple heavy pinned/peeling ScrollTriggers
-  // (Why Amoria → Mockups peel, How It Works steppers, Global Network,
-  // mockup card stack). Native wheel/touch input arrives in chunky bursts,
-  // making those pinned animations stutter. Lenis interpolates the scroll
-  // input itself; ScrollTrigger and any ref-driven onUpdate handlers
-  // receive an already-smoothed scroll position at 60fps - no React
-  // re-renders, no choppy peel transitions.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return; // honor accessibility preference
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 2,
-      wheelMultiplier: 1,
-      lerp: 0.1,
-      syncTouch: true,
-      syncTouchLerp: 0.08,
-    });
-
-    // Hand Lenis updates to ScrollTrigger so all pin/scrub timelines read
-    // the smoothed scroll value Lenis is currently emitting.
-    lenis.on('scroll', ScrollTrigger.update);
-
-    // Drive Lenis from GSAP's ticker - single rAF loop site-wide.
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    // Pause Lenis whenever a scroll-lock is active (mobile menu, modal,
-    // etc. set body.style.overflow = 'hidden'). With syncTouch on, Lenis
-    // transforms the page on touch - that transform turns the body into
-    // a containing block for position:fixed children, which makes the
-    // mobile drawer drift away with the page on touch-scroll. Pausing
-    // Lenis while the lock is active restores the normal fixed-anchoring.
-    const syncLockState = () => {
-      if (document.body.style.overflow === 'hidden') lenis.stop();
-      else lenis.start();
-    };
-    syncLockState();
-    const lockObserver = new MutationObserver(syncLockState);
-    lockObserver.observe(document.body, { attributes: true, attributeFilter: ['style'] });
-
-    return () => {
-      lockObserver.disconnect();
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-    };
-  }, []);
+  // Smooth wheel scrolling for the pinned scenes. Phones scroll natively (see lib/motion/smoothWheel.ts).
+  useEffect(() => startSmoothWheel(), []);
 
   // Fetch the FULL events count (upcoming + ongoing + completed) by
   // querying each status separately and summing their `totalElements`.
@@ -1646,7 +1596,7 @@ export default function Home() {
                   >
                     {/* scan.png background */}
                     <img
-                      src="/scan.png"
+                      src="/opt/scan.webp" loading="lazy" decoding="async"
                       alt=""
                       style={{
                         position: 'absolute',
@@ -1906,7 +1856,7 @@ export default function Home() {
                 {/* Main Image */}
                 <img
                   className="hero-image"
-                  src="/camman.png"
+                  src="/opt/camman.webp" decoding="async"
                   alt="Photographer with camera"
                   style={{
                     width: '700px',
@@ -1943,7 +1893,7 @@ export default function Home() {
                   zIndex: 15
                 }}>
                   <img
-                    src="/lady.gif"
+                    src="/opt/lady.webp" decoding="async"
                     alt="Smiling woman"
                     style={{
                       width: '90px',
@@ -2010,7 +1960,7 @@ export default function Home() {
                   zIndex: 12
                 }}>
                   <img
-                    src="/bea.png"
+                    src="/opt/bea.webp" decoding="async"
                     alt="User Bea"
                     style={{
                       position: 'absolute',
@@ -2079,7 +2029,7 @@ export default function Home() {
                 }}>
                   <div style={{  }}>
                     <img
-                      src="/man.png"
+                      src="/opt/man.webp" decoding="async"
                       alt="Verified man"
                       style={{
                         position: 'absolute',
@@ -2756,7 +2706,7 @@ export default function Home() {
                       <img
                         className="step-img hiw-step-img"
                         src={s.img}
-                        alt={s.alt}
+                        alt={s.alt} loading="lazy" decoding="async"
                         style={{
                           width: '100%',
                           height: '100%',
@@ -2889,16 +2839,7 @@ export default function Home() {
                     <span className="hiw-pro-video-indicator-dot" />
                     {tl('LIVE WORK')}
                   </span>
-                  <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="hiw-pro-video-el"
-                    controls={false}
-                  >
-                    <source src="/vid.mp4" type="video/mp4" />
-                  </video>
+                  <LazyVideo src="/opt/vid.mp4" poster="/opt/vid-poster.webp" className="hiw-pro-video-el" />
                 </div>
               </div>
             </div>
@@ -3276,12 +3217,9 @@ export default function Home() {
                   overflow: 'hidden',
                   borderRadius: '0'
                 }}>
-                  <video
-                    src="/pc.mp4"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
+                  <LazyVideo
+                    src="/opt/pc.mp4"
+                    poster="/opt/pc-poster.webp"
                     style={{
                       width: '100%',
                       height: '100%',
@@ -3541,12 +3479,9 @@ export default function Home() {
                         boxShadow: 'inset 0 0 3px rgba(255,255,255,255.9), 0 0 0 3px rgba(60,60,60,0.4)'
                       }} />
 
-                      <video
-                        src="/tab.mp4"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
+                      <LazyVideo
+                    src="/opt/tab.mp4"
+                    poster="/opt/tab-poster.webp"
                         style={{
                           width: '100%',
                           height: '100%',
@@ -3555,7 +3490,7 @@ export default function Home() {
                       />
                       {/* Left Ring */}
                       <img
-                        src="/ring.png"
+                        src="/opt/ring.webp" loading="lazy" decoding="async"
                         alt="Ring"
                         style={{
                           position: 'absolute',
@@ -3569,7 +3504,7 @@ export default function Home() {
                       />
                       {/* Right Ring */}
                       <img
-                        src="/ring.png"
+                        src="/opt/ring.webp" loading="lazy" decoding="async"
                         alt="Ring"
                         style={{
                           position: 'absolute',
@@ -3906,20 +3841,16 @@ export default function Home() {
                 </div>
 
                 {/* Video Content */}
-                <video
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
+                <LazyVideo
+                  src="/opt/phone.mp4"
+                  poster="/opt/phone-poster.webp"
                   style={{
                     width: '100%',
                     height: '100%',
                     objectFit: 'cover',
                     display: 'block'
                   }}
-                >
-                  <source src="/phone.mp4" type="video/mp4" />
-                </video>
+                />
 
                 {/* Bottom Navigation Bar with Controls */}
                 <div style={{
@@ -4264,7 +4195,7 @@ export default function Home() {
                   position: 'relative'
                 }}>
                   <img
-                    src="/gallery.png"
+                    src="/opt/gallery.webp" loading="lazy" decoding="async"
                     alt="Full Event Gallery"
                     style={{
                       width: '100%',
@@ -4322,7 +4253,7 @@ export default function Home() {
                     overflow: 'hidden'
                   }}>
                     <img
-                      src="/rated.png"
+                      src="/opt/rated.webp" loading="lazy" decoding="async"
                       alt="Rated Photographers"
                       style={{
                         width: '100%',
@@ -4363,7 +4294,7 @@ export default function Home() {
                     position: 'relative'
                   }}>
                     <img
-                      src="/pay.png"
+                      src="/opt/pay.webp" loading="lazy" decoding="async"
                       alt="Secure Payments"
                       style={{
                         width: '100%',
@@ -4441,7 +4372,7 @@ export default function Home() {
                     position: 'relative'
                   }}>
                     <img
-                      src="/live.png"
+                      src="/opt/live.webp" loading="lazy" decoding="async"
                       alt="Live Streaming"
                       style={{
                         width: '100%',
@@ -4523,7 +4454,7 @@ export default function Home() {
                     position: 'relative'
                   }}>
                     <img
-                      src="/scan.png"
+                      src="/opt/scan.webp" loading="lazy" decoding="async"
                       alt="Facial Recognition"
                       style={{
                         width: '100%',

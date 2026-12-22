@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useCallback, forwardRef } from "rea
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
-import Lenis from "lenis";
+import { startSmoothWheel } from '@/lib/motion/smoothWheel';
 
 gsap.registerPlugin(ScrollTrigger);
 import Navbar from "../components/navbar";
@@ -378,58 +378,8 @@ const About = () => {
     { title: 'Growth', icon: 'bi-graph-up-arrow', desc: 'Empowering photographers to expand their reach and build lasting careers.', color: '#8b5cf6' },
   ];
 
-  // ─── LENIS smooth scroll - eliminates janky wheel/touch scroll on Windows + iOS.
-  // The about page has multiple pinned ScrollTriggers (Hero, Core Values, Journey,
-  // Half Earth) and ref-based animations (book.flip(), earthProgressRef). Lenis
-  // smooths the scroll INPUT itself; ScrollTrigger and our refs receive an already-
-  // smoothed scroll position, so all per-scroll DOM updates feel natural without
-  // any React re-renders.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return; // honor user preference - let native scroll run
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 2,
-      wheelMultiplier: 1,
-      lerp: 0.1,
-      syncTouch: true,
-      syncTouchLerp: 0.08,
-    });
-
-    // Hand Lenis updates to ScrollTrigger so all scroll-driven animations
-    // (pin/scrub timelines + our manual ref-based onUpdate handlers) read the
-    // same smoothed scroll value Lenis is currently emitting.
-    lenis.on('scroll', ScrollTrigger.update);
-
-    // Drive Lenis from GSAP's ticker so we have a single rAF loop site-wide.
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    // Pause Lenis whenever a scroll-lock is active (mobile menu, modal,
-    // etc. set body.style.overflow = 'hidden'). With syncTouch on, Lenis
-    // transforms the page on touch - that transform turns the body into
-    // a containing block for position:fixed children, which makes the
-    // mobile drawer drift away with the page on touch-scroll. Pausing
-    // Lenis while the lock is active restores the normal fixed-anchoring.
-    const syncLockState = () => {
-      if (document.body.style.overflow === 'hidden') lenis.stop();
-      else lenis.start();
-    };
-    syncLockState();
-    const lockObserver = new MutationObserver(syncLockState);
-    lockObserver.observe(document.body, { attributes: true, attributeFilter: ['style'] });
-
-    return () => {
-      lockObserver.disconnect();
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-    };
-  }, []);
+  // Smooth wheel scrolling for the pinned scenes. Phones scroll natively (see lib/motion/smoothWheel.ts).
+  useEffect(() => startSmoothWheel(), []);
 
   // GSAP reveals + smart tools peel - smoothed scrubs, force3D layers, anticipatePin
   useEffect(() => {
@@ -2365,7 +2315,7 @@ const About = () => {
                     </p>
                     <ul className="wws-card-bullets">
                       <li><i className="bi bi-check-circle-fill" /> Browse vetted talent</li>
-                      <li><i className="bi bi-check-circle-fill" /> Live coverage + replays</li>
+                      <li><i className="bi bi-check-circle-fill" /> Live coverage</li>
                       <li><i className="bi bi-check-circle-fill" /> One contract, many gigs</li>
                     </ul>
                     <span className="wws-card-cta">Plan with us <span aria-hidden="true">→</span></span>

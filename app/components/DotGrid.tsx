@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useEffect, useCallback, useMemo, useState } from 'react';
 import { gsap } from 'gsap';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
 
@@ -67,6 +67,19 @@ const DotGrid: React.FC<DotGridProps> = ({
   className = '',
   style,
 }) => {
+  // The dots only react to a mouse. Without one (phones, tablets) or with reduced motion, a plain CSS pattern shows the same grid
+  // and nothing runs. The pattern is also what the server renders.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setLive(mouse.matches && !calm.matches);
+    update();
+    mouse.addEventListener('change', update);
+    calm.addEventListener('change', update);
+    return () => { mouse.removeEventListener('change', update); calm.removeEventListener('change', update); };
+  }, []);
+  const wakeRef = useRef<() => void>(() => {});
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dotsRef = useRef<Dot[]>([]);
@@ -131,9 +144,11 @@ const DotGrid: React.FC<DotGridProps> = ({
   }, [dotSize, gap]);
 
   useEffect(() => {
-    if (!circlePath) return;
+    if (!circlePath || !live) return;
 
     let rafId = 0;
+    let visible = false;
+    let idleAt = 0;
     const proxSq = proximity * proximity;
 
     const draw = () => {
@@ -169,31 +184,48 @@ const DotGrid: React.FC<DotGridProps> = ({
         ctx.restore();
       }
 
-      rafId = requestAnimationFrame(draw);
+      // Keep going only while someone could see a change: on screen, and the mouse or a push moved something lately.
+      rafId = visible && performance.now() < idleAt ? requestAnimationFrame(draw) : 0;
     };
+    const wake = () => {
+      idleAt = performance.now() + (returnDuration + 2) * 1000;
+      if (visible && !rafId) rafId = requestAnimationFrame(draw);
+    };
+    wakeRef.current = wake;
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake();
+    });
+    if (wrapperRef.current) seen.observe(wrapperRef.current);
 
-    draw();
-    return () => cancelAnimationFrame(rafId);
-  }, [proximity, baseColor, activeRgb, baseRgb, circlePath]);
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(rafId);
+      wakeRef.current = () => {};
+    };
+  }, [proximity, baseColor, activeRgb, baseRgb, circlePath, live, returnDuration]);
 
   useEffect(() => {
-    buildGrid();
+    if (!live) return;
+    const rebuild = () => { buildGrid(); wakeRef.current(); };
+    rebuild();
     let ro: ResizeObserver | null = null;
     if (typeof window !== 'undefined') {
       if (typeof ResizeObserver !== 'undefined') {
-        ro = new ResizeObserver(buildGrid);
+        ro = new ResizeObserver(rebuild);
         if (wrapperRef.current) ro.observe(wrapperRef.current);
       } else {
-        window.addEventListener('resize', buildGrid);
+        window.addEventListener('resize', rebuild);
       }
     }
     return () => {
       if (ro) ro.disconnect();
-      else if (typeof window !== 'undefined') window.removeEventListener('resize', buildGrid);
+      else if (typeof window !== 'undefined') window.removeEventListener('resize', rebuild);
     };
-  }, [buildGrid]);
+  }, [buildGrid, live]);
 
   useEffect(() => {
+    if (!live) return;
     const onMove = (e: MouseEvent) => {
       const now = performance.now();
       const pr = pointerRef.current;
@@ -221,6 +253,9 @@ const DotGrid: React.FC<DotGridProps> = ({
       const rect = canvas.getBoundingClientRect();
       pr.x = e.clientX - rect.left;
       pr.y = e.clientY - rect.top;
+      // Far from this grid: nothing here can change.
+      if (pr.y < -proximity || pr.y > rect.height + proximity) return;
+      wakeRef.current();
 
       for (const dot of dotsRef.current) {
         const dist = Math.hypot(dot.cx - pr.x, dot.cy - pr.y);
@@ -251,6 +286,8 @@ const DotGrid: React.FC<DotGridProps> = ({
       const rect = canvas.getBoundingClientRect();
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
+      if (cy < -shockRadius || cy > rect.height + shockRadius) return;
+      wakeRef.current();
       for (const dot of dotsRef.current) {
         const dist = Math.hypot(dot.cx - cx, dot.cy - cy);
         if (dist < shockRadius && !dot._inertiaApplied) {
@@ -283,7 +320,7 @@ const DotGrid: React.FC<DotGridProps> = ({
       window.removeEventListener('mousemove', throttledMove as EventListener);
       window.removeEventListener('click', onClick);
     };
-  }, [maxSpeed, speedTrigger, proximity, resistance, returnDuration, shockRadius, shockStrength]);
+  }, [maxSpeed, speedTrigger, proximity, resistance, returnDuration, shockRadius, shockStrength, live]);
 
   return (
     <section
@@ -301,13 +338,22 @@ const DotGrid: React.FC<DotGridProps> = ({
       <div
         ref={wrapperRef}
         className="dot-grid__wrap"
-        style={{ width: '100%', height: '100%', position: 'relative' }}
+        style={{
+          width: '100%', height: '100%', position: 'relative',
+          ...(live ? null : {
+            backgroundImage: `radial-gradient(circle, ${baseColor} ${dotSize / 2}px, transparent ${dotSize / 2 + 0.5}px)`,
+            backgroundSize: `${dotSize + gap}px ${dotSize + gap}px`,
+            backgroundPosition: 'center',
+          }),
+        }}
       >
-        <canvas
-          ref={canvasRef}
-          className="dot-grid__canvas"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-        />
+        {live && (
+          <canvas
+            ref={canvasRef}
+            className="dot-grid__canvas"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+          />
+        )}
       </div>
     </section>
   );

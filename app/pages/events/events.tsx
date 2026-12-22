@@ -561,14 +561,13 @@ const Events: React.FC = () => {
           overflow: hidden;
           text-align: center;
         }
-        /* Blurred background image - slight scale prevents blur edges from showing */
+        /* The picture is already small and blurred, so nothing is filtered while the page scrolls */
         .ev-hero-bg {
           position: absolute;
           inset: -20px;
-          background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600&q=80');
+          background-image: url('/opt/events-hero.webp');
           background-size: cover;
           background-position: center;
-          filter: blur(7px) saturate(1.2);
           transform: scale(1.08);
           opacity: 1;
           pointer-events: none;
