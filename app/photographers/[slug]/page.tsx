@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { scriptJson } from "@/lib/seo/safeHtml";
 import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import ViewProfilePage, { ProfilePendingScreen } from '../../pages/photographer/view-profile';
@@ -94,7 +95,7 @@ export default async function Page({ params }: { params: Params }) {
       {jsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }}
         />
       )}
       <Suspense fallback={null}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { displayName } from '@/lib/utils/publicName';
+import { escapeHtml, safeImageUrl } from '@/lib/seo/safeHtml';
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import 'leaflet/dist/leaflet.css';
@@ -45,6 +46,7 @@ interface DirectBookingMapViewProps {
   className?: string;
 }
 
+const FALLBACK_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
 export default function DirectBookingMapView({
   initialSpecialty = 'all',
   initialSearch = '',
@@ -285,14 +287,14 @@ export default function DirectBookingMapView({
     mapData.photographers.forEach((p) => {
       // No priced package means no price to show. An invented "from 100,000" fallback used to stand in (BKG-09).
       const priceText = p.startingPrice ? `from ${p.startingPrice.toLocaleString()} ${p.currency || 'RWF'}` : 'Price on request';
-      const avatarSrc = p.profilePicture || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
+      const avatarSrc = safeImageUrl(p.profilePicture, FALLBACK_AVATAR);
       const isSelected = selectedPhotographer?.photographerId === p.photographerId;
 
       const markerHtml = `
-        <div class="creator-map-pill ${isSelected ? 'is-selected' : ''}" data-id="${p.photographerId}">
+        <div class="creator-map-pill ${isSelected ? 'is-selected' : ''}" data-id="${escapeHtml(p.photographerId)}">
           <div class="creator-pill-content">
-            <img class="creator-pill-avatar" src="${avatarSrc}" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'" alt="${p.fullName}" />
-            <span class="creator-pill-price">${priceText}</span>
+            <img class="creator-pill-avatar" src="${avatarSrc}" alt="${escapeHtml(p.fullName)}" />
+            <span class="creator-pill-price">${escapeHtml(priceText)}</span>
             ${p.rating ? `<span class="creator-pill-rating">★ ${p.rating.toFixed(1)}</span>` : ''}
           </div>
           <div class="creator-pill-arrow"></div>
@@ -307,6 +309,8 @@ export default function DirectBookingMapView({
       });
 
       const marker = L.marker([p.latitude, p.longitude], { icon: pIcon }).addTo(markersGroup);
+      const avatar = marker.getElement()?.querySelector('img');
+      avatar?.addEventListener('error', () => { avatar.src = FALLBACK_AVATAR; }, { once: true });
       bounds.extend([p.latitude, p.longitude]);
 
       marker.on('click', () => {
