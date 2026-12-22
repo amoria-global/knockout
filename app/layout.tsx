@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { scriptJson } from "@/lib/seo/safeHtml";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
@@ -102,7 +103,7 @@ export default function RootLayout({
       <body className="antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSONLD) }}
+          dangerouslySetInnerHTML={{ __html: scriptJson(SITE_JSONLD) }}
         />
         <LanguageProvider>
             <AuthProvider>

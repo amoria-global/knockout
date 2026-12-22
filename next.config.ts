@@ -19,7 +19,19 @@ const release = process.env.SENTRY_RELEASE || gitSha();
 // Security headers applied to every response.
 // CSP is kept relatively permissive while we roll it out - tighten after 1 week of
 // CSP-report logs show what's actually being loaded.
+const REPORT_TO = 'https://backend.connekyt.com/internal/csp-report';
+
 const SECURITY_HEADERS = [
+  {
+    // What we want to enforce next, only reported for now: no code built from text (eval), and no handlers written inside HTML
+    // attributes, which is how injected markup usually runs. Read the reports for two weeks, then move these into the policy below.
+    key: 'Content-Security-Policy-Report-Only',
+    value: [
+      "script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.google.com https://www.gstatic.com https://apis.google.com https://appleid.cdn-apple.com",
+      "script-src-attr 'none'",
+      `report-uri ${REPORT_TO}`,
+    ].join('; '),
+  },
   { key: 'Strict-Transport-Security', value: 'max-age=15552000; includeSubDomains' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },

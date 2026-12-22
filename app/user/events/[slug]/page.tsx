@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { scriptJson } from "@/lib/seo/safeHtml";
 import { notFound, redirect } from 'next/navigation';
 import ViewEventClient from '../view-event/view-event.client';
 import {
@@ -93,7 +94,7 @@ export default async function Page({ params }: { params: Params }) {
       {jsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }}
         />
       )}
       <ViewEventClient eventId={r.id} />
