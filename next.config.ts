@@ -118,6 +118,11 @@ const nextConfig: NextConfig = {
         headers: SECURITY_HEADERS,
       },
       {
+        // Pictures and clips made for the pages. Give a changed file a new name: browsers keep these for a month.
+        source: '/opt/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
+      },
+      {
         // iOS reads this extensionless file as JSON for universal links; it must not be served as a download.
         source: '/.well-known/apple-app-site-association',
         headers: [{ key: 'Content-Type', value: 'application/json' }],

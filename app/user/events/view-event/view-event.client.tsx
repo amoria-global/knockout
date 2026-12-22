@@ -1813,11 +1813,6 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
                         <strong>Watch as a group</strong>
                         <small>One ticket, multiple viewers. Share a single invite code with friends and family.</small>
                       </div>
-                      <div className="ve-highlight">
-                        <span className="ve-highlight-ico"><i className="bi bi-arrow-counterclockwise" aria-hidden="true" /></span>
-                        <strong>48-hour replay</strong>
-                        <small>Re-watch the full event for two days after it ends, no extra charge.</small>
-                      </div>
                     </div>
 
                   </div>
