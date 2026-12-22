@@ -11,7 +11,6 @@ import {
 } from '../../utils/locationUtils';
 import { getPublicEvents, type PublicEvent } from '@/lib/APIs/public';
 import { getEventStatus } from '@/lib/events/eventStatus';
-import { getStreamVideo } from '@/lib/APIs/streams/route';
 import { getEffectivePrices, type EffectivePrice } from '@/lib/geoPricing';
 
 const BRAND = '#083A85';
@@ -291,7 +290,6 @@ const Events: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [apiTotalPages, setApiTotalPages] = useState(0);
-  const [liveStreamIds, setLiveStreamIds] = useState<Set<string>>(new Set());
   const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
   const seenCategoriesRef = useRef<Set<string>>(new Set());
 
@@ -364,22 +362,6 @@ const Events: React.FC = () => {
       }
       if (response.success && response.data) {
         let events = response.data.content;
-        // Verify which "ongoing" events have an active Cloudflare stream
-        const ongoingEvents = events.filter(e => (e.eventStatus || '').toLowerCase() === 'ongoing');
-        const trulyLiveIds = new Set<string>();
-        if (ongoingEvents.length > 0) {
-          const checks = await Promise.allSettled(
-            ongoingEvents.map(e => getStreamVideo(e.id))
-          );
-          if (seq !== fetchSeqRef.current) return;
-          checks.forEach((result, i) => {
-            if (result.status === 'fulfilled' && result.value.success) {
-              const d = result.value.data as { data?: { connectionStatus?: string }; connectionStatus?: string };
-              const connStatus = d?.data?.connectionStatus ?? d?.connectionStatus;
-              if (connStatus === 'live') trulyLiveIds.add(ongoingEvents[i].id);
-            }
-          });
-        }
         // Visibility for ended events is now driven by admin-controlled flags
         // on the backend (featured_in_recently_ended_tab / featured_in_all_events_tab).
         // The previous client-side "hide completed events older than 2 days"
@@ -389,7 +371,7 @@ const Events: React.FC = () => {
         if (stateTab) {
           const want = activeTab === 'live' ? 'LIVE' : activeTab === 'upcoming' ? 'UPCOMING' : 'ENDED';
           const now = Date.now();
-          const inTab = events.filter((e) => getEventStatus(e, now, trulyLiveIds) === want);
+          const inTab = events.filter((e) => getEventStatus(e, now) === want);
           stateTabPages = Math.max(1, Math.ceil(inTab.length / itemsPerPage));
           events = inTab.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
         }
@@ -399,7 +381,6 @@ const Events: React.FC = () => {
         getEffectivePrices(events.map((e) => e.id))
           .then((map) => setGeoPrices((prev) => ({ ...prev, ...map })))
           .catch(() => {});
-        setLiveStreamIds(trulyLiveIds);
         setApiTotalPages(stateTab ? stateTabPages : response.data.totalPages);
         let changed = false;
         for (const ev of events) {
@@ -432,9 +413,9 @@ const Events: React.FC = () => {
   // An ONGOING event that has not ended is live, with or without a stream:
   // free events carry no streaming package, so requiring the stream flag made
   // them read UPCOMING while happening. Drives the banner, tab count and card.
-  const isEventLive = (event: PublicEvent) => getEventStatus(event, Date.now(), liveStreamIds) === 'LIVE';
+  const isEventLive = (event: PublicEvent) => getEventStatus(event, Date.now()) === 'LIVE';
 
-  const isEventEnded = (event: PublicEvent) => getEventStatus(event, Date.now(), liveStreamIds) === 'ENDED';
+  const isEventEnded = (event: PublicEvent) => getEventStatus(event, Date.now()) === 'ENDED';
 
   // Featured live events - ALL of them. The banner section shows every live
   // event at once: a single full-width 5:1 cinematic banner when there's
@@ -443,14 +424,14 @@ const Events: React.FC = () => {
   const featuredLiveEvents = useMemo(
     () => eventsData.filter(e => isEventLive(e)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [eventsData, liveStreamIds]
+    [eventsData]
   );
 
   // Live count for the tab badge
   const liveCount = useMemo(
     () => eventsData.filter(e => isEventLive(e)).length,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [eventsData, liveStreamIds]
+    [eventsData]
   );
 
   // Active filter count (excluding the search term)

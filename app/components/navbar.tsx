@@ -12,7 +12,6 @@ import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { locales, languageNames, type Locale } from '../../i18n';
 import { getPublicEvents, getPhotographers, getPhotographerById } from '@/lib/APIs/public';
-import { getStreamVideo } from '@/lib/APIs/streams/route';
 import { APP_STORE_URL, PLAY_STORE_URL, GET_APP_PAGE_URL, detectMobilePlatform } from '@/lib/qr/eventQr';
 import QrCodeSvg from './QrCodeSvg';
 import GetAppModal from './GetAppModal';
@@ -300,7 +299,7 @@ const AmoriaKNavbar = () => {
           }
 
           // Second pass: mark live - ONGOING + (hasLiveStream OR streamStatus
-          // signaling live) is sufficient; Cloudflare check adds any missed ones
+          // signaling live) is sufficient
           let anyLive = false;
 
           for (const ev of ongoingEvents) {
@@ -311,23 +310,6 @@ const AmoriaKNavbar = () => {
               const raw = (ev.eventCategory?.name || '').toLowerCase().trim();
               if (raw) catMap.set(raw, true);
             }
-          }
-
-          if (ongoingEvents.length > 0) {
-            const checks = await Promise.allSettled(
-              ongoingEvents.map(ev => getStreamVideo(ev.id))
-            );
-            checks.forEach((result, i) => {
-              if (result.status === 'fulfilled' && result.value.success) {
-                const d = result.value.data as { data?: { connectionStatus?: string }; connectionStatus?: string };
-                const connStatus = d?.data?.connectionStatus ?? d?.connectionStatus;
-                if (connStatus === 'live') {
-                  anyLive = true;
-                  const raw = (ongoingEvents[i].eventCategory?.name || '').toLowerCase().trim();
-                  if (raw) catMap.set(raw, true);
-                }
-              }
-            });
           }
 
           setHasLiveEvents(anyLive);
