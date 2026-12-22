@@ -1342,3 +1342,6 @@ button,
   line-height: 1.25;
   text-wrap: balance;
 }
+
+/* Cards that work as radio buttons show where the keyboard is. */
+[data-radio-card]:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
