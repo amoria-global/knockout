@@ -99,7 +99,7 @@ const formatJoinDate = (dateString: string): string => {
 // =================================================================
 // Main content component
 // =================================================================
-function ViewProfileContent({ photographerIdProp }: { photographerIdProp?: string }): React.JSX.Element {
+function ViewProfileContent({ photographerIdProp, initial = null }: { photographerIdProp?: string; initial?: Photographer | null }): React.JSX.Element {
   const t = useTranslations('viewProfile');
   const searchParams = useSearchParams();
   // Slug-based route passes the id as a prop; legacy ?id= URLs keep using
@@ -109,11 +109,11 @@ function ViewProfileContent({ photographerIdProp }: { photographerIdProp?: strin
 
   // ----- State (preserved 1:1) -----
   const [activeTab, setActiveTab] = useState('overview');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initial);
   const [imageViewerOpen, setImageViewerOpen] = useState(false);
   const [currentImageType, setCurrentImageType] = useState<'profile' | 'cover' | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [photographer, setPhotographer] = useState<Photographer | null>(null);
+  const [photographer, setPhotographer] = useState<Photographer | null>(initial);
   const [fetchError, setFetchError] = useState<string | null>(null);
   // The profile exists but is still under review. Shown as a state, not reported as a failure.
   const [profilePending, setProfilePending] = useState(false);
@@ -138,6 +138,7 @@ function ViewProfileContent({ photographerIdProp }: { photographerIdProp?: strin
         setIsLoading(false);
         return;
       }
+      if (initial?.id === photographerId) return; // the page arrived with this profile
       setIsLoading(true);
       setFetchError(null);
       setProfilePending(false);
@@ -166,7 +167,7 @@ function ViewProfileContent({ photographerIdProp }: { photographerIdProp?: strin
       }
     };
     fetchPhotographer();
-  }, [photographerId, toast]);
+  }, [photographerId, toast, initial]);
 
   useEffect(() => {
     const fetchCities = async () => {
@@ -2481,7 +2482,7 @@ function ProfileError({ message, pending = false }: { message: string; pending?:
 // =================================================================
 // Default export with Suspense (preserved)
 // =================================================================
-export default function ViewProfilePage({ photographerId }: { photographerId?: string } = {}): React.JSX.Element {
+export default function ViewProfilePage({ photographerId, initial }: { photographerId?: string; initial?: Photographer | null } = {}): React.JSX.Element {
   const t = useTranslations('viewProfile');
 
   return (
@@ -2505,7 +2506,7 @@ export default function ViewProfilePage({ photographerId }: { photographerId?: s
         </div>
       }
     >
-      <ViewProfileContent photographerIdProp={photographerId} />
+      <ViewProfileContent photographerIdProp={photographerId} initial={initial} />
     </Suspense>
   );
 }

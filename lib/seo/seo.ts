@@ -97,6 +97,7 @@ export interface SeoEvent {
   location?: string;
   eventPhoto?: string;
   eventStatus?: string;
+  eventVisibility?: string | null;
   streamStatus?: string | null;
   hasLiveStream?: boolean | null;
   allowWishInvites?: boolean;
@@ -146,6 +147,16 @@ export async function photographerUnavailableReason(id: string): Promise<'pendin
     return null;
   } catch {
     return null;
+  }
+}
+
+/** True only when the backend says plainly that this event is not open to visitors. An outage answers false, so a good page never leaves search by accident. */
+export async function eventIsClosed(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(backendUrl(`/api/remote/public/events/${encodeURIComponent(id)}`), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    return res.status === 404 || res.status === 403;
+  } catch {
+    return false;
   }
 }
 

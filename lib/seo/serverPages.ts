@@ -8,9 +8,15 @@ const PAGES = new Set([
   '/user/trust-safety', '/user/privacy-policy', '/user/terms-of-service', '/user/contact_us', '/user/hall-of-fame',
 ]);
 
+/** One photographer's page and one event's page, by their names in the address. */
+const ONE_OF_MANY = /^\/(photographers|user\/events)\/[^/]+$/;
+/** Screens that live beside the events: buying, joining and watching depend on the visitor. */
+const NOT_AN_EVENT = /^\/user\/events\/(join-event|join-package|livestream|live-stream|view-event)$/;
+
 export function isServerPage(pathname: string | null): boolean {
   if (!pathname) return false;
-  return PAGES.has(pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname);
+  const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+  return PAGES.has(path) || (ONE_OF_MANY.test(path) && !NOT_AN_EVENT.test(path));
 }
 
 export const serverPages = [...PAGES];

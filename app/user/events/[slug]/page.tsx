@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { scriptJson } from "@/lib/seo/safeHtml";
 import { notFound, redirect } from 'next/navigation';
+import type { PublicEvent } from '@/lib/APIs/public';
 import ViewEventClient from '../view-event/view-event.client';
 import {
-  resolveSlug, fetchEventForSeo, eventSeoTitle, eventSeoDescription,
+  resolveSlug, fetchEventForSeo, eventIsClosed, eventSeoTitle, eventSeoDescription,
   absUrl, eventUrl, SITE_URL, SITE_NAME,
 } from '@/lib/seo/seo';
 
@@ -32,7 +33,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!r) return { title: 'Event', description: `Discover events on ${SITE_NAME}.` };
 
   const ev = await fetchEventForSeo(r.id);
-  if (!ev || !ev.title) return { title: r.title || 'Event' };
+  if (!ev || !ev.title) {
+    // Not open to visitors: nothing to read here, so nothing to index, and its name is not told either.
+    if (await eventIsClosed(r.id)) return { title: 'Event', robots: { index: false, follow: false } };
+    return { title: r.title || 'Event' };
+  }
 
   const title = eventSeoTitle(ev);
   const description = eventSeoDescription(ev);
@@ -42,6 +47,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title,
     description,
+    // opened by an invitation, so it is for the people who were sent the link
+    ...(ev.eventVisibility?.toUpperCase() === 'PRIVATE' ? { robots: { index: false, follow: false } } : {}),
     alternates: { canonical: url },
     openGraph: {
       type: 'website',
@@ -97,7 +104,7 @@ export default async function Page({ params }: { params: Params }) {
           dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }}
         />
       )}
-      <ViewEventClient eventId={r.id} />
+      <ViewEventClient eventId={r.id} initial={ev as PublicEvent | null} />
     </>
   );
 }

@@ -181,7 +181,7 @@ function getPhotographerName(event: PublicEvent): string | null {
 }
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
-function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.Element {
+function ViewEventContent({ eventIdProp, initial = null, onChecked }: { eventIdProp?: string; initial?: PublicEvent | null; onChecked?: () => void }): React.JSX.Element {
   const t = useTranslations('events.viewEvent');
   const tStatus = useTranslations('events.status');
   const searchParams = useSearchParams();
@@ -194,7 +194,7 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
     return () => setAppTarget(null);
   }, [eventId]);
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initial);
   // Location-aware effective price for this event (geo-pricing).
   const [geoPrice, setGeoPrice] = useState<EffectivePrice | null>(null);
   useEffect(() => {
@@ -207,7 +207,7 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
       cancelled = true;
     };
   }, [eventId]);
-  const [selectedEvent, setSelectedEvent] = useState<PublicEvent | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<PublicEvent | null>(initial);
   // The wish link (and its QR) opens this page with tab=wishes: bring the wish card into view once the event has loaded.
   useEffect(() => {
     if (searchParams.get('tab') !== 'wishes' || !selectedEvent) return;
@@ -829,18 +829,22 @@ function ViewEventContent({ eventIdProp }: { eventIdProp?: string }): React.JSX.
         const response = await getPublicEventById(eventId, fp);
         if (response.success && response.data) {
           setSelectedEvent(response.data);
-        } else {
+        } else if (!initial) {
           setLoadError(response.error || 'Event not found');
         }
       } catch {
-        setLoadOffline(true);
-        setLoadError('Unable to load event details.');
+        if (!initial) {
+          setLoadOffline(true);
+          setLoadError('Unable to load event details.');
+        }
       } finally {
         setIsLoading(false);
+        onChecked?.();
       }
     };
 
     fetchEvent();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId]);
 
   // Auto-trigger group code flow when arriving from email link (?groupCode=XXX)
@@ -3411,10 +3415,15 @@ function LoadingFallback() {
 }
 
 // Main page component with Suspense boundary
-export default function ViewEventPage({ eventId }: { eventId?: string } = {}): React.JSX.Element {
+export default function ViewEventPage({ eventId, initial }: { eventId?: string; initial?: PublicEvent | null } = {}): React.JSX.Element {
+  // The event arrives with the page, but whether this visitor already paid is only known once their own browser has asked.
+  // Until then the page can be read and not pressed, so nobody who has a ticket is offered another one.
+  const [checked, setChecked] = useState(!initial);
   return (
     <Suspense fallback={<LoadingFallback />}>
-      <ViewEventContent eventIdProp={eventId} />
+      <div aria-busy={!checked} style={{ display: 'contents', pointerEvents: checked ? undefined : 'none' }}>
+        <ViewEventContent eventIdProp={eventId} initial={initial} onChecked={() => setChecked(true)} />
+      </div>
     </Suspense>
   );
 }
