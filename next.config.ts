@@ -19,7 +19,7 @@ const release = process.env.SENTRY_RELEASE || gitSha();
 // Security headers applied to every response.
 // CSP is kept relatively permissive while we roll it out - tighten after 1 week of
 // CSP-report logs show what's actually being loaded.
-const REPORT_TO = 'https://backend.connekyt.com/internal/csp-report';
+const REPORT_TO = 'https://backend.connekyt.com/api/remote/public/csp-report';
 
 const SECURITY_HEADERS = [
   {
