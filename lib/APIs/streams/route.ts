@@ -52,13 +52,18 @@ export async function sendStreamChat(eventId: string, content: string): Promise<
   );
 }
 
-export async function sendStreamVideoChat(eventId: string, video: File, content?: string): Promise<ApiResponse<{ action: number; message: string; data: { chatId: string; videoUrl: string } }>> {
+/**
+ * A signed-in viewer's video message. `consent` is the ticked agreement (the server refuses the video without it, except
+ * from the host); it is sent as the proof the server stores.
+ */
+export async function sendStreamVideoChat(eventId: string, video: File, content?: string, consent?: boolean): Promise<ApiResponse<{ action: number; message: string; data: { chatId: string; videoUrl: string } }>> {
   if (!isAuthenticated()) {
     return { success: false, error: 'Authentication required' };
   }
   const formData = new FormData();
   formData.append('video', video);
   if (content) formData.append('content', content);
+  if (consent) formData.append('consent', 'true');
 
   return apiClient.post(
     API_ENDPOINTS.STREAMS.CHAT_VIDEO(eventId),
