@@ -24,7 +24,7 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function Home() {
+export default function Home({ glance }: { glance?: React.ReactNode }) {
   const t = useTranslations();
   const { locale } = useLanguage();
 
@@ -240,11 +240,11 @@ export default function Home() {
           }));
           return;
         }
-        const { total, averageRating: avg = 5.0 } = res.data;
+        const { total, averageRating: avg = null } = res.data;
         setStats(prev => ({
           ...prev,
           photographers: total,
-          avgRating: Math.round(avg * 10) / 10,
+          avgRating: avg, // nothing is shown as a rating until somebody has been rated
         }));
       } catch {
         // Network error - keep previous values, but ensure they're never null
@@ -5676,6 +5676,7 @@ export default function Home() {
           }} />
         </section>
       </main>
+      {glance}
       <Footer />
       </div>
       )}

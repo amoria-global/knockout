@@ -1,7 +1,9 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { IntlProvider } from 'next-intl';
+import { isServerPage } from '@/lib/seo/serverPages';
 import { defaultLocale, locales, type Locale } from '../../i18n';
 import domTranslationsData from '../../lib/domTranslations.json';
 
@@ -118,6 +120,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(defaultLocale);
   const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     // 1. Check URL query param (?lang=es or ?locale=fr) for mobile/cross-app handoff
@@ -282,8 +285,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, [locale, mounted]);
 
-  // Prevent hydration mismatch by not rendering until mounted
-  if (!mounted) {
+  // The first drawing is always English, on the server and in the browser alike, and the visitor's language follows at once. A page
+  // that is not ready for that waits, as every page used to: this returned nothing for the whole site, so its HTML was empty.
+  if (!mounted && !isServerPage(pathname)) {
     return null;
   }
 
@@ -292,7 +296,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale }}>
-      <IntlProvider key={locale} messages={currentMessages} locale={locale}>
+      <IntlProvider key={locale} messages={currentMessages} locale={locale} timeZone={mounted ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Africa/Kigali'}>
         {children}
       </IntlProvider>
     </LanguageContext.Provider>

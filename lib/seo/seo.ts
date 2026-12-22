@@ -7,8 +7,13 @@
  * the current title/description (nothing stale to "propagate").
  */
 
+import type { CardPage, PhotographerFilterOptions } from '@/lib/APIs/public/get-photographers/route';
+import type { PaginatedEvents } from '@/lib/APIs/public/get-events/route';
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://connekyt.com').replace(/\/+$/, '');
 export const SITE_NAME = 'Amoria Connekyt';
+/** Must match the page size of the photographers page. */
+export const FIRST_PHOTOGRAPHERS = 12;
 
 const BACKEND_BASE = (
   process.env.BACKEND_API_URL ||
@@ -46,6 +51,31 @@ async function getJson(path: string): Promise<unknown | null> {
   } catch {
     return null;
   }
+}
+
+/** One backend answer kept for a minute and given up on after 3 seconds, so a slow backend never holds a page back. */
+async function getFresh<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(backendUrl(path), { headers: { Accept: 'application/json' }, next: { revalidate: 60 }, signal: AbortSignal.timeout(3000) });
+    const j = res.ok ? ((await res.json()) as { action?: number; data?: T }) : null;
+    return j && j.action === 1 && j.data ? j.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The first page of the photographer directory as the browser would ask for it, or null, and then the browser asks. */
+export function fetchFirstPhotographers(category?: string): Promise<CardPage | null> {
+  return getFresh<CardPage>(`/api/remote/public/photographers/cards?page=0&size=${FIRST_PHOTOGRAPHERS}&sort=newest${category ? `&category=${encodeURIComponent(category)}` : ''}`);
+}
+
+export function fetchFirstEvents(): Promise<PaginatedEvents | null> {
+  return getFresh<PaginatedEvents>('/api/remote/public/events/list?page=0&size=12&sortColumn=eventDate&sortDirection=asc');
+}
+
+/** How many photographers there are, where, and for what. Real counts, or null when the backend does not answer. */
+export function fetchDirectoryFacts(): Promise<PhotographerFilterOptions | null> {
+  return getFresh<PhotographerFilterOptions>('/api/remote/public/photographers/cards/options');
 }
 
 /** Backend public endpoints wrap the payload as `{ data: … }` (sometimes

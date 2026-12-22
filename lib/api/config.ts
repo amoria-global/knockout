@@ -111,7 +111,6 @@ export const API_ENDPOINTS = {
   PUBLIC: {
     DIRECT_BOOKING_MAP: '/api/remote/direct-booking/map',
     PHOTOGRAPHER_CARDS: '/api/remote/public/photographers/cards',
-    PHOTOGRAPHERS: '/api/remote/public/photographers',
     PHOTOGRAPHER_BY_ID: (id: string) => `/api/remote/public/photographers/${id}`,
     PHOTOGRAPHER_REVIEWS: (id: string) => `/api/remote/public/photographers/${id}/reviews`,
     SUBMIT_REVIEW: '/api/remote/photographer-reviews',

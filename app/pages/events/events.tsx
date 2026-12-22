@@ -10,6 +10,7 @@ import {
   type LocationData,
 } from '../../utils/locationUtils';
 import { getPublicEvents, type PublicEvent } from '@/lib/APIs/public';
+import type { PaginatedEvents } from '@/lib/APIs/public/get-events/route';
 import { getEventStatus } from '@/lib/events/eventStatus';
 import { getEffectivePrices, type EffectivePrice } from '@/lib/geoPricing';
 
@@ -191,7 +192,7 @@ function FilterSelect({
   );
 }
 
-const Events: React.FC = () => {
+const Events: React.FC<{ initial?: PaginatedEvents | null }> = ({ initial = null }) => {
   const t = useTranslations('events');
   const searchParams = useSearchParams();
 
@@ -231,15 +232,13 @@ const Events: React.FC = () => {
   void userLocation;
 
   // Saved events (bookmarks) - local-only; persists across sessions
-  const [savedEvents, setSavedEvents] = useState<Set<string>>(() => {
-    if (typeof window === 'undefined') return new Set();
+  const [savedEvents, setSavedEvents] = useState<Set<string>>(new Set());
+  useEffect(() => {
     try {
       const raw = window.localStorage.getItem('connekyt:savedEvents');
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch {
-      return new Set();
-    }
-  });
+      if (raw) setSavedEvents(new Set(JSON.parse(raw)));
+    } catch { /* none saved */ }
+  }, []);
   const toggleSaved = (id: string) => {
     setSavedEvents(prev => {
       const next = new Set(prev);
@@ -284,12 +283,14 @@ const Events: React.FC = () => {
   }, []);
 
   // API-driven events data
-  const [eventsData, setEventsData] = useState<PublicEvent[]>([]);
+  const [eventsData, setEventsData] = useState<PublicEvent[]>(initial?.content ?? []);
+  // The page arrived with its first results, so the first request would only fetch them again.
+  const cameWithResults = useRef(!!initial);
   // Location-aware prices keyed by eventId (geo-pricing). Empty → default prices.
   const [geoPrices, setGeoPrices] = useState<Record<string, EffectivePrice>>({});
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initial);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [apiTotalPages, setApiTotalPages] = useState(0);
+  const [apiTotalPages, setApiTotalPages] = useState(initial?.totalPages ?? 0);
   const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
   const seenCategoriesRef = useRef<Set<string>>(new Set());
 
@@ -406,7 +407,13 @@ const Events: React.FC = () => {
   }, [currentPage, itemsPerPage, selectedCategory, selectedLocation, selectedStatus, selectedDate, debouncedSearch, activeTab]);
 
   useEffect(() => {
+    if (cameWithResults.current) {
+      cameWithResults.current = false;
+      getEffectivePrices((initial?.content ?? []).map((e) => e.id)).then((map) => setGeoPrices((prev) => ({ ...prev, ...map }))).catch(() => {});
+      return;
+    }
     fetchEvents();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchEvents]);
 
   // ───── Derivations ─────
@@ -2554,7 +2561,7 @@ const Events: React.FC = () => {
 };
 
 // Wrap with Suspense for useSearchParams
-const EventsWithSuspense: React.FC = () => (
+const EventsWithSuspense: React.FC<{ initial?: PaginatedEvents | null }> = ({ initial }) => (
   <Suspense fallback={
     <div style={{
       minHeight: '100vh',
@@ -2567,7 +2574,7 @@ const EventsWithSuspense: React.FC = () => (
       </div>
     </div>
   }>
-    <Events />
+    <Events initial={initial} />
   </Suspense>
 );
 

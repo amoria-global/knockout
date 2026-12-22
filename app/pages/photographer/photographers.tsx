@@ -13,6 +13,8 @@ import {
 import {
   getPhotographers,
   getPhotographerFilterOptions,
+  fromCard,
+  type CardPage,
   type GetPhotographersRequest,
   getCities,
   getCurrencies,
@@ -160,7 +162,7 @@ const PriceSlider: React.FC<{
   );
 };
 
-const Photographers: React.FC = () => {
+const Photographers: React.FC<{ initial?: CardPage | null }> = ({ initial = null }) => {
   const t = useTranslations('photographers');
   const searchParams = useSearchParams();
   const toast = useToast();
@@ -185,10 +187,12 @@ const Photographers: React.FC = () => {
   const [currencyMap, setCurrencyMap] = useState<Map<string, Currency>>(new Map());
 
   // API data states
-  const [photographers, setPhotographers] = useState<Photographer[]>([]);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalElements, setTotalElements] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [photographers, setPhotographers] = useState<Photographer[]>(() => (initial?.content ?? []).map(fromCard));
+  const [totalPages, setTotalPages] = useState(initial?.totalPages ?? 0);
+  const [totalElements, setTotalElements] = useState(initial?.totalElements ?? 0);
+  const [isLoading, setIsLoading] = useState(!initial);
+  // The page arrived with its first results, so the first request would only fetch them again.
+  const cameWithResults = useRef(!!initial);
   const [error, setError] = useState<string | null>(null);
   const [showBanner, setShowBanner] = useState(true);
 
@@ -306,7 +310,10 @@ const Photographers: React.FC = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, selectedCategory, selectedLocation, searchTerm, availableOn, sortBy, selectedRating, priceRange]);
 
-  useEffect(() => { fetchPhotographers(); }, [fetchPhotographers]);
+  useEffect(() => {
+    if (cameWithResults.current) { cameWithResults.current = false; return; }
+    fetchPhotographers();
+  }, [fetchPhotographers]);
 
   useEffect(() => {
     const categoryParam = searchParams.get('category');

@@ -131,7 +131,7 @@ const nextConfig: NextConfig = {
       },
       {
         // Pictures and clips made for the pages. Give a changed file a new name: browsers keep these for a month.
-        source: '/opt/:file*',
+        source: '/:folder(opt|fonts)/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
       },
       {

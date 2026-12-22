@@ -331,6 +331,7 @@ type CardPrice = { amount: number; currency?: string; symbol?: string; unit?: st
 type PhotographerCard = {
   id: string; name: string; username?: string; avatar?: string; pictures?: string[]; rating?: number; reviewCount?: number;
   completedEvents?: number; city?: string; specialties?: string[]; eventPrice?: CardPrice; studioPrice?: CardPrice;
+  startingPrice?: number; currency?: string; priceUnit?: string;
   currentStatus?: string; nextAvailableDate?: string; verified?: boolean; joinedAt?: string;
 };
 export type CardPage = Omit<PaginatedPhotographers, 'content'> & { content: PhotographerCard[] };
@@ -355,7 +356,9 @@ export function fromCard(c: PhotographerCard): Photographer {
     completedEvents: c.completedEvents ?? 0,
     city: c.city,
     specialties: c.specialties ?? [],
-    packages: [...price(c.eventPrice, 'OUTDOOR'), ...price(c.studioPrice, 'STUDIO')],
+    packages: c.eventPrice || c.studioPrice || c.startingPrice == null
+      ? [...price(c.eventPrice, 'OUTDOOR'), ...price(c.studioPrice, 'STUDIO')]
+      : price({ amount: c.startingPrice, currency: c.currency, unit: c.priceUnit }, 'OUTDOOR'),
     currentStatus: c.currentStatus,
     nextAvailableDate: c.nextAvailableDate,
     isVerified: c.verified === true,
@@ -401,7 +404,7 @@ export async function getPhotographerFilterOptions(): Promise<ApiResponse<Photog
 export async function getPhotographerById(
   id: string
 ): Promise<ApiResponse<Photographer>> {
-  const endpoint = `${API_ENDPOINTS.PUBLIC.PHOTOGRAPHERS}/${id}`;
+  const endpoint = API_ENDPOINTS.PUBLIC.PHOTOGRAPHER_BY_ID(id);
 
   const response = await apiClient.get<Photographer>(endpoint, {
     skipAuth: true,

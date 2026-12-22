@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Pragati Narrow';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/pragati-narrow-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pragati Narrow';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/pragati-narrow-700.woff2') format('woff2');
+}
+
 /* No margin or padding here. Tailwind v4's preflight already zeroes both inside a cascade
    layer, and an unlayered `margin: 0; padding: 0` on `*` beat every p-*, m-*, mx-auto and
    space-* utility on the site. */
