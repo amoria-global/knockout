@@ -12,6 +12,8 @@ import {
 } from '../../utils/locationUtils';
 import {
   getPhotographers,
+  getPhotographerFilterOptions,
+  type GetPhotographersRequest,
   getCities,
   getCurrencies,
   type Photographer,
@@ -70,9 +72,13 @@ const CoverCarousel: React.FC<{ images: string[]; alt: string }> = ({ images, al
   // The "previous" image (current - 1) is the one in "left" position.
   // Everything else queued goes to "right". This keeps exits and entries
   // in lockstep so they cross-fade through the cover frame.
+  // A picture is only fetched one step before its turn.
+  const reached = useRef(0);
+  reached.current = Math.max(reached.current, currentIndex);
   return (
     <div className="ph-cover-slider">
       {images.map((src, i) => {
+        if (i > reached.current + (reached.current > 0 ? 1 : 0)) return null;
         let position: 'left' | 'active' | 'right';
         if (i === currentIndex) position = 'active';
         else if ((i + 1) % total === currentIndex) position = 'left';
@@ -100,6 +106,16 @@ const CoverCarousel: React.FC<{ images: string[]; alt: string }> = ({ images, al
 // to within a millisecond. Single-category photographers see a static label;
 // nothing renders when there are no packages at all (caller falls back to
 // "On request").
+const SORTS: Record<SortKey, GetPhotographersRequest['sort']> = {
+  top_rated: 'rating', most_jobs: 'jobs', price_asc: 'price', price_desc: 'price_desc', newest: 'newest',
+};
+const PRICE_RANGES: Record<string, Pick<GetPhotographersRequest, 'minPrice' | 'maxPrice' | 'priceCurrency'>> = {
+  budget: { maxPrice: 50000, priceCurrency: 'RWF' },
+  moderate: { minPrice: 50000, maxPrice: 150000, priceCurrency: 'RWF' },
+  premium: { minPrice: 150000, maxPrice: 300000, priceCurrency: 'RWF' },
+  luxury: { minPrice: 300000, priceCurrency: 'RWF' },
+};
+
 const PriceSlider: React.FC<{
   outdoor: PhotographerPackage | null;
   studio: PhotographerPackage | null;
@@ -263,8 +279,9 @@ const Photographers: React.FC = () => {
       const response = await getPhotographers({
         page: currentPage,
         size: itemsPerPage,
-        sortColumn: 'createdAt',
-        sortDirection: 'desc', // newest registrations first (last come, first out)
+        sort: SORTS[sortBy],
+        minRating: selectedRating !== 'all' ? parseFloat(selectedRating) : undefined,
+        ...(PRICE_RANGES[priceRange] ?? {}),
         category: selectedCategory !== 'all' ? selectedCategory : undefined,
         location: selectedLocation !== 'all' ? selectedLocation : undefined,
         search: searchTerm || undefined,
@@ -287,7 +304,7 @@ const Photographers: React.FC = () => {
       setIsLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, selectedCategory, selectedLocation, searchTerm, availableOn]);
+  }, [currentPage, selectedCategory, selectedLocation, searchTerm, availableOn, sortBy, selectedRating, priceRange]);
 
   useEffect(() => { fetchPhotographers(); }, [fetchPhotographers]);
 
@@ -400,97 +417,15 @@ const Photographers: React.FC = () => {
   const goToPage = (pageNumber: number) => setCurrentPage(pageNumber);
 
   // ----- Derived (preserved + new sort) -----
-  const categoryOptions = useMemo(() => {
-    const seen = new Map<string, PhotographerCategory>();
-    photographers.forEach((p) => {
-      (p.specialties ?? []).forEach((s) => {
-        const name = typeof s === 'string' ? s : (s as { id: string; name: string }).name;
-        const id = typeof s !== 'string' && (s as { id: string; name: string }).id
-          ? (s as { id: string; name: string }).id
-          : name.toLowerCase();
-        const key = name.toLowerCase();
-        if (!seen.has(key)) seen.set(key, { id, name, isActive: true });
-      });
-    });
-    return [...seen.values()];
-  }, [photographers]);
+  const [categoryOptions, setCategoryOptions] = useState<PhotographerCategory[]>([]);
+  useEffect(() => {
+    getPhotographerFilterOptions().then((r) => {
+      setCategoryOptions((r.data?.categories ?? []).map((name) => ({ id: name.toLowerCase(), name, isActive: true })));
+    }).catch(() => { /* the list works without the category filter */ });
+  }, []);
 
-  const displayedPhotographers = useMemo(() => {
-    const filtered = photographers.filter(p => {
-      if (selectedCategory !== 'all') {
-        const specialties = (p.specialties ?? []).map((s) =>
-          (typeof s === 'string' ? s : s.name).toLowerCase()
-        );
-        if (!specialties.includes(selectedCategory.toLowerCase())) return false;
-      }
-      if (selectedRating !== 'all') {
-        const minRating = parseFloat(selectedRating);
-        if ((p.rating || 0) < minRating) return false;
-      }
-      if (priceRange !== 'all') {
-        const packages = p.packages || [];
-        if (packages.length > 0) {
-          const minPrice = Math.min(...packages.map(pkg => pkg.price));
-          if (priceRange === 'budget' && minPrice >= 50000) return false;
-          if (priceRange === 'moderate' && (minPrice < 50000 || minPrice > 150000)) return false;
-          if (priceRange === 'premium' && (minPrice <= 150000 || minPrice > 300000)) return false;
-          if (priceRange === 'luxury' && minPrice <= 300000) return false;
-        }
-      }
-      return true;
-    });
-
-    // Client-side sort. Admin priority ALWAYS dominates: a photographer
-    // with a priority ranks before one without, and among prioritized ones
-    // the smaller number comes first (0 = top). The sort dropdown only
-    // orders the rest (and breaks ties), so the admin's curated order is
-    // never overridden.
-    const sorted = [...filtered];
-    sorted.sort((a, b) => {
-      const ap = a.priority ?? null;
-      const bp = b.priority ?? null;
-      if (ap !== null && bp !== null) { if (ap !== bp) return ap - bp; }
-      else if (ap !== null) return -1;
-      else if (bp !== null) return 1;
-      switch (sortBy) {
-        case 'top_rated':
-          return (b.rating ?? 0) - (a.rating ?? 0);
-        case 'most_jobs':
-          return (b.completedEvents ?? 0) - (a.completedEvents ?? 0);
-        case 'price_asc': {
-          // Sort uses the lowest of {outdoor, studio} so a photographer with
-          // a cheap studio package isn't pushed down because their outdoor
-          // prices are higher (and vice versa).
-          const lowest = (x: Photographer, fallback: number) => {
-            const s = getStartingPrices(x);
-            const xs = [s.outdoor?.price, s.studio?.price].filter((v): v is number => typeof v === 'number');
-            return xs.length === 0 ? fallback : Math.min(...xs);
-          };
-          return lowest(a, Number.POSITIVE_INFINITY) - lowest(b, Number.POSITIVE_INFINITY);
-        }
-        case 'price_desc': {
-          const lowest = (x: Photographer, fallback: number) => {
-            const s = getStartingPrices(x);
-            const xs = [s.outdoor?.price, s.studio?.price].filter((v): v is number => typeof v === 'number');
-            return xs.length === 0 ? fallback : Math.min(...xs);
-          };
-          return lowest(b, Number.NEGATIVE_INFINITY) - lowest(a, Number.NEGATIVE_INFINITY);
-        }
-        case 'newest':
-        default: {
-          // Last come, first out - most recently created photographer first.
-          // The landing Photographer type carries the registration timestamp
-          // as `joinedFrom` (backend maps it from Customer.getCreatedAt());
-          // there is no `createdAt` on this type, which is what failed
-          // c40d514's build with "Property 'createdAt' does not exist".
-          const at = a.joinedFrom ? new Date(a.joinedFrom).getTime() : 0;
-          const bt = b.joinedFrom ? new Date(b.joinedFrom).getTime() : 0;
-          return bt - at;
-        }
-      }
-    });
-    return sorted;
-  }, [photographers, selectedRating, priceRange, selectedCategory, sortBy]);
+  // Filters and order are applied by the server to the whole directory. They used to be applied here to one page of it.
+  const displayedPhotographers = photographers;
 
   // userLocation kept for future use (was set but unused in original render)
   void userLocation;
@@ -1422,7 +1357,7 @@ const Photographers: React.FC = () => {
               align="right"
               ariaLabel="Sort results"
               value={sortBy}
-              onChange={(v) => setSortBy(v as SortKey)}
+              onChange={(v) => { setSortBy(v as SortKey); setCurrentPage(0); }}
               options={[
                 { value: 'top_rated',  label: 'Top rated' },
                 { value: 'most_jobs',  label: 'Most jobs' },
@@ -1520,7 +1455,7 @@ const Photographers: React.FC = () => {
                 typeof s === 'string' ? s : s.name
               );
               const rating        = photographer.rating ?? 0;
-              const reviewCount   = photographer.reviews?.length ?? 0;
+              const reviewCount   = photographer.reviewCount ?? 0;
               const completedJobs = photographer.completedEvents ?? 0;
               // Per design spec: every card shows "Available" - no booked state surfaced
               const isVerified    = photographer.isVerified ?? true; // default true (matches old default badge)

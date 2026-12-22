@@ -37,6 +37,7 @@ export type {
 // Photographers
 export {
   getPhotographers,
+  getPhotographerFilterOptions,
   getPhotographerById,
   formatTimeValue,
   getSpecialtyName,

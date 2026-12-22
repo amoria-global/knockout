@@ -93,7 +93,7 @@ export async function fetchEventForSeo(id: string): Promise<SeoEvent | null> {
 }
 
 export async function fetchPhotographerForSeo(id: string): Promise<SeoPhotographer | null> {
-  return unwrap<SeoPhotographer>(await getJson(`/api/remote/public/photographers/list/${encodeURIComponent(id)}`));
+  return unwrap<SeoPhotographer>(await getJson(`/api/remote/public/photographers/${encodeURIComponent(id)}`));
 }
 
 /**
@@ -104,7 +104,7 @@ export async function fetchPhotographerForSeo(id: string): Promise<SeoPhotograph
  */
 export async function photographerUnavailableReason(id: string): Promise<'pending' | 'missing' | null> {
   try {
-    const res = await fetch(backendUrl(`/api/remote/public/photographers/list/${encodeURIComponent(id)}`), {
+    const res = await fetch(backendUrl(`/api/remote/public/photographers/${encodeURIComponent(id)}`), {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
@@ -131,7 +131,13 @@ export async function fetchEventsForSitemap(): Promise<SeoEvent[]> {
 }
 
 export async function fetchPhotographersForSitemap(): Promise<SeoPhotographer[]> {
-  return listOf(await getJson('/api/remote/public/photographers/list?page=0&size=300')) as unknown as SeoPhotographer[];
+  const all: SeoPhotographer[] = [];
+  for (let page = 0; page < 100; page++) {
+    const rows = listOf(await getJson(`/api/remote/public/photographers/cards?page=${page}&size=50`));
+    all.push(...(rows as unknown as SeoPhotographer[]));
+    if (rows.length < 50) break;
+  }
+  return all;
 }
 
 // ─── Slug system (V267+) ───────────────────────────────────────────────────

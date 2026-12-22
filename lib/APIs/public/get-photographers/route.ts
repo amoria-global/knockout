@@ -45,6 +45,8 @@ export interface Photographer {
   specialties?: Specialty[] | string[];
   rating?: number;
   completedEvents?: number;
+  /** On directory cards, which carry the count instead of the reviews. */
+  reviewCount?: number;
   // Admin ordering: 0 = top, ascending; null/undefined = unprioritized.
   priority?: number | null;
   reviews?: Review[];
@@ -257,9 +259,15 @@ export interface PaginatedPhotographers {
  */
 export interface GetPhotographersRequest {
   page?: number;
+  /** At most 50. */
   size?: number;
-  sortColumn?: string;
-  sortDirection?: 'asc' | 'desc';
+  /** Left out: the platform's own order. An order set by an admin always comes first. */
+  sort?: 'rating' | 'jobs' | 'price' | 'price_desc' | 'newest' | 'name';
+  minRating?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  /** Currency of minPrice and maxPrice. US dollars when left out. */
+  priceCurrency?: string;
   category?: string;
   location?: string;
   search?: string;
@@ -319,50 +327,72 @@ export function getProjectImage(project: Project): string | undefined {
   return project.projectImage || project.images?.[0];
 }
 
+type CardPrice = { amount: number; currency?: string; symbol?: string; unit?: string };
+type PhotographerCard = {
+  id: string; name: string; username?: string; avatar?: string; pictures?: string[]; rating?: number; reviewCount?: number;
+  completedEvents?: number; city?: string; specialties?: string[]; eventPrice?: CardPrice; studioPrice?: CardPrice;
+  currentStatus?: string; nextAvailableDate?: string; verified?: boolean; joinedAt?: string;
+};
+export type CardPage = Omit<PaginatedPhotographers, 'content'> & { content: PhotographerCard[] };
+
+/** A directory card in the shape the pages already draw. It has no reviews, packages or biography: those are on the profile. */
+export function fromCard(c: PhotographerCard): Photographer {
+  const [cover, ...projects] = c.pictures ?? [];
+  const price = (p: CardPrice | undefined, serviceType: string) => (p ? [{
+    id: '', packageName: '', price: p.amount, currencyAbbreviation: p.currency, currencySymbol: p.symbol, priceUnit: p.unit, serviceType, isActive: true,
+  } as unknown as PhotographerPackage] : []);
+  return {
+    id: c.id,
+    firstName: c.name,
+    lastName: '',
+    displayName: c.name,
+    preferredUsername: c.username,
+    profilePicture: c.avatar,
+    coverPicture: cover,
+    projects: projects.map((projectImage) => ({ projectImage }) as Project),
+    rating: c.rating ?? 0,
+    reviewCount: c.reviewCount ?? 0,
+    completedEvents: c.completedEvents ?? 0,
+    city: c.city,
+    specialties: c.specialties ?? [],
+    packages: [...price(c.eventPrice, 'OUTDOOR'), ...price(c.studioPrice, 'STUDIO')],
+    currentStatus: c.currentStatus,
+    nextAvailableDate: c.nextAvailableDate,
+    isVerified: c.verified === true,
+    joinedFrom: c.joinedAt,
+  } as Photographer;
+}
+
 /**
- * Fetch list of photographers with optional pagination and filtering
+ * One page of the photographer directory, searched, filtered and sorted by the server.
  */
 export async function getPhotographers(
   params?: GetPhotographersRequest
 ): Promise<ApiResponse<PaginatedPhotographers>> {
   const queryParams = new URLSearchParams();
+  Object.entries({ page: 0, size: 10, ...params }).forEach(([key, value]) => {
+    if (value !== undefined && value !== '' && value !== 'all') queryParams.append(key, String(value));
+  });
 
-  // Set default values
-  const page = params?.page ?? 0;
-  const size = params?.size ?? 10;
-  const sortColumn = params?.sortColumn ?? 'createdAt';
-  const sortDirection = params?.sortDirection ?? 'asc';
-
-  queryParams.append('page', page.toString());
-  queryParams.append('size', size.toString());
-  queryParams.append('sortColumn', sortColumn);
-  queryParams.append('sortDirection', sortDirection);
-
-  // Add optional filters
-  if (params?.category && params.category !== 'all') {
-    queryParams.append('category', params.category);
-  }
-  if (params?.location && params.location !== 'all') {
-    queryParams.append('location', params.location);
-  }
-  if (params?.search) {
-    queryParams.append('search', params.search);
-  }
-  if (params?.availableOn) {
-    queryParams.append('availableOn', params.availableOn);
-  }
-  if (params?.service) {
-    queryParams.append('service', params.service);
-  }
-
-  const endpoint = `${API_ENDPOINTS.PUBLIC.PHOTOGRAPHERS_LIST}?${queryParams.toString()}`;
-
-  const response = await apiClient.get<PaginatedPhotographers>(endpoint, {
+  const response = await apiClient.get<CardPage>(`${API_ENDPOINTS.PUBLIC.PHOTOGRAPHER_CARDS}?${queryParams.toString()}`, {
     skipAuth: true,
     retries: 2,
   });
+  if (!response.success || !response.data) return response as unknown as ApiResponse<PaginatedPhotographers>;
+  return { ...response, data: { ...response.data, content: (response.data.content ?? []).map(fromCard) } };
+}
 
-  return response;
+export interface PhotographerFilterOptions {
+  categories: string[];
+  locations: string[];
+  total: number;
+  /** Missing while nobody has been rated. */
+  averageRating?: number;
+}
+
+/** What the directory can be filtered by, and its size. */
+export async function getPhotographerFilterOptions(): Promise<ApiResponse<PhotographerFilterOptions>> {
+  return apiClient.get<PhotographerFilterOptions>(`${API_ENDPOINTS.PUBLIC.PHOTOGRAPHER_CARDS}/options`, { skipAuth: true, retries: 2 });
 }
 
 /**
@@ -371,7 +401,7 @@ export async function getPhotographers(
 export async function getPhotographerById(
   id: string
 ): Promise<ApiResponse<Photographer>> {
-  const endpoint = `${API_ENDPOINTS.PUBLIC.PHOTOGRAPHERS_LIST}/${id}`;
+  const endpoint = `${API_ENDPOINTS.PUBLIC.PHOTOGRAPHERS}/${id}`;
 
   const response = await apiClient.get<Photographer>(endpoint, {
     skipAuth: true,
