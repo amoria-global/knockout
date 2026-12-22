@@ -224,43 +224,6 @@ export async function blockUserInStream(eventId: string, blockedUserId: string):
   );
 }
 
-// --- Stream Video (replay URL + live metadata) ---
-
-export interface StreamVideoData {
-  replayUrl: string | null;
-  connectionStatus: 'live' | 'idle' | 'error' | null;
-  viewerCount: number;
-  peakViewers: number;
-  streamHealth: string | null;
-  totalMessages: number;
-}
-
-export interface StreamVideoResponse {
-  action: number;
-  message: string;
-  data: StreamVideoData;
-}
-
-export async function getStreamVideo(eventId: string): Promise<ApiResponse<StreamVideoResponse>> {
-  // This endpoint is coordinator-authenticated on the backend, so calling it
-  // as an anonymous visitor just generates 401s (every 30s from the navbar
-  // poller, for every ongoing event - that's where the red wall of warnings in
-  // DevTools came from). Return an inert "not-available" response instead; the
-  // landing page's hasLiveStream flag from the public events endpoint is
-  // already sufficient for unauthenticated visitors.
-  if (!isAuthenticated()) {
-    return {
-      success: false,
-      error: 'Not authenticated',
-      statusCode: 401,
-    };
-  }
-  return apiClient.get<StreamVideoResponse>(
-    API_ENDPOINTS.STREAMS.VIDEO(eventId),
-    { retries: 1 }
-  );
-}
-
 // --- Stream Token Validation ---
 
 export interface ValidateStreamTokenResponse {

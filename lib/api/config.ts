@@ -252,7 +252,6 @@ export const API_ENDPOINTS = {
     REPORTS: (streamId: string) => `/api/remote/streams/${streamId}/reports`,
     RATINGS: (streamId: string) => `/api/remote/streams/${streamId}/ratings`,
     BLOCK: (streamId: string) => `/api/remote/streams/${streamId}/block`,
-    VIDEO: (eventId: string) => `/api/remote/coordinator/streams/${eventId}/video`,
   },
 
   // Chat/messaging endpoints

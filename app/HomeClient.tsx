@@ -9,7 +9,6 @@ import GlobalNetwork from "./components/GlobalNetwork";
 import DotGrid from "./components/DotGrid";
 // import Preloader from "./components/Preloader"; // Commented out - client requested no preloader
 import { getPublicEvents } from '@/lib/APIs/public';
-import { getStreamVideo } from '@/lib/APIs/streams/route';
 import { getPhotographers } from '@/lib/APIs/photographers/get-photographers/route';
 import TextType from './components/TextType';
 import Lenis from 'lenis';
@@ -162,23 +161,11 @@ export default function Home() {
         }
 
         // Fast paths: hasLiveStream flag OR streamStatus signals live state
-        let anyLive = ongoingEvents.some(ev => {
+        const anyLive = ongoingEvents.some(ev => {
           if (ev.hasLiveStream === true) return true;
           const ss = ((ev as Record<string, unknown>).streamStatus || '') as string;
           return ss === 'live' || ss === 'started' || ss === 'streaming';
         });
-
-        // Fallback: check Cloudflare connection status
-        if (!anyLive) {
-          const checks = await Promise.allSettled(
-            ongoingEvents.map(ev => getStreamVideo(ev.id))
-          );
-          anyLive = checks.some(result => {
-            if (result.status !== 'fulfilled' || !result.value.success) return false;
-            const d = result.value.data as { data?: { connectionStatus?: string }; connectionStatus?: string };
-            return (d?.data?.connectionStatus ?? d?.connectionStatus) === 'live';
-          });
-        }
 
         setHasLiveEvents(anyLive);
       } catch { /* silent - totalEvents handled by separate effect */ }
