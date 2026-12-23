@@ -27,21 +27,12 @@ describe('composer rules (same as the mobile app)', () => {
   it('caps text at 500 characters and a video at 90 seconds, and the caption is optional', () => {
     expect(validateDraft({ ...base, message: 'x'.repeat(501) }, null).message).toContain('500');
     expect(canSend(validateDraft({ ...base, message: 'x'.repeat(500) }, null))).toBe(true);
-    const v: ComposerDraft = { ...base, kind: 'video', message: '', hasVideo: true, durationSeconds: 42, consent: true };
+    const v: ComposerDraft = { ...base, kind: 'video', message: '', hasVideo: true, durationSeconds: 42 };
     expect(canSend(validateDraft(v, null))).toBe(true);
     expect(validateDraft({ ...v, hasVideo: false }, null).video).toBeDefined();
     expect(validateDraft({ ...v, durationSeconds: 91 }, null).video).toContain('90');
     expect(canSend(validateDraft({ ...v, durationSeconds: 61 }, null))).toBe(true);
     expect(canSend(validateDraft({ ...v, durationSeconds: 90 }, null))).toBe(true);
-  });
-
-  it('will not let a video wish go until the sender has agreed to its use on the host\'s social media', () => {
-    const v: ComposerDraft = { ...base, kind: 'video', message: '', hasVideo: true, durationSeconds: 42 };
-    expect(validateDraft(v, null).consent).toContain('tick the box');
-    expect(canSend(validateDraft({ ...v, consent: false }, null))).toBe(false);
-    expect(canSend(validateDraft({ ...v, consent: true }, null))).toBe(true);
-    // a text wish never asks
-    expect(validateDraft(base, null).consent).toBeUndefined();
   });
 
   it('words the counters, the notice and the refusals', () => {

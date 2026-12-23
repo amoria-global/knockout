@@ -7,7 +7,7 @@ import { WishCardFlow } from './WishCardFlow';
 import { videoFileName } from '@/lib/live/video';
 import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
 import { applySuggestion } from '@/lib/wishes/suggestions';
-import { MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT } from '@/lib/live/types';
+import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
 
 const VideoMessageRecorder = dynamic(() => import('../VideoMessageRecorder'), { ssr: false });
 
@@ -93,7 +93,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
       formData.append('deviceFingerprint', fp);
       if (variant === 'page') formData.append('via', 'invite');
       if (wishMessage.trim()) formData.append('message', wishMessage.trim());
-      // the recorder only sends once its agreement box is ticked; the backend stores the time and the wording
+      // the recorder only sends once the agreement after Send is given; the backend stores the time and the wording
       formData.append('consent', 'true');
       const res = await fetch(`${apiBase()}/api/remote/public/events/${eventId}/wishes/video`, {
         method: 'POST',
@@ -206,7 +206,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
         />
       )}
       {showWishVideoRecorder && (
-        <VideoMessageRecorder onClose={() => setShowWishVideoRecorder(false)} onSend={handleSendVideoWish} maxSeconds={MAX_WISH_VIDEO_SECONDS} consentNote={WISH_VIDEO_CONSENT} />
+        <VideoMessageRecorder onClose={() => setShowWishVideoRecorder(false)} onSend={handleSendVideoWish} maxSeconds={MAX_WISH_VIDEO_SECONDS} askConsent />
       )}
     </div>
   );

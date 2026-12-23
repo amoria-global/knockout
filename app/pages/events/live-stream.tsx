@@ -40,7 +40,7 @@ import { LiveV2Initial } from '@/app/components/live/v2/LiveV2Initial';
 import { nameColor } from '@/lib/live/nameColor';
 import { AccessChip, EventHeader, EventInfo, WatchOnTv, EventTabs, InviteOthers, LiveSectionsStyles, PrivacyNote, SendWishes, WishesFeed, WishVideoDialog, useWishFeed } from '../../components/live';
 import type { LiveTab, Wish } from '@/lib/live/types';
-import { MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT } from '@/lib/live/types';
+import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
 import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
 import ViewerInfoModal from '../../components/ViewerInfoModal';
 import type { ViewerInfoData } from '../../components/ViewerInfoModal';
@@ -11050,7 +11050,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           onClose={() => setShowVideoMessageRecorder(false)}
           onSend={handleSendVideoMessage}
           maxSeconds={MAX_WISH_VIDEO_SECONDS}
-          consentNote={WISH_VIDEO_CONSENT}
+          askConsent
         />
       )}
 
