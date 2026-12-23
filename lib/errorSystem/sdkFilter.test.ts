@@ -104,3 +104,19 @@ describe('scrubSdkEvent: severity', () => {
     expect(scrubSdkEvent(event({ level: 'fatal', tags: { kind: 'page.crash' } }))!.level).toBe('fatal');
   });
 });
+
+describe('scrubSdkEvent: a damaged copy of the Google sign-in script', () => {
+  const broken = (type: string, files: string[]) =>
+    ({ exception: { values: [{ type, value: 'Invalid Unicode escape sequence', stacktrace: { frames: files.map((filename) => ({ filename })) } }] } }) as never;
+
+  it('is dropped: the file did not parse in one browser, and none of our code is in the trace (CONNEKYT-LANDING-T)', () => {
+    expect(scrubSdkEvent(broken('SyntaxError', ['app:///gsi/client']))).toBeNull();
+    expect(scrubSdkEvent(broken('SyntaxError', ['https://accounts.google.com/gsi/client']))).toBeNull();
+  });
+
+  it('keeps any other failure of that script, and a syntax error in our own files', () => {
+    expect(scrubSdkEvent(broken('TypeError', ['app:///gsi/client']))).not.toBeNull();
+    expect(scrubSdkEvent(broken('SyntaxError', ['app:///gsi/client', 'app:///_next/static/chunks/a.js']))).not.toBeNull();
+    expect(scrubSdkEvent(broken('SyntaxError', []))).not.toBeNull();
+  });
+});
