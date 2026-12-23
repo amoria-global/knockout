@@ -24,6 +24,7 @@ export function scrubSdkEvent<T extends ErrorEvent>(event: T): T | null {
   if (isNoise({ kind: 'crash', where: 'window.error', detail: { message, stack } })) return null;
   if (isServerActionProbe(event, message)) return null;
   if (isBotPostOnNotFound(event, message)) return null;
+  if (isDamagedGoogleScript(event)) return null;
 
   event.user = undefined;
   if (event.request) {
@@ -69,4 +70,15 @@ function isBotPostOnNotFound(event: ErrorEvent, message: string): boolean {
     nextjs?.router_path === '/_not-found/page' &&
     /Expected RSC response, got text\/plain/.test(message)
   );
+}
+
+/**
+ * Google's sign-in script did not parse, because one browser received a damaged copy (Sentry CONNEKYT-LANDING-T, one event).
+ * Nothing here can repair that file. Narrow on purpose: only a SyntaxError, and only when every frame is that script, so a
+ * real failure of Google sign-in is still reported.
+ */
+function isDamagedGoogleScript(event: ErrorEvent): boolean {
+  const first = event.exception?.values?.[0];
+  const frames = first?.stacktrace?.frames ?? [];
+  return first?.type === 'SyntaxError' && frames.length > 0 && frames.every((f) => /\/gsi\/client$/.test(f.filename ?? f.abs_path ?? ''));
 }
