@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyzePackagesForDraft, PRICE_GUIDE } from '@/lib/hybrid/packagePricingAnalyzer';
@@ -33,7 +33,8 @@ describe('honest content', () => {
 
 describe('links that open', () => {
   it('nothing links to pages that do not exist', () => {
-    const uses = (what: string) => execSync(`git grep -lF "${what}" -- app lib || true`, { encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('.test.'));
+    const uses = (what: string) => spawnSync('git', ['grep', '-lF', what, '--', 'app', 'lib'], { encoding: 'utf8' }).stdout.split('\n').filter((f) => f && !f.includes('.test.'));
+    expect(uses('user/photographer/preferences?addReferral').length).toBeGreaterThan(0); // the search itself works
     expect(uses('user/photographer/settings')).toEqual([]);
     expect(uses('router.push(`/user/event/')).toEqual([]);
     expect(read('next.config.ts')).toContain('source: "/help-center", destination: "/user/help-center"');
