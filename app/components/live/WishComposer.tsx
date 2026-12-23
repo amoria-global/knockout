@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sendVideoWish } from '@/lib/live/api';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft, type Identity } from '@/lib/live/composer';
-import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT, type WishVisibility } from '@/lib/live/types';
+import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/lib/live/types';
 import { Icon } from './icons';
+import { VideoConsentStep } from './VideoConsentStep';
 import { WishCardFlow } from '../wishes/WishCardFlow';
 import { recorderMimeType } from '@/lib/live/video';
 import { WishSuggestions, useWishSuggestions } from '../wishes/WishSuggestions';
@@ -60,7 +61,7 @@ export function WishComposer({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const [asking, setAsking] = useState(false);
   const cardSent = useRef(false);
   const suggestions = useWishSuggestions(kind === 'text' ? eventId : '');
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -90,7 +91,7 @@ export function WishComposer({
   );
   useEffect(() => () => void (clip && URL.revokeObjectURL(clip.url)), [clip]);
 
-  const draft: ComposerDraft = { kind, name, message, visibility, durationSeconds: clip?.seconds ?? null, hasVideo: !!clip, consent };
+  const draft: ComposerDraft = { kind, name, message, visibility, durationSeconds: clip?.seconds ?? null, hasVideo: !!clip };
   const errors = validateDraft(draft, account);
   const shown = (k: keyof typeof errors) => (tried ? errors[k] : undefined);
 
@@ -147,17 +148,23 @@ export function WishComposer({
     }
   };
 
-  const send = async () => {
+  const send = () => {
     setTried(true);
     if (!canSend(errors) || !visibility) return;
-    const who = { name: (account?.name ?? name).trim() };
     // A text wish is now a designed card: choose a design, preview, send (WishCardFlow)
     if (kind === 'text') { cardSent.current = false; setCardOpen(true); return; }
+    setAsking(true); // a video asks for the agreement last, then goes
+  };
+
+  const deliver = async () => {
+    setAsking(false);
+    if (!clip || !visibility) return;
+    const who = { name: (account?.name ?? name).trim() };
     setBusy(true);
     setError(null);
     try {
       const fingerprint = await getFingerprint();
-      await sendVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.seconds ?? undefined, video: clip!.blob, fingerprint, consent });
+      await sendVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip.seconds ?? undefined, video: clip.blob, fingerprint, consent: true });
       if (!account) saveName(who.name);
       setSent(sentNotice(visibility));
       onSent?.();
@@ -288,27 +295,13 @@ export function WishComposer({
                 {error}
               </p>
             ) : null}
-            {kind === 'video' ? (
-              <div className="lv-consent" data-testid="video-consent">
-                <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(e) => setConsent(e.target.checked)}
-                    aria-describedby={tried && errors.consent ? 'lv-consent-err' : undefined}
-                    style={{ marginTop: 3, width: 18, height: 18, flex: '0 0 auto' }}
-                  />
-                  <span className="lv-sub">{WISH_VIDEO_CONSENT}</span>
-                </label>
-                {tried && errors.consent ? <p id="lv-consent-err" className="lv-err" role="alert">{errors.consent}</p> : null}
-              </div>
-            ) : null}
             <button type="button" className="lv-btn lv-btn--primary" onClick={send} disabled={busy || recording || (tried && !canSend(errors))}>
               {busy ? 'Sending…' : kind === 'text' ? 'Create a Wish Card ✨' : 'Send wish'}
             </button>
           </>
         )}
       </div>
+      {asking ? <VideoConsentStep onAgree={deliver} onBack={() => setAsking(false)} /> : null}
       {cardOpen && visibility ? (
         <WishCardFlow
           eventId={eventId}

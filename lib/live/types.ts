@@ -37,7 +37,7 @@ export type EventAccess = 'free' | 'ticket';
 export const MAX_WISH_TEXT = 500;
 export const MAX_WISH_VIDEO_SECONDS = 90;
 /**
- * The label of the checkbox right above the send button of a video wish. It must be ticked to send, and the backend
+ * The agreement shown as the last step, after Send is tapped on a video (VideoConsentStep). It must be given to send, and the backend
  * stores its own copy of this sentence with the time (EventWishService.VIDEO_CONSENT_TEXT), so keep the two identical.
  */
 export const WISH_VIDEO_CONSENT =

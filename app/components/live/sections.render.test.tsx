@@ -126,21 +126,12 @@ describe('SendWishes', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('offers up to 90 seconds and asks the sender, above Send, to agree that a video may appear on the host\'s social media', () => {
+  it('offers up to 90 seconds, and shows no agreement before Send (the last step is in videoConsent.render.test.tsx)', () => {
     render(<SendWishes eventId="e1" account={{ name: 'A', email: 'a@b.co' }} getFingerprint={async () => 'd'} />);
     expect(host.textContent).toContain('Up to 90 seconds');
     act(() => btn('Record / upload')!.click());
-    const note = document.querySelector('[data-testid="video-consent"]') as HTMLElement;
-    const box = note.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    expect(box.checked).toBe(false);
-    act(() => box.click());
-    expect(box.checked).toBe(true);
-    expect(note.textContent).toContain('other footage from this event');
-    expect(note.textContent).toContain("host's social media");
-    expect(note.textContent).toContain("one of the event's memories");
-    // the notice sits before the send button, so it is read before the clip goes
-    const send = btn('Send wish')!;
-    expect(note.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector('[data-testid="video-consent"]')).toBeNull();
+    expect(btn('Send wish')!.disabled).toBe(false);
   });
 
   it('shows no video notice on a text wish', () => {

@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { VideoConsentStep } from './live/VideoConsentStep';
 
 interface VideoMessageRecorderProps {
   onClose: () => void;
   onSend: (videoBlob: Blob) => void;
   /** Longest recording in seconds. Defaults to one minute (live chat video messages). */
   maxSeconds?: number;
-  /** When set, a checkbox with this label sits above Send Video and must be ticked before the clip can be sent. */
-  consentNote?: string;
+  /** Ask for the social media agreement (VideoConsentStep) after Send Video is tapped, and send only once it is given. */
+  askConsent?: boolean;
 }
 
 // CSS-only filters (like record.tsx)
@@ -48,7 +49,7 @@ const VIDEO_FILTERS: VideoFilter[] = [
   { id: 'lavender', name: 'Lavender', filter: 'hue-rotate(250deg) saturate(1.2) brightness(1.1)', icon: '💜' },
 ];
 
-const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, onSend, maxSeconds = 60, consentNote }) => {
+const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, onSend, maxSeconds = 60, askConsent = false }) => {
   // Refs
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -56,7 +57,7 @@ const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, on
   const chunksRef = useRef<Blob[]>([]);
 
   // State
-  const [consentTicked, setConsentTicked] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -192,11 +193,15 @@ const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, on
 
   // Handle send
   const handleSend = () => {
-    if (recordedBlob && (!consentNote || consentTicked)) {
-      onSend(recordedBlob);
-      cleanup();
-      onClose();
-    }
+    if (!recordedBlob) return;
+    if (askConsent) setAsking(true);
+    else deliver();
+  };
+  const deliver = () => {
+    if (!recordedBlob) return;
+    onSend(recordedBlob);
+    cleanup();
+    onClose();
   };
 
   // Cleanup
@@ -870,31 +875,6 @@ const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, on
           gap: '16px',
           borderTop: '1px solid rgba(255, 255, 255, 0.1)'
         }}>
-          {consentNote ? (
-            <label data-testid="video-consent" style={{
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'flex-start',
-              cursor: 'pointer',
-              margin: 0,
-              padding: '10px 14px',
-              borderRadius: '12px',
-              backgroundColor: 'rgba(255, 255, 255, 0.07)',
-              border: '1px solid rgba(255, 255, 255, 0.16)',
-              color: '#e4e4e7',
-              fontSize: '13px',
-              lineHeight: 1.45,
-              textAlign: 'left'
-            }}>
-              <input
-                type="checkbox"
-                checked={consentTicked}
-                onChange={(e) => setConsentTicked(e.target.checked)}
-                style={{ marginTop: '2px', width: '18px', height: '18px', flex: '0 0 auto' }}
-              />
-              <span>{consentNote}</span>
-            </label>
-          ) : null}
           <div style={{
             display: 'flex',
             gap: '16px',
@@ -946,10 +926,7 @@ const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, on
 
             <button
                 onClick={handleSend}
-                disabled={!!consentNote && !consentTicked}
-                aria-disabled={!!consentNote && !consentTicked}
                 style={{
-                  opacity: consentNote && !consentTicked ? 0.5 : 1,
                   padding: '5px 22px',
                   backgroundColor: '#e32733',
                   border: 'none',
@@ -979,6 +956,7 @@ const VideoMessageRecorder: React.FC<VideoMessageRecorderProps> = ({ onClose, on
           </div>
         </div>
       )}
+      {asking ? <VideoConsentStep onAgree={deliver} onBack={() => setAsking(false)} /> : null}
     </div>
   );
 };
