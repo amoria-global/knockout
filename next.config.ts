@@ -119,6 +119,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/user/browse-photos", destination: "/explore", permanent: false },
+      // The Help link in every email sent before 2026-12-23.
+      { source: "/help-center", destination: "/user/help-center", permanent: true },
       { source: "/user/browse-photos/recover", destination: "/explore?recover=1", permanent: false },
     ];
   },

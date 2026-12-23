@@ -1,17 +1,13 @@
 'use client';
 
-import { displayName } from '@/lib/utils/publicName';
 import { escapeHtml, safeImageUrl } from '@/lib/seo/safeHtml';
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import 'leaflet/dist/leaflet.css';
 import {
   getDirectBookingMap,
-  calculateHaversineDistanceKm,
   type DirectBookingMapData,
   type NearbyPhotographerMapItem,
-  getPhotographers,
-  type Photographer,
 } from '@/lib/APIs/public';
 
 declare global {
@@ -26,17 +22,6 @@ const BRAND = '#083A85';
 const BRAND_PINK = '#F20C8F';
 const RADIUS_OPTIONS = [5, 10, 25, 50] as const;
 
-const KIGALI_OFFSETS: [number, number][] = [
-  [-0.008, 0.009],
-  [0.012, -0.011],
-  [-0.015, -0.008],
-  [0.009, 0.016],
-  [0.018, 0.004],
-  [-0.004, -0.019],
-  [0.021, -0.015],
-  [-0.019, 0.018],
-];
-
 interface DirectBookingMapViewProps {
   initialSpecialty?: string;
   initialSearch?: string;
@@ -46,7 +31,12 @@ interface DirectBookingMapViewProps {
   className?: string;
 }
 
-const FALLBACK_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
+/** Initials on brand blue for somebody without a picture. It used to be a stock photo of a stranger. */
+export function initialsAvatar(name: string): string {
+  const letters = (name || '').trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0] ?? '').join('').toUpperCase() || '?';
+  const safe = letters.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#083A85"/><text x="40" y="51" font-family="sans-serif" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${safe}</text></svg>`)}`;
+}
 export default function DirectBookingMapView({
   initialSpecialty = 'all',
   initialSearch = '',
@@ -141,55 +131,7 @@ export default function DirectBookingMapView({
       // Continue to fallback
     }
 
-    // Graceful fallback if database or API returns zero creators
-    if (photographers.length === 0) {
-      try {
-        const publicRes = await getPhotographers({ size: 16 });
-        const list = publicRes.data?.content || [];
-        photographers = list.slice(0, 10).map((p: Photographer, idx: number) => {
-          const offset = KIGALI_OFFSETS[idx % KIGALI_OFFSETS.length];
-          const pLat = clientLat + offset[0];
-          const pLng = clientLng + offset[1];
-          const dist = calculateHaversineDistanceKm(clientLat, clientLng, pLat, pLng);
-          const startingPrice = p.packages?.[0]?.price ?? 0;
-
-          return {
-            photographerId: p.id,
-            fullName: displayName(p) || 'Verified Creator',
-            businessName: (p as any).organizationName || `${displayName(p)}'s Studio`,
-            profilePicture: p.profilePicture || undefined,
-            coverImage: p.coverPicture || p.projects?.[0]?.images?.[0] || undefined,
-            latitude: pLat,
-            longitude: pLng,
-            distanceKm: dist,
-            distanceFormatted: `${dist.toFixed(1)} km away`,
-            city: p.city || 'Kigali',
-            country: 'Rwanda',
-            specialties: (p.specialties || []).map((s: any) => typeof s === 'string' ? s : s.name),
-            rating: p.rating ?? 4.8,
-            reviewCount: p.reviewCount ?? 0,
-            verified: p.isVerified ?? true,
-            startingPrice,
-            currency: 'RWF',
-            directBookingEnabled: true,
-            packages: (p.packages || []).filter((pkg) => pkg.id).map((pkg) => ({
-              packageId: pkg.id,
-              name: pkg.packageName,
-              price: pkg.price,
-              currency: 'RWF',
-              durationHours: pkg.durationHours,
-              deliveryDays: (pkg as any).deliveryDays || undefined,
-              features: (pkg.features || []).map((f: any) =>
-                typeof f === 'string' ? f : f.featureName || f.name || String(f)
-              ),
-            })),
-          };
-        });
-      } catch {
-        // Keep empty on error
-      }
-    }
-
+    // Nobody nearby is shown as nobody nearby. Photographers used to be placed at invented spots with invented ratings here.
     const normalized: DirectBookingMapData = {
       clientLocation: {
         latitude: clientLat,
@@ -287,7 +229,7 @@ export default function DirectBookingMapView({
     mapData.photographers.forEach((p) => {
       // No priced package means no price to show. An invented "from 100,000" fallback used to stand in (BKG-09).
       const priceText = p.startingPrice ? `from ${p.startingPrice.toLocaleString()} ${p.currency || 'RWF'}` : 'Price on request';
-      const avatarSrc = safeImageUrl(p.profilePicture, FALLBACK_AVATAR);
+      const avatarSrc = safeImageUrl(p.profilePicture, initialsAvatar(p.fullName));
       const isSelected = selectedPhotographer?.photographerId === p.photographerId;
 
       const markerHtml = `
@@ -295,7 +237,7 @@ export default function DirectBookingMapView({
           <div class="creator-pill-content">
             <img class="creator-pill-avatar" src="${avatarSrc}" alt="${escapeHtml(p.fullName)}" />
             <span class="creator-pill-price">${escapeHtml(priceText)}</span>
-            ${p.rating ? `<span class="creator-pill-rating">★ ${p.rating.toFixed(1)}</span>` : ''}
+            ${p.rating && p.reviewCount > 0 ? `<span class="creator-pill-rating">★ ${p.rating.toFixed(1)}</span>` : ''}
           </div>
           <div class="creator-pill-arrow"></div>
         </div>
@@ -310,7 +252,7 @@ export default function DirectBookingMapView({
 
       const marker = L.marker([p.latitude, p.longitude], { icon: pIcon }).addTo(markersGroup);
       const avatar = marker.getElement()?.querySelector('img');
-      avatar?.addEventListener('error', () => { avatar.src = FALLBACK_AVATAR; }, { once: true });
+      avatar?.addEventListener('error', () => { avatar.src = initialsAvatar(p.fullName); }, { once: true });
       bounds.extend([p.latitude, p.longitude]);
 
       marker.on('click', () => {
@@ -408,7 +350,7 @@ export default function DirectBookingMapView({
             <img
               src={
                 selectedPhotographer.profilePicture ||
-                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
+                initialsAvatar(selectedPhotographer.fullName)
               }
               alt={selectedPhotographer.fullName}
               className="w-14 h-14 rounded-full object-cover border-2 border-slate-100 shadow-sm"
@@ -422,18 +364,20 @@ export default function DirectBookingMapView({
                   <i className="bi bi-patch-check-fill text-[#083A85] text-xs" title="Verified Creator" />
                 )}
               </div>
-              <p className="text-xs text-slate-500 truncate">
-                {selectedPhotographer.businessName || 'Visual Creator'}
-              </p>
+              {selectedPhotographer.businessName ? <p className="text-xs text-slate-500 truncate">{selectedPhotographer.businessName}</p> : null}
               <div className="flex items-center gap-3 mt-1 text-xs">
                 <span className="flex items-center gap-1 text-blue-600 font-semibold">
                   <i className="bi bi-geo-alt-fill text-[11px]" />
                   {selectedPhotographer.distanceFormatted || `${selectedPhotographer.distanceKm} km`}
                 </span>
-                <span className="flex items-center gap-1 text-amber-600 font-semibold">
-                  <i className="bi bi-star-fill text-[11px]" />
-                  {selectedPhotographer.rating.toFixed(1)} ({selectedPhotographer.reviewCount})
-                </span>
+                {selectedPhotographer.reviewCount > 0 ? (
+                  <span className="flex items-center gap-1 text-amber-700 font-semibold">
+                    <i className="bi bi-star-fill text-[11px]" />
+                    {selectedPhotographer.rating.toFixed(1)} ({selectedPhotographer.reviewCount})
+                  </span>
+                ) : (
+                  <span className="text-slate-500 font-semibold">No reviews yet</span>
+                )}
               </div>
             </div>
           </div>

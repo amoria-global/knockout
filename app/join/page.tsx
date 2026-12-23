@@ -8,7 +8,7 @@ import { parseReferralCode } from '@/lib/referral/parseCode';
 const DASHBOARD = process.env.NEXT_PUBLIC_DASHBOARD_URL || 'https://dashboard.connekyt.com';
 
 /**
- * connekyt.com/join?ref=CODE. A signed-in photographer goes to their dashboard settings with the code
+ * connekyt.com/join?ref=CODE. A signed-in photographer goes to their dashboard preferences with the code
  * prefilled in "Add a referral code". Everyone else lands on the photographer sign-up with the code filled in.
  */
 function JoinRedirect(): React.JSX.Element {
@@ -21,7 +21,7 @@ function JoinRedirect(): React.JSX.Element {
     const code = parseReferralCode(params.get('ref')) || '';
     const q = code ? `&ref=${encodeURIComponent(code)}` : '';
     if (user?.customerType && user.customerType.toLowerCase() === 'photographer') {
-      window.location.replace(`${DASHBOARD}/user/photographer/settings?addReferral=1${q}`);
+      window.location.replace(`${DASHBOARD}/user/photographer/preferences?addReferral=1${q}`);
       return;
     }
     router.replace(`/user/auth/signup?userType=Photographer${q}`);

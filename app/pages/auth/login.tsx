@@ -1270,10 +1270,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: isMobile ? '8px' : '12px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', color: '#374151' }}>
-              <input type="checkbox" style={{ width: '16px', height: '16px', accentColor: '#083A85', cursor: 'pointer' }} />Keep me logged in
-            </label>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginTop: isMobile ? '8px' : '12px' }}>
             <Link href="/user/auth/forgotpswd" style={{ fontSize: '13px', color: '#083A85', textDecoration: 'none', fontWeight: '600' }}>{t('forgotPasswordLink')}</Link>
           </div>
 
