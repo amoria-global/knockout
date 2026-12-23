@@ -1465,7 +1465,7 @@ const Photographers: React.FC<{ initial?: CardPage | null }> = ({ initial = null
               const reviewCount   = photographer.reviewCount ?? 0;
               const completedJobs = photographer.completedEvents ?? 0;
               // Per design spec: every card shows "Available" - no booked state surfaced
-              const isVerified    = photographer.isVerified ?? true; // default true (matches old default badge)
+              const isVerified    = photographer.isVerified === true; // no badge unless the server says so
               const headline      = specialties[0] || photographer.customerType || 'Photographer';
               const visibleChips  = isMobile ? 2 : 3;
 

@@ -337,7 +337,7 @@ export default function JoinEvent() {
           const eid = detectedEvent?.id || '';
           if (inviteToken && eid) {
             const paymentId = (response.data as { data?: { id?: string } } | undefined)?.data?.id || '';
-            router.push(`/user/event/${eid}?inviteToken=${encodeURIComponent(inviteToken)}${paymentId ? `&paymentId=${encodeURIComponent(paymentId)}` : ''}`);
+            router.push(`/user/events/live-stream?eventId=${encodeURIComponent(eid)}&inviteToken=${encodeURIComponent(inviteToken)}${paymentId ? `&paymentId=${encodeURIComponent(paymentId)}` : ''}`);
           } else {
             router.push(`/user/events/live-stream?eventId=${eid}`);
           }

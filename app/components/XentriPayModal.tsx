@@ -375,13 +375,13 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
 
   // Prevent accidental page reload while payment modal is open
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || eventGeoCheck?.allowed === false) return; // nothing to lose where paying is not possible
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isOpen]);
+  }, [isOpen, eventGeoCheck?.allowed]);
 
   // Validate payment details
   const isValid = useCallback(() => {
@@ -767,6 +767,11 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
   };
 
   const totalAmount = amount + (donationAmount || 0);
+  // Somebody who browses in dollars would otherwise see one figure here and another on their phone.
+  const listed = (currencyCode || 'RWF') as CurrencyCode;
+  const listedNote = listed !== displayCurrency
+    ? `The price is set in ${listed}: ${formatLive(totalAmount, listed, listed)}. Your phone or bank may show that figure, or its own currency, instead of ${formatAmount(totalAmount)}.`
+    : null;
   const hasDonation = (donationAmount || 0) > 0;
 
   // ═══ "The Receipt" - one token set drives light and dark ═══
@@ -870,7 +875,7 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
               </div>
             )}
 
-            {/* Geo-blocked - full-screen, no close */}
+            {/* Geo-blocked - full screen. Leaving it opens nothing: the server refuses the payment by itself */}
             {eventId && !geoCheckLoading && eventGeoCheck && !eventGeoCheck.allowed && (
               <div style={{
                 position: 'fixed', inset: 0, background: 'rgba(2,6,16,0.8)', backdropFilter: 'blur(12px)',
@@ -906,6 +911,14 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
                   <p style={{ fontSize: 12.5, color: T.faint, lineHeight: 1.5, margin: 0, borderTop: `1px solid ${T.hair}`, paddingTop: 16 }}>
                     If you believe this is an error, contact the event organizer.
                   </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 20 }}>
+                    <button type="button" onClick={onClose} style={{ flex: '1 1 130px', minHeight: 46, borderRadius: 999, border: `1px solid ${T.chipBorder}`, background: T.chip, color: T.text, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                      Close
+                    </button>
+                    <a href="/user/events" style={{ flex: '1 1 130px', minHeight: 46, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 999, background: '#083A85', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+                      See other events
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
@@ -1144,6 +1157,7 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
                 </>
               )}
             </button>
+            {listedNote ? <p data-testid="listed-price" style={{ margin: '10px 0 0', fontSize: 12.5, lineHeight: 1.5, color: T.sub, textAlign: 'center' }}>{listedNote}</p> : null}
             {trustFooter}
             </>)}
           </>
@@ -1175,6 +1189,7 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
               <div style={{ margin: '14px auto 0', maxWidth: 300, padding: '10px 14px', borderRadius: 12, background: T.chip, border: `1px solid ${T.chipBorder}`, color: T.sub, fontSize: 12, textAlign: 'left', lineHeight: 1.55 }}>
                 No prompt? Open your mobile money menu to approve pending
                 payments, and check your balance covers <strong style={{ color: T.text }}>{formatAmount(totalAmount)}</strong>.
+                {listedNote ? ` ${listedNote}` : null}
               </div>
             )}
             {selectedMethod === 'card' && paymentUrl && (

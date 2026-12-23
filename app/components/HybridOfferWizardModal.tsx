@@ -2050,7 +2050,9 @@ export default function HybridOfferWizardModal({
             <div>
               <div style={{ fontSize: '0.95rem', fontWeight: 800, color: TEXT_PRIMARY }}>Recommended pricing</div>
               <div style={{ fontSize: '0.78rem', color: TEXT_SECONDARY }}>
-                Deduced from {packageAnalysis.totalPackagesSearched} photographer packages (Best 3 per item • Summation &amp; Average in {clientCurrency})
+                {packageAnalysis.totalPackagesSearched > 0
+                  ? `Deduced from ${packageAnalysis.totalPackagesSearched} photographer packages (Best 3 per item • Summation & Average in ${clientCurrency})`
+                  : `Estimated from our price guide in ${clientCurrency}`}
               </div>
             </div>
             {packageAnalysis.foreignCurrencyPackagesConverted > 0 && (
