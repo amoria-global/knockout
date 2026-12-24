@@ -205,7 +205,7 @@ a.ln-btn { border-radius: 28px; }
 .ln-make-top { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px 72px; align-items: end; }
 .ln-make-top p { font-size: 21px; margin-bottom: 22px; }
 .ln-page-hold { perspective: 1800px; margin-top: 52px; }
-.ln-page { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 470px; background: #fff; box-shadow: 0 30px 80px rgba(5, 32, 71, .24); transform-origin: 0 50%; transform: rotateY(-46deg); transition: transform 1s var(--out); }
+.ln-page { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 470px; background: #fff; box-shadow: 0 30px 80px rgba(5, 32, 71, .24); transform-origin: 0 50%; transform: rotateY(58deg); transition: transform 1s var(--out); }
 .ln-page[data-turned] { transform: none; }
 .ln-page-hold > .ln-fine { margin-top: 16px; }
 .ln-tabs { display: flex; flex-direction: column; gap: 4px; background: var(--deep); padding: 28px 16px; }
