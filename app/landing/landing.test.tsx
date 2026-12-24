@@ -1,0 +1,104 @@
+import fs from 'node:fs';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
+import { withWork, work, type Card } from './cards';
+import { COPY } from './copy';
+import FindYourself from './FindYourself';
+import Hero from './Hero';
+import { cover } from './lens';
+import { pickEvents } from './Now';
+import Pay from './Pay';
+import { WALL } from './wall';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let locale = 'en';
+vi.mock('../providers/LanguageProvider', () => ({ useLanguage: () => ({ locale }) }));
+
+const text = (html: string) => html.replace(/<[^>]+>/g, '');
+const flat = (o: unknown): string[] => (typeof o === 'string' ? [o] : typeof o === 'function' ? [o(1), o(5), o('X')] : o && typeof o === 'object' ? Object.values(o).flatMap(flat) : []);
+
+describe('the first answer from the server', () => {
+  it('already holds the headline, with real spaces, and both buttons', () => {
+    const html = renderToString(<Hero />);
+    expect(text(/<h1[^>]*>(.*?)<\/h1>/.exec(html)![1])).toBe('Come into focus.');
+    expect(html).toContain('href="/user/find-my-photos"');
+    expect(html).toContain('href="/user/photographers"');
+  });
+});
+
+describe('words', () => {
+  it('are complete in three languages, with no dash used as punctuation', () => {
+    const count = flat(COPY.en).length;
+    for (const l of ['en', 'fr', 'es'] as const) {
+      expect(flat(COPY[l]).length, l).toBe(count);
+      for (const s of flat(COPY[l])) { expect(s.trim(), l).not.toBe(''); expect(s).not.toMatch(/[–—]/); }
+    }
+  });
+  it('promise no more about money than the backend does, and claim no rating', () => {
+    expect(COPY.en.pay.title).toMatch(/^Part of your payment/);
+    expect(flat(COPY.en).join(' ')).not.toMatch(/guarantee|refund|4\.9|continents|satisfied/i);
+  });
+});
+
+describe('find yourself', () => {
+  let host: HTMLDivElement, root: Root;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    window.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  });
+  afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('has a picture for every frame on the wall', () => {
+    expect(WALL).toHaveLength(30);
+    for (const w of WALL) expect(fs.existsSync(`public/landing/w${w.id}.webp`), w.id).toBe(true);
+  });
+
+  it('finds the chosen guest, and a second choice replaces the first at once', () => {
+    act(() => root.render(<FindYourself />));
+    const guests = host.querySelectorAll<HTMLButtonElement>('.ln-guest');
+    act(() => guests[0].click());
+    act(() => { vi.advanceTimersByTime(300); });
+    act(() => guests[1].click());
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(host.querySelector('[role=status]')!.textContent).toBe('5 photos found');
+    expect([...host.querySelectorAll<HTMLElement>('[data-hit]')].every((e) => e.dataset.who === 'mc')).toBe(true);
+  });
+
+  it('turns the payment ring from the keyboard and says where it is', () => {
+    act(() => root.render(<Pay />));
+    const ring = host.querySelector('[role=slider]')!;
+    const key = (k: string) => act(() => { ring.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
+    key('ArrowRight'); key('ArrowRight');
+    expect(ring.getAttribute('aria-valuetext')).toBe('Held');
+    key('ArrowLeft');
+    expect(ring.getAttribute('aria-valuetext')).toBe('Pay');
+  });
+});
+
+describe('real data', () => {
+  const now = new Date('2026-12-24T12:00:00').getTime();
+  const ev = (id: string, eventDate: string, eventStatus = 'PUBLISHED') => ({ id, title: id, eventDate, eventStatus }) as PublicEvent;
+  it('shows what comes next first, then what just ended, and drops what is long over', () => {
+    const rows = pickEvents([ev('old', '2026-05-29', 'COMPLETED'), ev('late', '2027-02-20'), ev('soon', '2027-01-02'), ev('done', '2026-12-10', 'COMPLETED')], now);
+    expect(rows.map((r) => [r.ev.id, r.when])).toEqual([['soon', 'soon'], ['late', 'soon'], ['done', 'past']]);
+    expect(pickEvents([], now)).toEqual([]);
+  });
+  it('leads with work rather than a logo, and leaves out people with no picture', () => {
+    const card = (id: string, pictures?: string[]) => ({ id, name: id, pictures }) as Card;
+    expect(work(card('a', ['logo', 'one', 'two']))).toEqual(['one', 'two', 'logo']);
+    expect(withWork([card('a'), card('b', []), card('c', ['x'])]).map((c) => c.id)).toEqual(['c']);
+  });
+  it('lands the picture like object-fit cover does', () => {
+    expect(cover(100, 100, 200, 100)).toEqual({ w: 200, h: 100, x: -50, y: 0 });
+  });
+});
+
+it('the preview stays out of search engines', () => {
+  expect(fs.readFileSync('app/landing-next/page.tsx', 'utf8')).toContain('index: false, follow: false');
+});
