@@ -32,15 +32,10 @@ const LANG_IDX: Record<string, 0 | 1 | 2 | 3> = {
 };
 
 // Build normalized and reverse dictionaries for resilient multi-way translation
-// The dictionary's own spelling of a phrase, found by its lower case form. Reading the whole dictionary once for every piece of text
-// on the page cost a phone a third of a second on every page.
-const keyByLower = new Map<string, string>();
 const normalizedDict = new Map<string, [string, string, string, string]>();
 const reverseDict = new Map<string, string>(); // any FR, ES, RW, SW string (lowercase trimmed) -> canonical EN
 
 for (const [enKey, trans] of Object.entries(domTranslations)) {
-  const lowerKey = enKey.toLowerCase();
-  if (!keyByLower.has(lowerKey)) keyByLower.set(lowerKey, enKey);
   const normEn = enKey.trim().toLowerCase();
   normalizedDict.set(normEn, trans);
 
@@ -72,8 +67,11 @@ function getCanonical(raw: string): { canonical: string; leading: string; suffix
     return { canonical: baseTrimmed, leading, suffix, trailing };
   }
   const lower = baseTrimmed.toLowerCase();
-  const anyCase = keyByLower.get(lower);
-  if (anyCase !== undefined) return { canonical: anyCase, leading, suffix, trailing };
+  for (const key of Object.keys(domTranslations)) {
+    if (key.toLowerCase() === lower) {
+      return { canonical: key, leading, suffix, trailing };
+    }
+  }
   const rev = reverseDict.get(lower);
   if (rev) {
     return { canonical: rev, leading, suffix, trailing, fromOtherLanguage: true };

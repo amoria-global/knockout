@@ -1429,7 +1429,7 @@ const AmoriaKNavbar = () => {
               )}
             </div>
 
-            <Link prefetch={false /* it brings 1.1 MB of three.js with it */} href={getLocalePath('/user/about')} className="nav-link-hover text-gray-700 hover:text-[#083A85] text-[11.5px] xl:text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer px-1.5 xl:px-2.5 2xl:px-3 py-1">{t('about')}</Link>
+            <Link href={getLocalePath('/user/about')} className="nav-link-hover text-gray-700 hover:text-[#083A85] text-[11.5px] xl:text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer px-1.5 xl:px-2.5 2xl:px-3 py-1">{t('about')}</Link>
             <Link href={getLocalePath('/user/hall-of-fame')} className="nav-link-hover text-gray-700 hover:text-[#083A85] text-[11.5px] xl:text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer px-1.5 xl:px-2.5 2xl:px-3 py-1">{tl('Hall of fame')}</Link>
             <Link href={getLocalePath('/user/donations')} className="nav-link-hover text-gray-700 hover:text-[#083A85] text-[11.5px] xl:text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer px-1.5 xl:px-2.5 2xl:px-3 py-1">{tl('Donate')}</Link>
             <Link href={getLocalePath('/explore')} aria-current={onExplore ? 'page' : undefined} className={`nav-link-hover ${onExplore ? 'nav-link-active text-[#083A85]' : 'text-gray-700'} hover:text-[#083A85] text-[11.5px] xl:text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer px-1.5 xl:px-2.5 2xl:px-3 py-1`}>{tl('Explore')}</Link>
@@ -2147,7 +2147,7 @@ const AmoriaKNavbar = () => {
               )}
             </div>
 
-            <Link prefetch={false /* it brings 1.1 MB of three.js with it */} href={getLocalePath('/user/about')} onClick={handleLinkClick} className="block rounded-md text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors cursor-pointer" style={{ padding: isMobile ? '0.5rem 0.75rem' : '0.5rem 0.75rem', fontSize: isMobile ? '0.9375rem' : '1rem' }}>{t('about')}</Link>
+            <Link href={getLocalePath('/user/about')} onClick={handleLinkClick} className="block rounded-md text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors cursor-pointer" style={{ padding: isMobile ? '0.5rem 0.75rem' : '0.5rem 0.75rem', fontSize: isMobile ? '0.9375rem' : '1rem' }}>{t('about')}</Link>
             <Link href={getLocalePath('/user/hall-of-fame')} onClick={handleLinkClick} className="block rounded-md text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors cursor-pointer" style={{ padding: isMobile ? '0.5rem 0.75rem' : '0.5rem 0.75rem', fontSize: isMobile ? '0.9375rem' : '1rem' }}>{tl('Hall of fame')}</Link>
             <Link href={getLocalePath('/user/donations')} onClick={handleLinkClick} className="block rounded-md text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors cursor-pointer" style={{ padding: isMobile ? '0.5rem 0.75rem' : '0.5rem 0.75rem', fontSize: isMobile ? '0.9375rem' : '1rem' }}>{tl('Donate')}</Link>
             {/* Mobile: two-row dropdown content (no JS state needed -
