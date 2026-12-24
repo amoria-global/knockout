@@ -197,7 +197,7 @@ a.ln-btn { border-radius: 28px; }
 .ln-tabs button:hover { color: #fff; }
 .ln-tabs button[aria-selected="true"] { background: #fff; color: var(--navy); }
 .ln-panel { padding: clamp(24px, 3.4vw, 48px); display: flex; flex-direction: column; min-width: 0; animation: ln-focus .3s ease-out; }
-@keyframes ln-focus { from { filter: blur(7px); opacity: .3; } }
+@keyframes ln-focus { from { filter: blur(7px); } }
 .ln-panel h3 { font-size: 32px; margin-bottom: 22px; }
 .ln-rows li { display: grid; grid-template-columns: 74px 1fr auto; gap: 16px; align-items: center; padding: 18px 0; border-top: 2px solid #e3e9f2; }
 .ln-rows b { font-size: 34px; line-height: 1; color: var(--navy); }
