@@ -67,7 +67,7 @@ describe('find yourself', () => {
     act(() => guests[1].click());
     act(() => { vi.advanceTimersByTime(2000); });
     expect(host.querySelector('[role=status]')!.textContent).toBe('5 photos found');
-    expect([...host.querySelectorAll<HTMLElement>('[data-hit]')].every((e) => e.dataset.who === 'mc')).toBe(true);
+    expect([...host.querySelectorAll<HTMLElement>('[data-hit]')].every((e) => e.dataset.who === 'dancer')).toBe(true);
   });
 
   it('turns the payment ring from the keyboard and says where it is', () => {

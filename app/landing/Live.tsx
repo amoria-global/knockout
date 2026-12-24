@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { useCopy } from './copy';
 import { PauseIcon } from './Hero';
 import { useCalm, useSeen } from './hooks';
+import { film, KINDS, still, type Kind } from './kinds';
 
 interface Rising { id: number; text: string; mine: boolean; heart: boolean; x: number }
 
@@ -14,6 +15,7 @@ export default function Live() {
   const near = useSeen(box, { margin: '300px', once: true });
   const seen = useSeen(box, { threshold: 0.2 });
   const [paused, setPaused] = useState(false);
+  const [on, setOn] = useState<[Kind, Kind]>(['wedding', 'concert']);
   const [split, setSplit] = useState(58);
   const [dragging, setDragging] = useState(false);
   const [wishes, setWishes] = useState<Rising[]>([]);
@@ -22,7 +24,7 @@ export default function Live() {
 
   useEffect(() => {
     box.current?.querySelectorAll('video').forEach((v) => { if (run) void v.play().catch(() => {}); else v.pause(); });
-  }, [run, near]);
+  }, [run, near, on]);
 
   const rise = useCallback((text: string, mine: boolean, heart = false) => {
     const id = next.current++;
@@ -37,6 +39,9 @@ export default function Live() {
     const t = window.setInterval(() => { rise(others[i++ % others.length], false); }, 2900);
     return () => window.clearInterval(t);
   }, [run, others, rise]);
+
+  // The chosen event takes the wider side, so it is always the one you see; the other one stays next to it.
+  const play = (k: Kind) => setOn(([a, b]) => (a === k || b === k ? [b, a] : split >= 50 ? [k, b] : [a, k]));
 
   const move = (e: PointerEvent) => {
     const b = box.current!.getBoundingClientRect();
@@ -54,6 +59,10 @@ export default function Live() {
         <div className="ln-live-say">
           <h2 id="ln-live-title">{c.live.title}</h2>
           <p>{c.live.line}</p>
+          <div className="ln-wish" role="group" aria-label={c.live.screen}>
+            <span>{c.live.screen}</span>
+            {KINDS.map((k) => <button key={k} type="button" className="ln-chip ln-chip-dark" aria-pressed={on.includes(k)} onClick={() => play(k)}>{c.events[k]}</button>)}
+          </div>
           <div className="ln-wish" role="group" aria-label={c.live.send}>
             <span>{c.live.send}</span>
             {c.live.wishes.map((w) => <button key={w} type="button" className="ln-chip ln-chip-dark" onClick={() => rise(w, true)}>{w}</button>)}
@@ -72,10 +81,10 @@ export default function Live() {
             onPointerUp={() => setDragging(false)}
             onPointerCancel={() => setDragging(false)}
           >
-            <video className="ln-film" src={near ? '/landing/live-concert.mp4' : undefined} poster="/landing/live-concert.webp" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-            <video className="ln-film ln-film-top" src={near ? '/landing/live-wedding.mp4' : undefined} poster="/landing/live-wedding.webp" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-            <span className="ln-side ln-side-l" data-low={split < 26 || undefined}>{c.live.left}</span>
-            <span className="ln-side ln-side-r" data-low={split > 74 || undefined}>{c.live.right}</span>
+            <video key={`r-${on[1]}`} className="ln-film" src={near ? film(on[1]) : undefined} poster={still(on[1])} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+            <video key={`l-${on[0]}`} className="ln-film ln-film-top" src={near ? film(on[0]) : undefined} poster={still(on[0])} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+            <span className="ln-side ln-side-l" data-low={split < 26 || undefined}>{c.events[on[0]]}</span>
+            <span className="ln-side ln-side-r" data-low={split > 74 || undefined}>{c.events[on[1]]}</span>
             <div className="ln-line">
               <div role="slider" tabIndex={0} aria-label={c.live.slider} aria-valuemin={8} aria-valuemax={92} aria-valuenow={Math.round(split)} onKeyDown={keys}>
                 <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 1 1 7l6 6M15 1l6 6-6 6" /></svg>

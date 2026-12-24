@@ -7,7 +7,7 @@ import { frame } from './wall';
 const TABS = ['bookings', 'albums', 'sales', 'live', 'payouts'] as const;
 type Tab = (typeof TABS)[number];
 const SOLD = [6, 9, 4, 12, 18, 31, 24];
-const ALBUM = ['0036', '0145', '0366', '0320', '0194', '0340', '0376', '0279'];
+const ALBUM = ['g1', '0145', 's2', 'p2', '0366', 'b2', 'c1', 'g4'];
 
 /** The photographer's side. A dashboard drawn in code with sample figures, and said to be so; every button in it answers. */
 export default function Creators() {
@@ -87,7 +87,7 @@ export default function Creators() {
               <>
                 <h3>{k.live.title}</h3>
                 <div className="ln-cam" data-on={done.live || undefined}>
-                  <img src="/landing/live-wedding.webp" alt="" loading="lazy" decoding="async" />
+                  <img src="/landing/ev-concert.webp" alt="" loading="lazy" decoding="async" />
                   <span role="status">{done.live ? k.live.live : k.live.ready}</span>
                 </div>
                 <div className="ln-panel-end"><button type="button" className={`ln-btn ln-btn-s ${done.live ? 'ln-btn-line' : 'ln-btn-pink'}`} onClick={() => flip('live')}>{done.live ? k.live.off : k.live.on}</button></div>

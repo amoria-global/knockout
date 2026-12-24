@@ -28,7 +28,7 @@ export function Ask() {
   );
 }
 
-const ROLL = ['0013', '0036', '0145', '0307', '0366', '0194', '0376', '0447'];
+const ROLL = ['c1', 'p2', 's3', '0145', 'g1', 'b2', '0307', '0447'];
 
 /** The roll of film from the day, wound on to its last frame, which is empty. */
 export function LastFrame() {

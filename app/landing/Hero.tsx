@@ -2,15 +2,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCopy } from './copy';
 import { useCalm } from './hooks';
+import type { Kind } from './kinds';
 import { cover, createLens, type Lens } from './lens';
 
-/** Where the faces are in the wide film, 0 to 1, marked every half second so the focus can follow people as they move. */
-const DANCER = [[0.76, 0.43], [0.846, 0.41], [0.77, 0.4], [0.782, 0.355], [0.872, 0.2], [0.827, 0.21], [0.79, 0.31], [0.776, 0.31], [0.814, 0.29], [0.71, 0.4]];
-const GROOMSMEN = [[0.55, 0.32], [0.513, 0.29], [0.455, 0.33], [0.626, 0.34], [0.554, 0.34], [0.526, 0.355], [0.577, 0.33], [0.526, 0.344], [0.6, 0.245], [0.558, 0.33]];
-const FILMS = {
-  wide: { w: 1560, h: 900, faces: [GROOMSMEN, DANCER] },
-  // The tall film is the dancer alone, uncropped.
-  tall: { w: 540, h: 960, faces: [DANCER.map(([x, y]) => [x * 3 - 2, (y * 900 + 12) / 924])] },
+interface Spot { kind: Kind; /** Where the face is, 0 to 1 of the frame, at even steps through the shot. */ at: [number, number][] }
+interface Film { w: number; h: number; /** Seconds in each shot. */ len: number; shots: { /** The kind of event in each panel, left to right. */ panels: Kind[]; visit: Spot[] }[] }
+/** The hero film is a few shots in a row, each of one or three events side by side. The focus visits the faces marked here by hand. */
+const FILMS: Record<'wide' | 'tall', Film> = {
+  wide: { w: 1404, h: 810, len: 3.6, shots: [
+    { panels: ['choir', 'graduation', 'wedding'], visit: [{ kind: 'graduation', at: [[0.46, 0.41], [0.446, 0.44], [0.47, 0.41]] }, { kind: 'wedding', at: [[0.77, 0.43], [0.73, 0.43], [0.855, 0.2]] }] },
+    { panels: ['sport', 'concert', 'birthday'], visit: [{ kind: 'concert', at: [[0.48, 0.24], [0.477, 0.235], [0.417, 0.22]] }, { kind: 'birthday', at: [[0.863, 0.3], [0.855, 0.285], [0.89, 0.3]] }] },
+    { panels: ['graduation', 'conference', 'wedding'], visit: [{ kind: 'conference', at: [[0.52, 0.17], [0.5, 0.17], [0.49, 0.17]] }, { kind: 'wedding', at: [[0.886, 0.33], [0.79, 0.32], [0.88, 0.37]] }] },
+  ] },
+  tall: { w: 540, h: 960, len: 2.8, shots: [
+    { panels: ['graduation'], visit: [{ kind: 'graduation', at: [[0.38, 0.41], [0.355, 0.41]] }] },
+    { panels: ['concert'], visit: [{ kind: 'concert', at: [[0.49, 0.27], [0.39, 0.23]] }] },
+    { panels: ['wedding'], visit: [{ kind: 'wedding', at: [[0.315, 0.43], [0.33, 0.365]] }] },
+    { panels: ['sport'], visit: [{ kind: 'sport', at: [[0.46, 0.37], [0.6, 0.41]] }] },
+    { panels: ['birthday'], visit: [{ kind: 'birthday', at: [[0.61, 0.33], [0.54, 0.335]] }] },
+  ] },
 };
 const HOLD = 3600;
 
@@ -21,6 +31,7 @@ export default function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
+  const [kind, setKind] = useState<Kind>('graduation');
   const stop = paused || calm;
   const stopRef = useRef(stop);
   useEffect(() => { stopRef.current = stop; }, [stop]);
@@ -28,18 +39,33 @@ export default function Hero() {
   useEffect(() => {
     const el = root.current, cv = canvas.current, vid = video.current;
     if (!el || !cv || !vid) return;
-    const kind = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide';
-    const film = FILMS[kind];
+    const shape = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide';
+    const film = FILMS[shape];
     let W = 0, H = 0, R = 0, raf = 0, face = 0, lens: Lens | null = null, onScreen = true, dead = false;
     let settled = false, steered = -HOLD, turn = 0, last = 0, lastVideo = -1, locked = false, still = 0;
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
     let open = 1;
 
-    const faceAt = (i: number) => {
-      const box = cover(W, H, film.w, film.h), track = film.faces[i % film.faces.length];
-      const t = vid.currentTime * 2, k = Math.floor(t), p = track[k % track.length], q = track[(k + 1) % track.length];
-      const fx = p[0] + (q[0] - p[0]) * (t - k), fy = p[1] + (q[1] - p[1]) * (t - k);
-      return { x: Math.min(W - 24, Math.max(24, box.x + fx * box.w)), y: box.y + fy * box.h };
+    let said: Kind = 'graduation';
+    const say = (k: Kind) => { if (k !== said) { said = k; setKind(k); } };
+    /** The shot on screen now, and how far into it we are. */
+    const shotNow = () => {
+      const t = vid.currentTime % (film.len * film.shots.length), n = Math.min(film.shots.length - 1, Math.floor(t / film.len));
+      return { shot: film.shots[n], into: t - n * film.len };
+    };
+    const faceNow = () => {
+      const { shot, into } = shotNow(), box = cover(W, H, film.w, film.h);
+      // While the film runs each face gets its share of the shot; over the still, the focus goes round by the clock.
+      const n = lens ? Math.min(shot.visit.length - 1, Math.floor((into / film.len) * shot.visit.length)) : face % shot.visit.length;
+      const spot = shot.visit[n], along = (into / film.len) * spot.at.length, k = Math.min(spot.at.length - 1, Math.floor(along));
+      const p = spot.at[k], q = spot.at[Math.min(spot.at.length - 1, k + 1)], m = Math.min(1, along - k);
+      say(spot.kind);
+      return { x: Math.min(W - 24, Math.max(24, box.x + (p[0] + (q[0] - p[0]) * m) * box.w)), y: box.y + (p[1] + (q[1] - p[1]) * m) * box.h };
+    };
+    /** Which event is under the hand that is steering. */
+    const under = () => {
+      const { shot } = shotNow(), box = cover(W, H, film.w, film.h);
+      say(shot.panels[Math.min(shot.panels.length - 1, Math.max(0, Math.floor(((at.x - box.x) / box.w) * shot.panels.length)))]);
     };
     const ring = el.querySelector<HTMLElement>('.ln-ring')!, sharp = el.querySelector<HTMLElement>('.ln-sharp')!;
     // Written on the two things that move, not on the section, so the rest of the hero is not styled again on every frame.
@@ -53,7 +79,7 @@ export default function Hero() {
       const fresh = W === 0;
       W = el.clientWidth; H = el.clientHeight; R = Math.min(W * 0.34, H * 0.26);
       el.style.setProperty('--fr', `${R.toFixed(0)}px`);
-      if (fresh || performance.now() - steered > HOLD) Object.assign(to, faceAt(face));
+      if (fresh || performance.now() - steered > HOLD) Object.assign(to, faceNow());
       if (fresh) { Object.assign(at, to); place(); }
       lens?.size(W, H);
       lastVideo = -1;
@@ -63,19 +89,21 @@ export default function Hero() {
       raf = 0;
       if (dead || !onScreen) return;
       // Thirty frames a second is as smooth as the film itself and leaves a phone half its time for everything else.
-      if (kind === 'tall' && last && now - last < 30) { go(); return; }
+      if (shape === 'tall' && last && now - last < 30) { go(); return; }
       const dt = Math.min(50, now - (last || now)); last = now;
       const free = now - steered > HOLD;
       if (free && !stopRef.current && now > turn) {
         face += 1; turn = now + HOLD;
       }
-      if (free && !stopRef.current) Object.assign(to, faceAt(face));
+      if (free && !stopRef.current) Object.assign(to, faceNow()); else if (!free) under();
       const k = 1 - Math.exp(-dt / (free ? 260 : 70));
       const dx = to.x - at.x, dy = to.y - at.y, far = Math.hypot(dx, dy);
       at.x += dx * k; at.y += dy * k;
       // The lens hunts while it travels and bites when it arrives.
-      const want = far > R * 0.7 ? 0.62 : 1;
-      open += (want - open) * (1 - Math.exp(-dt / 160));
+      // At a cut everything goes soft for a moment and the next event comes up sharp, the way a camera changes its mind.
+      const into = lens ? shotNow().into : 1, cut = into < 0.1 || into > film.len - 0.22;
+      const want = cut ? 0 : far > R * 0.7 ? 0.62 : 1;
+      open += (want - open) * (1 - Math.exp(-dt / (cut ? 55 : 150)));
       still = far < R * 0.3 ? still + dt : 0;
       if (still > 140 !== locked) { locked = !locked; el.toggleAttribute('data-locked', locked); }
       if (far > 0.1) place();
@@ -123,7 +151,7 @@ export default function Hero() {
       lens = createLens(cv);
       if (!lens) return;
       lens.size(W, H);
-      vid.src = `/landing/hero-${kind}.mp4`;
+      vid.src = `/landing/hero-${shape}.mp4`;
       vid.load();
       void vid.play().catch(() => {});
       go();
@@ -171,7 +199,7 @@ export default function Hero() {
         <canvas ref={canvas} aria-hidden="true" />
       </div>
       <div className="ln-veil" aria-hidden="true" />
-      <div className="ln-ring" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="ln-ring" aria-hidden="true"><i /><i /><i /><i /><span key={kind}>{c.events[kind]}</span></div>
       <div className="ln-hero-in">
         <h1 id="ln-hero-title">{c.hero.title}</h1>
         <p>{c.hero.line}</p>

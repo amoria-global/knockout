@@ -4,7 +4,7 @@ import { useCopy } from './copy';
 import { useCalm, useSeen } from './hooks';
 import { frame, WALL, type GuestId } from './wall';
 
-const GUESTS: { id: GuestId; face: string }[] = [{ id: 'dancer', face: '0145' }, { id: 'mc', face: '0210' }, { id: 'groomsman', face: '0307' }];
+const GUESTS: { id: GuestId; face: string }[] = [{ id: 'graduate', face: 'g3' }, { id: 'dancer', face: '0145' }, { id: 'singer', face: 's2' }];
 const SWEEP = 1300;
 type Phase = 'wall' | 'scan' | 'found';
 
@@ -36,7 +36,7 @@ export default function FindYourself() {
   // Shows itself once to people who only watch.
   useEffect(() => {
     if (!seen || touched.current || calm) return;
-    const id = window.setTimeout(() => { if (!touched.current) search('dancer'); }, 500);
+    const id = window.setTimeout(() => { if (!touched.current) search('graduate'); }, 500);
     return () => window.clearTimeout(id);
   }, [seen, calm, search]);
 

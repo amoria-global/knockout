@@ -12,6 +12,7 @@ import './landing.css';
 // All of these are in the first answer from the server. Loading them as parts lets the browser bring them to life one at a time, with the
 // hero first, instead of holding a phone still while the whole page wakes up.
 const FindYourself = dynamic(() => import('./FindYourself'));
+const Days = dynamic(() => import('./Days'));
 const Book = dynamic(() => import('./Book'));
 const Live = dynamic(() => import('./Live'));
 const Pay = dynamic(() => import('./Pay'));
@@ -22,7 +23,7 @@ const Ask = dynamic(() => import('./Ending').then((m) => m.Ask));
 const LastFrame = dynamic(() => import('./Ending').then((m) => m.LastFrame));
 const Footer = dynamic(() => import('../components/footer'));
 
-/** The home page: one wedding, from booking to memory. See docs/landing/DESIGN_DIRECTION.md. */
+/** The home page: any event, from booking to memory. See docs/landing/DESIGN_DIRECTION.md. */
 export default function Landing({ data }: { data: LandingData }) {
   useEffect(() => pauseOffscreen(document), []);
   return (
@@ -33,6 +34,7 @@ export default function Landing({ data }: { data: LandingData }) {
         <div data-no-translate="">
           <Hero />
           <FindYourself />
+          <Days />
           <Book cards={data.cards} categories={data.categories} total={data.total} />
           <Live />
           <Pay />

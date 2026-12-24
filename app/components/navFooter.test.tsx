@@ -1,0 +1,120 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
+import { SITE_COPY } from './siteCopy';
+import { eventKinds, nextEvents } from './useNavData';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let path = '/user/events';
+let auth: { user: unknown; isAuthenticated: boolean; logout: () => void } = { user: null, isAuthenticated: false, logout: vi.fn() };
+const subscribe = vi.fn(async () => ({ success: true }));
+vi.mock('next/navigation', () => ({ usePathname: () => path, useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next-intl', () => ({ useTranslations: () => Object.assign((k: string) => k, { has: () => false }) }));
+vi.mock('../providers/LanguageProvider', () => ({ useLanguage: () => ({ locale: 'en', setLocale: vi.fn() }) }));
+vi.mock('../providers/AuthProvider', () => ({ useAuth: () => auth }));
+vi.mock('@/lib/notifications/ToastProvider', () => ({ useToast: () => ({ showBanner: vi.fn(), success: vi.fn(), error: vi.fn(), warning: vi.fn(), isOnline: true }) }));
+vi.mock('@/lib/APIs/public', () => ({
+  getPublicEvents: vi.fn(async () => ({ success: false })),
+  getPhotographerFilterOptions: vi.fn(async () => ({ success: true, data: { categories: ['Wedding', 'Portrait'] } })),
+  newsletterSubscribe: (...a: unknown[]) => subscribe(...(a as [])),
+}));
+import Footer from './footer';
+import Navbar from './navbar';
+
+let host: HTMLDivElement, root: Root;
+beforeEach(() => {
+  path = '/user/events'; auth = { user: null, isAuthenticated: false, logout: vi.fn() };
+  window.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+});
+afterEach(() => { act(() => root.unmount()); host.remove(); });
+const hrefs = () => [...host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+
+describe('navbar', () => {
+  it('keeps every place it led to before', async () => {
+    await act(async () => root.render(<Navbar />));
+    for (const h of ['/', '/user/find-my-photos', '/user/photographers', '/user/events', '/explore', '/user/about', '/user/hall-of-fame', '/user/donations', '/user/photographers?category=wedding',
+      '/user/auth/login?redirect=%2Fuser%2Fevents', '/user/auth/signup?redirect=%2Fuser%2Fevents']) expect(hrefs(), h).toContain(h);
+    expect(host.querySelector('.nv-links [aria-current="page"]')!.textContent).toBe('Events');
+  });
+
+  it('opens a panel from the keyboard, and Escape closes it and gives focus back', async () => {
+    await act(async () => root.render(<Navbar />));
+    const arrow = host.querySelector<HTMLButtonElement>('.nv-arrow')!;
+    act(() => arrow.click());
+    expect(arrow.getAttribute('aria-expanded')).toBe('true');
+    expect(host.querySelector('#nv-panel')!.textContent).toContain('Portrait');
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(arrow.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(arrow);
+  });
+
+  it('holds the page still while the phone menu is open, and lets it go again', async () => {
+    await act(async () => root.render(<Navbar />));
+    const burger = host.querySelector<HTMLButtonElement>('.nv-burger')!;
+    act(() => burger.click());
+    expect(document.body.style.overflow).toBe('hidden');
+    act(() => burger.click());
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('offers a viewer no dashboard, and everybody else one', async () => {
+    auth = { ...auth, isAuthenticated: true, user: { firstName: 'A', lastName: 'B', email: 'a@b.c', customerType: 'Viewer' } };
+    await act(async () => root.render(<Navbar />));
+    expect(host.textContent).not.toContain('Dashboard');
+    auth = { ...auth, user: { firstName: 'A', lastName: 'B', email: 'a@b.c', customerType: 'Client' } };
+    await act(async () => root.render(<Navbar key="2" />));
+    expect(host.textContent).toContain('Dashboard');
+    expect(hrefs().some((h) => h?.startsWith('/user/auth/'))).toBe(false);
+  });
+
+  it('is clear over a dark picture only on the pages that open on one', async () => {
+    path = '/user/events/view-event';
+    await act(async () => root.render(<Navbar />));
+    expect(host.querySelector('.nv')!.getAttribute('data-theme')).toBe('dark');
+  });
+});
+
+describe('the events menu', () => {
+  const now = new Date('2026-12-24T12:00:00').getTime();
+  const ev = (o: Partial<PublicEvent>) => ({ id: 'x', title: 'X', eventDate: '2027-01-01', eventStatus: 'PUBLISHED', ...o }) as PublicEvent;
+  const cat = (name: string) => ({ id: name, name });
+  it('puts live kinds first and forgets what ended more than two days ago', () => {
+    const r = eventKinds([ev({ eventCategory: cat('Birthday') }), ev({ eventCategory: cat('Concert'), eventStatus: 'ONGOING', hasLiveStream: true, eventDate: '2026-12-24' }),
+      ev({ eventCategory: cat('Sports'), eventStatus: 'COMPLETED', eventDate: '2026-05-01', updatedAt: '2026-05-02' })], now);
+    expect(r).toEqual({ kinds: [{ value: 'concert', live: true }, { value: 'birthday', live: false }], anyLive: true });
+  });
+  it('names events that were given no kind instead of saying there is nothing', () => {
+    expect(eventKinds([ev({ title: 'BEN & RAYA', eventCategory: null })], now).kinds).toEqual([]);
+    expect(nextEvents([ev({ id: '2', title: 'Later', eventDate: '2027-03-01' }), ev({ id: '1', title: 'BEN & RAYA' })]).map((e) => e.title)).toEqual(['BEN & RAYA', 'Later']);
+  });
+});
+
+describe('footer', () => {
+  it('keeps every link, and shows How it works only where that section is', async () => {
+    await act(async () => root.render(<Footer />));
+    for (const h of ['/user/photographers', '/user/events', '/user/hall-of-fame', '/user/auth/signup?userType=Photographer', '/user/photographer-guide', '/user/about', '/user/contact_us',
+      'https://www.amoriaglobal.com/', '/user/donations', '/user/help-center', '/user/privacy-policy', '/user/terms-of-service', '/user/trust-safety', '/user/delete-account',
+      'https://www.instagram.com/connekyt/', 'https://x.com/connekyt', 'https://www.linkedin.com/in/amoria-connekyt-b73b013b9/']) expect(hrefs(), h).toContain(h);
+    expect(hrefs()).not.toContain('#how-it-works');
+    path = '/';
+    await act(async () => root.render(<Footer key="home" />));
+    expect(hrefs()).toContain('#how-it-works');
+  });
+
+  it('signs an address up and says so', async () => {
+    await act(async () => root.render(<Footer />));
+    const input = host.querySelector('input')!;
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, ' a@b.rw '); input.dispatchEvent(new Event('input', { bubbles: true })); });
+    await act(async () => { host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(subscribe).toHaveBeenCalledWith({ email: 'a@b.rw' });
+    expect(host.textContent).toContain(SITE_COPY.en.footer.ok);
+  });
+});
+
+it('the words are complete in three languages', () => {
+  const flat = (o: unknown): string[] => (typeof o === 'string' ? [o] : typeof o === 'function' ? [o('X')] : Object.values(o as object).flatMap(flat));
+  const n = flat(SITE_COPY.en).length;
+  for (const l of ['en', 'fr', 'es'] as const) { expect(flat(SITE_COPY[l]).length).toBe(n); for (const s of flat(SITE_COPY[l])) { expect(s.trim()).not.toBe(''); expect(s).not.toMatch(/[\u2013\u2014]/); } }
+});

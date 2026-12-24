@@ -1,0 +1,47 @@
+/* The end of every page: the brand's deep navy with its dot grid, set in type. */
+.ft { --side: clamp(20px, 4vw, 56px); position: relative; overflow: hidden; color: #dfe8f6; background: radial-gradient(circle, rgba(120, 160, 225, .17) 1px, transparent 1.2px) 0 0 / 17px 17px, linear-gradient(to right, #052047, #052047, #103E83); font-family: 'Pragati Narrow', sans-serif; font-size: 18px; line-height: 1.4; }
+.ft a { color: inherit; text-decoration: none; }
+.ft ul { list-style: none; }
+.ft h2 { font-weight: 700; color: #fff; }
+.ft :focus-visible { outline: 3px solid #F20C8F; outline-offset: 3px; }
+.ft-in { max-width: 1400px; margin: 0 auto; padding: clamp(56px, 7vw, 104px) var(--side) 0; }
+.ft-first { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px clamp(40px, 8vw, 140px); align-items: end; }
+.ft-news h2 { font-size: clamp(40px, 5vw, 74px); line-height: 1; letter-spacing: -.012em; text-wrap: balance; }
+.ft-news p { margin: 14px 0 22px; font-size: 20px; }
+.ft-field { display: flex; max-width: 620px; background: #fff; border-radius: 30px; padding: 5px; }
+.ft-field:focus-within { outline: 3px solid #F20C8F; outline-offset: 3px; }
+.ft-field input { flex: 1; min-width: 0; padding: 0 20px; font: inherit; font-size: 20px; color: #0f172a; background: none; border: 0; outline: 0 !important; }
+.ft-field input::placeholder { color: #55647d; opacity: 1; }
+.ft-field button { flex: none; min-height: 50px; padding: 8px 26px; font: inherit; font-size: 20px; font-weight: 700; color: #fff; background: #083A85; border: 0; cursor: pointer; transition: background-color .18s; }
+.ft-field button:hover { background: #052047; }
+.ft-field button:disabled { cursor: progress; opacity: .7; }
+.ft-app h2 { font-size: 24px; margin-bottom: 14px; }
+.ft-links { display: grid; grid-template-columns: repeat(4, auto) minmax(220px, auto); justify-content: space-between; gap: 40px 28px; margin-top: clamp(48px, 6vw, 88px); padding-top: 34px; border-top: 2px solid rgba(255, 255, 255, .22); }
+.ft-links h2 { font-size: 20px; margin-bottom: 8px; }
+.ft-links li a, .ft-talk > a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: text-decoration-color .18s, color .18s; }
+.ft-links li a:hover, .ft-talk > a:hover { color: #fff; text-decoration-color: #F20C8F; }
+.ft-talk > a { font-size: 26px; font-weight: 700; color: #fff; white-space: nowrap; }
+.ft-talk address { font-style: normal; max-width: 15em; }
+.ft-social { display: flex; gap: 6px; margin: 16px 0 0 -12px; }
+.ft-social li a { width: 44px; justify-content: center; font-size: 21px; }
+.ft-low { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; margin-top: 44px; padding: 20px 0; border-top: 2px solid rgba(255, 255, 255, .22); font-size: 16px; }
+.ft-low b { font-weight: 700; color: #fff; }
+.ft-name { display: block; height: 20.5vw; overflow: hidden; text-align: center; }
+.ft-name span { display: block; font-size: 29.4vw; font-weight: 700; line-height: .86; letter-spacing: -.035em; white-space: nowrap; color: #fff; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ft-name span { animation: ft-focus linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+  }
+}
+@keyframes ft-focus { from { filter: blur(26px); opacity: .25; } to { filter: blur(0); opacity: 1; } }
+@media (max-width: 1100px) {
+  .ft-links { grid-template-columns: repeat(3, auto); }
+}
+@media (max-width: 767px) {
+  .ft-first { grid-template-columns: minmax(0, 1fr); }
+  .ft-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-talk { grid-column: 1 / -1; }
+  .ft-field button { padding-inline: 18px; }
+  .ft-low { flex-direction: column; }
+}
+@media print { .ft { display: none; } }
