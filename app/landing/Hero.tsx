@@ -248,6 +248,9 @@ export default function Hero() {
     let begun = false;
     /** No film after all: the stills carry the hero, with the same focus moving over them. */
     const failed = () => { show(false); lens = null; vid.pause(); go(); };
+    /** The graphics chip started over: the stills stand in, and the film comes back when the chip does. */
+    const lost = (e: Event) => { e.preventDefault(); failed(); };
+    const again = () => { begun = false; start(); };
     /** Back from another tab: the first frame is looked at again before it is trusted. */
     const back = () => {
       if (document.hidden) return;
@@ -261,7 +264,8 @@ export default function Hero() {
       begun = true;
       lens = createLens(cv);
       if (!lens) return;
-      cv.addEventListener('webglcontextlost', failed);
+      cv.addEventListener('webglcontextlost', lost);
+      cv.addEventListener('webglcontextrestored', again);
       vid.addEventListener('error', failed);
       lens.tone(themeNow() === 'dark');
       lens.size(W, H);
@@ -283,7 +287,8 @@ export default function Hero() {
       window.removeEventListener('load', onLoad);
       window.clearTimeout(settle);
       document.removeEventListener('visibilitychange', back);
-      cv.removeEventListener('webglcontextlost', failed);
+      cv.removeEventListener('webglcontextlost', lost);
+      cv.removeEventListener('webglcontextrestored', again);
       vid.removeEventListener('error', failed);
       first.forEach((n) => window.removeEventListener(n, start));
       el.removeEventListener('pointermove', steer);

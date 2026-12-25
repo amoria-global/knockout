@@ -55,6 +55,14 @@ Dark is the default (owner, 2026-12-25). The switch is a small button in the bar
 
 A live card is red, not gradient: a line that breathes and small stars that come and go about every three seconds, never a flash. The map cannot be dragged, so the whole world is in view at every size. Its + and - buttons go from the world to Africa with its neighbours, to Africa, to Rwanda, always towards Kigali, then two steps closer to the chosen town.
 
+## The calendar and the darkroom
+
+The next event is a date, so it is shown as a real wall calendar: its pages go over the top from today to the day, beside a ticket whose stub counts the days. With several events the visitor chooses one and the pages turn to it. Explore sells prints, so it is a darkroom: red light, a rope, prints that develop when somebody comes in and swing when the page or the line moves. Nothing is counted once they hang still.
+
+## What a common Intel chip taught us
+
+Many tiny shapes on a graphics canvas crashed the driver of an Intel HD 520 and took every 3D drawing with it, so the film dust is drawn by the processor, and the map, the face and the hero put themselves back after a crash. Two films on screen together halved the frames of the page, so Film.tsx copies each picture to a canvas.
+
 ## The last strip of film
 
 The page ends the way an old film begins. The holes run past, the upper row to the right and the lower to the left, over the burnt colours of a reel's end. Scratches, hairs and dust jump twelve times a second, and the lamp flutters: softly, and never more than twice a second, so it is safe to look at. The 3, 2, 1 of the leader is also the button that stops it all.

@@ -189,12 +189,17 @@ export default function Where({ towns }: { towns: Town[] }) {
       send(i) { if (!calm) sent.push({ i, at: performance.now() }); },
       waves(at) { wave = at; jump(); },
     };
+    // When the graphics chip starts over, everything on it is gone. The land is then put back, instead of leaving an empty sea.
+    let land: Float32Array | null = null;
+    const relight = () => { if (land && !dead) { points = createPoints(dc, land); jump(); go(); } };
+    const dark = (e: Event) => { e.preventDefault(); points = null; };
+    dc.addEventListener('webglcontextlost', dark); dc.addEventListener('webglcontextrestored', relight);
     const io = new IntersectionObserver((all) => { const x = all[all.length - 1]; on = x.isIntersecting; if (x.intersectionRatio >= 0.4) ready = true; drawnAt = 0; go(); }, { threshold: [0, 0.4] });
     const ro = new ResizeObserver(() => { size(); if (calm) jump(); });
     io.observe(el); ro.observe(el);
-    fetch('/landing/world.json').then((r) => r.json()).then((d) => { if (!dead) { points = createPoints(dc, unpack(d)); jump(); } }).catch(() => {});
+    fetch('/landing/world.json').then((r) => r.json()).then((d) => { if (!dead) { land = unpack(d); relight(); } }).catch(() => {});
     jump();
-    return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); points?.end(); engine.current = null; };
+    return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); dc.removeEventListener('webglcontextlost', dark); dc.removeEventListener('webglcontextrestored', relight); points?.end(); engine.current = null; };
   }, [near, calm]);
 
   // Where the live events are, when they say so in words we can place.

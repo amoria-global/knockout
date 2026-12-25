@@ -14,7 +14,8 @@ export function FilmGate({ paused }: { paused: boolean }) {
   useEffect(() => {
     const cv = canvas.current, box = cv?.parentElement;
     if (!cv || !box || calm || paused) return;
-    const g = cv.getContext('2d');
+    // Drawn by the processor on purpose: this many tiny shapes crashed the driver of an Intel HD 520, and every 3D drawing on the page with it.
+    const g = cv.getContext('2d', { willReadFrequently: true });
     if (!g) return;
     let raf = 0, last = 0, seen = false, W = 0, H = 0, dark = 0, nextDark = 900, leak = 0;
     const R = Math.random, many = (n: number, f: () => void) => { for (let i = 0; i < n; i++) f(); };

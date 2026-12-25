@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useCopy } from './copy';
+import Film from './Film';
 import Title from './Title';
 import { PauseIcon } from './Hero';
 import { useCalm, useSeen } from './hooks';
@@ -84,8 +85,8 @@ export default function Live() {
             onPointerUp={() => setDragging(false)}
             onPointerCancel={() => setDragging(false)}
           >
-            <video key={`r-${on[1]}`} className="ln-film" src={near ? `${player(on[1])}.mp4` : undefined} poster={`${player(on[1])}.webp`} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-            <video key={`l-${on[0]}`} className="ln-film ln-film-top" src={near ? `${player(on[0])}.mp4` : undefined} poster={`${player(on[0])}.webp`} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+            <Film key={`r-${on[1]}`} src={near ? `${player(on[1])}.mp4` : undefined} poster={`${player(on[1])}.webp`} />
+            <div className="ln-cut"><Film key={`l-${on[0]}`} src={near ? `${player(on[0])}.mp4` : undefined} poster={`${player(on[0])}.webp`} /></div>
             <span className="ln-side ln-side-l" data-low={split < 26 || undefined}>{c.events[on[0]]}</span>
             <span className="ln-side ln-side-r" data-low={split > 74 || undefined}>{c.events[on[1]]}</span>
             <div className="ln-line">

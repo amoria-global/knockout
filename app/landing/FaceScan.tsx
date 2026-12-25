@@ -53,11 +53,22 @@ export default function FaceScan({ paused }: { paused: boolean }) {
         go();
       } catch { /* the still picture stays */ }
     };
-    // The page comes first: the head is built at the first touch, or once everything else has settled.
+    // The page comes first: the head is built when a pointer moves, or once everything else has settled, and never in the middle of a scroll.
+    let scrolled = -1e9;
+    const rolls = () => { scrolled = performance.now(); };
+    window.addEventListener('scroll', rolls, { passive: true });
+    const lost = (e: Event) => { e.preventDefault(); failed(); };
+    const again = () => { void begin(); };
     let begun = false;
-    const start = () => { if (!begun && !dead) { begun = true; window.clearTimeout(wait); void begin(); } };
+    const start = () => {
+      if (begun || dead) return;
+      window.clearTimeout(wait);
+      if (performance.now() - scrolled < 500 || !seen) { wait = window.setTimeout(start, 600); return; }
+      begun = true;
+      void begin();
+    };
     const later = () => { wait = window.setTimeout(start, 3400); };
-    const first = ['pointermove', 'pointerdown', 'scroll'] as const;
+    const first = ['pointermove', 'pointerdown'] as const;
     first.forEach((n) => window.addEventListener(n, start, { once: true, passive: true }));
     if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; go(); });
@@ -74,7 +85,8 @@ export default function FaceScan({ paused }: { paused: boolean }) {
     io.observe(el); ro.observe(cv);
     el.addEventListener('face-wake', wake);
     document.addEventListener('visibilitychange', wake);
-    cv.addEventListener('webglcontextlost', failed);
+    cv.addEventListener('webglcontextlost', lost);
+    cv.addEventListener('webglcontextrestored', again);
     area?.addEventListener('pointermove', look, { passive: true });
     area?.addEventListener('pointerleave', away);
     return () => {
@@ -85,7 +97,9 @@ export default function FaceScan({ paused }: { paused: boolean }) {
       io.disconnect(); ro.disconnect();
       el.removeEventListener('face-wake', wake);
       document.removeEventListener('visibilitychange', wake);
-      cv.removeEventListener('webglcontextlost', failed);
+      cv.removeEventListener('webglcontextlost', lost);
+      cv.removeEventListener('webglcontextrestored', again);
+      window.removeEventListener('scroll', rolls);
       area?.removeEventListener('pointermove', look);
       area?.removeEventListener('pointerleave', away);
       scene?.end();

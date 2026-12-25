@@ -60,7 +60,7 @@ export interface Points { draw: (v: View, time: number, dpr: number) => void; en
 
 export function createPoints(canvas: HTMLCanvasElement, data: Float32Array): Points | null {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' });
-  if (!gl) return null;
+  if (!gl || gl.isContextLost()) return null;
   const prog = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
     const sh = gl.createShader(type)!;
@@ -69,7 +69,8 @@ export function createPoints(canvas: HTMLCanvasElement, data: Float32Array): Poi
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'a');
   gl.enableVertexAttribArray(loc);
@@ -85,7 +86,8 @@ export function createPoints(canvas: HTMLCanvasElement, data: Float32Array): Poi
       gl.uniform1f(U.k, v.k); gl.uniform1f(U.bend, v.bend); gl.uniform1f(U.time, time); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.near, v.near); gl.uniform1f(U.turn, v.turn);
       gl.drawArrays(gl.POINTS, 0, data.length / 4);
     },
-    end() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },
+    // The canvas may be used again, so its context is emptied, not destroyed.
+    end() { gl.deleteProgram(prog); gl.deleteBuffer(buf); },
   };
 }
 export const toScreen = (v: View, lon: number, lat: number): [number, number] => {

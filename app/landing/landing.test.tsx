@@ -16,6 +16,7 @@ import { cover } from './lens';
 import Now, { pickEvents } from './Now';
 import PayCards from '../components/PayCards';
 import { away, column } from './Gallery';
+import { daysTo, pagesBetween } from './TearOff';
 import Pay from './Pay';
 import Title from './Title';
 import { WALL } from './wall';
@@ -163,7 +164,7 @@ it('puts past events in their own row, each leading to its photos', () => {
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
   const e = (id: string, d: number, eventStatus: string) => ({ id, title: id, eventDate: day(d), eventStatus }) as PublicEvent;
   const html = renderToString(<Now events={[e('gone', -9, 'COMPLETED'), e('next', 9, 'PUBLISHED')]} explore={[]} />);
-  const [upcoming, past] = html.split('ln-gone');
+  const [upcoming, past] = html.split('nx-gone');
   expect(upcoming).toContain('view-event?id=next');
   expect(upcoming).not.toContain('gone');
   expect(past + html).toContain('/user/find-my-photos?eventId=gone');
@@ -252,4 +253,22 @@ it('gives every moving thing its own name, so one part cannot restyle another', 
   expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   // The count over the photo wall once shared its name with the film leader and was pulled into the corner of the hero.
   expect(css).not.toMatch(/\.ln-count \{[^}]*position: absolute/);
+});
+
+it('turns the calendar from today to the event, without missing it or taking all day', () => {
+  expect(pagesBetween('2026-12-26', '2026-12-29')).toEqual(['2026-12-27', '2026-12-28', '2026-12-29']);
+  const far = pagesBetween('2026-12-26', '2027-02-20');
+  expect(far.at(-1)).toBe('2027-02-20');
+  expect(far.length).toBeLessThanOrEqual(15);
+  expect([...far].sort()).toEqual(far);
+  expect(pagesBetween('2027-02-20', '2027-02-18')).toEqual(['2027-02-19', '2027-02-18']);
+  expect(pagesBetween('2026-12-26', '2026-12-26')).toEqual([]);
+  expect(daysTo('2026-12-26', '2027-02-20')).toBe(56);
+});
+
+it('puts the map back after the graphics chip starts over, and keeps the film dust away from it', () => {
+  const read = (n: string) => fs.readFileSync(`app/landing/${n}`, 'utf8');
+  for (const n of ['Where.tsx', 'Hero.tsx', 'FaceScan.tsx']) expect(read(n), n).toContain('webglcontextrestored');
+  expect(read('world.ts')).not.toContain('loseContext');
+  expect(read('FilmLeader.tsx')).toContain('willReadFrequently: true');
 });
