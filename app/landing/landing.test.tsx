@@ -188,6 +188,11 @@ it('the map zooms by its two buttons only, and cannot be dragged', () => {
   expect(src).toContain('c.where.further');
 });
 
+it('never defines a colour by itself, which would quietly switch off the rule that uses it', () => {
+  const css = fs.readFileSync('app/landing/landing.css', 'utf8') + fs.readFileSync('app/landing/dark.css', 'utf8');
+  for (const [, name, value] of css.matchAll(/(--[a-z-]+):([^;}]+)[;}]/g)) expect(value, name).not.toContain(`var(${name})`);
+});
+
 it('is the public home page, open to search engines', () => {
   const page = fs.readFileSync('app/page.tsx', 'utf8');
   expect(page).toContain('<Landing');

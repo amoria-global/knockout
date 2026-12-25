@@ -7,7 +7,7 @@ html[data-ck-theme="dark"] body { background: #0b111d; }
 [data-ck-theme="dark"] .ln {
   --ink: #eef3fb; --soft: #b4c0d4; --mute: #97a5bc; --navy: #9cc2ff; --pink-ink: #ff8ac9; --red: #ff6079;
   --page: #0b111d; --pale: #0f1829; --grey: #0d1422; --card: #162136; --float: rgba(18, 28, 46, .86); --hollow: #1c2942;
-  --rule: #24324c; --edge: #435576; --dot: rgba(150, 182, 235, .12); --under: rgba(156, 194, 255, .4); --veil: 11, 17, 29; --hole: #2b3a56;
+  --rule: #24324c; --edge: #435576; --dot: rgba(150, 182, 235, .12); --under: rgba(156, 194, 255, .4); --veil: 11, 17, 29; --perf: #3a4c6e;
   --fill: #2a63c4; --fill-h: #3a76da; --mix: linear-gradient(96deg, #D90A80, #2a56b0); --brand: linear-gradient(96deg, #ff62b2, #8fbcff);
 }
 [data-ck-theme="dark"] .ln-btn-line { background: rgba(18, 28, 46, .7); }

@@ -6,7 +6,7 @@
 .ln {
   --navy: #083A85; --deep: #052047; --pink: #F20C8F; --pink-ink: #B8046A; --coral: #FF6363; --ink: #14181f; --soft: #414b5a; --rule: #d9e0ea; --pale: #f7f9fc; --grey: #ebedf0;
   /* Surfaces and lines by what they are for; dark.css gives each its night value. */
-  --page: #fff; --card: #fff; --float: rgba(255, 255, 255, .9); --hollow: #e8ecf2; --edge: #bcc8d8; --mute: #5a6677; --dot: rgba(30, 58, 120, .16); --under: rgba(8, 58, 133, .3); --veil: 245, 247, 251; --hole: #c3cedd;
+  --page: #fff; --card: #fff; --float: rgba(255, 255, 255, .9); --hollow: #e8ecf2; --edge: #bcc8d8; --mute: #5a6677; --dot: rgba(30, 58, 120, .16); --under: rgba(8, 58, 133, .3); --veil: 245, 247, 251; --perf: #c3cedd;
   --fill: #083A85; --fill-h: #052047; --mix: linear-gradient(96deg, #D90A80, #083A85); --red: #D40029;
   --brand: linear-gradient(96deg, #F20C8F, #083A85); --logo: linear-gradient(96deg, #FF6363, #083A85);
   --out: cubic-bezier(.2, .8, .2, 1); --side: clamp(20px, 4vw, 48px); --gap: clamp(44px, 4.2vw, 62px);
@@ -469,9 +469,10 @@ a.ln-btn { border-radius: 20px; }
 
 /* 12. The last frame: a pale strip of film, held by its end so the empty frame is always in view */
 .ln-last { display: flex; justify-content: flex-end; background: var(--pale); overflow: hidden; padding-block: 40px var(--gap); }
-.ln-roll { --h: 250px; --hole: repeating-linear-gradient(90deg, var(--hole) 0 10px, transparent 10px 24px); flex: none; display: flex; align-items: center; gap: 9px; width: max-content; padding: 24px 0; background: var(--hole) 0 7px / 100% 9px no-repeat, var(--hole) 0 calc(100% - 7px) / 100% 9px no-repeat, var(--card); box-shadow: 0 0 0 1px var(--rule), 0 20px 36px -26px rgba(5, 32, 71, .5); }
-.ln-roll-f { position: relative; flex: none; height: var(--h); aspect-ratio: 3 / 4; }
-.ln-roll-f img { width: 100%; height: 100%; object-fit: cover; }
+/* Held by its right end inside as well: Safari counts the photos at their full size and makes the strip too long, which left it empty. */
+.ln-roll { justify-content: flex-end; --h: 250px; --hole: repeating-linear-gradient(90deg, var(--perf) 0 10px, transparent 10px 24px); flex: none; display: flex; align-items: center; gap: 9px; width: max-content; padding: 24px 0; background: var(--hole) 0 7px / 100% 9px no-repeat, var(--hole) 0 calc(100% - 7px) / 100% 9px no-repeat, var(--card); box-shadow: 0 0 0 1px var(--rule), 0 20px 36px -26px rgba(5, 32, 71, .5); }
+.ln-roll-f { position: relative; flex: none; width: calc(var(--h) * .75); height: var(--h); }
+.ln-roll-f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ln-roll-f small { position: absolute; left: 7px; bottom: 4px; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 0 4px #000; }
 .ln-roll-you { --w: linear-gradient(var(--pink) 0 0); flex: none; width: min(600px, 92vw); min-height: var(--h); padding: 22px 40px; margin-right: max(12px, calc((100vw - 1240px) / 2)); display: flex; flex-direction: column; justify-content: center; background: var(--w) 0 0 / 30px 3px, var(--w) 0 0 / 3px 30px, var(--w) 100% 0 / 30px 3px, var(--w) 100% 0 / 3px 30px, var(--w) 0 100% / 30px 3px, var(--w) 0 100% / 3px 30px, var(--w) 100% 100% / 30px 3px, var(--w) 100% 100% / 3px 30px; background-repeat: no-repeat; }
 .ln-roll-you p { margin: 12px 0 18px; max-width: 32em; }
@@ -616,7 +617,8 @@ a.ln-btn { border-radius: 20px; }
   .ln-faq details p { padding-right: 0; }
   .ln-faq summary { min-height: 46px; font-size: 17px; }
   .ln-app .ln-qr > div { width: 116px !important; height: 116px !important; }
-  .ln-roll { --h: 200px; }
+  /* On a phone the strip is as wide as the screen and stands still, so the last frame is always there. */
+  .ln-roll { --h: 200px; width: 100%; animation: none; }
   .ln-last { padding-block: 20px 36px; }
   .ln-roll-you { width: 80vw; margin-right: 4vw; padding: 20px; }
 }

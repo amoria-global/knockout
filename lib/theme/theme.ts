@@ -2,15 +2,15 @@
 import { useLayoutEffect, useEffect, useSyncExternalStore } from 'react';
 
 /**
- * Light and dark. The choice is kept on this device and written on <html data-ck-theme>, where dark.css reads it. Light is the default.
+ * Light and dark. The choice is kept on this device and written on <html data-ck-theme>, where dark.css reads it. Dark is the default.
  * Only pages that were drawn for both call useThemedPage; everywhere else the attribute is absent and the page stays as it is.
  */
 export type Theme = 'light' | 'dark';
 const KEY = 'ck-theme', EVENT = 'ck-theme';
-/** Runs before the first paint, so a visitor who chose dark never sees a white flash. */
-export const THEME_SCRIPT = `try{if(localStorage.getItem('${KEY}')==='dark')document.documentElement.setAttribute('data-ck-theme','dark')}catch(e){}`;
+/** Runs before the first paint, so nobody sees a white flash. */
+export const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem('${KEY}')}catch(e){}if(t!=='light')document.documentElement.setAttribute('data-ck-theme','dark')})()`;
 
-const saved = (): Theme => { try { return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } };
+const saved = (): Theme => { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
 export const themeNow = (): Theme => (document.documentElement.getAttribute('data-ck-theme') === 'dark' ? 'dark' : 'light');
 
 function apply(t: Theme) {
@@ -34,7 +34,7 @@ export function setTheme(t: Theme, from?: { x: number; y: number }) {
 }
 
 const subscribe = (cb: () => void) => { window.addEventListener(EVENT, cb); return () => window.removeEventListener(EVENT, cb); };
-export const useTheme = () => useSyncExternalStore(subscribe, themeNow, (): Theme => 'light');
+export const useTheme = () => useSyncExternalStore(subscribe, themeNow, (): Theme => 'dark');
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 /** Called by a page that has a dark version: applies the saved choice, follows other tabs, and leaves other pages light. */
