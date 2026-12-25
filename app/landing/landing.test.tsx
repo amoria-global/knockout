@@ -180,9 +180,11 @@ it('gives every colour token of the page a night value', () => {
   expect([...day].filter((n) => !night.has(n) && !same.includes(n))).toEqual([]);
 });
 
-it('the map cannot be dragged, scrolled or zoomed', () => {
+it('the map zooms by its two buttons only, and cannot be dragged', () => {
   const src = fs.readFileSync('app/landing/Where.tsx', 'utf8');
-  expect(src).not.toMatch(/onPointer(Down|Move)|onDoubleClick|addEventListener\('wheel'|wm-tools/);
+  expect(src).not.toMatch(/onPointer(Down|Move)|onDoubleClick|addEventListener\('wheel'/);
+  expect(src).toContain('c.where.closer');
+  expect(src).toContain('c.where.further');
 });
 
 it('the preview stays out of search engines', () => {

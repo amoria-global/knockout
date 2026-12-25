@@ -14,15 +14,20 @@ const SIDE: Record<string, string> = { Musanze: 'l', Rubavu: 'l', Muhanga: 'l', 
 /** Narrower than this the words stand under the map (same width as in landing.css). */
 const STACKED = 1200;
 const LIGHT = ['#ffffff', '#7CCBFF', '#FF6363', '#F20C8F'];
+interface Frame { lon: number; lat: number; scale: number; x: number; y: number }
+/** Which of the two zoom buttons has nowhere further to go. */
+type Ends = { in: boolean; out: boolean };
 interface Engine {
   /** Brings a place to a point of the box, at so many pixels to the radian. */
   show: (lon: number, lat: number, scale: number, x: number, y: number) => void;
   home: () => void;
+  /** One step in (1) or out (-1). Nobody can drag, so every step keeps Kigali on the way between the world and the country. */
+  step: (way: 1 | -1, country: Frame, spot: [number, number]) => Ends;
   send: (city: number) => void;
   waves: (at: [number, number][]) => void;
 }
 
-/** The world with Kigali as its brightest point. It stands still; one button moves it into Rwanda, where the towns our photographers work in appear. */
+/** The world with Kigali as its brightest point. It cannot be dragged. The buttons go into Rwanda, where the towns our photographers work in appear, all at once or step by step. */
 export default function Where({ towns }: { towns: Town[] }) {
   const c = useCopy();
   const calm = useCalm();
@@ -35,6 +40,7 @@ export default function Where({ towns }: { towns: Town[] }) {
   const [inside, setInside] = useState(false);
   const [town, setTown] = useState<string | null>(null);
   const [city, setCity] = useState<string | null>(null);
+  const [ends, setEnds] = useState<Ends>({ in: false, out: true });
   const known = towns.filter((t) => TOWNS[t.name]);
   const here = known.find((t) => t.name === town);
 
@@ -74,14 +80,14 @@ export default function Where({ towns }: { towns: Town[] }) {
       v.mx = stacked ? v.W * 0.5 : (words + v.W) / 2 + 10; v.my = phone ? v.H * 0.52 : stacked ? v.H * 0.45 : v.H * 0.53;
     };
     const limit = () => {
-      to.zoom = Math.min(70, Math.max(1, to.zoom));
+      to.zoom = Math.min(200, Math.max(1, to.zoom));
       to.cx = Math.max(-2.7, Math.min(2.7, to.cx)); to.cy = Math.max(-1.3, Math.min(0.95, to.cy));
     };
 
     const paint = (now: number) => {
       const time = now / 1000;
       v.k = k0 * zoom;
-      const phone = v.W < 768, close = Math.max(0, Math.min(1, (Math.log(zoom) - 1.6) / 1.4)), far = 1 - close, flatness = 1 - v.bend;
+      const phone = v.W < 768, close = Math.max(0, Math.min(1, (Math.log(zoom) - 2.6) / 1.2)), far = 1 - close, flatness = 1 - v.bend;
       v.near = close;
       points?.draw(v, calm ? 1 : time, dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -121,9 +127,11 @@ export default function Where({ towns }: { towns: Town[] }) {
         for (const w of wave) { const [x, y] = toScreen(v, ...w); for (let r = 0; r < 3; r++) { const t = calm ? (r + 1) / 4 : (time * 0.42 + r / 3) % 1; g.globalAlpha = (1 - t) * 0.9; g.strokeStyle = r % 2 ? LIGHT[3] : LIGHT[2]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8 + t * (phone ? 44 : 70), 0, 7); g.stroke(); } }
       }
       g.globalAlpha = 1;
+      // Where the town's card begins; a name that would run under it, or into the words, is left out.
+      const till = words ? v.W - Math.max(48, (v.W - 1240) / 2 + 48) - 344 : v.W;
       for (const n of nodes) {
         const [x, y] = toScreen(v, Number(n.dataset.lon), Number(n.dataset.lat)), isTown = n.dataset.kind === 'town';
-        const show = flatness > 0.9 && (isTown ? close > 0.6 : far > 0.6) && x > Math.max(6, words + 20) && y > 6 && x < v.W - 6 && y < v.H - 6;
+        const show = flatness > 0.9 && (isTown ? close > 0.6 : far > 0.6) && x > Math.max(6, words + 20) + (words && isTown && n.dataset.side === 'l' ? 74 : 0) && (!isTown || !words || x < till - (n.dataset.side ? 30 : 100)) && y > 6 && x < v.W - 6 && y < v.H - 6;
         n.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
         if (n.hidden === show) n.hidden = !show;
       }
@@ -151,6 +159,22 @@ export default function Where({ towns }: { towns: Town[] }) {
     to.cx = v.cx = hx; to.cy = v.cy = hy;
     engine.current = {
       show(lon, lat, scale, x, y) { const [px, py] = flat(lon, lat); to.zoom = scale / k0; limit(); const k = k0 * to.zoom; to.cx = px - (x - v.mx) / k; to.cy = py - (y - v.my) / k; jump(); },
+      step(way, c, spot) {
+        // World, continent, country: between the last two there is only empty land to look at, so nothing stops there.
+        const cur = k0 * to.zoom, land = k0 * 3.4, top = c.scale * 2.4;
+        // Past the country the steps are smaller and close in on the chosen town.
+        const past = way > 0 ? cur > c.scale * 0.98 : cur > c.scale * 1.02;
+        const k = past ? Math.min(top, cur * (way > 0 ? 1.55 : 1 / 1.55)) : way > 0 ? (cur < land * 0.9 ? land : c.scale) : (cur > land * 1.1 ? land : k0);
+        if (k < k0 * 1.2) { this.home(); return { in: false, out: true }; }
+        if (Math.abs(Math.log(k / c.scale)) < 0.2) { this.show(c.lon, c.lat, c.scale, c.x, c.y); return { in: false, out: false }; }
+        const [px, py] = past ? flat(...spot) : flat(KIGALI.lon, KIGALI.lat), [fx, fy] = flat(c.lon, c.lat);
+        const along = Math.log(k / k0) / Math.log(c.scale / k0), mix = (a: number, b: number) => a + (b - a) * along;
+        const x = past ? (px - to.cx) * cur + v.mx : mix((px - hx) * k0 + v.mx, (px - fx) * c.scale + c.x);
+        const y = past ? (py - to.cy) * cur + v.my : mix((py - hy) * k0 + v.my, (py - fy) * c.scale + c.y);
+        to.zoom = k / k0; to.cx = px - (x - v.mx) / k; to.cy = py - (y - v.my) / k;
+        jump();
+        return { in: k > top * 0.98, out: false };
+      },
       home() { to.cx = hx; to.cy = hy; to.zoom = 1; jump(); },
       send(i) { if (!calm) sent.push({ i, at: performance.now() }); },
       waves(at) { wave = at; jump(); },
@@ -171,16 +195,26 @@ export default function Where({ towns }: { towns: Town[] }) {
     setTown(name); setCity(null);
   };
   /** All of Rwanda, set between the words and the town's card, or above the card on a phone. */
-  const rwanda = () => {
-    setCity(null); setTown((t) => t ?? 'Kigali');
+  const country = (): Frame | null => {
     const el = box.current;
-    if (!el) return;
-    const W = el.clientWidth, H = el.clientHeight;
-    if (window.innerWidth < STACKED) { engine.current?.show(29.88, -1.94, W < 768 ? 4700 : 7000, W / 2, (H - 150) / 2 + 2); return; }
+    if (!el) return null;
+    const W = el.clientWidth, H = el.clientHeight, at = { lon: 29.88, lat: -1.94 };
+    if (window.innerWidth < STACKED) return { ...at, scale: W < 768 ? 4700 : 7000, x: W / 2, y: (H - 150) / 2 + 2 };
     const side = Math.max(48, (W - 1240) / 2 + 48), from = side + 350, till = W - side - 344;
-    engine.current?.show(29.88, -1.94, Math.min(10000, (till - from) / 0.044), (from + till) / 2, H / 2);
+    return { ...at, scale: Math.min(10000, (till - from) / 0.044), x: (from + till) / 2, y: H / 2 };
   };
-  const world = () => { setTown(null); setCity(null); engine.current?.home(); };
+  const rwanda = () => {
+    const c = country();
+    setCity(null); setTown((t) => t ?? 'Kigali'); setEnds({ in: false, out: false });
+    if (c) engine.current?.show(c.lon, c.lat, c.scale, c.x, c.y);
+  };
+  const step = (way: 1 | -1) => {
+    const c = country();
+    if (!c || !engine.current || (way > 0 ? ends.in : ends.out)) return;
+    setCity(null); setTown((t) => t ?? 'Kigali');
+    setEnds(engine.current.step(way, c, TOWNS[town ?? 'Kigali'] ?? TOWNS.Kigali));
+  };
+  const world = () => { setTown(null); setEnds({ in: false, out: true }); setCity(null); engine.current?.home(); };
 
   return (
     <section className="wm" aria-labelledby="ln-where-title">
@@ -195,6 +229,10 @@ export default function Where({ towns }: { towns: Town[] }) {
           <button key={t.name} type="button" className="wm-node wm-t" data-kind="town" data-side={SIDE[t.name]} data-lon={TOWNS[t.name][0]} data-lat={TOWNS[t.name][1]} data-on={town === t.name || undefined} hidden
             aria-label={`${t.name}, ${c.where.count(t.count)}`} onClick={() => visit(t.name)}><span>{t.name} <b>{t.count}</b></span></button>
         ))}
+        <div className="wm-tools">
+          <button type="button" aria-label={c.where.closer} aria-disabled={ends.in} onClick={() => step(1)}>+</button>
+          <button type="button" aria-label={c.where.further} aria-disabled={ends.out} onClick={() => step(-1)}>−</button>
+        </div>
       </div>
       <div className="wm-over ln-in">
         <div className="wm-say">

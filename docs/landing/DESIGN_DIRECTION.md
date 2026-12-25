@@ -51,6 +51,6 @@ They are on every public page, so they carry the same language in the quietest f
 
 ## Light and dark
 
-Light is the default. The switch is in the bar, and in the phone menu below 600 px. The choice stays on the device and is applied before the first paint (`lib/theme/theme.ts`). Night values for every token are in `app/landing/dark.css`, and a test fails if a new token has none. Only pages that call `useThemedPage` and pass `themed` to the navbar have a dark version, so the switch never appears where it would do nothing.
+Light is the default. The switch is a small button in the bar at every size, and is written out in the phone menu. The choice stays on the device and is applied before the first paint (`lib/theme/theme.ts`). Night values for every token are in `app/landing/dark.css`, and a test fails if a new token has none. Only pages that call `useThemedPage` and pass `themed` to the navbar have a dark version, so the switch never appears where it would do nothing.
 
-A live card is red, not gradient: a line that breathes and small stars that come and go about every three seconds, never a flash. The map stands still: no dragging, wheel or zoom buttons, so the whole world is in view at every size.
+A live card is red, not gradient: a line that breathes and small stars that come and go about every three seconds, never a flash. The map cannot be dragged, so the whole world is in view at every size. Its + and - buttons go from the world to Africa to Rwanda, always towards Kigali, then two steps closer to the chosen town.

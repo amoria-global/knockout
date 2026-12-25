@@ -160,6 +160,8 @@ const en = {
     map: 'Map of the world',
     world: 'The world',
     rwanda: 'Our towns in Rwanda',
+    closer: 'Zoom in',
+    further: 'Zoom out',
     pick: 'Pick a town',
   },
   ask: {
@@ -334,6 +336,8 @@ const fr: Copy = {
     map: 'Carte du monde',
     world: 'Le monde',
     rwanda: 'Nos villes au Rwanda',
+    closer: 'Zoomer',
+    further: 'Dézoomer',
     pick: 'Choisissez une ville',
   },
   ask: {
@@ -507,6 +511,8 @@ const es: Copy = {
     map: 'Mapa del mundo',
     world: 'El mundo',
     rwanda: 'Nuestras ciudades en Ruanda',
+    closer: 'Acercar',
+    further: 'Alejar',
     pick: 'Elige una ciudad',
   },
   ask: {

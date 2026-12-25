@@ -19,9 +19,9 @@
 .nv-logo img { flex: none; max-width: none; width: 46px; height: 46px; margin: 0 -11px 0 -10px; object-fit: contain; transition: rotate .5s var(--out); }
 .nv-logo:hover img { rotate: 45deg; }
 
-.nv-links { display: flex; align-items: center; gap: clamp(2px, .8vw, 14px); height: 100%; }
+.nv-links { display: flex; align-items: center; gap: clamp(0px, .5vw, 8px); height: 100%; }
 .nv-top { display: flex; align-items: center; height: 100%; }
-.nv-link { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: var(--ck-btn-h); padding: 6px 10px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.nv-link { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: var(--ck-btn-h); padding: 6px 8px; font-size: 16px; font-weight: 700; white-space: nowrap; }
 /* Four corners that close in on the word under the mouse, and stay, in pink, on the page you are on. */
 .nv-link::before { --w: linear-gradient(currentColor 0 0); content: ''; position: absolute; inset: 2px 1px; pointer-events: none; opacity: 0; transform: scale(1.14, 1.3); transition: opacity .16s, transform .26s var(--out); background: var(--w) 0 0 / 9px 2px, var(--w) 0 0 / 2px 9px, var(--w) 100% 0 / 9px 2px, var(--w) 100% 0 / 2px 9px, var(--w) 0 100% / 9px 2px, var(--w) 0 100% / 2px 9px, var(--w) 100% 100% / 9px 2px, var(--w) 100% 100% / 2px 9px; background-repeat: no-repeat; }
 .nv-link:hover { color: #083A85; }
@@ -37,8 +37,11 @@
 .nv-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: nv-beat 1.4s ease-in-out infinite; }
 @keyframes nv-beat { 50% { opacity: .25; } }
 
-.nv-tools { display: flex; align-items: center; gap: 6px; }
-.nv-tool { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ck-btn-h); padding: 6px var(--ck-btn-p); font-size: var(--ck-btn-t); font-weight: 700; }
+/* The items sit close together, so the light and dark button always has its place in the bar. */
+.nv-tools { display: flex; align-items: center; gap: 3px; }
+.nv-tools > .nv-signup { margin-left: 4px; }
+.nv-tool { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ck-btn-h); padding: 6px 9px; font-size: var(--ck-btn-t); font-weight: 700; }
+.nv-tools > .nv-login { padding-inline: 10px; }
 .nv-tool:hover { color: #083A85; background: rgba(8, 58, 133, .08); }
 :is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-tool:hover { background: rgba(255, 255, 255, .14); }
 .nv-login, .nv-signup { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ck-btn-h); padding: 6px var(--ck-btn-p); font-size: var(--ck-btn-t); border-radius: 18px; font-weight: 700; white-space: nowrap; transition: background-color .18s, color .18s; }
@@ -49,8 +52,8 @@
 .nv[data-theme="dark"] .nv-signup { color: #083A85; background: #fff; }
 .nv[data-theme="dark"] .nv-signup:hover { background: #dbe6f7; }
 .nv-theme { position: relative; display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); border-radius: 50%; }
-.nv-theme:hover { color: #083A85; background: rgba(8, 58, 133, .08); }
-.nv-theme:hover svg { rotate: 24deg; }
+@media (hover: hover) { .nv-theme:hover { color: #083A85; background: rgba(8, 58, 133, .08); } }
+@media (hover: hover) { .nv-theme:hover svg { rotate: 24deg; } }
 .nv-theme svg { transition: rotate .3s var(--out); }
 .nv-hold { position: relative; }
 .nv-me { display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); }
@@ -178,12 +181,15 @@
   .lc { margin-right: auto; }
 }
 @media (max-width: 599px) {
-  .nv-theme { display: none; }
+  .nv-bar { gap: 6px; padding-inline: 12px; }
+  .nv-tools { gap: 0; }
+  .nv-tools > .nv-login { padding-inline: 7px; }
+  .nv-tools > .nv-signup { margin-left: 2px; padding-inline: 12px; }
   .lc-btn span { display: none; }
   .lc-btn { padding-inline: 14px; }
   .lc-panel { position: fixed; left: 12px; right: 12px; top: 72px; width: auto; }
 }
-@media (max-width: 359px) { .nv:has(.lc) .nv-logo span { display: none; } .nv:has(.lc) .nv-logo img { margin-right: 0 !important; } }
+@media (max-width: 384px) { .nv:has(.lc) .nv-logo span { display: none; } .nv:has(.lc) .nv-logo img { margin-right: 0 !important; } }
 @media (max-width: 430px) {
   .lc-btn em { display: none; }
   .nv:has(.lc) .nv-bar { gap: 9px; }

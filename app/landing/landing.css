@@ -424,6 +424,10 @@ a.ln-btn { border-radius: 20px; }
 .wm-t[data-side="l"] span { left: auto; right: 16px; }
 .wm-t[data-side="b"] span { left: 0; top: 14px; translate: -50%; }
 .wm-t b { margin-left: 4px; padding: 0 7px; border-radius: 10px; color: #14181f; background: #fff; font-size: 15px; text-shadow: none; }
+.wm-tools { position: absolute; right: 16px; top: 16px; z-index: 1; display: grid; gap: 8px; }
+.wm-tools button { display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); font: inherit; font-size: 21px; line-height: 1; color: #fff; background: rgba(3, 18, 44, .82); border: 1px solid rgba(255, 255, 255, .55); cursor: pointer; transition: background-color .18s, color .18s, opacity .18s; }
+@media (hover: hover) { .wm-tools button:hover:not([aria-disabled="true"]) { color: #14181f; background: #fff; } }
+.wm-tools button[aria-disabled="true"] { opacity: .45; cursor: default; }
 .wm-over { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 24px; pointer-events: none; }
 .wm-over :is(button, a, .wm-town) { pointer-events: auto; }
 .wm-say { width: 350px; }
