@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useCopy } from './copy';
+import Title from './Title';
 import { PauseIcon } from './Hero';
 import { useCalm, useSeen } from './hooks';
 import { film, KINDS, still, type Kind } from './kinds';
@@ -26,7 +27,7 @@ export default function Days() {
     <section className="ln-days" aria-labelledby="ln-days-title">
       <div className="ln-in ln-days-in">
         <div className="ln-days-say">
-          <h2 id="ln-days-title">{c.days.title}</h2>
+          <Title id="ln-days-title" text={c.days.title} />
           <ul aria-label={c.days.pick}>
             {KINDS.map((k) => (
               <li key={k}>

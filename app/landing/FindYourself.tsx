@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useCopy } from './copy';
+import Title from './Title';
 import { useCalm, useSeen } from './hooks';
 import { frame, WALL, type GuestId } from './wall';
 
-const GUESTS: { id: GuestId; face: string }[] = [{ id: 'graduate', face: 'g3' }, { id: 'dancer', face: '0145' }, { id: 'singer', face: 's2' }];
+const GUESTS: { id: GuestId }[] = [{ id: 'graduate' }, { id: 'dancer' }, { id: 'singer' }];
 const SWEEP = 1300;
 type Phase = 'wall' | 'scan' | 'found';
 
@@ -76,13 +77,13 @@ export default function FindYourself() {
     <section className="ln-find ln-dots" aria-labelledby="ln-find-title">
       <div className="ln-in ln-find-top">
         <div>
-          <h2 id="ln-find-title">{c.find.title}</h2>
+          <Title id="ln-find-title" text={c.find.title} />
           <p>{c.find.line}</p>
         </div>
         <div className="ln-guests" role="group" aria-label={c.find.pick}>
           {GUESTS.map((g) => (
             <button key={g.id} type="button" className="ln-guest" aria-pressed={guest === g.id} onClick={() => choose(g.id)}>
-              <span className="ln-guest-pic"><img src={frame(g.face)} alt="" width={330} height={440} loading="lazy" decoding="async" /></span>
+              <span className="ln-guest-pic"><img src={`/landing/face-${g.id}.webp`} alt="" width={224} height={224} loading="lazy" decoding="async" /></span>
               {c.find.guests[g.id]}
             </button>
           ))}

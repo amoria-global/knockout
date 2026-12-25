@@ -1,8 +1,9 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { getPublicEvents, getPhotographerFilterOptions } from '@/lib/APIs/public';
+import { useEffect, useMemo, useState } from 'react';
+import { getPhotographerFilterOptions } from '@/lib/APIs/public';
 import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
 import { getEventStatus } from '@/lib/events/eventStatus';
+import { askNow, useLive } from '@/lib/live/liveNow';
 
 export interface EventKind { value: string; live: boolean }
 
@@ -32,33 +33,15 @@ export function nextEvents(all: PublicEvent[], max = 4): { id: string; title: st
     .slice(0, max).map((ev) => ({ id: ev.id, title: ev.title }));
 }
 
-/** What the navbar shows that is not fixed: the kinds of photography on offer, the kinds of event listed, and whether something is live. */
+/** What the navbar shows that is not fixed: the kinds of photography on offer and the events listed, from the one live source. */
 export function useNavData() {
   const [photography, setPhotography] = useState<string[]>([]);
-  const [events, setEvents] = useState<EventKind[] | null>(null);
-  const [next, setNext] = useState<{ id: string; title: string }[]>([]);
-  const [anyLive, setAnyLive] = useState(false);
-  const asked = useRef(0);
-
-  const read = useCallback(async () => {
-    if (document.hidden || Date.now() - asked.current < 5000) return;
-    asked.current = Date.now();
-    const res = await getPublicEvents({ size: 100 }).catch(() => null);
-    if (!res?.success || !res.data) return;
-    const found = eventKinds(res.data.content);
-    setEvents(found.kinds);
-    setNext(nextEvents(res.data.content));
-    setAnyLive(found.anyLive);
-  }, []);
-
+  const { events: all } = useLive();
   useEffect(() => {
     let gone = false;
     getPhotographerFilterOptions().then((r) => { if (!gone) setPhotography(r.data?.categories ?? []); }).catch(() => {});
-    // The first read waits until the page has painted, so it does not compete with the page's own pictures.
-    const first = setTimeout(read, 3500);
-    const again = setInterval(read, 30000);
-    return () => { gone = true; clearTimeout(first); clearInterval(again); };
-  }, [read]);
-
-  return { photography, events, next, anyLive, read };
+    return () => { gone = true; };
+  }, []);
+  const { events, next } = useMemo(() => ({ events: all ? eventKinds(all).kinds : null, next: all ? nextEvents(all) : [] }), [all]);
+  return { photography, events, next, read: askNow };
 }

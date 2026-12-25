@@ -1,94 +1,237 @@
 'use client';
 import Image from 'next/image';
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { useCopy } from './copy';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useLive } from '@/lib/live/liveNow';
 import { work } from './cards';
+import { useCopy } from './copy';
 import type { Town } from './data';
-import { DOTS, MAP_H, PLACES } from './rwanda';
+import { useCalm, useSeen } from './hooks';
+import Title from './Title';
+import { CITIES, createPoints, flat, KIGALI, toScreen, TOWNS, unpack, type Points, type View } from './world';
 
-const ZOOM = 1.7;
-/** Labels that would sit on a neighbour on a small map go somewhere else. */
-const SIDE: Record<string, string> = { Kigali: 'below', Musanze: 'above', Muhanga: 'left' };
+/** Which side of its dot a town's name stands, so that neighbours do not write over each other. */
+const SIDE: Record<string, string> = { Musanze: 'l', Rubavu: 'l', Muhanga: 'l', Huye: 'l', Kigali: 'b' };
+/** Narrower than this the words stand under the map (same width as in landing.css). */
+const STACKED = 1200;
+const LIGHT = ['#ffffff', '#7CCBFF', '#FF6363', '#F20C8F'];
+interface Engine {
+  go: (lon: number, lat: number, zoom: number) => void;
+  by: (dx: number, dy: number, zoom: number, x?: number, y?: number) => void;
+  home: () => void;
+  send: (city: number) => void;
+  waves: (at: [number, number][]) => void;
+}
 
-/** Rwanda in the site's dot grid. Only towns where an approved photographer works are on it, with the number of them. */
+/** The world with Kigali as its brightest point. Zoom into Rwanda and the towns where our photographers work appear. */
 export default function Where({ towns }: { towns: Town[] }) {
   const c = useCopy();
-  const plate = useRef<HTMLDivElement>(null);
+  const calm = useCalm();
+  const live = useLive();
+  const box = useRef<HTMLDivElement>(null);
+  const dots = useRef<HTMLCanvasElement>(null);
+  const lines = useRef<HTMLCanvasElement>(null);
+  const engine = useRef<Engine | null>(null);
+  const near = useSeen(box, { margin: '500px', once: true });
+  const [inside, setInside] = useState(false);
   const [town, setTown] = useState<string | null>(null);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [city, setCity] = useState<string | null>(null);
   const [held, setHeld] = useState(false);
-  const from = useRef({ x: 0, y: 0, px: 0, py: 0 });
-  const known = towns.filter((t) => PLACES[t.name]);
-  const most = Math.max(1, ...known.map((t) => t.count));
+  const last = useRef({ x: 0, y: 0, moved: 0 });
+  const known = towns.filter((t) => TOWNS[t.name]);
   const here = known.find((t) => t.name === town);
-  const zoom = here ? ZOOM : 1;
 
-  const bound = (x: number, y: number, z: number) => {
-    const el = plate.current;
-    if (!el) return { x: 0, y: 0 };
-    const mx = el.clientWidth * (z * 0.5 - 0.22), my = el.clientHeight * (z * 0.5 - 0.22);
-    return { x: Math.min(mx, Math.max(-mx, x)), y: Math.min(my, Math.max(-my, y)) };
-  };
+  useEffect(() => {
+    const el = box.current, dc = dots.current, lc = lines.current;
+    if (!near || !el || !dc || !lc) return;
+    const g = lc.getContext('2d');
+    if (!g) return;
+    let dead = false, raf = 0, on = false, points: Points | null = null, began = 0, wasInside = false, dpr = 1, drawnAt = 0;
+    const v: View = { W: 1, H: 1, cx: 0, cy: 0, k: 100, mx: 0, my: 0, bend: calm ? 0 : 1, turn: -0.9, near: 0 };
+    const to = { cx: 0, cy: 0, zoom: 1 };
+    let k0 = 100, zoom = 1, wave: [number, number][] = [];
+    const sent: { i: number; at: number }[] = [];
+    const nodes = [...el.querySelectorAll<HTMLElement>('[data-lon]')];
+    const [hx, hy] = flat(14, 12);
+
+    // One soft dot per colour, stamped wherever light is needed; a blur on every frame would be far slower.
+    const glow = LIGHT.map((col) => {
+      const s = document.createElement('canvas'); s.width = s.height = 64;
+      const x = s.getContext('2d')!, r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      r.addColorStop(0, '#fff'); r.addColorStop(0.18, col); r.addColorStop(0.45, `${col}55`); r.addColorStop(1, `${col}00`);
+      x.fillStyle = r; x.fillRect(0, 0, 64, 64);
+      return s;
+    });
+    const stamp = (i: number, x: number, y: number, r: number, a: number) => { g.globalAlpha = Math.max(0, Math.min(1, a)); g.drawImage(glow[i], x - r, y - r, r * 2, r * 2); };
+
+    const size = () => {
+      const phone = el.clientWidth < 768, stacked = window.innerWidth < STACKED;
+      v.W = el.clientWidth; v.H = el.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
+      for (const cv of [dc, lc]) { cv.width = Math.round(v.W * dpr); cv.height = Math.round(v.H * dpr); }
+      k0 = phone ? v.W / 3.3 : stacked ? Math.min(v.W / 4.2, v.H / 2.2) : Math.min(v.W / 5.3, v.H / 2.35);
+      v.mx = stacked ? v.W * 0.5 : v.W * 0.56; v.my = stacked ? v.H * 0.4 : v.H * 0.53;
+    };
+    const limit = () => {
+      to.zoom = Math.min(70, Math.max(1, to.zoom));
+      to.cx = Math.max(-2.7, Math.min(2.7, to.cx)); to.cy = Math.max(-1.3, Math.min(0.95, to.cy));
+    };
+
+    const paint = (now: number) => {
+      const time = now / 1000;
+      v.k = k0 * zoom;
+      const phone = v.W < 768, close = Math.max(0, Math.min(1, (Math.log(zoom) - 1.6) / 1.4)), far = 1 - close, flatness = 1 - v.bend;
+      v.near = close;
+      points?.draw(v, calm ? 1 : time, dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, v.W, v.H);
+      g.globalCompositeOperation = 'lighter';
+      const [ox, oy] = toScreen(v, KIGALI.lon, KIGALI.lat);
+      const seen = Math.max(0, (flatness - 0.7) / 0.3) * far;
+      if (seen > 0.01) CITIES.forEach((p, i) => {
+        const [x, y] = toScreen(v, p.lon, p.lat), d = Math.hypot(x - ox, y - oy), qx = (ox + x) / 2, qy = (oy + y) / 2 - d * 0.32;
+        const grow = calm ? 1 : Math.min(1, Math.max(0, (now - began - 1500 - i * 90) / 900));
+        if (!grow) return;
+        const col = i % LIGHT.length;
+        const at = (t: number): [number, number] => [(1 - t) * (1 - t) * ox + 2 * (1 - t) * t * qx + t * t * x, (1 - t) * (1 - t) * oy + 2 * (1 - t) * t * qy + t * t * y];
+        g.globalAlpha = 0.3 * seen; g.strokeStyle = LIGHT[col]; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(ox, oy);
+        const steps = phone ? 18 : 30;
+        for (let s = 1; s <= steps * grow; s++) g.lineTo(...at(s / steps));
+        g.stroke();
+        if (!calm && grow === 1) for (let n = 0; n < (phone ? 1 : 2); n++) {
+          const t = (time * (0.11 + (i % 5) * 0.017) + i * 0.37 + n * 0.5) % 1;
+          for (let tail = 0; tail < 5; tail++) { const q = t - tail * 0.014; if (q > 0) stamp(col, ...at(q), (phone ? 5 : 6) - tail * 0.8, (0.9 - tail * 0.17) * seen); }
+        }
+        const tw = calm ? 0.8 : 0.55 + 0.45 * Math.sin(time * (0.7 + (i % 7) * 0.31) + i * 2.1);
+        stamp(col, x, y, (phone ? 8 : 11) + tw * 4, (0.35 + tw * 0.5) * seen * grow);
+      });
+      for (const s of [...sent]) {
+        const p = CITIES[s.i], t = (now - s.at) / 1300, [x, y] = toScreen(v, p.lon, p.lat), d = Math.hypot(x - ox, y - oy), qx = (ox + x) / 2, qy = (oy + y) / 2 - d * 0.32;
+        if (t > 1.9) { sent.splice(sent.indexOf(s), 1); continue; }
+        for (let tail = 0; tail < 14; tail++) { const q = Math.min(1, t) - tail * 0.016; if (q > 0 && t < 1.15) stamp(3, (1 - q) * (1 - q) * ox + 2 * (1 - q) * q * qx + q * q * x, (1 - q) * (1 - q) * oy + 2 * (1 - q) * q * qy + q * q * y, 13 - tail * 0.75, 1 - tail * 0.07); }
+        if (t > 1) { g.globalAlpha = Math.max(0, 1.9 - t); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, (t - 1) * 46, 0, 7); g.stroke(); }
+      }
+      if (flatness > 0.6) {
+        const breathe = calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * 1.4), a = (flatness - 0.6) / 0.4;
+        stamp(1, ox, oy, 34 + breathe * 14, 0.55 * a * far); stamp(0, ox, oy, 15 + breathe * 3, a);
+        if (close > 0.05) for (const n of Object.values(TOWNS)) { const [x, y] = toScreen(v, ...n); stamp(1, x, y, 20, 0.75 * close); }
+        // A live event sends rings of light from where it is.
+        for (const w of wave) { const [x, y] = toScreen(v, ...w); for (let r = 0; r < 3; r++) { const t = calm ? (r + 1) / 4 : (time * 0.42 + r / 3) % 1; g.globalAlpha = (1 - t) * 0.9; g.strokeStyle = r % 2 ? LIGHT[3] : LIGHT[2]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8 + t * (phone ? 44 : 70), 0, 7); g.stroke(); } }
+      }
+      g.globalAlpha = 1;
+      for (const n of nodes) {
+        const [x, y] = toScreen(v, Number(n.dataset.lon), Number(n.dataset.lat)), isTown = n.dataset.kind === 'town';
+        const show = flatness > 0.9 && (isTown ? close > 0.6 : far > 0.6) && x > 6 && y > 6 && x < v.W - 6 && y < v.H - 6;
+        n.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        if (n.hidden === show) n.hidden = !show;
+      }
+      if (close > 0.6 !== wasInside) { wasInside = !wasInside; setInside(wasInside); }
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (dead || !on) return;
+      if (v.W < 768 && now - drawnAt < 30) { go(); return; }
+      const dt = Math.min(50, now - (drawnAt || now)); drawnAt = now;
+      if (!began) began = now;
+      const e = 1 - Math.exp(-dt / 210);
+      if (v.bend > 0) { const t = Math.min(1, Math.max(0, (now - began - 350) / 1500)); v.bend = 1 - (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); v.turn = -0.9 + (now - began) * 0.00075; }
+      zoom *= Math.exp(Math.log(to.zoom / zoom) * e);
+      v.cx += (to.cx - v.cx) * e; v.cy += (to.cy - v.cy) * e;
+      paint(now);
+      go();
+    };
+    const go = () => { if (!raf && !dead && on && !calm) raf = requestAnimationFrame(tick); };
+    /** With less motion the map jumps to where it was asked to go and stays still. */
+    const jump = () => { if (!calm) return; zoom = to.zoom; v.cx = to.cx; v.cy = to.cy; paint(performance.now()); };
+
+    size();
+    to.cx = v.cx = hx; to.cy = v.cy = hy;
+    engine.current = {
+      go(lon, lat, z) { [to.cx, to.cy] = flat(lon, lat); to.zoom = z; limit(); jump(); },
+      by(dx, dy, z, x = v.mx, y = v.my) {
+        const k = k0 * to.zoom, next = Math.min(70, Math.max(1, to.zoom * z));
+        // Zooming keeps the place under the hand where it is.
+        to.cx += (x - v.mx) / k - (x - v.mx) / (k0 * next) - dx / k; to.cy += (y - v.my) / k - (y - v.my) / (k0 * next) - dy / k;
+        to.zoom = next; limit(); jump();
+      },
+      home() { to.cx = hx; to.cy = hy; to.zoom = 1; jump(); },
+      send(i) { if (!calm) sent.push({ i, at: performance.now() }); },
+      waves(at) { wave = at; jump(); },
+    };
+    const io = new IntersectionObserver(([x]) => { on = x.isIntersecting; drawnAt = 0; go(); });
+    const ro = new ResizeObserver(() => { size(); if (calm) jump(); });
+    io.observe(el); ro.observe(el);
+    const wheel = (e: WheelEvent) => { if (!e.ctrlKey) return; e.preventDefault(); const b = el.getBoundingClientRect(); engine.current?.by(0, 0, Math.exp(-e.deltaY * 0.01), e.clientX - b.left, e.clientY - b.top); };
+    el.addEventListener('wheel', wheel, { passive: false });
+    fetch('/landing/world.json').then((r) => r.json()).then((d) => { if (!dead) { points = createPoints(dc, unpack(d)); jump(); } }).catch(() => {});
+    jump();
+    return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); el.removeEventListener('wheel', wheel); points?.end(); engine.current = null; };
+  }, [near, calm]);
+
+  // Where the live events are, when they say so in words we can place.
+  const liveAt = live.phase === 'live' ? live.items.map((i) => Object.keys(TOWNS).find((t) => i.location?.toLowerCase().includes(t.toLowerCase()))).filter(Boolean).join() : '';
+  useEffect(() => { engine.current?.waves(liveAt ? liveAt.split(',').map((t) => TOWNS[t]) : []); }, [liveAt, near]);
+
   const visit = (name: string | null) => {
-    setTown(name);
-    const el = plate.current, p = name ? PLACES[name] : null;
-    setPan(el && p ? bound((0.5 - p[0] / 1000) * el.clientWidth * ZOOM, (0.5 - p[1] / MAP_H) * el.clientHeight * ZOOM, ZOOM) : { x: 0, y: 0 });
+    setTown(name); setCity(null);
   };
-  const down = (e: PointerEvent) => {
-    if ((e.target as Element).closest('button')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    from.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
-    setHeld(true);
+  /** All of Rwanda, set between the words and the town's card, or above the card on a phone. */
+  const rwanda = () => { setCity(null); setTown((t) => t ?? 'Kigali'); if (window.innerWidth < 768) engine.current?.go(29.95, -2.5, 44); else if (window.innerWidth < STACKED) engine.current?.go(29.95, -2.2, 40); else engine.current?.go(30.45, -1.94, 42); };
+  const world = () => { setTown(null); setCity(null); engine.current?.home(); };
+  const down = (e: PointerEvent) => { if ((e.target as Element).closest('button, a, .wm-town')) return; e.currentTarget.setPointerCapture(e.pointerId); last.current = { x: e.clientX, y: e.clientY, moved: 0 }; setHeld(true); };
+  const move = (e: PointerEvent) => {
+    if (!held) return;
+    engine.current?.by(e.clientX - last.current.x, e.clientY - last.current.y, 1);
+    last.current = { x: e.clientX, y: e.clientY, moved: 1 };
   };
-  const move = (e: PointerEvent) => { if (held) setPan(bound(from.current.px + e.clientX - from.current.x, from.current.py + e.clientY - from.current.y, zoom)); };
   const keys = (e: KeyboardEvent) => {
-    const by = { ArrowLeft: [50, 0], ArrowRight: [-50, 0], ArrowUp: [0, 50], ArrowDown: [0, -50] }[e.key];
-    if (!by || e.target !== e.currentTarget) return;
+    if (e.target !== e.currentTarget) return;
+    const by = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 70], ArrowDown: [0, -70] }[e.key];
+    if (by) engine.current?.by(by[0], by[1], 1); else if (e.key === '+' || e.key === '=') engine.current?.by(0, 0, 1.6); else if (e.key === '-') engine.current?.by(0, 0, 1 / 1.6); else return;
     e.preventDefault();
-    setPan((p) => bound(p.x + by[0], p.y + by[1], zoom));
   };
 
   return (
-    <section className="ln-where" aria-labelledby="ln-where-title">
-      <div className="ln-where-in">
-        <div className="ln-where-say">
-          <h2 id="ln-where-title">{c.where.title(known.length)}</h2>
-          <p>{c.where.line}</p>
-          <div className="ln-chips" role="group" aria-label={c.where.pick}>
-            {known.map((t) => (
-              <button key={t.name} type="button" className="ln-chip ln-chip-dark" aria-pressed={town === t.name} onClick={() => visit(town === t.name ? null : t.name)}>{t.name}</button>
-            ))}
-          </div>
-          <div className="ln-town" aria-live="polite">
-            {here && (
-              <>
-                <p><b>{here.name}</b> {c.where.count(here.count)}</p>
-                <ul>
-                  {here.people.slice(0, 4).map((p) => (
-                    <li key={p.id}><a href={`/user/photographers/view-profile?id=${encodeURIComponent(p.id)}`} title={p.name}>
-                      {(p.avatar || work(p)[0]) ? <Image src={(p.avatar || work(p)[0])!} alt="" width={56} height={56} /> : <i>{p.name.slice(0, 1)}</i>}
-                      <span>{p.name}</span>
-                    </a></li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
+    <section className="wm" aria-labelledby="ln-where-title">
+      <div ref={box} className="wm-map" role="group" tabIndex={0} aria-label={c.where.map} data-held={held || undefined}
+        onPointerDown={down} onPointerMove={move} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)} onKeyDown={keys}
+        onDoubleClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); engine.current?.by(0, 0, 2, e.clientX - b.left, e.clientY - b.top); }}>
+        <canvas ref={dots} aria-hidden="true" /><canvas ref={lines} aria-hidden="true" />
+        {CITIES.map((p, i) => (
+          <button key={p.id} type="button" className="wm-node" data-lon={p.lon} data-lat={p.lat} data-on={city === p.id || undefined} hidden aria-label={c.where.sendTo(p.id)}
+            onClick={() => { setCity(p.id); engine.current?.send(i); }}><span>{p.id}</span></button>
+        ))}
+        <button type="button" className="wm-node wm-kigali" data-lon={KIGALI.lon} data-lat={KIGALI.lat} hidden aria-label={c.where.rwanda} onClick={rwanda}><span>Kigali</span></button>
+        {known.map((t) => (
+          <button key={t.name} type="button" className="wm-node wm-t" data-kind="town" data-side={SIDE[t.name]} data-lon={TOWNS[t.name][0]} data-lat={TOWNS[t.name][1]} data-on={town === t.name || undefined} hidden
+            aria-label={`${t.name}, ${c.where.count(t.count)}`} onClick={() => visit(t.name)}><span>{t.name} <b>{t.count}</b></span></button>
+        ))}
+        <div className="wm-tools">
+          <button type="button" aria-label={c.where.closer} onClick={() => engine.current?.by(0, 0, 1.8)}>+</button>
+          <button type="button" aria-label={c.where.further} onClick={() => engine.current?.by(0, 0, 1 / 1.8)}>−</button>
         </div>
-        {known.length > 0 && (
-          <div className="ln-map" role="group" aria-label={c.where.map} tabIndex={0} data-held={held || undefined}
-            onPointerDown={down} onPointerMove={move} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)} onKeyDown={keys}>
-            <div ref={plate} className="ln-plate" style={{ aspectRatio: `1000 / ${MAP_H}`, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`, '--unzoom': 1 / zoom } as CSSProperties}>
-              <svg viewBox={`0 0 1000 ${MAP_H}`} aria-hidden="true"><path d={DOTS} stroke="#5f86c4" strokeWidth="6.4" strokeLinecap="round" /></svg>
-              {known.map((t) => (
-                <button key={t.name} type="button" className="ln-pin" data-side={SIDE[t.name]} aria-label={`${t.name}, ${c.where.count(t.count)}`} aria-pressed={town === t.name}
-                  style={{ left: `${PLACES[t.name][0] / 10}%`, top: `${(PLACES[t.name][1] / MAP_H) * 100}%`, '--size': `calc(${(16 + 44 * Math.sqrt(t.count / most)).toFixed(0)}px * var(--pin, 1))` } as CSSProperties}
-                  onClick={() => visit(town === t.name ? null : t.name)}>
-                  <i>{t.count > 9 ? t.count : ''}</i><span>{t.name}</span>
-                </button>
+      </div>
+      <div className="wm-over ln-in">
+        <div className="wm-say">
+          <Title id="ln-where-title" text={c.where.title} />
+          <p>{c.where.line}</p>
+          <div className="wm-go">
+            <button type="button" aria-pressed={!inside} onClick={world}>{c.where.world}</button>
+            <button type="button" aria-pressed={inside} onClick={rwanda}>{c.where.rwanda}</button>
+          </div>
+          <p className="wm-note" aria-live="polite">{city ? c.where.reached(city) : c.where.note}</p>
+        </div>
+        {inside && here && (
+          <div className="wm-town" aria-live="polite">
+            <p><b>{here.name}</b>{c.where.count(here.count)}</p>
+            <ul>
+              {here.people.slice(0, 4).map((p) => (
+                <li key={p.id}><a href={`/user/photographers/view-profile?id=${encodeURIComponent(p.id)}`}>
+                  {(p.avatar || work(p)[0]) ? <Image src={(p.avatar || work(p)[0])!} alt="" width={44} height={44} /> : <i>{p.name.slice(0, 1)}</i>}<span>{p.name}</span>
+                </a></li>
               ))}
-            </div>
-            {here && <button type="button" className="ln-chip ln-chip-dark ln-map-back" onClick={() => visit(null)}>{c.where.back}</button>}
+            </ul>
+            <div className="wm-chips" role="group" aria-label={c.where.pick}>{known.map((t) => <button key={t.name} type="button" aria-pressed={t.name === town} onClick={() => visit(t.name)}>{t.name}</button>)}</div>
           </div>
         )}
       </div>

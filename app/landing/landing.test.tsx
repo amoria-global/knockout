@@ -6,15 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
 import { withWork, work, type Card } from './cards';
 import { COPY } from './copy';
+import { byPrice, looksLikeLogo } from './feature';
 import FindYourself from './FindYourself';
 import Hero from './Hero';
 import { cover } from './lens';
 import { pickEvents } from './Now';
 import Pay from './Pay';
+import Title from './Title';
 import { WALL } from './wall';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let locale = 'en';
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('../providers/LanguageProvider', () => ({ useLanguage: () => ({ locale }) }));
 
 const text = (html: string) => html.replace(/<[^>]+>/g, '');
@@ -86,8 +89,14 @@ describe('real data', () => {
   const ev = (id: string, eventDate: string, eventStatus = 'PUBLISHED') => ({ id, title: id, eventDate, eventStatus }) as PublicEvent;
   it('shows what comes next first, then what just ended, and drops what is long over', () => {
     const rows = pickEvents([ev('old', '2026-05-29', 'COMPLETED'), ev('late', '2027-02-20'), ev('soon', '2027-01-02'), ev('done', '2026-12-10', 'COMPLETED')], now);
-    expect(rows.map((r) => [r.ev.id, r.when])).toEqual([['soon', 'soon'], ['late', 'soon'], ['done', 'past']]);
+    expect(rows.map((r) => [r.ev.id, r.when])).toEqual([['soon', 'soon'], ['late', 'soon'], ['done', 'old']]);
     expect(pickEvents([], now)).toEqual([]);
+  });
+  it('says "just ended" for two days and no longer', () => {
+    const at = (iso: string) => new Date(iso).getTime();
+    const e = [ev('x', '2026-11-25', 'COMPLETED')];
+    expect(pickEvents(e, at('2026-11-26T12:00:00'))[0].when).toBe('past');
+    expect(pickEvents(e, at('2026-12-24T12:00:00'))[0].when).toBe('old');
   });
   it('leads with work rather than a logo, and leaves out people with no picture', () => {
     const card = (id: string, pictures?: string[]) => ({ id, name: id, pictures }) as Card;
@@ -97,6 +106,30 @@ describe('real data', () => {
   it('lands the picture like object-fit cover does', () => {
     expect(cover(100, 100, 200, 100)).toEqual({ w: 200, h: 100, x: -50, y: 0 });
   });
+});
+
+it('review switches exist on the preview route and nowhere else', () => {
+  const users = ['app/page.tsx', 'app/HomeClient.tsx', ...fs.readdirSync('app/landing').map((n) => `app/landing/${n}`), ...fs.readdirSync('app/components').filter((n) => n.endsWith('.tsx')).map((n) => `app/components/${n}`)]
+    .filter((n) => !n.includes('.test.') && /PreviewLive|holdLive/.test(fs.readFileSync(n, 'utf8')));
+  expect(users).toEqual([]);
+});
+
+it('writes headings as real text with real spaces', () => {
+  const html = renderToString(<Title text="Come into *focus*." />);
+  expect(text(html)).toBe('Come into focus.');
+  for (const l of ['en', 'fr', 'es'] as const) for (const w of flat(COPY[l])) expect((w.match(/[*]/g) ?? []).length % 2, w).toBe(0);
+});
+
+it('knows a logo from a photo', () => {
+  const flatLogo = Buffer.alloc(40 * 40 * 3, 10);
+  const photo = Buffer.from(Array.from({ length: 40 * 40 * 3 }, (_, i) => (i * 7919) % 251));
+  expect(looksLikeLogo(flatLogo)).toBe(true);
+  expect(looksLikeLogo(photo)).toBe(false);
+});
+
+it('mixes low, middle and high prices on the first sheet', () => {
+  const card = (id: string, usd: number) => ({ id, name: id, startingPriceUsd: usd }) as unknown as Card;
+  expect(byPrice([card('a', 40), card('b', 50), card('c', 900), card('d', 200)]).map((x) => x.id)).toEqual(['a', 'd', 'c', 'b']);
 });
 
 it('the preview stays out of search engines', () => {

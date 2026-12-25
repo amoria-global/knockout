@@ -4,16 +4,22 @@ Everything in `public/landing/`.
 
 | Files | What | Source | Licence or permission | Replace? |
 |---|---|---|---|---|
-| `ev-wedding.*`, wedding panels in `hero-*`, stills `w0NNN.webp`, `pay-photo.webp` | A Rwandan wedding | `public/live-stream.mp4`, in this repository since 2025-10-27 | The owner confirmed on 2026-12-24 that the people in the film gave permission. Keep the written releases with the company's records. | No |
-| `ev-graduation.*`, `wg1` to `wg3`, hero | A graduate with her tassel | Pexels 8060814 | Pexels licence: free, commercial use, no credit needed | With our own, when we have it |
-| `wg4`; `wg5` and a hero panel | Graduates together | Pexels 8060864; 8060932 | Same | Same |
-| `ev-concert.*`, `ws1` to `ws5`, hero | A singer and two backing singers | Pexels 9005891 | Same | Same |
-| `ev-sport.*`, `wp1` to `wp3`, hero | One against one, basketball | Pexels 8693844 | Same | Same |
-| `ev-conference.*`, `wt1`, `wt2`, hero | A speaker at a lectern | Pexels 6952134, cropped so the flag is out of the picture | Same | Same |
-| `ev-birthday.*`, `wb1`, `wb2`, hero | A birthday cake outdoors | Pexels 8684625 | Same | Same |
-| `ev-choir.*`, `wc1`, `wc2`, hero | A church choir | Pexels 16863297 | Same | Same |
+| `ev-wedding.*`, `lv-wedding.*`, `tv-wedding.*`, `sc-wedding-*`, wedding panels in `hero-*`, stills `w0NNN.webp`, `face-dancer.webp`, `pay-photo.webp` | A Rwandan wedding | `public/live-stream.mp4`, in this repository since 2025-10-27 | The owner confirmed on 2026-12-24 that the people in the film gave permission. Keep the written releases with the company's records. | No |
+| `ev-graduation.*`; hero panel | A graduate in cap and gown; graduates clapping | Pexels 7945766; 7945851 | Pexels licence: free, commercial use, no credit needed | With our own, when we have it |
+| `wg1` to `wg3`, `face-graduate`; `wg4`; `wg5` and a hero panel | The graduate of the guest wall; graduates together | Pexels 8060814; 8060864; 8060932 | Same | Same |
+| `ev-concert.*`, part of `sc-concert-*` | A concert crowd and stage | Pexels 12525478 | Same | Same |
+| `lv-concert.*`, `tv-concert.*`, part of `sc-concert-*` | A singer with raised hands in front | Pexels 9006150 | Same | Same |
+| Hero panel, part of `sc-concert-*` | A guitarist | Pexels 8043364 | Same | Same |
+| `ws1` to `ws5`, `face-singer`, part of `sc-concert-*` | The singer of the guest wall | Pexels 9005891 | Same | Same |
+| `ev-sport.*`, `wp4` | A match | Pexels 11918917 | Same | Same |
+| `wp1` to `wp3`, hero panel | One against one, basketball | Pexels 8693844 | Same | Same |
+| `ev-conference.*`, `wt3`; `wt4` | Speakers | Pexels 8716433; 8716579 | Same | Same |
+| Hero panel | A speaker at a lectern | Pexels 6952134, cropped so the flag is out of the picture | Same | Same |
+| `ev-birthday.*`; `tv-birthday.*`, `wb3`, `wb4`; hero panel; all three in `sc-birthday-*` | A birthday outdoors | Pexels 8684353; 8684416; 8684625 | Same | Same |
+| `ev-choir.*`, `wc3`; `wc2` and a hero panel | Church choirs | Pexels 8775639; 16863297 | Same | Same |
 | Photographers' pictures, event covers, Explore photos | Public listings, loaded from the API, shown with a link to the profile, event or item | Backend | As on the pages they link to | No |
-| Rwanda outline (`rwanda.ts`) | Dot map | Natural Earth 1:10m | Public domain | No |
+| `world.json` | Land and Rwanda as points for the map | Natural Earth | Public domain | No |
+| `public/fonts/alex-brush-400.woff2` | Calligraphy | Alex Brush, Google Fonts | SIL Open Font License | No |
 
 Pexels asks three things of us: do not show the people in a bad light, do not suggest they endorse Connekyt, and do not resell the clips. So the page calls them sample photos and never names them as clients. Each clip's page is `https://www.pexels.com/video/<number>/`.
 

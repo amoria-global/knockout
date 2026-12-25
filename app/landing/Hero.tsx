@@ -1,25 +1,29 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { pickLive, useLive, watchHref } from '@/lib/live/liveNow';
+import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
 import { useCalm } from './hooks';
 import type { Kind } from './kinds';
 import { cover, createLens, type Lens } from './lens';
+import Title from './Title';
 
 interface Spot { kind: Kind; /** Where the face is, 0 to 1 of the frame, at even steps through the shot. */ at: [number, number][] }
 interface Film { w: number; h: number; /** Seconds in each shot. */ len: number; shots: { /** The kind of event in each panel, left to right. */ panels: Kind[]; visit: Spot[] }[] }
 /** The hero film is a few shots in a row, each of one or three events side by side. The focus visits the faces marked here by hand. */
 const FILMS: Record<'wide' | 'tall', Film> = {
   wide: { w: 1404, h: 810, len: 3.6, shots: [
-    { panels: ['choir', 'graduation', 'wedding'], visit: [{ kind: 'graduation', at: [[0.46, 0.41], [0.446, 0.44], [0.47, 0.41]] }, { kind: 'wedding', at: [[0.77, 0.43], [0.73, 0.43], [0.855, 0.2]] }] },
-    { panels: ['sport', 'concert', 'birthday'], visit: [{ kind: 'concert', at: [[0.48, 0.24], [0.477, 0.235], [0.417, 0.22]] }, { kind: 'birthday', at: [[0.863, 0.3], [0.855, 0.285], [0.89, 0.3]] }] },
+    { panels: ['choir', 'concert', 'wedding'], visit: [{ kind: 'concert', at: [[0.534, 0.22], [0.567, 0.235], [0.54, 0.25]] }, { kind: 'wedding', at: [[0.905, 0.33], [0.887, 0.32], [0.862, 0.32]] }] },
+    { panels: ['sport', 'graduation', 'birthday'], visit: [{ kind: 'graduation', at: [[0.503, 0.32], [0.527, 0.32], [0.524, 0.32]] }, { kind: 'birthday', at: [[0.863, 0.3], [0.855, 0.285], [0.89, 0.3]] }] },
     { panels: ['graduation', 'conference', 'wedding'], visit: [{ kind: 'conference', at: [[0.52, 0.17], [0.5, 0.17], [0.49, 0.17]] }, { kind: 'wedding', at: [[0.886, 0.33], [0.79, 0.32], [0.88, 0.37]] }] },
   ] },
   tall: { w: 540, h: 960, len: 2.8, shots: [
-    { panels: ['graduation'], visit: [{ kind: 'graduation', at: [[0.38, 0.41], [0.355, 0.41]] }] },
-    { panels: ['concert'], visit: [{ kind: 'concert', at: [[0.49, 0.27], [0.39, 0.23]] }] },
-    { panels: ['wedding'], visit: [{ kind: 'wedding', at: [[0.315, 0.43], [0.33, 0.365]] }] },
-    { panels: ['sport'], visit: [{ kind: 'sport', at: [[0.46, 0.37], [0.6, 0.41]] }] },
-    { panels: ['birthday'], visit: [{ kind: 'birthday', at: [[0.61, 0.33], [0.54, 0.335]] }] },
+    { panels: ['concert'], visit: [{ kind: 'concert', at: [[0.57, 0.21], [0.76, 0.25]] }] },
+    { panels: ['birthday'], visit: [{ kind: 'birthday', at: [[0.59, 0.31], [0.555, 0.31]] }] },
+    { panels: ['wedding'], visit: [{ kind: 'wedding', at: [[0.7, 0.34], [0.59, 0.33]] }] },
+    { panels: ['graduation'], visit: [{ kind: 'graduation', at: [[0.52, 0.35], [0.555, 0.34]] }] },
+    { panels: ['wedding'], visit: [{ kind: 'wedding', at: [[0.65, 0.33], [0.24, 0.35]] }] },
   ] },
 };
 const HOLD = 3600;
@@ -31,10 +35,17 @@ export default function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
-  const [kind, setKind] = useState<Kind>('graduation');
+  const [kind, setKind] = useState<Kind>('concert');
   const stop = paused || calm;
   const stopRef = useRef(stop);
   useEffect(() => { stopRef.current = stop; }, [stop]);
+  const { locale } = useLanguage();
+  const live = useLive();
+  const it = live.items[live.pick] ?? live.items[0];
+  /** While somebody is live, their event is the picture and the focus frame records it. */
+  const onAir = live.phase === 'live' && !live.small && !!it;
+  const airRef = useRef(false);
+  useEffect(() => { airRef.current = onAir; root.current?.dispatchEvent(new Event('lens-wake')); }, [onAir, it?.id]);
 
   useEffect(() => {
     const el = root.current, cv = canvas.current, vid = video.current;
@@ -46,7 +57,7 @@ export default function Hero() {
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
     let open = 1;
 
-    let said: Kind = 'graduation';
+    let said: Kind = 'concert';
     const say = (k: Kind) => { if (k !== said) { said = k; setKind(k); } };
     /** The shot on screen now, and how far into it we are. */
     const shotNow = () => {
@@ -54,6 +65,7 @@ export default function Hero() {
       return { shot: film.shots[n], into: t - n * film.len };
     };
     const faceNow = () => {
+      if (airRef.current) return W < 768 ? { x: W * 0.5, y: H * 0.25 } : { x: W * 0.69, y: H * 0.42 };
       const { shot, into } = shotNow(), box = cover(W, H, film.w, film.h);
       // While the film runs each face gets its share of the shot; over the still, the focus goes round by the clock.
       const n = lens ? Math.min(shot.visit.length - 1, Math.floor((into / film.len) * shot.visit.length)) : face % shot.visit.length;
@@ -64,20 +76,23 @@ export default function Hero() {
     };
     /** Which event is under the hand that is steering. */
     const under = () => {
+      if (airRef.current) return;
       const { shot } = shotNow(), box = cover(W, H, film.w, film.h);
       say(shot.panels[Math.min(shot.panels.length - 1, Math.max(0, Math.floor(((at.x - box.x) / box.w) * shot.panels.length)))]);
     };
-    const ring = el.querySelector<HTMLElement>('.ln-ring')!, sharp = el.querySelector<HTMLElement>('.ln-sharp')!;
+    const ring = el.querySelector<HTMLElement>('.ln-ring')!;
     // Written on the two things that move, not on the section, so the rest of the hero is not styled again on every frame.
     const place = () => {
       ring.style.transform = `translate3d(${(at.x - R).toFixed(1)}px, ${(at.y - R).toFixed(1)}px, 0)`;
       if (el.hasAttribute('data-film')) return;
-      sharp.style.setProperty('--fx', `${at.x.toFixed(1)}px`);
-      sharp.style.setProperty('--fy', `${at.y.toFixed(1)}px`);
+      el.querySelectorAll<HTMLElement>('.ln-sharp').forEach((sharp) => {
+        sharp.style.setProperty('--fx', `${at.x.toFixed(1)}px`);
+        sharp.style.setProperty('--fy', `${at.y.toFixed(1)}px`);
+      });
     };
     const measure = () => {
       const fresh = W === 0;
-      W = el.clientWidth; H = el.clientHeight; R = Math.min(W * 0.34, H * 0.26);
+      W = el.clientWidth; H = el.clientHeight; R = Math.min(W * 0.34, H * 0.3);
       el.style.setProperty('--fr', `${R.toFixed(0)}px`);
       if (fresh || performance.now() - steered > HOLD) Object.assign(to, faceNow());
       if (fresh) { Object.assign(at, to); place(); }
@@ -91,23 +106,24 @@ export default function Hero() {
       // Thirty frames a second is as smooth as the film itself and leaves a phone half its time for everything else.
       if (shape === 'tall' && last && now - last < 30) { go(); return; }
       const dt = Math.min(50, now - (last || now)); last = now;
-      const free = now - steered > HOLD;
+      const free = now - steered > HOLD, air = airRef.current;
+      if (air && el.hasAttribute('data-film')) { el.removeAttribute('data-film'); place(); }
       if (free && !stopRef.current && now > turn) {
         face += 1; turn = now + HOLD;
       }
-      if (free && !stopRef.current) Object.assign(to, faceNow()); else if (!free) under();
+      if (free && (air || !stopRef.current)) Object.assign(to, faceNow()); else if (!free) under();
       const k = 1 - Math.exp(-dt / (free ? 260 : 70));
       const dx = to.x - at.x, dy = to.y - at.y, far = Math.hypot(dx, dy);
       at.x += dx * k; at.y += dy * k;
       // The lens hunts while it travels and bites when it arrives.
       // At a cut everything goes soft for a moment and the next event comes up sharp, the way a camera changes its mind.
-      const into = lens ? shotNow().into : 1, cut = into < 0.1 || into > film.len - 0.22;
+      const into = lens && !air ? shotNow().into : 1, cut = into < 0.1 || into > film.len - 0.22;
       const want = cut ? 0 : far > R * 0.7 ? 0.62 : 1;
       open += (want - open) * (1 - Math.exp(-dt / (cut ? 55 : 150)));
       still = far < R * 0.3 ? still + dt : 0;
       if (still > 140 !== locked) { locked = !locked; el.toggleAttribute('data-locked', locked); }
       if (far > 0.1) place();
-      if (lens) {
+      if (lens && !air) {
         const fresh = vid.currentTime !== lastVideo && vid.currentTime > 0 && vid.readyState >= 2;
         if (fresh || far > 0.1 || Math.abs(want - open) > 0.003) lens.draw(vid, fresh, { x: at.x, y: at.y, r: R * (0.8 + 0.2 * open), open });
         if (fresh) {
@@ -116,7 +132,7 @@ export default function Hero() {
         }
       }
       // Without the film there is nothing to draw between two moves.
-      if ((lens && !vid.paused) || far > 0.1 || still <= 140 || Math.abs(want - open) > 0.003) go();
+      if ((lens && !vid.paused && !air) || far > 0.1 || still <= 140 || Math.abs(want - open) > 0.003) go();
       else if (!stopRef.current) window.setTimeout(go, Math.max(60, turn - now));
     };
     const go = () => { if (!raf && !dead && onScreen) raf = requestAnimationFrame(tick); };
@@ -185,7 +201,7 @@ export default function Hero() {
   }, [stop]);
 
   return (
-    <section ref={root} className="ln-hero" aria-labelledby="ln-hero-title">
+    <section ref={root} className="ln-hero" data-air={onAir || undefined} aria-labelledby="ln-hero-title">
       <div className="ln-scene" role="img" aria-label={c.hero.scene}>
         <picture>
           <source media="(max-width: 767px)" srcSet="/landing/hero-tall-soft.webp" />
@@ -198,10 +214,20 @@ export default function Hero() {
         <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
         <canvas ref={canvas} aria-hidden="true" />
       </div>
+      {onAir && it.cover && (
+        <div className="ln-air" key={it.id} aria-hidden="true">
+          <Image className="ln-far" src={it.cover} alt="" fill sizes="50vw" />
+          {/* People stand in the middle of their event pictures, so the picture is centred on the frame. */}
+          <div className="ln-air-box">
+            <Image className="ln-soft" src={it.cover} alt="" fill sizes="(max-width: 767px) 100vw, 62vw" />
+            <Image className="ln-sharp" src={it.cover} alt="" fill sizes="(max-width: 767px) 100vw, 62vw" />
+          </div>
+        </div>
+      )}
       <div className="ln-veil" aria-hidden="true" />
-      <div className="ln-ring" aria-hidden="true"><i /><i /><i /><i /><span key={kind}>{c.events[kind]}</span></div>
+      <div className="ln-ring" aria-hidden="true"><i /><i /><i /><i /><span key={onAir ? 'air' : kind}>{onAir ? c.now.live : c.events[kind]}</span></div>
       <div className="ln-hero-in">
-        <h1 id="ln-hero-title">{c.hero.title}</h1>
+        <Title as="h1" id="ln-hero-title" text={c.hero.title} />
         <p>{c.hero.line}</p>
         <div className="ln-acts">
           <a className="ln-btn ln-btn-pink" href="/user/find-my-photos">{c.hero.find}</a>
@@ -209,6 +235,19 @@ export default function Hero() {
         </div>
         <small>{c.hero.findNote}</small>
       </div>
+      {it && live.phase !== 'none' && !(live.phase === 'live' && live.small) && (
+        <div className="ln-onair" data-phase={live.phase}>
+          <p className={live.phase === 'live' ? 'ln-ink ln-ink-grad' : 'ln-ink'}>{live.phase === 'live' ? c.now.on : live.phase === 'soon' ? c.now.soonOn : c.now.endOn}</p>
+          <strong>{it.title}</strong>
+          {live.phase === 'live' && live.viewers[it.id] ? <span>{c.now.watching(live.viewers[it.id])}</span> : null}
+          {live.phase === 'soon' && it.startsAt ? <span>{c.now.at(new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(it.startsAt))}</span> : null}
+          {live.phase === 'ended' ? <span>{c.now.ended}</span> : null}
+          <div>
+            <a className={`ln-btn ${live.phase === 'live' ? 'ln-btn-grad' : 'ln-btn-line'}`} href={watchHref(it.id)}>{live.phase === 'live' ? c.now.watch : c.now.ready}</a>
+            {live.items.length > 1 && <button type="button" className="ln-flick" aria-label={c.now.another} onClick={() => pickLive(live.pick + 1)}>{live.items.map((x, i) => <i key={x.id} data-on={i === live.pick || undefined} />)}<b aria-hidden="true">›</b></button>}
+          </div>
+        </div>
+      )}
       <button type="button" className="ln-pause" aria-pressed={paused} aria-label={paused ? c.play : c.pause} onClick={() => setPaused(!paused)}>
         <PauseIcon paused={paused} />
       </button>

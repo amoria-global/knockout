@@ -19,6 +19,7 @@ vi.mock('@/lib/APIs/public', () => ({
   getPhotographerFilterOptions: vi.fn(async () => ({ success: true, data: { categories: ['Wedding', 'Portrait'] } })),
   newsletterSubscribe: (...a: unknown[]) => subscribe(...(a as [])),
 }));
+vi.mock('@/lib/APIs/public/get-events/route', () => ({ getPublicEvents: vi.fn(async () => ({ success: false })) }));
 import Footer from './footer';
 import Navbar from './navbar';
 

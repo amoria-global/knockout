@@ -6,10 +6,11 @@ import { API_ENDPOINTS } from '@/lib/api/config';
 import type { CardPage } from '@/lib/APIs/public/get-photographers/route';
 import { money } from '../explore/exploreApi';
 import { useCopy } from './copy';
+import Title from './Title';
 import { withWork, work, type Card } from './cards';
 
-/** The page tells the story of a wedding, so the first print is a wedding photographer with work to show. The order of the sheet stays the directory's. */
-const opening = (cards: Card[]) => (cards.find((p) => p.specialties?.includes('Wedding') && work(p).length > 2) ?? cards[0])?.id;
+/** The directory's order is kept in data.ts for a visitor's own filter; the first sheet is already chosen there. */
+const opening = (cards: Card[]) => cards[0]?.id;
 
 const profile = (id: string) => `/user/photographers/view-profile?id=${encodeURIComponent(id)}`;
 
@@ -39,7 +40,7 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
   return (
     <section id="how-it-works" className="ln-book" aria-labelledby="ln-book-title">
       <div className="ln-in ln-book-top">
-        <h2 id="ln-book-title">{c.book.title}</h2>
+        <Title id="ln-book-title" text={c.book.title} />
         <p>{c.book.line(total)}</p>
         <div className="ln-chips" role="group" aria-label={c.book.filter}>
           {['', ...categories].map((k) => (

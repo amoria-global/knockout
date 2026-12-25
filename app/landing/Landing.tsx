@@ -7,12 +7,14 @@ import { scriptJson } from '@/lib/seo/safeHtml';
 import Navbar from '../components/navbar';
 import type { LandingData } from './data';
 import Hero from './Hero';
+import LiveAmbient from './LiveAmbient';
 import './landing.css';
 
 // All of these are in the first answer from the server. Loading them as parts lets the browser bring them to life one at a time, with the
 // hero first, instead of holding a phone still while the whole page wakes up.
 const FindYourself = dynamic(() => import('./FindYourself'));
 const Days = dynamic(() => import('./Days'));
+const Screens = dynamic(() => import('./Screens'));
 const Book = dynamic(() => import('./Book'));
 const Live = dynamic(() => import('./Live'));
 const Pay = dynamic(() => import('./Pay'));
@@ -31,10 +33,12 @@ export default function Landing({ data }: { data: LandingData }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(FAQ_JSONLD) }} />
       <Navbar />
       <main className="ln">
+        <LiveAmbient />
         <div data-no-translate="">
           <Hero />
           <FindYourself />
           <Days />
+          <Screens />
           <Book cards={data.cards} categories={data.categories} total={data.total} />
           <Live />
           <Pay />

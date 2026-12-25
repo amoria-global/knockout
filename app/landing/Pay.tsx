@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useCopy } from './copy';
+import Title from './Title';
 import { useCalm } from './hooks';
 
 const BLADES = 9, R = 214, STEP = 72;
@@ -105,22 +106,24 @@ export default function Pay() {
           <svg viewBox="-300 -300 600 600" aria-hidden="true">
             <defs>
               <clipPath id="ln-iris"><circle r={R} /></clipPath>
-              <linearGradient id="ln-blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#103E83" /><stop offset="1" stopColor="#052047" /></linearGradient>
+              <linearGradient id="ln-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#e6ebf2" /><stop offset="1" stopColor="#c9d2df" /></linearGradient>
+              <linearGradient id="ln-blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a4252" /><stop offset="1" stopColor="#171b23" /></linearGradient>
               <radialGradient id="ln-glass"><stop offset=".7" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#052047" stopOpacity=".35" /></radialGradient>
             </defs>
-            <circle r="296" fill="#052047" />
-            <circle r="228" fill="#031531" />
+            <circle r="296" fill="url(#ln-metal)" />
+            <circle r="295" fill="none" stroke="#aeb9c9" strokeWidth="1.5" />
+            <circle r="228" fill="#14181f" />
             <g clipPath="url(#ln-iris)">
               <rect x="-220" y="-220" width="440" height="440" fill="#f7f9fc" />
               <image href="/landing/pay-photo.webp" x="-216" y="-216" width="432" height="432" className="ln-pay-photo" data-on={step >= 3 || undefined} />
               <text className="ln-hand" y="22" data-on={step === 0 || undefined}>{c.pay.steps[0].name}</text>
               <g className="ln-ways" data-on={step === 1 || undefined}><text y="-26">MTN MoMo</text><text y="14">Airtel Money</text><text y="54">Visa, Mastercard</text></g>
-              {Array.from({ length: BLADES }, (_, i) => <path key={i} ref={(el) => { blades.current[i] = el; }} d={blade(i, OPEN[0])} fill="url(#ln-blade)" stroke="#3d639d" strokeWidth="1.2" />)}
+              {Array.from({ length: BLADES }, (_, i) => <path key={i} ref={(el) => { blades.current[i] = el; }} d={blade(i, OPEN[0])} fill="url(#ln-blade)" stroke="#6c7687" strokeWidth="1.2" />)}
               <text className="ln-hand ln-hand-w" y="22" data-on={step === 2 || undefined}>{c.pay.steps[2].name}</text>
               <circle r={R} fill="url(#ln-glass)" />
             </g>
             <g ref={ring} className="ln-barrel">
-              {Array.from({ length: 60 }, (_, i) => <path key={i} d={`M0 ${i % 12 ? -291 : -288}V-296`} transform={`rotate(${i * 6})`} stroke="#fff" strokeOpacity={i % 12 ? 0.35 : 0.9} strokeWidth="1.6" />)}
+              {Array.from({ length: 60 }, (_, i) => <path key={i} d={`M0 ${i % 12 ? -291 : -288}V-296`} transform={`rotate(${i * 6})`} stroke="#14181f" strokeOpacity={i % 12 ? 0.3 : 0.8} strokeWidth="1.6" />)}
               {c.pay.steps.map((s, i) => (
                 <text key={s.name} data-on={i === step || undefined} transform={`rotate(${i * STEP})`} y="-250" textAnchor="middle">{s.name}</text>
               ))}
@@ -129,7 +132,7 @@ export default function Pay() {
           </svg>
         </div>
         <div className="ln-pay-say">
-          <h2 id="ln-pay-title">{c.pay.title}</h2>
+          <Title id="ln-pay-title" text={c.pay.title} />
           <ol className="ln-steps">
             {c.pay.steps.map((s, i) => (
               <li key={s.name} data-on={i === step || undefined}>

@@ -1,13 +1,15 @@
 'use client';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { useCopy } from './copy';
+import Title from './Title';
 import { useSeen } from './hooks';
+import { Laptop } from './Screens';
 import { frame } from './wall';
 
 const TABS = ['bookings', 'albums', 'sales', 'live', 'payouts'] as const;
 type Tab = (typeof TABS)[number];
 const SOLD = [6, 9, 4, 12, 18, 31, 24];
-const ALBUM = ['g1', '0145', 's2', 'p2', '0366', 'b2', 'c1', 'g4'];
+const ALBUM = ['g1', '0145', 's2', 'p1', '0366', 'b3', 'c3', 'g4'];
 
 /** The photographer's side. A dashboard drawn in code with sample figures, and said to be so; every button in it answers. */
 export default function Creators() {
@@ -31,14 +33,14 @@ export default function Creators() {
   return (
     <section className="ln-make ln-dots" aria-labelledby="ln-make-title">
       <div className="ln-in ln-make-top">
-        <h2 id="ln-make-title">{k.title}</h2>
+        <Title id="ln-make-title" text={k.title} />
         <div>
           <p>{k.line}</p>
           <a className="ln-btn ln-btn-navy" href="/user/auth/signup?userType=Photographer">{k.cta}</a>
         </div>
       </div>
       <div ref={page} className="ln-in ln-page-hold">
-        <div className="ln-page" data-turned={turned || undefined}>
+        <Laptop className="ln-page"><div className="ln-dash" data-turned={turned || undefined}>
           <div className="ln-tabs" role="tablist" aria-label={k.example} onKeyDown={keys}>
             {TABS.map((t) => (
               <button key={t} id={`ln-tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls="ln-panel" tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}>{k.tabs[t]}</button>
@@ -103,7 +105,7 @@ export default function Creators() {
               </>
             )}
           </div>
-        </div>
+        </div></Laptop>
         <p className="ln-fine">{k.example}</p>
       </div>
     </section>

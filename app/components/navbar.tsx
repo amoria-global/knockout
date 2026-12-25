@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAuthToken } from '@/lib/api/client';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { detectMobilePlatform } from '@/lib/qr/eventQr';
@@ -13,6 +13,7 @@ import { locales, type Locale } from '../../i18n';
 import { useAuth } from '../providers/AuthProvider';
 import { useLanguage } from '../providers/LanguageProvider';
 import LangFlag from './LangFlag';
+import LiveCapsule from './LiveCapsule';
 import { useSiteCopy } from './siteCopy';
 import { StoreBadges } from './StoreBadges';
 import { useNavData } from './useNavData';
@@ -40,7 +41,7 @@ export default function Navbar() {
   const { showBanner } = useToast();
   const router = useRouter();
   const pathname = usePathname() ?? '/';
-  const { photography, events, next, anyLive, read } = useNavData();
+  const { photography, events, next, read } = useNavData();
 
   const [menu, setMenu] = useState<Menu | null>(null);
   const [pop, setPop] = useState<'lang' | 'user' | null>(null);
@@ -137,9 +138,9 @@ export default function Navbar() {
   );
 
   /** A link with its own panel. The word goes to the page; the arrow (or resting the mouse on it) opens the panel. */
-  const top = (id: Menu, name: string, href?: string, badge?: ReactNode) => (
+  const top = (id: Menu, name: string, href?: string) => (
     <div className="nv-top" onPointerEnter={(e) => { if (e.pointerType === 'mouse') plan(id, menu ? 60 : 130); }}>
-      {href ? <Link href={href} className="nv-link" aria-current={here(href) ? 'page' : undefined}>{name}{badge}</Link> : null}
+      {href ? <Link href={href} className="nv-link" aria-current={here(href) ? 'page' : undefined}>{name}</Link> : null}
       <button
         type="button"
         className={href ? 'nv-arrow' : 'nv-link nv-link-btn'}
@@ -184,13 +185,14 @@ export default function Navbar() {
             <img src="/logo-192.png" width={40} height={40} alt="" />
             <span>Connekyt</span>
           </Link>
+          <LiveCapsule onOpen={() => { close(); setSheet(false); }} />
 
           <div className="nv-links">
             <div className="nv-top" onPointerEnter={() => { if (menu) plan(null, 60); }}>
               <Link href="/user/find-my-photos" className="nv-link" aria-current={here('/user/find-my-photos') ? 'page' : undefined}>{c.find}</Link>
             </div>
             {top('photographers', c.photographers, '/user/photographers')}
-            {top('events', c.events, '/user/events', anyLive ? <em className="nv-live">{c.live}</em> : null)}
+            {top('events', c.events, '/user/events')}
             <div className="nv-top" onPointerEnter={() => { if (menu) plan(null, 60); }}>
               <Link href="/explore" className="nv-link" aria-current={here('/explore') ? 'page' : undefined}>{c.explore}</Link>
             </div>
@@ -257,7 +259,7 @@ export default function Navbar() {
           <div className="nv-sheet-scroll">
             <Link href="/user/find-my-photos" className="nv-sheet-find"><b>{c.find}</b><span>{c.findNote}</span></Link>
             <Fold name={c.photographers} label={c.open(c.photographers)} href="/user/photographers" all={c.photographersAll} list={works} />
-            <Fold name={c.events} label={c.open(c.events)} href="/user/events" all={c.eventsAll} list={shows} badge={anyLive ? <em className="nv-live">{c.liveNow}</em> : null} live={c.live} />
+            <Fold name={c.events} label={c.open(c.events)} href="/user/events" all={c.eventsAll} list={shows} live={c.live} />
             <Link href="/explore" className="nv-sheet-big" aria-current={here('/explore') ? 'page' : undefined}>{c.explore}</Link>
             <ul className="nv-sheet-more">{more.map(([href, name]) => <li key={href}><Link href={href} prefetch={false} aria-current={here(href) ? 'page' : undefined}>{name}</Link></li>)}</ul>
             <div className="nv-sheet-lang" role="group" aria-label={c.language}>
@@ -289,12 +291,12 @@ function Arrow() {
 }
 
 /** One line of the phone menu that opens in place. */
-function Fold({ name, label, href, all, list, badge, live }: { name: string; label: string; href: string; all: string; list: { key: string; href: string; name: string; live: boolean }[]; badge?: ReactNode; live?: string }) {
+function Fold({ name, label, href, all, list, live }: { name: string; label: string; href: string; all: string; list: { key: string; href: string; name: string; live: boolean }[]; live?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="nv-fold" data-open={open || undefined}>
       <div className="nv-fold-top">
-        <Link href={href} className="nv-sheet-big">{name}{badge}</Link>
+        <Link href={href} className="nv-sheet-big">{name}</Link>
         <button type="button" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}><Arrow /></button>
       </div>
       <div className="nv-fold-in" inert={!open}>
