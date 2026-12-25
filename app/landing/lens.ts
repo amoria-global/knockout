@@ -7,7 +7,7 @@ in vec2 p; out vec2 v; void main(){ v=p*.5+.5; v.y=1.-v.y; gl_Position=vec4(p,0.
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
-uniform sampler2D t; uniform vec2 res, focus, scale, off; uniform float radius, open;
+uniform sampler2D t; uniform vec2 res, focus, scale, off; uniform float radius, open; uniform vec4 haze;
 void main(){
   float d = distance(v*res, focus);
   float s = 1. - (1. - smoothstep(radius*.86, radius*1.75, d)) * open;
@@ -24,12 +24,14 @@ void main(){
   c /= w;
   float l = dot(c, vec3(.3,.59,.11));
   c = mix(c, mix(vec3(l), c, .82), s);
-  c = mix(c, vec3(.92,.935,.96), .22*s);
+  c = mix(c, haze.rgb, haze.a*s);
   o = vec4(c, 1.);
 }`;
 
 export interface Lens {
   draw: (source: HTMLVideoElement | HTMLImageElement, fresh: boolean, focus: { x: number; y: number; r: number; open: number }) => void;
+  /** What the soft part melts into: pale by day, night blue in the dark theme. */
+  tone: (dark: boolean) => void;
   size: (w: number, h: number) => void;
   end: () => void;
 }
@@ -61,9 +63,12 @@ export function createLens(canvas: HTMLCanvasElement): Lens | null {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const u = (n: string) => gl.getUniformLocation(prog, n);
-  const U = { res: u('res'), focus: u('focus'), scale: u('scale'), off: u('off'), radius: u('radius'), open: u('open') };
+  const U = { res: u('res'), focus: u('focus'), scale: u('scale'), off: u('off'), radius: u('radius'), open: u('open'), haze: u('haze') };
   let W = 1, H = 1;
+  const tone = (dark: boolean) => { if (dark) gl.uniform4f(U.haze, 0.03, 0.05, 0.1, 0.5); else gl.uniform4f(U.haze, 0.92, 0.935, 0.96, 0.22); };
+  tone(false);
   return {
+    tone,
     size(w, h) {
       W = w; H = h;
       const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.25 : 1.5);

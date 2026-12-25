@@ -1,6 +1,6 @@
 /* The end of every page, on its own blue-grey band so nobody mistakes it for one more section: one rectangular white card for news and contact, then the links in plain columns, on the same grid as the page. */
 @font-face { font-family: 'Alex Brush'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/alex-brush-400.woff2') format('woff2'); }
-.ft { --ink: #14181f; --soft: #3a4454; --navy: #083A85; --line: #cbd5e4; color: var(--ink); background: #e3e9f3; border-top: 1px solid #c9d4e4; font-family: 'Pragati Narrow', sans-serif; font-size: 16px; line-height: 1.4; }
+.ft { --ink: #14181f; --soft: #3a4454; --navy: #083A85; --line: #cbd5e4; --card: #fff; --band: #e3e9f3; --fill: #083A85; --field: #7f8da3; color: var(--ink); background: var(--band); border-top: 1px solid var(--line); font-family: 'Pragati Narrow', sans-serif; font-size: 16px; line-height: 1.4; }
 .ft a { color: inherit; text-decoration: none; }
 .ft a.sb-badge { color: #fff; box-shadow: none; }
 .ft ul { list-style: none; }
@@ -8,16 +8,16 @@
 .ft h2 { font-weight: 700; line-height: 1.15; }
 .ft-in { max-width: 1240px; margin: 0 auto; padding: 40px clamp(20px, 4vw, 48px) 0; }
 
-.ft-card { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); position: relative; background: #fff; border: 1px solid var(--line); border-radius: 0; box-shadow: 0 16px 34px -22px rgba(5, 32, 71, .5); }
+.ft-card { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 0; box-shadow: 0 16px 34px -22px rgba(5, 32, 71, .5); }
 .ft-card::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 4px; background: linear-gradient(90deg, #FF6363, #F20C8F, #083A85); }
 .ft-card > * { padding: 26px 30px 26px; }
 .ft-card h2 { font-size: 23px; }
 .ft-news p { margin: 4px 0 14px; color: var(--soft); }
 .ft-row { display: flex; gap: 10px; }
-.ft-row input { flex: 1; min-width: 0; height: var(--ck-btn-h); padding: 0 14px; font: inherit; color: var(--ink); background: #fff; border: 1px solid #7f8da3; border-radius: 0; }
+.ft-row input { flex: 1; min-width: 0; height: var(--ck-btn-h); padding: 0 14px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 0; }
 .ft-row input:focus { outline: 0; border-color: var(--navy); box-shadow: 0 0 0 2px rgba(8, 58, 133, .25); }
 .ft-row input::placeholder { color: #55617a; opacity: 1; }
-.ft-row button { flex: none; min-height: var(--ck-btn-h); padding: 6px var(--ck-btn-p); font: inherit; font-size: var(--ck-btn-t); font-weight: 700; line-height: 1.1; color: #fff; background: var(--navy); border: 0; cursor: pointer; transition: background-color .18s; }
+.ft-row button { flex: none; min-height: var(--ck-btn-h); padding: 6px var(--ck-btn-p); font: inherit; font-size: var(--ck-btn-t); font-weight: 700; line-height: 1.1; color: #fff; background: var(--fill); border: 0; cursor: pointer; transition: background-color .18s; }
 .ft-row button:hover { background: #052047; }
 .ft-row button:disabled { opacity: .7; cursor: progress; }
 .ft-talk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 4px 20px; }
@@ -28,11 +28,11 @@
 .ft-talk address { font-style: normal; color: var(--soft); }
 .ft-social { display: flex; gap: 8px; align-self: end; }
 .ft-social a { display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); font-size: 16px; color: var(--navy); border: 1px solid var(--line); border-radius: 50%; transition: background-color .18s, color .18s; }
-.ft-social a:hover { color: #fff; background: var(--navy); }
+.ft-social a:hover { color: #fff; background: var(--fill); }
 
 .ft-mid { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 40px); padding: 32px 0 26px; }
 .ft-logo { display: inline-flex; align-items: center; gap: 7px; font-size: 24px; font-weight: 700; line-height: 1; }
-.ft-logo img { width: 34px; height: 34px; object-fit: contain; }
+.ft-logo img { width: 42px; height: 42px; margin: -4px -10px -4px -9px; object-fit: contain; }
 .ft-brand p { margin: 8px 0 14px; color: var(--soft); }
 .ft-brand .ft-thanks { width: fit-content; margin: 12px 0 0; padding: 2px 8px 2px 1px; font-family: 'Alex Brush', cursive; font-size: 34px; line-height: 1.1; color: #C8096F; background: linear-gradient(96deg, #F20C8F, #083A85); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .ft-col h2 { margin-bottom: 6px; font-size: 18px; }

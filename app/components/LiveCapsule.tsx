@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { pickLive, sizeLive, useLive, watchHref } from '@/lib/live/liveNow';
 import { useLanguage } from '../providers/LanguageProvider';
 import { useSiteCopy } from './siteCopy';
+import Sparks from './Sparks';
 
 /** The tally light in the navbar: lit while a public event is live, amber-pink while one is about to start, quiet after it ends. */
 export default function LiveCapsule({ onOpen }: { onOpen?: () => void }) {
@@ -32,7 +33,7 @@ export default function LiveCapsule({ onOpen }: { onOpen?: () => void }) {
             {live.phase === 'live' ? (viewers ? c.watching(viewers) : c.openNow) : live.phase === 'soon' ? (time ? c.startsAt(time) : c.soon) : c.endedLine}
           </p>
           <div className="lc-go">
-            <a href={watchHref(it.id)}>{live.phase === 'live' ? c.watch : c.openEvent}</a>
+            <a href={watchHref(it.id)}>{live.phase === 'live' ? c.watch : c.openEvent}{live.phase === 'live' && <Sparks n={5} />}</a>
             {live.items.length > 1 && (
               <span>
                 <button type="button" aria-label={c.prev} onClick={() => pickLive(live.pick - 1)}>‹</button>

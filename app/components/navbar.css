@@ -16,7 +16,7 @@
 
 .nv-bar { max-width: 1440px; height: 64px; margin: 0 auto; padding: 0 clamp(16px, 2.4vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .nv-logo { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 25px; font-weight: 700; letter-spacing: -.01em; }
-.nv-logo img { width: 40px; height: 40px; object-fit: contain; transition: rotate .5s var(--out); }
+.nv-logo img { width: 46px; height: 46px; margin: 0 -11px 0 -10px; object-fit: contain; transition: rotate .5s var(--out); }
 .nv-logo:hover img { rotate: 45deg; }
 
 .nv-links { display: flex; align-items: center; gap: clamp(2px, .8vw, 14px); height: 100%; }
@@ -25,10 +25,10 @@
 /* Four corners that close in on the word under the mouse, and stay, in pink, on the page you are on. */
 .nv-link::before { --w: linear-gradient(currentColor 0 0); content: ''; position: absolute; inset: 2px 1px; pointer-events: none; opacity: 0; transform: scale(1.14, 1.3); transition: opacity .16s, transform .26s var(--out); background: var(--w) 0 0 / 9px 2px, var(--w) 0 0 / 2px 9px, var(--w) 100% 0 / 9px 2px, var(--w) 100% 0 / 2px 9px, var(--w) 0 100% / 9px 2px, var(--w) 0 100% / 2px 9px, var(--w) 100% 100% / 9px 2px, var(--w) 100% 100% / 2px 9px; background-repeat: no-repeat; }
 .nv-link:hover { color: #083A85; }
-.nv[data-theme="dark"] .nv-link:hover, .nv[data-theme="dark"] .nv-tool:hover { color: #fff; }
+:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-link:hover, :is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-tool:hover { color: #fff; }
 .nv-link:hover::before, .nv-link[aria-current]::before, .nv-link[aria-expanded="true"]::before { opacity: 1; transform: none; }
 .nv-link[aria-current]::before { --w: linear-gradient(96deg, #F20C8F, #083A85); }
-.nv[data-theme="dark"] .nv-link[aria-current]::before { --w: linear-gradient(var(--pink) 0 0); }
+:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-link[aria-current]::before { --w: linear-gradient(var(--pink) 0 0); }
 .nv-arrow { width: 26px; height: var(--ck-btn-h); display: grid; place-items: center; }
 .nv-link:has(+ .nv-arrow) { padding-right: 5px; }
 .nv-chev { transition: rotate .22s var(--out); }
@@ -40,14 +40,18 @@
 .nv-tools { display: flex; align-items: center; gap: 6px; }
 .nv-tool { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ck-btn-h); padding: 6px var(--ck-btn-p); font-size: var(--ck-btn-t); font-weight: 700; }
 .nv-tool:hover { color: #083A85; background: rgba(8, 58, 133, .08); }
-.nv[data-theme="dark"] .nv-tool:hover { background: rgba(255, 255, 255, .14); }
+:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-tool:hover { background: rgba(255, 255, 255, .14); }
 .nv-login, .nv-signup { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ck-btn-h); padding: 6px var(--ck-btn-p); font-size: var(--ck-btn-t); border-radius: 18px; font-weight: 700; white-space: nowrap; transition: background-color .18s, color .18s; }
 .nv-login:hover { background: rgba(8, 58, 133, .08); }
 .nv-signup { color: #fff; background: #083A85; }
 .nv-signup:hover { background: #052047; }
-.nv[data-theme="dark"] .nv-login:hover { background: rgba(255, 255, 255, .14); }
+:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-login:hover { background: rgba(255, 255, 255, .14); }
 .nv[data-theme="dark"] .nv-signup { color: #083A85; background: #fff; }
 .nv[data-theme="dark"] .nv-signup:hover { background: #dbe6f7; }
+.nv-theme { position: relative; display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); border-radius: 50%; }
+.nv-theme:hover { color: #083A85; background: rgba(8, 58, 133, .08); }
+.nv-theme:hover svg { rotate: 24deg; }
+.nv-theme svg { transition: rotate .3s var(--out); }
 .nv-hold { position: relative; }
 .nv-me { display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); }
 .nv-face { flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; color: #fff; background: #083A85; font-size: 15px; font-weight: 700; }
@@ -56,7 +60,7 @@
 .nv-pop { position: absolute; right: 0; top: calc(100% + 10px); min-width: 150px; padding: 6px; border-radius: var(--ck-card); background: var(--panel); box-shadow: 0 24px 60px -12px rgba(5, 32, 71, .4), 0 0 0 1px var(--line); animation: nv-in .2s var(--out); }
 .nv-pop :is(a, button) { display: flex; align-items: center; width: 100%; min-height: var(--ck-btn-h); padding: 5px 12px; font-size: var(--ck-btn-t); font-weight: 700; text-align: left; }
 .nv-pop :is(a, button):hover { background: rgba(8, 58, 133, .08); }
-.nv[data-theme="dark"] .nv-pop :is(a, button):hover { background: rgba(255, 255, 255, .12); }
+:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-pop :is(a, button):hover { background: rgba(255, 255, 255, .12); }
 .nv-pop [aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
 .nv-pop-me { min-width: 250px; }
 .nv-pop p { display: grid; padding: 8px 14px 12px; }
@@ -122,6 +126,8 @@
   .nv-sheet-lang button { min-height: var(--ck-btn-h); font-size: var(--ck-btn-t); font-weight: 700; border: 2px solid var(--line); }
   .nv-sheet-lang [aria-pressed="true"] { color: #fff; background: #083A85; border-color: #083A85; }
   .nv[data-theme="dark"] .nv-sheet-lang [aria-pressed="true"] { color: #083A85; background: #fff; border-color: #fff; }
+  .nv-sheet-theme { grid-template-columns: repeat(2, 1fr); }
+  .nv-sheet-theme button { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .nv-sheet-end { flex: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--panel); box-shadow: 0 -1px 0 var(--line); }
   .nv-sheet-end :is(.nv-login, .nv-signup) { flex: 1; min-height: var(--ck-main-h); font-size: var(--ck-main-t); border-radius: 20px; }
   .nv-sheet-end .nv-login { box-shadow: inset 0 0 0 2px currentColor; }
@@ -132,7 +138,7 @@
 @media (max-width: 359px) {
   .nv-bar { gap: 6px; }
   .nv-logo { font-size: 21px; }
-  .nv-logo img { width: 32px; height: 32px; }
+  .nv-logo img { width: 38px; height: 38px; margin: 0 -10px 0 -9px; }
   .nv-tools > .nv-login { display: none; }
 }
 /* A finger needs taller rows than a mouse does. */
@@ -159,8 +165,10 @@
 .lc-title { margin-top: 12px; font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .lc-line { margin: 3px 0 12px; color: #414b5a; }
 .lc-go { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; }
-.lc-go a { display: inline-flex; align-items: center; min-height: var(--ck-main-h); padding: 7px var(--ck-main-p); font-size: var(--ck-main-t); border-radius: 20px; font-weight: 700; color: #fff; background: linear-gradient(96deg, #D90A80, #083A85); }
-.lc-go span { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.lc-go a { display: inline-flex; align-items: center; min-height: var(--ck-main-h); padding: 7px var(--ck-main-p); font-size: var(--ck-main-t); border-radius: 20px; font-weight: 700; color: #fff; position: relative; background: #D40029; }
+.lc-go a:hover { background: #B00022; }
+.lc:not([data-phase="live"]) .lc-go a { background: #083A85; }
+.lc-go > span { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .lc-go button { display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); font-size: 21px; border: 1px solid #bcc8d8; line-height: 1; color: #083A85; }
 .nv .lc-small { min-height: 40px; margin: 4px 0 -8px 16px; padding: 0; font-size: 15px; color: #414b5a; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 1320px) { .lc-btn { max-width: 168px; } }
@@ -170,6 +178,7 @@
   .lc { margin-right: auto; }
 }
 @media (max-width: 599px) {
+  .nv-theme { display: none; }
   .lc-btn span { display: none; }
   .lc-btn { padding-inline: 14px; }
   .lc-panel { position: fixed; left: 12px; right: 12px; top: 72px; width: auto; }
@@ -178,7 +187,30 @@
 @media (max-width: 430px) {
   .lc-btn em { display: none; }
   .nv:has(.lc) .nv-bar { gap: 9px; }
-  .nv:has(.lc) .nv-logo { flex: none; gap: 4px; font-size: 21px; }
-  .nv:has(.lc) .nv-logo img { width: 32px; height: 32px; }
+  .nv:has(.lc) .nv-logo { flex: none; font-size: 22px; }
+  .nv:has(.lc) .nv-logo img { width: 40px; height: 40px; margin: 0 -10px 0 -9px; }
   .nv:has(.lc) .lc-btn { padding-inline: 11px; }
 }
+
+/* Live stars, see Sparks.tsx. Each takes about three seconds to come and go, one after another. */
+.ck-sparks { position: absolute; inset: 0; pointer-events: none; color: #FF1F48; }
+.ck-sparks i { position: absolute; width: 15px; height: 15px; margin: -7.5px; background: currentColor; clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); opacity: 0; animation: ck-twinkle 3s ease-in-out infinite; }
+.ck-sparks i:nth-child(1) { left: 96%; top: 0; width: 22px; height: 22px; margin: -11px; }
+.ck-sparks i:nth-child(2) { left: 78%; top: 24%; animation-delay: -1.1s; }
+.ck-sparks i:nth-child(3) { left: 0; top: 76%; animation-delay: -2.2s; }
+.ck-sparks i:nth-child(4) { left: 62%; top: 0; animation-delay: -1.7s; animation-duration: 3.6s; }
+.ck-sparks i:nth-child(5) { left: 100%; top: 62%; animation-delay: -.6s; animation-duration: 3.4s; }
+.ck-sparks i:nth-child(6) { left: 88%; top: 15%; width: 9px; height: 9px; margin: -4.5px; animation-delay: -2.6s; }
+.ck-sparks i:nth-child(7) { left: 34%; top: 100%; animation-delay: -.3s; animation-duration: 3.8s; }
+.ck-sparks i:nth-child(8) { left: 10%; top: 0; width: 9px; height: 9px; margin: -4.5px; animation-delay: -1.4s; }
+.ck-sparks i:nth-child(9) { left: 70%; top: 100%; width: 16px; height: 16px; margin: -8px; animation-delay: -2.9s; animation-duration: 3.5s; }
+:is(.ln-btn, .lc-go a) .ck-sparks { color: #fff; }
+:is(.ln-btn, .lc-go a) .ck-sparks i { width: 9px; height: 9px; margin: -4.5px; }
+:is(.ln-btn, .lc-go a) .ck-sparks i:nth-child(1) { left: 90%; top: 24%; width: 12px; height: 12px; margin: -6px; }
+:is(.ln-btn, .lc-go a) .ck-sparks i:nth-child(2) { left: 9%; top: 72%; }
+:is(.ln-btn, .lc-go a) .ck-sparks i:nth-child(3) { left: 12%; top: 24%; }
+:is(.ln-btn, .lc-go a) .ck-sparks i:nth-child(4) { left: 50%; top: 12%; width: 7px; height: 7px; margin: -3.5px; }
+:is(.ln-btn, .lc-go a) .ck-sparks i:nth-child(5) { left: 86%; top: 80%; }
+@keyframes ck-twinkle { 0%, 100% { opacity: 0; transform: scale(.2) rotate(-30deg); } 50% { opacity: 1; transform: scale(1) rotate(15deg); } }
+@keyframes ck-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ck-sparks i { opacity: .8; animation: none !important; } }

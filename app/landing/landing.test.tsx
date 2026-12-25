@@ -173,6 +173,18 @@ it('answers the same questions in every language', () => {
   }
 });
 
+it('gives every colour token of the page a night value', () => {
+  const names = (css: string, from: string) => new Set((css.slice(css.indexOf(from), css.indexOf('}', css.indexOf(from))).match(/--[a-z-]+(?=:)/g) ?? []));
+  const day = names(fs.readFileSync('app/landing/landing.css', 'utf8'), '.ln {'), night = names(fs.readFileSync('app/landing/dark.css', 'utf8'), '.ln {');
+  const same = ['--deep', '--pink', '--coral', '--logo', '--out', '--side', '--gap'];
+  expect([...day].filter((n) => !night.has(n) && !same.includes(n))).toEqual([]);
+});
+
+it('the map cannot be dragged, scrolled or zoomed', () => {
+  const src = fs.readFileSync('app/landing/Where.tsx', 'utf8');
+  expect(src).not.toMatch(/onPointer(Down|Move)|onDoubleClick|addEventListener\('wheel'|wm-tools/);
+});
+
 it('the preview stays out of search engines', () => {
   expect(fs.readFileSync('app/landing-next/page.tsx', 'utf8')).toContain('index: false, follow: false');
 });

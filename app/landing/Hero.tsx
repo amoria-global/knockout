@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { pickLive, useLive, watchHref } from '@/lib/live/liveNow';
+import { themeNow } from '@/lib/theme/theme';
+import Sparks from '../components/Sparks';
 import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
 import { useCalm } from './hooks';
@@ -205,6 +207,8 @@ export default function Hero() {
     el.addEventListener('pointerdown', steer, { passive: true });
     const wake = () => { if (settled) start(); go(); };
     el.addEventListener('lens-wake', wake);
+    const turned = () => { lens?.tone(themeNow() === 'dark'); lastVideo = -1; go(); };
+    window.addEventListener('ck-theme', turned);
 
     // The words and buttons are already working. The film starts at the first touch, or once the page has settled.
     const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -214,6 +218,7 @@ export default function Hero() {
       begun = true;
       lens = createLens(cv);
       if (!lens) return;
+      lens.tone(themeNow() === 'dark');
       lens.size(W, H);
       vid.src = `/landing/hero-${shape}.mp4`;
       vid.load();
@@ -236,6 +241,7 @@ export default function Hero() {
       el.removeEventListener('pointermove', steer);
       el.removeEventListener('pointerdown', steer);
       el.removeEventListener('lens-wake', wake);
+      window.removeEventListener('ck-theme', turned);
       vid.pause();
       lens?.end();
     };
@@ -283,13 +289,14 @@ export default function Hero() {
         <small>{c.hero.findNote}</small>
         {it && live.phase !== 'none' && !(live.phase === 'live' && live.small) && (
           <div className="ln-onair" data-phase={live.phase}>
-            <p className={live.phase === 'live' ? 'ln-ink ln-ink-grad' : 'ln-ink'}>{live.phase === 'live' ? c.now.on : live.phase === 'soon' ? c.now.soonOn : c.now.endOn}</p>
+            {live.phase === 'live' && <Sparks n={9} />}
+            <p className="ln-ink">{live.phase === 'live' ? c.now.on : live.phase === 'soon' ? c.now.soonOn : c.now.endOn}</p>
             <strong>{it.title}</strong>
             {live.phase === 'live' && live.viewers[it.id] ? <span>{c.now.watching(live.viewers[it.id])}</span> : null}
             {live.phase === 'soon' && it.startsAt ? <span>{c.now.at(new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(it.startsAt))}</span> : null}
             {live.phase === 'ended' ? <span>{c.now.ended}</span> : null}
             <div>
-              <a className={`ln-btn ${live.phase === 'live' ? 'ln-btn-grad' : 'ln-btn-2 ln-btn-line'}`} href={watchHref(it.id)}>{live.phase === 'live' ? c.now.watch : c.now.ready}</a>
+              <a className={`ln-btn ${live.phase === 'live' ? 'ln-btn-red' : 'ln-btn-2 ln-btn-line'}`} href={watchHref(it.id)}>{live.phase === 'live' ? c.now.watch : c.now.ready}{live.phase === 'live' && <Sparks n={5} />}</a>
               {live.items.length > 1 && <button type="button" className="ln-flick" aria-label={c.now.another} onClick={() => pickLive(live.pick + 1)}>{live.items.map((x, i) => <i key={x.id} data-on={i === live.pick || undefined} />)}<b aria-hidden="true">›</b></button>}
             </div>
           </div>

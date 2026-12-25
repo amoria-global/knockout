@@ -16,6 +16,7 @@ import LangFlag from './LangFlag';
 import LiveCapsule from './LiveCapsule';
 import { useSiteCopy } from './siteCopy';
 import { StoreBadges } from './StoreBadges';
+import { ThemeButton, ThemeRow } from './ThemeSwitch';
 import { useNavData } from './useNavData';
 import './sizes.css';
 import './navbar.css';
@@ -34,7 +35,8 @@ const PICTURE: Record<string, string> = {
 };
 const title = (s: string) => s.replace(/[-_]+/g, ' ').replace(/(^|\s)\S/g, (l) => l.toUpperCase());
 
-export default function Navbar() {
+/** {@code themed}: the page has a dark version, so the bar offers the switch. */
+export default function Navbar({ themed = false }: { themed?: boolean }) {
   const { nav: c } = useSiteCopy();
   const t = useTranslations('nav');
   const { locale, setLocale } = useLanguage();
@@ -217,6 +219,7 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+            {themed && <ThemeButton />}
             {isAuthenticated && user ? (
               <div className="nv-hold nv-wide" data-pop="">
                 <button type="button" className="nv-me" aria-expanded={pop === 'user'} aria-label={c.account} onClick={() => { setMenu(null); setPop(pop === 'user' ? null : 'user'); }}>{avatar}</button>
@@ -266,6 +269,7 @@ export default function Navbar() {
             <div className="nv-sheet-lang" role="group" aria-label={c.language}>
               {locales.map((l) => <button key={l} type="button" lang={l} aria-pressed={locale === l} onClick={() => setLocale(l as Locale)}>{LANGUAGE[l]}</button>)}
             </div>
+            {themed && <ThemeRow />}
             <StoreBadges size="sm" first={sheet && detectMobilePlatform() === 'android' ? 'android' : 'ios'} />
           </div>
           <div className="nv-sheet-end">

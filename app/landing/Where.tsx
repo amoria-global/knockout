@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLive } from '@/lib/live/liveNow';
 import { work } from './cards';
 import { useCopy } from './copy';
@@ -17,13 +17,12 @@ const LIGHT = ['#ffffff', '#7CCBFF', '#FF6363', '#F20C8F'];
 interface Engine {
   /** Brings a place to a point of the box, at so many pixels to the radian. */
   show: (lon: number, lat: number, scale: number, x: number, y: number) => void;
-  by: (dx: number, dy: number, zoom: number, x?: number, y?: number) => void;
   home: () => void;
   send: (city: number) => void;
   waves: (at: [number, number][]) => void;
 }
 
-/** The world with Kigali as its brightest point. Zoom into Rwanda and the towns where our photographers work appear. */
+/** The world with Kigali as its brightest point. It stands still; one button moves it into Rwanda, where the towns our photographers work in appear. */
 export default function Where({ towns }: { towns: Town[] }) {
   const c = useCopy();
   const calm = useCalm();
@@ -36,8 +35,6 @@ export default function Where({ towns }: { towns: Town[] }) {
   const [inside, setInside] = useState(false);
   const [town, setTown] = useState<string | null>(null);
   const [city, setCity] = useState<string | null>(null);
-  const [held, setHeld] = useState(false);
-  const last = useRef({ x: 0, y: 0, moved: 0 });
   const known = towns.filter((t) => TOWNS[t.name]);
   const here = known.find((t) => t.name === town);
 
@@ -72,8 +69,9 @@ export default function Where({ towns }: { towns: Town[] }) {
       // Beside the words the world has the room to the right of them, and nothing of it is drawn behind them.
       words = stacked || !say ? 0 : say.getBoundingClientRect().right - el.getBoundingClientRect().left + 14;
       el.style.setProperty('--words', `${words}px`);
-      k0 = phone ? v.W / 3.3 : stacked ? Math.min(v.W / 4.2, v.H / 2.2) : Math.min((v.W - words - 30) / 5.2, v.H / 2.35);
-      v.mx = stacked ? v.W * 0.5 : (words + v.W) / 2 + 10; v.my = stacked ? v.H * 0.4 : v.H * 0.53;
+      // Nobody can drag the map, so the whole of it is in view at every size.
+      k0 = phone ? v.W / 4.75 : stacked ? Math.min(v.W / 4.75, v.H / 2.2) : Math.min((v.W - words - 30) / 5.2, v.H / 2.35);
+      v.mx = stacked ? v.W * 0.5 : (words + v.W) / 2 + 10; v.my = phone ? v.H * 0.52 : stacked ? v.H * 0.45 : v.H * 0.53;
     };
     const limit = () => {
       to.zoom = Math.min(70, Math.max(1, to.zoom));
@@ -153,12 +151,6 @@ export default function Where({ towns }: { towns: Town[] }) {
     to.cx = v.cx = hx; to.cy = v.cy = hy;
     engine.current = {
       show(lon, lat, scale, x, y) { const [px, py] = flat(lon, lat); to.zoom = scale / k0; limit(); const k = k0 * to.zoom; to.cx = px - (x - v.mx) / k; to.cy = py - (y - v.my) / k; jump(); },
-      by(dx, dy, z, x = v.mx, y = v.my) {
-        const k = k0 * to.zoom, next = Math.min(70, Math.max(1, to.zoom * z));
-        // Zooming keeps the place under the hand where it is.
-        to.cx += (x - v.mx) / k - (x - v.mx) / (k0 * next) - dx / k; to.cy += (y - v.my) / k - (y - v.my) / (k0 * next) - dy / k;
-        to.zoom = next; limit(); jump();
-      },
       home() { to.cx = hx; to.cy = hy; to.zoom = 1; jump(); },
       send(i) { if (!calm) sent.push({ i, at: performance.now() }); },
       waves(at) { wave = at; jump(); },
@@ -166,11 +158,9 @@ export default function Where({ towns }: { towns: Town[] }) {
     const io = new IntersectionObserver(([x]) => { on = x.isIntersecting; drawnAt = 0; go(); });
     const ro = new ResizeObserver(() => { size(); if (calm) jump(); });
     io.observe(el); ro.observe(el);
-    const wheel = (e: WheelEvent) => { if (!e.ctrlKey) return; e.preventDefault(); const b = el.getBoundingClientRect(); engine.current?.by(0, 0, Math.exp(-e.deltaY * 0.01), e.clientX - b.left, e.clientY - b.top); };
-    el.addEventListener('wheel', wheel, { passive: false });
     fetch('/landing/world.json').then((r) => r.json()).then((d) => { if (!dead) { points = createPoints(dc, unpack(d)); jump(); } }).catch(() => {});
     jump();
-    return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); el.removeEventListener('wheel', wheel); points?.end(); engine.current = null; };
+    return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); points?.end(); engine.current = null; };
   }, [near, calm]);
 
   // Where the live events are, when they say so in words we can place.
@@ -186,29 +176,15 @@ export default function Where({ towns }: { towns: Town[] }) {
     const el = box.current;
     if (!el) return;
     const W = el.clientWidth, H = el.clientHeight;
-    if (window.innerWidth < STACKED) { engine.current?.show(29.88, -1.94, W < 768 ? 5000 : 7000, W / 2, (H - 150) / 2 + 4); return; }
+    if (window.innerWidth < STACKED) { engine.current?.show(29.88, -1.94, W < 768 ? 4700 : 7000, W / 2, (H - 150) / 2 + 2); return; }
     const side = Math.max(48, (W - 1240) / 2 + 48), from = side + 350, till = W - side - 344;
     engine.current?.show(29.88, -1.94, Math.min(10000, (till - from) / 0.044), (from + till) / 2, H / 2);
   };
   const world = () => { setTown(null); setCity(null); engine.current?.home(); };
-  const down = (e: PointerEvent) => { if ((e.target as Element).closest('button, a, .wm-town')) return; e.currentTarget.setPointerCapture(e.pointerId); last.current = { x: e.clientX, y: e.clientY, moved: 0 }; setHeld(true); };
-  const move = (e: PointerEvent) => {
-    if (!held) return;
-    engine.current?.by(e.clientX - last.current.x, e.clientY - last.current.y, 1);
-    last.current = { x: e.clientX, y: e.clientY, moved: 1 };
-  };
-  const keys = (e: KeyboardEvent) => {
-    if (e.target !== e.currentTarget) return;
-    const by = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 70], ArrowDown: [0, -70] }[e.key];
-    if (by) engine.current?.by(by[0], by[1], 1); else if (e.key === '+' || e.key === '=') engine.current?.by(0, 0, 1.6); else if (e.key === '-') engine.current?.by(0, 0, 1 / 1.6); else return;
-    e.preventDefault();
-  };
 
   return (
     <section className="wm" aria-labelledby="ln-where-title">
-      <div ref={box} className="wm-map" role="group" tabIndex={0} aria-label={c.where.map} data-held={held || undefined}
-        onPointerDown={down} onPointerMove={move} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)} onKeyDown={keys}
-        onDoubleClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); engine.current?.by(0, 0, 2, e.clientX - b.left, e.clientY - b.top); }}>
+      <div ref={box} className="wm-map" role="group" aria-label={c.where.map}>
         <canvas ref={dots} aria-hidden="true" /><canvas ref={lines} aria-hidden="true" />
         {CITIES.map((p, i) => (
           <button key={p.id} type="button" className="wm-node" data-lon={p.lon} data-lat={p.lat} data-on={city === p.id || undefined} hidden aria-label={c.where.sendTo(p.id)}
@@ -219,10 +195,6 @@ export default function Where({ towns }: { towns: Town[] }) {
           <button key={t.name} type="button" className="wm-node wm-t" data-kind="town" data-side={SIDE[t.name]} data-lon={TOWNS[t.name][0]} data-lat={TOWNS[t.name][1]} data-on={town === t.name || undefined} hidden
             aria-label={`${t.name}, ${c.where.count(t.count)}`} onClick={() => visit(t.name)}><span>{t.name} <b>{t.count}</b></span></button>
         ))}
-        <div className="wm-tools">
-          <button type="button" aria-label={c.where.closer} onClick={() => engine.current?.by(0, 0, 1.8)}>+</button>
-          <button type="button" aria-label={c.where.further} onClick={() => engine.current?.by(0, 0, 1 / 1.8)}>−</button>
-        </div>
       </div>
       <div className="wm-over ln-in">
         <div className="wm-say">

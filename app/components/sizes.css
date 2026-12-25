@@ -20,5 +20,5 @@
   :is(.ln-btn, .ln-chip, .ln-seg button, .ln-tabs button, .ln-flick, .wm-go button, .wm-chips button, .ph button,
     .nv-login, .nv-signup, .nv-tool, .lc-btn, .lc-go a, .nv-sheet-lang button, .ft-news button)::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
   .ph button::after { height: 48px; }
-  :is(.ln-pause, .ln-slide button, .wm-tools button, .lc-go button, .nv-me, .ft-social a, .btt)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  :is(.ln-pause, .ln-slide button, .wm-tools button, .lc-go button, .nv-me, .ft-social a, .btt, .nv-theme)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 }

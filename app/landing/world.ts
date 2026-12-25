@@ -45,15 +45,15 @@ void main(){
   float back = mix(1., smoothstep(-.12,.35,g.z), bend);
   float tw = .62 + .38*sin(time*(.5+a.z*1.7)+a.z*40.);
   float world = 1.-a.w;
-  float size = mix(clamp(k*.0082,1.9,3.6), clamp(k*.0003,1.7,5.), a.w);
-  vA = back * mix(.55+.45*tw, .45+.5*tw, a.w) * mix(1.-near*.85, near, a.w);
+  float size = mix(clamp(k*.0125,2.1,4.), clamp(k*.00037,2.1,5.6), a.w);
+  vA = back * mix(.8+.2*tw, .75+.25*tw, a.w) * mix(1.-near*.85, near, a.w);
   vT = a.z;
   gl_Position = vec4(p.x/res.x*2.-1., 1.-p.y/res.y*2., 0., 1.);
   gl_PointSize = size*dpr*(world>.5 ? mix(1.,.8+.5*back,bend) : 1.);
 }`;
 const FRAG = `
 precision mediump float; varying float vA; varying float vT;
-void main(){ float d=length(gl_PointCoord-.5); float s=smoothstep(.5,.28,d); vec3 c=mix(vec3(.42,.66,1.),vec3(.88,.95,1.),smoothstep(.5,1.,vT)); gl_FragColor=vec4(c*vA*s,vA*s); }`;
+void main(){ float d=length(gl_PointCoord-.5); float s=smoothstep(.5,.36,d); vec3 c=mix(vec3(.66,.83,1.),vec3(1.),smoothstep(.35,1.,vT)); gl_FragColor=vec4(c*vA*s,vA*s); }`;
 
 export interface View { W: number; H: number; cx: number; cy: number; k: number; mx: number; my: number; bend: number; turn: number; near: number }
 export interface Points { draw: (v: View, time: number, dpr: number) => void; end: () => void }

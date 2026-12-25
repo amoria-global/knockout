@@ -4,11 +4,13 @@ import { useEffect } from 'react';
 import { FAQ_JSONLD } from '@/lib/seo/facts';
 import { pauseOffscreen } from '@/lib/motion/pauseOffscreen';
 import { scriptJson } from '@/lib/seo/safeHtml';
+import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
 import Navbar from '../components/navbar';
 import type { LandingData } from './data';
 import Hero from './Hero';
 import LiveAmbient from './LiveAmbient';
 import './landing.css';
+import './dark.css';
 
 // All of these are in the first answer from the server. Loading them as parts lets the browser bring them to life one at a time, with the
 // hero first, instead of holding a phone still while the whole page wakes up.
@@ -28,10 +30,12 @@ const Footer = dynamic(() => import('../components/footer'));
 /** The home page: any event, from booking to memory. See docs/landing/DESIGN_DIRECTION.md. */
 export default function Landing({ data }: { data: LandingData }) {
   useEffect(() => pauseOffscreen(document), []);
+  useThemedPage();
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(FAQ_JSONLD) }} />
-      <Navbar />
+      <Navbar themed />
       <main className="ln">
         <LiveAmbient />
         <div data-no-translate="">

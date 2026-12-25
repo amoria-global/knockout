@@ -1,0 +1,96 @@
+/*
+ * The home page at night: an event hall after the lights go down. Night blue instead of black, photographs as the light sources, the
+ * brand pink and coral as the lamps. Most of it is new values for the tokens in landing.css; the rest are things that were drawn for paper.
+ */
+html[data-ck-theme="dark"] { color-scheme: dark; }
+html[data-ck-theme="dark"] body { background: #0b111d; }
+[data-ck-theme="dark"] .ln {
+  --ink: #eef3fb; --soft: #b4c0d4; --mute: #97a5bc; --navy: #9cc2ff; --pink-ink: #ff8ac9; --red: #ff6079;
+  --page: #0b111d; --pale: #0f1829; --grey: #0d1422; --card: #162136; --float: rgba(18, 28, 46, .86); --hollow: #1c2942;
+  --rule: #24324c; --edge: #435576; --dot: rgba(150, 182, 235, .12); --under: rgba(156, 194, 255, .4); --veil: 11, 17, 29; --hole: #2b3a56;
+  --fill: #2a63c4; --fill-h: #3a76da; --mix: linear-gradient(96deg, #D90A80, #2a56b0); --brand: linear-gradient(96deg, #ff62b2, #8fbcff);
+}
+[data-ck-theme="dark"] .ln-btn-line { background: rgba(18, 28, 46, .7); }
+[data-ck-theme="dark"] .ln-btn-line:hover { background: var(--fill); border-color: var(--fill); }
+
+/* Hero */
+[data-ck-theme="dark"] :is(.ln-hero, .ln-air) { background: #0b111d; }
+[data-ck-theme="dark"] .ln-soft { opacity: .42; }
+[data-ck-theme="dark"] .ln-air :is(.ln-far, .ln-soft) { opacity: .5; }
+[data-ck-theme="dark"] .ln-onair { box-shadow: 0 18px 44px -18px #000, 0 0 0 1px #2c3c5a; }
+[data-ck-theme="dark"] .ln-onair[data-phase="live"]::before { box-shadow: 0 0 0 1.5px #ff2f55, 0 0 38px 0 rgba(255, 0, 51, .55); }
+
+/* Wall and event list */
+[data-ck-theme="dark"] .ln-guest-pic { background: #2b3a56; }
+[data-ck-theme="dark"] .ln-wall[data-phase="found"] li[data-hit] { box-shadow: 0 0 0 3px #fff, 0 20px 44px #000; }
+
+/* The three screens stand in a dark room and light it themselves. */
+[data-ck-theme="dark"] .sc-light { background: radial-gradient(ellipse 44% 46% at 50% 34%, rgba(255, 176, 96, .2), transparent 74%), radial-gradient(ellipse 28% 36% at 20% 64%, rgba(255, 99, 99, .2), transparent 72%), radial-gradient(ellipse 30% 40% at 82% 60%, rgba(72, 128, 240, .26), transparent 72%), linear-gradient(transparent 82%, #14203a 82.4%, #0f1829 100%); }
+[data-ck-theme="dark"] .sc[data-show="birthday"] .sc-light { background: radial-gradient(ellipse 44% 46% at 50% 34%, rgba(120, 200, 130, .16), transparent 74%), radial-gradient(ellipse 28% 36% at 20% 64%, rgba(255, 99, 99, .2), transparent 72%), radial-gradient(ellipse 30% 40% at 82% 60%, rgba(72, 128, 240, .26), transparent 72%), linear-gradient(transparent 82%, #14203a 82.4%, #0f1829 100%); }
+[data-ck-theme="dark"] .sc[data-show="concert"] .sc-light { background: radial-gradient(ellipse 44% 46% at 50% 34%, rgba(190, 110, 255, .24), transparent 74%), radial-gradient(ellipse 28% 36% at 20% 64%, rgba(255, 99, 99, .2), transparent 72%), radial-gradient(ellipse 30% 40% at 82% 60%, rgba(72, 128, 240, .26), transparent 72%), linear-gradient(transparent 82%, #14203a 82.4%, #0f1829 100%); }
+[data-ck-theme="dark"] .dv-screen { box-shadow: 0 0 0 1px #56647e, 0 0 5cqw -1cqw rgba(120, 160, 230, .35); }
+[data-ck-theme="dark"] .dv-screen::after { opacity: .45; }
+[data-ck-theme="dark"] .lap-base { background: linear-gradient(#8e9ab0, #56627a 60%, #39435a); box-shadow: 0 1.6cqw 2cqw -.8cqw #000; }
+[data-ck-theme="dark"] .lap-base i { background: #3d485f; }
+[data-ck-theme="dark"] .tv-foot { filter: brightness(.55); box-shadow: 0 1cqw 1.4cqw -.5cqw #000; }
+[data-ck-theme="dark"] .dv-wire path { stroke: #6f8dc0; }
+[data-ck-theme="dark"] .ph-box { background: #0f1829; }
+
+/* The lens: black metal with engraved white marks */
+[data-ck-theme="dark"] .ln-pay { background: radial-gradient(ellipse 40% 70% at 24% 50%, #17253f, transparent 75%), var(--page); }
+[data-ck-theme="dark"] .ln-lens { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .7)); }
+[data-ck-theme="dark"] #ln-metal stop:nth-child(1) { stop-color: #4a5871; }
+[data-ck-theme="dark"] #ln-metal stop:nth-child(2) { stop-color: #27324a; }
+[data-ck-theme="dark"] #ln-metal stop:nth-child(3) { stop-color: #141d30; }
+[data-ck-theme="dark"] .ln-lens svg > circle:nth-of-type(2) { stroke: #5f6f8c; }
+[data-ck-theme="dark"] .ln-lens rect { fill: #162136; }
+[data-ck-theme="dark"] .ln-barrel path { stroke: #dfe8f6; }
+[data-ck-theme="dark"] .ln-barrel text { fill: #b4c0d4; }
+[data-ck-theme="dark"] .ln-barrel text[data-on] { fill: #fff; }
+
+/* Dashboard */
+[data-ck-theme="dark"] .ln-dash { background: #111b2f; }
+[data-ck-theme="dark"] .ln-tabs { background: #0d1524; }
+[data-ck-theme="dark"] .ln-bars i { background: #33466a; }
+[data-ck-theme="dark"] .ln-bars button[aria-pressed="true"] i { background: linear-gradient(#ff62b2, #5a94ff); }
+[data-ck-theme="dark"] .ln-split i + i { background: repeating-linear-gradient(-45deg, #4a6494 0 6px, #22304c 6px 12px); }
+
+/* The map keeps its own night, a little bluer than the page round it. */
+[data-ck-theme="dark"] .wm { background: radial-gradient(ellipse 60% 80% at 60% 45%, #0d356f 0%, #07275a 42%, #041a3c 100%); }
+[data-ck-theme="dark"] .ln-qr > div { padding: 8px; background: #fff !important; box-sizing: content-box; }
+[data-ck-theme="dark"] .ln-roll { box-shadow: 0 0 0 1px var(--rule), 0 24px 40px -26px #000; }
+
+/* The bar */
+[data-ck-theme="dark"] :is(.nv-logo, .ft-logo) img { filter: brightness(1.45) saturate(.95); }
+[data-ck-theme="dark"] .nv { --fg: #eef3fb; --soft: #b4c0d4; --bg: #0b111d; --panel: #121c2f; --line: #26344f; }
+[data-ck-theme="dark"] .nv[data-solid] { --bg: #0e1626; box-shadow: 0 1px 0 #24324c, 0 12px 30px -18px #000; }
+[data-ck-theme="dark"] :is(.nv-link, .nv-tool, .nv-theme):hover { color: #fff; }
+[data-ck-theme="dark"] .nv-theme { color: #ffd27a; }
+[data-ck-theme="dark"] .nv-theme:hover { color: #ffe0a3; background: rgba(255, 255, 255, .12); }
+[data-ck-theme="dark"] .nv-link[aria-current]::before { --w: linear-gradient(96deg, #ff62b2, #8fbcff); }
+[data-ck-theme="dark"] :is(.nv-signup, .nv-face) { background: #2a63c4; }
+[data-ck-theme="dark"] .nv-signup:hover { background: #3a76da; }
+[data-ck-theme="dark"] .nv-sheet-lang [aria-pressed="true"] { background: #2a63c4; border-color: #2a63c4; }
+[data-ck-theme="dark"] :is(.lc-btn, .lc-panel) { color: #eef3fb; background: #162136; }
+[data-ck-theme="dark"] .lc-panel { box-shadow: 0 24px 60px -12px #000, 0 0 0 1px #2c3c5a; }
+[data-ck-theme="dark"] .lc-btn b { color: #ff8195; }
+[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-btn { box-shadow: 0 0 0 1px #435576; }
+[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-btn b { color: #eef3fb; }
+[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-go a { background: #2a63c4; }
+[data-ck-theme="dark"] .lc-pic { background: #1c2942; }
+[data-ck-theme="dark"] .lc-pic b { color: #eef3fb; background: #162136; }
+[data-ck-theme="dark"] :is(.lc-line, .nv .lc-small) { color: #b4c0d4; }
+[data-ck-theme="dark"] .lc-go button { color: #9cc2ff; border-color: #435576; }
+
+/* The end of the page and the way back up */
+[data-ck-theme="dark"] .ft { --ink: #eef3fb; --soft: #b4c0d4; --navy: #9cc2ff; --line: #2c3c5a; --card: #1a2740; --band: #111a2c; --fill: #2a63c4; --field: #6d80a3; }
+[data-ck-theme="dark"] .ft-row input { background: #0f1829; }
+[data-ck-theme="dark"] .ft-row input::placeholder { color: #a3b1c8; }
+[data-ck-theme="dark"] .ft-row button:hover { background: #3a76da; }
+[data-ck-theme="dark"] .ft-card { box-shadow: 0 18px 38px -22px #000; }
+[data-ck-theme="dark"] .ft-brand .ft-thanks { background: linear-gradient(96deg, #ff62b2, #8fbcff); -webkit-background-clip: text; background-clip: text; }
+[data-ck-theme="dark"] .ft-low::before { background: linear-gradient(90deg, #FF6363, #5a94ff); }
+[data-ck-theme="dark"] .btt { color: #9cc2ff; background: #162136; border-color: #435576; }
+
+/* Turning from one to the other opens like an iris, from the switch. */
+.ck-turning::view-transition-old(root), .ck-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
