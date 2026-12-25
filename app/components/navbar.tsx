@@ -102,7 +102,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
     if (!sheet) return;
     const before = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const wide = window.matchMedia('(min-width: 1024px)');
+    const wide = window.matchMedia('(min-width: 1180px)');
     const shut = () => { if (wide.matches) setSheet(false); };
     wide.addEventListener('change', shut);
     const trap = (e: KeyboardEvent) => {
