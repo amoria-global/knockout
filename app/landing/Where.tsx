@@ -13,6 +13,8 @@ import { CITIES, createPoints, flat, KIGALI, toScreen, TOWNS, unpack, type Point
 const SIDE: Record<string, string> = { Musanze: 'l', Rubavu: 'l', Muhanga: 'l', Huye: 'l', Kigali: 'b' };
 /** Narrower than this the words stand under the map (same width as in landing.css). */
 const STACKED = 1200;
+/** The globe makes one full turn, so there is time to enjoy it, and opens into the map as Africa comes round to the front. */
+const SPIN = 4900, OPENING = 1500, PACE = (2 * Math.PI) / 6000;
 const LIGHT = ['#ffffff', '#7CCBFF', '#FF6363', '#F20C8F'];
 interface Frame { lon: number; lat: number; scale: number; x: number; y: number }
 /** Which of the two zoom buttons has nowhere further to go. */
@@ -49,7 +51,7 @@ export default function Where({ towns }: { towns: Town[] }) {
     if (!near || !el || !dc || !lc) return;
     const g = lc.getContext('2d');
     if (!g) return;
-    let dead = false, raf = 0, on = false, points: Points | null = null, began = 0, wasInside = false, dpr = 1, drawnAt = 0;
+    let dead = false, raf = 0, on = false, points: Points | null = null, began = 0, opens = 0, ready = false, wasInside = false, dpr = 1, drawnAt = 0;
     const v: View = { W: 1, H: 1, cx: 0, cy: 0, k: 100, mx: 0, my: 0, bend: calm ? 0 : 1, turn: -0.9, near: 0 };
     const to = { cx: 0, cy: 0, zoom: 1 };
     const say = el.parentElement?.querySelector<HTMLElement>('.wm-say');
@@ -97,7 +99,7 @@ export default function Where({ towns }: { towns: Town[] }) {
       const seen = Math.max(0, (flatness - 0.7) / 0.3) * far;
       if (seen > 0.01) CITIES.forEach((p, i) => {
         const [x, y] = toScreen(v, p.lon, p.lat), d = Math.hypot(x - ox, y - oy), qx = (ox + x) / 2, qy = (oy + y) / 2 - d * 0.32;
-        const grow = calm ? 1 : Math.min(1, Math.max(0, (now - began - 1500 - i * 90) / 900));
+        const grow = calm ? 1 : Math.min(1, Math.max(0, (now - opens - OPENING * 0.75 - i * 90) / 900));
         if (!grow) return;
         const col = i % LIGHT.length;
         const at = (t: number): [number, number] => [(1 - t) * (1 - t) * ox + 2 * (1 - t) * t * qx + t * t * x, (1 - t) * (1 - t) * oy + 2 * (1 - t) * t * qy + t * t * y];
@@ -143,9 +145,14 @@ export default function Where({ towns }: { towns: Town[] }) {
       if (dead || !on) return;
       if (v.W < 768 && now - drawnAt < 30) { go(); return; }
       const dt = Math.min(50, now - (drawnAt || now)); drawnAt = now;
-      if (!began) began = now;
+      // The turn begins when the map is really in view, not when its first line is.
+      if (!began && ready) { began = now; opens = now + SPIN; }
       const e = 1 - Math.exp(-dt / 210);
-      if (v.bend > 0) { const t = Math.min(1, Math.max(0, (now - began - 350) / 1500)); v.bend = 1 - (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); v.turn = -0.9 + (now - began) * 0.00075; }
+      if (v.bend > 0) {
+        const t = began ? Math.min(1, Math.max(0, (now - opens) / OPENING)) : 0;
+        v.bend = 1 - (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+        v.turn = 0.35 + ((began ? now - began : 0) - SPIN - OPENING / 2) * PACE;
+      }
       zoom *= Math.exp(Math.log(to.zoom / zoom) * e);
       v.cx += (to.cx - v.cx) * e; v.cy += (to.cy - v.cy) * e;
       paint(now);
@@ -157,9 +164,12 @@ export default function Where({ towns }: { towns: Town[] }) {
 
     size();
     to.cx = v.cx = hx; to.cy = v.cy = hy;
+    /** Somebody who presses a button does not have to wait for the globe. */
+    const openNow = () => { ready = true; if (opens) opens = Math.min(opens, performance.now()); };
     engine.current = {
-      show(lon, lat, scale, x, y) { const [px, py] = flat(lon, lat); to.zoom = scale / k0; limit(); const k = k0 * to.zoom; to.cx = px - (x - v.mx) / k; to.cy = py - (y - v.my) / k; jump(); },
+      show(lon, lat, scale, x, y) { openNow(); const [px, py] = flat(lon, lat); to.zoom = scale / k0; limit(); const k = k0 * to.zoom; to.cx = px - (x - v.mx) / k; to.cy = py - (y - v.my) / k; jump(); },
       step(way, c, spot) {
+        openNow();
         // World, continent, country: between the last two there is only empty land to look at, so nothing stops there.
         const cur = k0 * to.zoom, land = k0 * 3.4, top = c.scale * 2.4;
         // Past the country the steps are smaller and close in on the chosen town.
@@ -179,7 +189,7 @@ export default function Where({ towns }: { towns: Town[] }) {
       send(i) { if (!calm) sent.push({ i, at: performance.now() }); },
       waves(at) { wave = at; jump(); },
     };
-    const io = new IntersectionObserver(([x]) => { on = x.isIntersecting; drawnAt = 0; go(); });
+    const io = new IntersectionObserver((all) => { const x = all[all.length - 1]; on = x.isIntersecting; if (x.intersectionRatio >= 0.4) ready = true; drawnAt = 0; go(); }, { threshold: [0, 0.4] });
     const ro = new ResizeObserver(() => { size(); if (calm) jump(); });
     io.observe(el); ro.observe(el);
     fetch('/landing/world.json').then((r) => r.json()).then((d) => { if (!dead) { points = createPoints(dc, unpack(d)); jump(); } }).catch(() => {});
