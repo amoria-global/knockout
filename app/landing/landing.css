@@ -65,14 +65,13 @@ a.ln-btn { border-radius: 20px; }
 /* 1. Hero */
 .ln-hero { position: relative; height: calc(100svh - 64px); min-height: 440px; max-height: 800px; display: flex; align-items: center; overflow: clip; background: var(--hollow); touch-action: pan-y; isolation: isolate; }
 .ln-scene, .ln-air, .ln-scene :is(img, canvas), .ln-veil { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ln-scene img { object-fit: cover; object-position: 50% 30%; }
+.ln-scene img { object-fit: cover; object-position: 50% 0; }
 .ln-scene video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 .ln-soft { filter: saturate(.85); opacity: .78; }
 .ln-sharp { -webkit-mask-image: radial-gradient(circle var(--fr, 24vh) at var(--fx, 53%) var(--fy, 26%), #000 84%, transparent 128%); mask-image: radial-gradient(circle var(--fr, 24vh) at var(--fx, 53%) var(--fy, 26%), #000 84%, transparent 128%); }
-.ln-scene canvas { opacity: 0; transition: opacity .5s; }
-.ln-hero[data-film] canvas { opacity: 1; }
-/* The stills have done their work once the film shows. */
-.ln-hero[data-film] .ln-scene img { visibility: hidden; transition: visibility 0s .6s; }
+/* The film comes up softly over the still and leaves at once, so a film that fails is never seen failing. */
+.ln-scene canvas { opacity: 0; }
+.ln-hero[data-film] canvas { opacity: 1; transition: opacity .5s; }
 .ln-veil { pointer-events: none; background: linear-gradient(90deg, rgba(var(--veil), .97) 0%, rgba(var(--veil), .93) 26%, rgba(var(--veil), 0) 56%); }
 .ln-ring { will-change: transform; position: absolute; left: 0; top: 0; width: calc(var(--fr, 24vh) * 2); aspect-ratio: 1; transform: translate3d(calc(53vw - 50%), calc(26vh - 50%), 0); pointer-events: none; }
 .ln-ring i { position: absolute; width: 24px; height: 24px; border: 3px solid #fff; transition: transform .28s var(--out), border-color .2s; filter: drop-shadow(0 1px 2px rgba(5, 32, 71, .35)); }

@@ -25,25 +25,25 @@ interface Film { w: number; h: number; /** Seconds in each shot. */ len: number;
 const FILMS: Record<'wide' | 'tall', Film> = {
   wide: { w: 1404, h: 810, len: 3.6, shots: [
     { panels: ['choir', 'concert', 'wedding'], visit: [
-      { kind: 'concert', from: 0, at: [[0.25, 0.564, 0.212], [0.83, 0.542, 0.221], [1.42, 0.572, 0.23], [2, 0.599, 0.245], [2.58, 0.564, 0.25]] },
-      { kind: 'wedding', from: 2.45, at: [[2.45, 0.935, 0.34], [2.58, 0.92, 0.34], [3.17, 0.849, 0.345], [3.6, 0.795, 0.345]], still: [0.82, 0.318] }] },
+      { kind: 'concert', from: 0, at: [[0.1, 0.559, 0.234], [0.4, 0.542, 0.214], [0.7, 0.528, 0.256], [1, 0.527, 0.214], [1.3, 0.545, 0.265], [1.6, 0.572, 0.231], [1.9, 0.6, 0.291], [2.2, 0.578, 0.225]] },
+      { kind: 'wedding', from: 2.45, at: [[2.5, 0.924, 0.331], [2.8, 0.883, 0.336], [3.1, 0.844, 0.341], [3.4, 0.809, 0.371]], still: [0.82, 0.318] }] },
     { panels: ['sport', 'graduation', 'birthday'], visit: [
-      { kind: 'graduation', from: 0, at: [[0.15, 0.519, 0.335], [0.73, 0.516, 0.338], [1.32, 0.518, 0.345], [1.9, 0.536, 0.336]] },
-      { kind: 'birthday', from: 1.8, at: [[1.8, 0.848, 0.315], [1.9, 0.844, 0.315], [2.48, 0.869, 0.336], [3.07, 0.891, 0.336]] }] },
+      { kind: 'graduation', from: 0, at: [[0.1, 0.506, 0.335], [0.7, 0.505, 0.338], [1.3, 0.507, 0.345], [1.6, 0.516, 0.341]] },
+      { kind: 'birthday', from: 1.8, at: [[1.9, 0.85, 0.302], [2.2, 0.855, 0.337], [2.5, 0.873, 0.336], [2.8, 0.891, 0.306], [3.1, 0.896, 0.306], [3.4, 0.873, 0.321]] }] },
     { panels: ['graduation', 'conference', 'wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.05, 0.922, 0.386], [0.63, 0.891, 0.322], [1.22, 0.832, 0.28], [1.8, 0.776, 0.392]] },
-      { kind: 'conference', from: 1.75, at: [[1.8, 0.492, 0.17], [2.38, 0.492, 0.17], [2.97, 0.504, 0.17]] }] },
+      { kind: 'wedding', from: 0, at: [[0.1, 0.909, 0.38], [0.4, 0.893, 0.334], [0.7, 0.881, 0.332], [1, 0.854, 0.296], [1.3, 0.82, 0.29], [1.6, 0.79, 0.353]] },
+      { kind: 'conference', from: 1.75, at: [[1.9, 0.501, 0.155], [2.2, 0.503, 0.155], [2.5, 0.505, 0.155], [2.8, 0.501, 0.153], [3.1, 0.499, 0.151], [3.4, 0.495, 0.151]] }] },
   ] },
   tall: { w: 540, h: 960, len: 2.8, shots: [
-    { panels: ['concert'], visit: [{ kind: 'concert', from: 0, at: [[0.21, 0.645, 0.2], [0.67, 0.599, 0.198], [1.13, 0.668, 0.203], [1.58, 0.723, 0.205], [2.04, 0.790, 0.25], [2.5, 0.668, 0.24]] }] },
-    { panels: ['birthday'], visit: [{ kind: 'birthday', from: 0, at: [[0.16, 0.598, 0.32], [0.62, 0.602, 0.315], [1.08, 0.595, 0.308], [1.53, 0.576, 0.277], [1.99, 0.555, 0.296], [2.45, 0.595, 0.352]] }] },
+    { panels: ['concert'], visit: [{ kind: 'concert', from: 0, at: [[0.1, 0.645, 0.232], [0.4, 0.582, 0.199], [0.7, 0.547, 0.241], [1, 0.604, 0.193], [1.3, 0.626, 0.25], [1.6, 0.682, 0.207], [1.9, 0.732, 0.279], [2.2, 0.71, 0.215], [2.5, 0.652, 0.265]] }] },
+    { panels: ['birthday'], visit: [{ kind: 'birthday', from: 0, at: [[0.1, 0.598, 0.334], [0.4, 0.6, 0.326], [0.7, 0.601, 0.31], [1, 0.596, 0.309], [1.3, 0.586, 0.302], [1.6, 0.573, 0.28], [1.9, 0.559, 0.292], [2.2, 0.573, 0.322], [2.5, 0.595, 0.334]] }] },
     { panels: ['wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.11, 0.93, 0.36], [0.57, 0.776, 0.346], [1.03, 0.452, 0.34], [1.3, 0.31, 0.337]] },
-      { kind: 'wedding', from: 1.2, at: [[1.2, 0.88, 0.33], [1.48, 0.772, 0.325], [1.94, 0.61, 0.325], [2.4, 0.324, 0.346], [2.8, 0.17, 0.35]] }] },
-    { panels: ['graduation'], visit: [{ kind: 'graduation', from: 0, at: [[0.06, 0.550, 0.33], [0.98, 0.560, 0.33], [1.43, 0.548, 0.33], [1.89, 0.564, 0.33], [2.35, 0.600, 0.34]] }] },
+      { kind: 'wedding', from: 0, at: [[0.1, 0.93, 0.36], [0.4, 0.877, 0.346], [0.7, 0.653, 0.353], [1, 0.442, 0.332]] },
+      { kind: 'wedding', from: 1.2, at: [[1.3, 0.841, 0.312], [1.6, 0.717, 0.318], [1.9, 0.608, 0.332], [2.2, 0.47, 0.346], [2.5, 0.285, 0.356]] }] },
+    { panels: ['graduation'], visit: [{ kind: 'graduation', from: 0, at: [[0.1, 0.513, 0.33], [0.7, 0.519, 0.33], [1.3, 0.514, 0.33], [1.9, 0.527, 0.33], [2.5, 0.569, 0.34]] }] },
     { panels: ['wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.01, 0.772, 0.383], [0.47, 0.668, 0.312], [0.93, 0.618, 0.285], [1.38, 0.463, 0.29], [1.84, 0.301, 0.38], [2, 0.25, 0.39]] },
-      { kind: 'wedding', from: 2, at: [[2, 0.89, 0.32], [2.3, 0.826, 0.35], [2.8, 0.73, 0.37]] }] },
+      { kind: 'wedding', from: 0, at: [[0.1, 0.726, 0.366], [0.4, 0.652, 0.319], [0.7, 0.637, 0.313], [1, 0.562, 0.286], [1.3, 0.459, 0.28], [1.6, 0.373, 0.333], [1.9, 0.244, 0.384]] },
+      { kind: 'wedding', from: 2, at: [[2.2, 0.838, 0.319], [2.5, 0.681, 0.344]] }] },
   ] },
 };
 /** Where the face is at this moment, between the two nearest marks. */
@@ -85,6 +85,8 @@ export default function Hero() {
     const film = FILMS[shape];
     let W = 0, H = 0, R = 0, raf = 0, face = 0, lens: Lens | null = null, onScreen = true, dead = false;
     let settled = false, steered = -HOLD, turn = 0, last = 0, lastVideo = -1, locked = false, still = 0;
+    /** Whether the film is what the visitor sees now, when its last new frame came, and when a frame was last checked. */
+    let showing = false, moved = 0, checked = -1e9, rad = 0;
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
     let open = 1;
 
@@ -107,15 +109,15 @@ export default function Hero() {
         const x = shape === 'tall' ? 0 : W * 0.38, w = W - x, h = shape === 'tall' ? low : H;
         // The same sums as object-fit: cover with object-position: 50% 40%, so the frame lands on the face wherever the crop puts it.
         const nw = pic?.naturalWidth || 16, nh = pic?.naturalHeight || 9, k = Math.max(w / nw, h / nh);
-        return keep({ x: Math.min(W - half, Math.max(x + half, x + (w - nw * k) * 0.5 + fx * nw * k)), y: Math.max(half + 36, (h - nh * k) * 0.4 + fy * nh * k) });
+        return keep({ x: Math.min(W - half, Math.max(x + half, x + (w - nw * k) * 0.5 + fx * nw * k)), y: Math.max(60, (h - nh * k) * 0.4 + fy * nh * k) });
       }
       const { shot, into } = shotNow(), box = cover(W, H, film.w, film.h);
-      const rolling = lens && !vid.paused;
+      const rolling = showing && !vid.paused;
       // While the film runs each face gets its share of the shot; over the still, the focus goes round by the clock.
-      const n = lens ? shot.visit.reduce((m, v, i) => (into >= v.from ? i : m), 0) : face % shot.visit.length;
+      const n = showing ? shot.visit.reduce((m, v, i) => (into >= v.from ? i : m), 0) : face % shot.visit.length;
       const spot = shot.visit[n];
       // The frame follows with a short delay, so it aims where the face will be by then.
-      const p = !lens && spot.still ? spot.still : along(spot.at, into + (rolling ? 0.27 : 0));
+      const p = !showing && spot.still ? spot.still : along(spot.at, into + (rolling ? 0.27 : 0));
       say(spot.kind);
       return clear(keep({ x: Math.min(W - 24, Math.max(24, box.x + p[0] * box.w)), y: box.y + p[1] * box.h }));
     };
@@ -128,13 +130,24 @@ export default function Hero() {
     const ring = el.querySelector<HTMLElement>('.ln-ring')!;
     // Written on the two things that move, not on the section, so the rest of the hero is not styled again on every frame.
     const place = () => {
-      ring.style.transform = `translate3d(${(at.x - R).toFixed(1)}px, ${(at.y - R).toFixed(1)}px, 0)`;
+      ring.style.transform = `translate3d(${(at.x - rad).toFixed(1)}px, ${(at.y - rad).toFixed(1)}px, 0)`;
+      ring.style.setProperty('--fr', `${rad.toFixed(1)}px`);
       ring.toggleAttribute('data-over', shape === 'wide' && at.x - half < edge);
       if (el.hasAttribute('data-film')) return;
       el.querySelectorAll<HTMLElement>('.ln-sharp').forEach((sharp) => {
         sharp.style.setProperty('--fx', `${at.x.toFixed(1)}px`);
         sharp.style.setProperty('--fy', `${at.y.toFixed(1)}px`);
+        sharp.style.setProperty('--fr', `${rad.toFixed(1)}px`);
       });
+    };
+    /** Near the top edge the frame is a little smaller, so all four corners stay in view and the face stays in the middle. */
+    const fit = () => (performance.now() - steered > HOLD ? Math.max(R * 0.45, Math.min(R, (to.y - (shape === 'tall' || airRef.current ? 44 : 10)) / 0.6)) : R);
+    const show = (on: boolean) => {
+      if (on === showing) return;
+      showing = on;
+      el.toggleAttribute('data-film', on);
+      // The still under it takes over with its own clear spot where the focus is now.
+      if (!on) place();
     };
     const measure = () => {
       const fresh = W === 0;
@@ -145,9 +158,9 @@ export default function Hero() {
       el.style.setProperty('--low', `${words.offsetHeight}px`);
       el.style.setProperty('--fr', `${R.toFixed(0)}px`);
       if (fresh || performance.now() - steered > HOLD) Object.assign(to, faceNow());
-      if (fresh) { Object.assign(at, to); place(); }
+      if (fresh) { Object.assign(at, to); rad = fit(); place(); }
       lens?.size(W, H);
-      lastVideo = -1;
+      checked = -1e9;
     };
 
     const tick = (now: number) => {
@@ -157,7 +170,7 @@ export default function Hero() {
       if (shape === 'tall' && last && now - last < 30) { go(); return; }
       const dt = Math.min(50, now - (last || now)); last = now;
       const free = now - steered > HOLD, air = airRef.current;
-      if (air && el.hasAttribute('data-film')) { el.removeAttribute('data-film'); place(); }
+      if (air) show(false);
       if (free && !stopRef.current && now > turn) {
         face += 1; turn = now + HOLD;
       }
@@ -165,24 +178,37 @@ export default function Hero() {
       const k = 1 - Math.exp(-dt / (free ? 260 : 70));
       const dx = to.x - at.x, dy = to.y - at.y, far = Math.hypot(dx, dy);
       at.x += dx * k; at.y += dy * k;
+      const grow = fit() - rad;
+      rad += grow * k;
       // The lens hunts while it travels and bites when it arrives.
       // At a cut everything goes soft for a moment and the next event comes up sharp, the way a camera changes its mind.
-      const into = lens && !air ? shotNow().into : 1, cut = into < 0.1 || into > film.len - 0.22;
+      const into = showing ? shotNow().into : 1, cut = into < 0.1 || into > film.len - 0.22;
       const want = cut ? 0 : far > R * 0.7 ? 0.62 : 1;
       open += (want - open) * (1 - Math.exp(-dt / (cut ? 55 : 150)));
       still = far < R * 0.3 ? still + dt : 0;
       if (still > 140 !== locked) { locked = !locked; el.toggleAttribute('data-locked', locked); }
-      if (far > 0.1) place();
+      if (far > 0.1 || Math.abs(grow) > 0.2) place();
       if (lens && !air) {
+        const again = vid.currentTime < lastVideo;
         const fresh = vid.currentTime !== lastVideo && vid.currentTime > 0 && vid.readyState >= 2;
-        if (fresh || far > 0.1 || Math.abs(want - open) > 0.003) lens.draw(vid, fresh, { x: at.x, y: at.y, r: R * (0.8 + 0.2 * open), open });
-        if (fresh) {
-          lastVideo = vid.currentTime;
-          if (!el.hasAttribute('data-film')) el.setAttribute('data-film', '');
+        if (fresh || (showing && (far > 0.1 || Math.abs(want - open) > 0.003 || Math.abs(grow) > 0.2))) {
+          const drawn = lens.draw(vid, fresh, { x: at.x, y: at.y, r: rad * (0.8 + 0.2 * open), open });
+          if (fresh) {
+            lastVideo = vid.currentTime; moved = now;
+            // A frame counts once it has been drawn and seen to be a picture. Looked at again every second, and when the film starts over.
+            if (again || now - checked > (showing ? 1000 : 250)) {
+              const good = drawn && lens.real();
+              checked = now;
+              show(good);
+            }
+          }
         }
+        // The film has stopped by itself, on a slow line for one: the still is better than a frozen or empty picture.
+        if (vid.paused) moved = now;
+        if (showing && now - moved > 1500) show(false);
       }
       // Without the film there is nothing to draw between two moves.
-      if ((lens && !vid.paused && !air) || far > 0.1 || still <= 140 || Math.abs(want - open) > 0.003) go();
+      if ((lens && !vid.paused && !air) || far > 0.1 || still <= 140 || Math.abs(want - open) > 0.003 || Math.abs(grow) > 0.2) go();
       else if (!stopRef.current) window.setTimeout(go, Math.max(60, turn - now));
     };
     const go = () => { if (!raf && !dead && onScreen) raf = requestAnimationFrame(tick); };
@@ -194,7 +220,7 @@ export default function Hero() {
       go();
     };
     const io = new IntersectionObserver(([e]) => {
-      onScreen = e.isIntersecting; last = 0;
+      onScreen = e.isIntersecting; last = 0; moved = performance.now();
       if (onScreen && lens && !stopRef.current) void vid.play().catch(() => {});
       if (!onScreen) vid.pause();
       go();
@@ -207,17 +233,29 @@ export default function Hero() {
     el.addEventListener('pointerdown', steer, { passive: true });
     const wake = () => { if (settled) start(); go(); };
     el.addEventListener('lens-wake', wake);
-    const turned = () => { lens?.tone(themeNow() === 'dark'); lastVideo = -1; go(); };
+    const turned = () => { lens?.tone(themeNow() === 'dark'); if (showing) lens?.draw(vid, false, { x: at.x, y: at.y, r: rad * (0.8 + 0.2 * open), open }); go(); };
     window.addEventListener('ck-theme', turned);
 
     // The words and buttons are already working. The film starts at the first touch, or once the page has settled.
     const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     let begun = false;
+    /** No film after all: the stills carry the hero, with the same focus moving over them. */
+    const failed = () => { show(false); lens = null; vid.pause(); go(); };
+    /** Back from another tab: the first frame is looked at again before it is trusted. */
+    const back = () => {
+      if (document.hidden) return;
+      checked = -1e9; moved = performance.now(); last = 0;
+      if (lens && onScreen && !stopRef.current) void vid.play().catch(() => {});
+      go();
+    };
+    document.addEventListener('visibilitychange', back);
     const start = () => {
       if (dead || saver || begun || stopRef.current) return; // somebody who wants stillness keeps the stills and the CSS lens
       begun = true;
       lens = createLens(cv);
       if (!lens) return;
+      cv.addEventListener('webglcontextlost', failed);
+      vid.addEventListener('error', failed);
       lens.tone(themeNow() === 'dark');
       lens.size(W, H);
       vid.src = `/landing/hero-${shape}.mp4`;
@@ -237,6 +275,9 @@ export default function Hero() {
       io.disconnect(); ro.disconnect();
       window.removeEventListener('load', onLoad);
       window.clearTimeout(settle);
+      document.removeEventListener('visibilitychange', back);
+      cv.removeEventListener('webglcontextlost', failed);
+      vid.removeEventListener('error', failed);
       first.forEach((n) => window.removeEventListener(n, start));
       el.removeEventListener('pointermove', steer);
       el.removeEventListener('pointerdown', steer);
