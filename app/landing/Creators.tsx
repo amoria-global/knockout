@@ -55,7 +55,7 @@ export default function Creators() {
                     <li key={d}>
                       <b>{d}</b><span>{what}<small>{long}</small></span>
                       {i === 2 && !done.bookings
-                        ? <button type="button" className="ln-btn ln-btn-navy ln-btn-s" onClick={() => flip('bookings')}>{k.bookings.accept}</button>
+                        ? <button type="button" className="ln-btn ln-btn-navy ln-btn-2" onClick={() => flip('bookings')}>{k.bookings.accept}</button>
                         : <em data-new={i === 2 || undefined}>{i === 2 ? k.bookings.accepted : state}</em>}
                     </li>
                   ))}
@@ -69,7 +69,7 @@ export default function Creators() {
                   {ALBUM.map((id) => <img key={id} src={frame(id)} alt="" width={330} height={440} loading="lazy" decoding="async" />)}
                 </div>
                 <div className="ln-panel-end"><p role="status">{done.albums ? k.albums.done : k.albums.state}</p>
-                  {!done.albums && <button type="button" className="ln-btn ln-btn-navy ln-btn-s" onClick={() => flip('albums')}>{k.albums.deliver}</button>}</div>
+                  {!done.albums && <button type="button" className="ln-btn ln-btn-navy ln-btn-2" onClick={() => flip('albums')}>{k.albums.deliver}</button>}</div>
               </>
             )}
             {tab === 'sales' && (
@@ -92,7 +92,7 @@ export default function Creators() {
                   <img src="/landing/ev-concert.webp" alt="" loading="lazy" decoding="async" />
                   <span role="status">{done.live ? k.live.live : k.live.ready}</span>
                 </div>
-                <div className="ln-panel-end"><button type="button" className={`ln-btn ln-btn-s ${done.live ? 'ln-btn-line' : 'ln-btn-pink'}`} onClick={() => flip('live')}>{done.live ? k.live.off : k.live.on}</button></div>
+                <div className="ln-panel-end"><button type="button" className={`ln-btn ln-btn-2 ${done.live ? 'ln-btn-line' : 'ln-btn-pink'}`} onClick={() => flip('live')}>{done.live ? k.live.off : k.live.on}</button></div>
               </>
             )}
             {tab === 'payouts' && (
@@ -101,7 +101,7 @@ export default function Creators() {
                 <p className="ln-big">RWF 240,000</p>
                 <div className="ln-split" aria-hidden="true"><i /><i /></div>
                 <p className="ln-held">{k.payouts.held}: <b>RWF 120,000</b></p>
-                <div className="ln-panel-end">{done.payouts ? <p role="status">{k.payouts.sent}</p> : <button type="button" className="ln-btn ln-btn-navy ln-btn-s" onClick={() => flip('payouts')}>{k.payouts.to}</button>}</div>
+                <div className="ln-panel-end">{done.payouts ? <p role="status">{k.payouts.sent}</p> : <button type="button" className="ln-btn ln-btn-navy ln-btn-2" onClick={() => flip('payouts')}>{k.payouts.to}</button>}</div>
               </>
             )}
           </div>

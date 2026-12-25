@@ -24,7 +24,7 @@ export default function BackToTop() {
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 13V1.5M1.8 6.6 7 1.4l5.2 5.2" /></svg>
       </button>
       <style>{`
-        .btt { position: fixed; right: 10px; bottom: 14px; z-index: 45; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; color: #083A85; background: #fff; border: 1px solid #c6d2e4; box-shadow: 0 4px 14px -4px rgba(5,32,71,.35); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .2s, transform .2s, visibility .2s; }
+        .btt { position: fixed; right: 10px; bottom: 14px; z-index: 45; width: var(--ck-icon, 36px); height: var(--ck-icon, 36px); display: grid; place-items: center; padding: 0; color: #083A85; background: #fff; border: 1px solid #c6d2e4; box-shadow: 0 4px 14px -4px rgba(5,32,71,.35); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .2s, transform .2s, visibility .2s; }
         .btt[data-on] { opacity: 1; visibility: visible; transform: none; }
         .btt:hover { background: #083A85; color: #fff; }
         .btt:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }

@@ -6,11 +6,11 @@ import { holdLive, type LiveItem, type LiveState } from '@/lib/live/liveNow';
  * Review switches: ?live=none|soon|one|many|ended shows each state with sample events. This file is imported by the preview route only,
  * so the switches do not exist on the public home page.
  */
-const ev = (id: string, title: string, cover: string, location: string, startsAt: number | null = null): LiveItem => ({ id, title, cover: `/landing/${cover}.webp`, location, startsAt });
+const ev = (id: string, title: string, cover: string, location: string, face: [number, number]): LiveItem => ({ id, title, cover: `/landing/${cover}.webp`, location, startsAt: null, face });
 const ALL = () => [
-  ev('sample-1', 'Sample: Kigali Jazz Evening', 'tv-concert', 'Kigali'),
-  ev('sample-2', 'Sample: Garden Birthday', 'tv-birthday', 'Musanze'),
-  ev('sample-3', 'Sample: Family Wedding', 'tv-wedding', 'Huye'),
+  ev('sample-1', 'Sample: Kigali Jazz Evening', 'tv-concert', 'Kigali', [0.55, 0.49]),
+  ev('sample-2', 'Sample: Garden Birthday', 'tv-birthday', 'Musanze', [0.475, 0.31]),
+  ev('sample-3', 'Sample: Family Wedding', 'tv-wedding', 'Huye', [0.46, 0.33]),
 ];
 const STATES: Record<string, () => Partial<LiveState>> = {
   none: () => ({ phase: 'none' }),

@@ -45,7 +45,7 @@ export default function Days() {
         </div>
         <div className="ln-days-end">
           <p>{c.days.other}</p>
-          <a className="ln-btn ln-btn-white" href={`/user/photographers${kind === 'wedding' ? '?category=Wedding' : ''}`}>{c.days.cta}</a>
+          <a className="ln-btn ln-btn-2 ln-btn-white" href={`/user/photographers${kind === 'wedding' ? '?category=Wedding' : ''}`}>{c.days.cta}</a>
         </div>
       </div>
     </section>

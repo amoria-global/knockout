@@ -4,7 +4,9 @@
 
 **The language is a camera.** Focus finds you. An aperture holds your money. A contact sheet chooses your photographer. The last frame on the roll is empty, and it is yours. Alex Brush writes one or two words in every main heading, in ink or in the brand gradient, and nothing else.
 
-**Round 2 (2026-12-25) wins where it differs from round 1.** The page is light: white, pale and dot-grid grey. The world map is the only full-width navy section. Text is near-black, navy is for what can be pressed. At most one strong gradient on a screen. Largest type is 56 px on a desktop and 38 px on a phone.
+**Round 2 (2026-12-25) wins where it differs from round 1.** The page is light: white, pale and dot-grid grey. The world map is the only full-width navy section. Text is near-black, navy is for what can be pressed. At most one strong gradient on a screen. Sizes were set again in round 3.
+
+**Round 3 (2026-12-25) wins where it differs from both.** Headings are larger and buttons smaller. Every size is a token in `app/components/sizes.css`, shared by the home page, the navbar and the footer: h1 42 to 68 px, h2 32 to 50, h3 21 to 26, main buttons 40, other buttons 36, pills 34, round buttons 36. A finger still gets at least 44 px, through an invisible area. Cards that float have 14 px corners.
 
 **Motion.** One rule: things come into focus. Sharpness, a bracket closing, a ring turning. Nothing fades up on scroll. Nothing pins. Everything answers in the same frame and can be interrupted. Loops stop off screen, have a pause button, and hold still for people who ask for less motion.
 
@@ -30,7 +32,7 @@ Thirty frames from seven events on the wall. Choose the graduate, the dancer or 
 | Live | Dot grid. A player split by a divider you drag between any two of the seven events, and wishes you send that rise over it. | Words left, player right, off the edge | Player first, full width |
 | Pay | A lens. Turn its ring through five stops: agree, pay, held, delivered, released. The blades close on "held" and open on the photo. | Lens left, larger than its column | Lens above, step below |
 | Creators | The page turns round to the photographer's side: a dashboard with five working tabs inside a laptop, marked as an example. | Dashboard wide, words above it | Tabs scroll, panel below |
-| Now | A calendar set in type, then Explore photos hung at different heights. | Date, title, picture in a row | The same, stacked |
+| Now | Upcoming events set in type. Past ones in a small row, "Recently celebrated", that leads to their photos. Then Explore photos hung at different heights. | Date, title, picture in a row | The same, stacked |
 | Where | The only navy section. A globe of points unrolls into a map. Light runs from Kigali to cities abroad, labelled as an illustration. Choose Rwanda to see the seven towns and who works there. | Words left, map, town card right | Map, town card, then words |
 | Questions and app | FAQ beside a QR code | Two columns | A smaller QR code; the store badges are in the footer |
 | Last frame | A roll of film from all of them. The last frame is empty. | One long strip | The same strip, taller |
@@ -39,10 +41,10 @@ Thirty frames from seven events on the wall. Choose the graduate, the dancer or 
 
 ## When somebody is live
 
-One store (`lib/live/liveNow.ts`) asks the public events list every 25 seconds and clears itself if it gets no answer for 55. Private events never appear. The navbar grows a capsule, the hero's focus frame locks on the event and turns into a recording frame, a soft light passes once per visit, the map sends rings from the place, and the browser tab gets a red dot. States: none, soon (inside the hour before a known start), one, many, just ended. Viewer numbers are the backend's own count. It can be made small, has no sound, and holds still for people who ask for less motion. `?live=` works on the review route only.
+One store (`lib/live/liveNow.ts`) asks the public events list every 25 seconds and clears itself if it gets no answer for 55. Private events never appear. The navbar grows a capsule, the hero's focus frame locks on the event and turns into a recording frame, a soft light passes once per visit, the map sends rings from the place, and the browser tab gets a red dot. States: none, soon (inside the hour before a known start), one, many, just ended. Viewer numbers are the backend's own count. The live card stands with the words, never on the picture, so it cannot cover anybody. On a cover we know nothing about, the frame aims at the usual place for a face: the middle, a little above centre. It can be made small, has no sound, and holds still for people who ask for less motion. `?live=` works on the review route only.
 
 ## The bar and the end of every page
 
 They are on every public page, so they carry the same language in the quietest form.
 - **Navbar.** The page you are on wears the pink focus bracket; the word under the mouse gets a navy one. Photographers, Events and More open one panel of large words with a picture that follows the word. Each word still goes to its page; the arrow beside it opens the panel by keyboard. On a phone the menu fills the screen, with Find My Photos first, languages in reach, and Log In and Sign Up fixed at the bottom. Clear over pages that open on a dark picture.
-- **Footer.** A light table with things left on it: a goodbye in calligraphy, the app badges, a postcard with news and our address, and four prints that hold the links.
+- **Footer.** Conventional on purpose. One white card holds news and contact, plain columns hold the links, and a thin coral to navy line closes the page. "Murakoze" is its only calligraphy.

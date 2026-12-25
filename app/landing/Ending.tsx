@@ -1,23 +1,26 @@
 'use client';
-import { FAQ, SUMMARY } from '@/lib/seo/facts';
 import { GET_APP_PAGE_URL } from '@/lib/qr/eventQr';
 import QrCodeSvg from '../components/QrCodeSvg';
+import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
+import { QUESTIONS } from './faq';
 import Title from './Title';
 import { frame } from './wall';
 
-/** Questions and the app. The questions stay in lib/seo/facts.ts, which also feeds the structured data; the site translator turns them. */
+/** Questions and the app. The words are in faq.ts. */
 export function Ask() {
   const c = useCopy();
+  const { locale } = useLanguage();
+  const { sum, faq } = QUESTIONS[locale as keyof typeof QUESTIONS] ?? QUESTIONS.en;
   return (
     <section className="ln-ask" aria-labelledby="ln-ask-title">
-      <div className="ln-in ln-ask-in">
+      <div className="ln-in ln-ask-in" data-no-translate="">
         <div>
-          <div data-no-translate=""><Title id="ln-ask-title" text={c.ask.title} /></div>
-          <p className="ln-sum">{SUMMARY}</p>
-          <div className="ln-faq">{FAQ.map(({ q, a }) => <details key={q} name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+          <Title id="ln-ask-title" text={c.ask.title} />
+          <p className="ln-sum">{sum}</p>
+          <div className="ln-faq">{faq.map(({ q, a }, i) => <details key={i} name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
         </div>
-        <aside className="ln-app" data-no-translate="">
+        <aside className="ln-app">
           <h3>{c.ask.app}</h3>
           <p>{c.ask.appLine}</p>
           <div className="ln-qr"><QrCodeSvg value={GET_APP_PAGE_URL} size={168} /><span>{c.ask.scan}</span></div>
@@ -41,7 +44,7 @@ export function LastFrame() {
           <p>{c.last.line}</p>
           <div className="ln-acts">
             <a className="ln-btn ln-btn-pink" href="/user/find-my-photos">{c.hero.find}</a>
-            <a className="ln-btn ln-btn-line" href="/user/photographers">{c.hero.book}</a>
+            <a className="ln-btn ln-btn-2 ln-btn-line" href="/user/photographers">{c.hero.book}</a>
           </div>
         </div>
       </div>

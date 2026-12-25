@@ -10,7 +10,9 @@ import { eventStartMs, getEventStatus } from '@/lib/events/eventStatus';
  * when the visitor comes back to the tab.
  */
 export type Phase = 'none' | 'soon' | 'live' | 'ended';
-export interface LiveItem { id: string; title: string; cover: string | null; location: string | null; startsAt: number | null }
+export interface LiveItem { id: string; title: string; cover: string | null; location: string | null; startsAt: number | null;
+  /** The middle of the main face in the cover, 0 to 1, when it is known. */
+  face?: [number, number] }
 export interface LiveState {
   phase: Phase;
   items: LiveItem[];

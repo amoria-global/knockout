@@ -54,7 +54,7 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
       {state === 'error' ? (
         <div className="ln-in ln-blank" role="alert">
           <p>{c.book.error}</p>
-          <button type="button" className="ln-btn ln-btn-navy" onClick={() => void filter(kind)}>{c.book.retry}</button>
+          <button type="button" className="ln-btn ln-btn-2 ln-btn-navy" onClick={() => void filter(kind)}>{c.book.retry}</button>
         </div>
       ) : !who ? (
         <div className="ln-in ln-blank"><p>{c.book.empty}</p></div>
@@ -79,7 +79,7 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
                 {[who.city, (who.specialties ?? []).slice(0, 3).map((s) => c.book.kinds[s] ?? s).join(', ')].filter(Boolean).join(' · ')}
                 {who.startingPrice && who.currency ? <b>{c.book.from} {money(who.startingPrice, who.currency)}</b> : null}
               </p>
-              <a className="ln-btn ln-btn-navy" href={profile(who.id)}>{c.book.profile}</a>
+              <a className="ln-btn ln-btn-2 ln-btn-navy" href={profile(who.id)}>{c.book.profile}</a>
             </div>
           </article>
           <div className="ln-sheet ck-keep-radius" role="group" aria-label={c.book.sheet}>

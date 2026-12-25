@@ -8,6 +8,7 @@ import { useToast } from '@/lib/notifications/ToastProvider';
 import { CONTACT } from '@/lib/seo/facts';
 import { useSiteCopy } from './siteCopy';
 import { StoreBadges } from './StoreBadges';
+import './sizes.css';
 import './footer.css';
 
 const SOCIAL = [
@@ -19,54 +20,62 @@ const SOCIAL = [
 /** Pages that carry the section "How it works" points to. */
 const HAS_HOW = new Set(['/', '/landing-next']);
 
-/**
- * The end of the celebration: a photographer's light table with the day's prints laid out on it. Each print is a group of links under its
- * picture, and beside them lies a postcard for the newsletter and our address.
- */
+/** The end of every page: news and contact in one card, then the site's links in plain columns. */
 export default function Footer() {
   const { footer: c } = useSiteCopy();
   const pathname = usePathname() ?? '';
   const l = c.links;
-  const prints: { title: string; pic: string; links: [string, string][] }[] = [
-    { title: c.clients, pic: 'w0036', links: [
+  const columns: { title: string; links: [string, string][] }[] = [
+    { title: c.clients, links: [
       ['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore],
       ...(HAS_HOW.has(pathname) ? [['#how-it-works', l.how] as [string, string]] : []), ['/user/hall-of-fame', l.hall],
     ] },
-    { title: c.photographers, pic: 'wp1', links: [['/user/auth/signup?userType=Photographer', l.join], ['/user/photographer-guide', l.guide]] },
-    { title: c.company, pic: 'wb4', links: [['/user/about', l.about], ['/user/contact_us', l.contact], ['https://www.amoriaglobal.com/', l.blog], ['/user/donations', l.donations]] },
-    { title: c.support, pic: 'w0340', links: [['/user/help-center', l.help], ['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
+    { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join], ['/user/photographer-guide', l.guide]] },
+    { title: c.company, links: [['/user/about', l.about], ['/user/contact_us', l.contact], ['https://www.amoriaglobal.com/', l.blog], ['/user/donations', l.donations]] },
+    { title: c.support, links: [['/user/help-center', l.help], ['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
   ];
-  const [before, signed] = c.bye.split('*');
 
   return (
     <footer className="ft" data-no-translate="">
-      <div className="ft-table">
-        <div className="ft-bye">
-          <p className="ft-murakoze" aria-hidden="true">Murakoze</p>
-          <h2>{before}<em>{signed}</em></h2>
-          <StoreBadges size="md" />
+      <div className="ft-in">
+        <div className="ft-card">
+          <News />
+          <div className="ft-talk">
+            <h2>{c.talk}</h2>
+            <div>
+              <p><a href={`tel:${CONTACT.phone.replace(/ /g, '')}`}>{CONTACT.phone}</a></p>
+              <address>{CONTACT.street}<br />{CONTACT.city}, Rwanda</address>
+            </div>
+            <ul className="ft-social" aria-label={c.follow}>
+              {SOCIAL.map((x) => <li key={x.label}><a href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.label}><x.icon aria-hidden="true" /></a></li>)}
+            </ul>
+          </div>
         </div>
-        <Postcard />
-        <nav className="ft-prints" aria-label={c.label}>
-          {prints.map((p) => (
-            <section key={p.title} className="ft-print">
-              <img src={`/landing/${p.pic}.webp`} alt="" width={330} height={440} loading="lazy" decoding="async" />
-              <h3>{p.title}</h3>
+        <nav className="ft-mid" aria-label={c.label}>
+          <div className="ft-brand">
+            <a className="ft-logo" href="/"><img src="/logo-192.png" alt="" width={34} height={34} loading="lazy" />Connekyt</a>
+            <p>{c.tagline}</p>
+            <StoreBadges size="sm" />
+            <p className="ft-thanks" lang="rw">Murakoze</p>
+          </div>
+          {columns.map((p) => (
+            <div key={p.title} className="ft-col">
+              <h2>{p.title}</h2>
               <ul>{p.links.map(([href, name]) => <li key={href}><a href={href}>{name}</a></li>)}</ul>
-            </section>
+            </div>
           ))}
         </nav>
-      </div>
-      <div className="ft-low">
-        <p>© {new Date().getFullYear()} Amoria Connekyt. {c.rights}</p>
-        <p>{c.pay} <b>MTN MoMo</b>, <b>Airtel Money</b>, <b>{c.card}</b></p>
-        <p>{c.made}</p>
+        <div className="ft-low">
+          <p>© {new Date().getFullYear()} Amoria Connekyt. {c.rights}</p>
+          <p>{c.pay} <b>MTN MoMo</b>, <b>Airtel Money</b>, <b>{c.card}</b></p>
+          <p>{c.made}</p>
+        </div>
       </div>
     </footer>
   );
 }
 
-function Postcard() {
+function News() {
   const { footer: c } = useSiteCopy();
   const { success, error, warning, isOnline } = useToast();
   const [email, setEmail] = useState('');
@@ -82,22 +91,13 @@ function Postcard() {
   };
 
   return (
-    <div className="ft-card">
-      <form onSubmit={send}>
-        <h3>{c.news}</h3>
-        <p id="ft-news-line">{state === 'done' ? c.ok : c.newsLine}</p>
+    <form className="ft-news" onSubmit={send}>
+      <h2>{c.news}</h2>
+      <p id="ft-news-line" role="status">{state === 'done' ? c.ok : c.newsLine}</p>
+      <div className="ft-row">
         <input type="email" required autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); if (state === 'done') setState('idle'); }} placeholder={c.email} aria-label={c.email} aria-describedby="ft-news-line" />
         <button type="submit" disabled={state === 'busy'}>{state === 'busy' ? c.subscribing : c.subscribe}</button>
-      </form>
-      <div className="ft-to">
-        <span className="ft-stamp" aria-hidden="true"><img src="/logo-192.png" alt="" width={44} height={44} /></span>
-        <h3>{c.talk}</h3>
-        <a href={`tel:${CONTACT.phone.replace(/ /g, '')}`}>{CONTACT.phone}</a>
-        <address>{CONTACT.street}<br />{CONTACT.city}, Rwanda</address>
-        <ul aria-label={c.follow}>
-          {SOCIAL.map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><s.icon aria-hidden="true" /></a></li>)}
-        </ul>
       </div>
-    </div>
+    </form>
   );
 }

@@ -51,7 +51,7 @@ const en = {
   },
   footer: {
     label: 'Footer',
-    bye: 'See you at the *next one*',
+    tagline: 'The Smart Way to Capture Life',
     news: 'News worth opening.',
     newsLine: 'New events and photographers, by email. Leave whenever you like.',
     email: 'Email address',
@@ -130,7 +130,7 @@ const fr: SiteCopy = {
   },
   footer: {
     label: 'Pied de page',
-    bye: 'À la *prochaine fête*',
+    tagline: 'La façon intelligente de capturer la vie',
     news: 'Des nouvelles à ouvrir.',
     newsLine: 'Nouveaux événements et photographes, par e-mail. Vous partez quand vous voulez.',
     email: 'Adresse e-mail',
@@ -208,7 +208,7 @@ const es: SiteCopy = {
   },
   footer: {
     label: 'Pie de página',
-    bye: 'Nos vemos en *la próxima*',
+    tagline: 'La forma inteligente de capturar la vida',
     news: 'Noticias que apetece abrir.',
     newsLine: 'Nuevos eventos y fotógrafos, por correo. Te vas cuando quieras.',
     email: 'Correo electrónico',

@@ -17,6 +17,7 @@ import LiveCapsule from './LiveCapsule';
 import { useSiteCopy } from './siteCopy';
 import { StoreBadges } from './StoreBadges';
 import { useNavData } from './useNavData';
+import './sizes.css';
 import './navbar.css';
 
 const GetAppModal = dynamic(() => import('./GetAppModal'), { ssr: false });

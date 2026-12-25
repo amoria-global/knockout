@@ -7,10 +7,12 @@ import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
 import { withWork, work, type Card } from './cards';
 import { COPY } from './copy';
 import { byPrice, looksLikeLogo } from './feature';
+import { QUESTIONS } from './faq';
 import FindYourself from './FindYourself';
-import Hero from './Hero';
+import Hero, { along } from './Hero';
+import { lastGood } from './data';
 import { cover } from './lens';
-import { pickEvents } from './Now';
+import Now, { pickEvents } from './Now';
 import Pay from './Pay';
 import Title from './Title';
 import { WALL } from './wall';
@@ -130,6 +132,45 @@ it('knows a logo from a photo', () => {
 it('mixes low, middle and high prices on the first sheet', () => {
   const card = (id: string, usd: number) => ({ id, name: id, startingPriceUsd: usd }) as unknown as Card;
   expect(byPrice([card('a', 40), card('b', 50), card('c', 900), card('d', 200)]).map((x) => x.id)).toEqual(['a', 'd', 'c', 'b']);
+});
+
+it('keeps the last good answer when the server is slow, but not for ever', () => {
+  const t = 1_000_000;
+  expect(lastGood('x', null, t)).toBeNull();
+  expect(lastGood('x', [1], t)).toEqual([1]);
+  expect(lastGood('x', null, t + 3_600_000)).toEqual([1]);
+  expect(lastGood('x', null, t + 7 * 3_600_000)).toBeNull();
+});
+
+it('keeps the focus on the face between two marks', () => {
+  const at: [number, number, number][] = [[1, 0.2, 0.4], [2, 0.4, 0.2]];
+  expect(along(at, 0)).toEqual([0.2, 0.4]);
+  expect(along(at, 1.5).map((n) => +n.toFixed(2))).toEqual([0.3, 0.3]);
+  expect(along(at, 9)).toEqual([0.4, 0.2]);
+});
+
+it('takes every heading and button size from the shared list', () => {
+  const css = fs.readFileSync('app/landing/landing.css', 'utf8');
+  for (const b of ['.ln-btn', '.ln-btn-2', '.ln-chip', '.ln-seg button', '.wm-go button, .wm-chips button']) expect(css.split('\n').find((l) => l.startsWith(`${b} {`)), b).toMatch(/min-height: var\(--ck-(main|btn|pill)-h\)/);
+  expect(css).toMatch(/\.ln h2 \{ font-size: var\(--ck-h2\)/);
+});
+
+it('puts past events in their own row, each leading to its photos', () => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const e = (id: string, d: number, eventStatus: string) => ({ id, title: id, eventDate: day(d), eventStatus }) as PublicEvent;
+  const html = renderToString(<Now events={[e('gone', -9, 'COMPLETED'), e('next', 9, 'PUBLISHED')]} explore={[]} />);
+  const [upcoming, past] = html.split('ln-gone');
+  expect(upcoming).toContain('view-event?id=next');
+  expect(upcoming).not.toContain('gone');
+  expect(past + html).toContain('/user/find-my-photos?eventId=gone');
+});
+
+it('answers the same questions in every language', () => {
+  const n = QUESTIONS.en.faq.length;
+  for (const l of ['fr', 'es'] as const) {
+    expect(QUESTIONS[l].faq.length).toBe(n);
+    QUESTIONS[l].faq.forEach((x, i) => { expect(x.q).not.toBe(QUESTIONS.en.faq[i].q); expect(x.q + x.a).not.toMatch(/[\u2013\u2014]/); });
+  }
 });
 
 it('the preview stays out of search engines', () => {

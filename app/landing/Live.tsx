@@ -71,7 +71,7 @@ export default function Live() {
             {c.live.wishes.map((w) => <button key={w} type="button" className="ln-chip ln-chip-dark" onClick={() => rise(w, true, wide)}>{w}</button>)}
             <button type="button" className="ln-chip ln-chip-dark ln-chip-heart" aria-label={c.live.heart} onClick={() => rise('', true, wide, true)}><Heart /></button>
           </div>
-          <a className="ln-btn ln-btn-white" href="/user/events">{c.live.cta}</a>
+          <a className="ln-btn ln-btn-2 ln-btn-white" href="/user/events">{c.live.cta}</a>
         </div>
         <figure className="ln-player-wrap">
           <div
