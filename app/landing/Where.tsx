@@ -170,11 +170,11 @@ export default function Where({ towns }: { towns: Town[] }) {
       show(lon, lat, scale, x, y) { openNow(); const [px, py] = flat(lon, lat); to.zoom = scale / k0; limit(); const k = k0 * to.zoom; to.cx = px - (x - v.mx) / k; to.cy = py - (y - v.my) / k; jump(); },
       step(way, c, spot) {
         openNow();
-        // World, continent, country: between the last two there is only empty land to look at, so nothing stops there.
-        const cur = k0 * to.zoom, land = k0 * 3.4, top = c.scale * 2.4;
+        // The world, Africa with its neighbours, Africa, Rwanda. Between the last two there is only empty land to look at, so nothing stops there.
+        const cur = k0 * to.zoom, stops = [k0, k0 * 1.85, k0 * 3.4, c.scale], top = c.scale * 2.4;
         // Past the country the steps are smaller and close in on the chosen town.
         const past = way > 0 ? cur > c.scale * 0.98 : cur > c.scale * 1.02;
-        const k = past ? Math.min(top, cur * (way > 0 ? 1.55 : 1 / 1.55)) : way > 0 ? (cur < land * 0.9 ? land : c.scale) : (cur > land * 1.1 ? land : k0);
+        const k = past ? Math.min(top, cur * (way > 0 ? 1.55 : 1 / 1.55)) : way > 0 ? stops.find((x) => x > cur * 1.05) ?? c.scale : stops.findLast((x) => x < cur * 0.95) ?? k0;
         if (k < k0 * 1.2) { this.home(); return { in: false, out: true }; }
         if (Math.abs(Math.log(k / c.scale)) < 0.2) { this.show(c.lon, c.lat, c.scale, c.x, c.y); return { in: false, out: false }; }
         const [px, py] = past ? flat(...spot) : flat(KIGALI.lon, KIGALI.lat), [fx, fy] = flat(c.lon, c.lat);
