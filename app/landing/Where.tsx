@@ -13,8 +13,8 @@ import { CITIES, createPoints, flat, KIGALI, toScreen, TOWNS, unpack, type Point
 const SIDE: Record<string, string> = { Musanze: 'l', Rubavu: 'l', Muhanga: 'l', Huye: 'l', Kigali: 'b' };
 /** Narrower than this the words stand under the map (same width as in landing.css). */
 const STACKED = 1200;
-/** The globe makes one full turn, so there is time to enjoy it, and opens into the map as Africa comes round to the front. */
-const SPIN = 4900, OPENING = 1500, PACE = (2 * Math.PI) / 6000;
+/** The globe turns for two and a half seconds, long enough to be noticed, and opens into the map as Africa comes round to the front. */
+const SPIN = 2500, OPENING = 1500, PACE = (2 * Math.PI) / 5000;
 const LIGHT = ['#ffffff', '#7CCBFF', '#FF6363', '#F20C8F'];
 interface Frame { lon: number; lat: number; scale: number; x: number; y: number }
 /** Which of the two zoom buttons has nowhere further to go. */
