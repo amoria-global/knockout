@@ -266,7 +266,7 @@ export default function Navbar() {
             <div className="nv-sheet-lang" role="group" aria-label={c.language}>
               {locales.map((l) => <button key={l} type="button" lang={l} aria-pressed={locale === l} onClick={() => setLocale(l as Locale)}>{LANGUAGE[l]}</button>)}
             </div>
-            <StoreBadges size="md" first={sheet && detectMobilePlatform() === 'android' ? 'android' : 'ios'} />
+            <StoreBadges size="sm" first={sheet && detectMobilePlatform() === 'android' ? 'android' : 'ios'} />
           </div>
           <div className="nv-sheet-end">
             {isAuthenticated && user ? (
