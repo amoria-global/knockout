@@ -117,6 +117,32 @@ a.ln-btn { border-radius: 20px; }
 .ln-flick i { width: 8px; height: 8px; border-radius: 50%; background: var(--edge); }
 .ln-flick i[data-on] { background: var(--pink); }
 .ln-flick b { font-size: 26px; line-height: 1; }
+/* The face search. A dark jewel in both themes, because light needs the dark to be seen. The head stands on the card and out of its top. */
+.fs { --rx: 0deg; --ry: 0deg; position: relative; display: block; width: min(440px, 46vw); min-height: 146px; margin-top: 62px; padding: 20px 206px 18px 22px; border-radius: var(--ck-card); color: #eef3fb; text-decoration: none; background: radial-gradient(ellipse 60% 120% at 78% 60%, #123a7e 0%, transparent 70%), linear-gradient(120deg, #0a1730, #081127 60%, #0b1b3c); box-shadow: 0 22px 44px -22px rgba(3, 12, 34, .85), 0 2px 10px -4px rgba(3, 12, 34, .5); transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .35s var(--out), box-shadow .3s; pointer-events: auto; animation: ln-onair .6s var(--out); }
+.fs:hover { box-shadow: 0 28px 54px -22px rgba(3, 12, 34, .95), 0 0 44px -10px rgba(92, 204, 255, .45); }
+/* A thin light walks round the edge. */
+.fs-edge { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.fs-edge::before { content: ''; position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px; background: conic-gradient(rgba(110, 170, 255, .28) 0 52%, #5cccff 68%, #ff52a8 82%, #ff8c73 90%, rgba(110, 170, 255, .28)); animation: fs-walk 7s linear infinite; will-change: transform; }
+@keyframes fs-walk { to { transform: rotate(360deg); } }
+.fs[data-paused] .fs-edge::before, .fs[data-paused] .fs-state i { animation-play-state: paused; }
+.fs-say { position: relative; z-index: 1; display: grid; justify-items: start; gap: 6px; }
+.ln .fs-title { width: auto; max-width: none; margin: 0; font-size: 23px; font-weight: 700; line-height: 1.12; text-wrap: balance; color: #fff; }
+.fs-title .ln-ink { background: linear-gradient(96deg, #ff7ec0, #8fd4ff); -webkit-background-clip: text; background-clip: text; }
+.fs-line { font-size: 16px; line-height: 1.3; color: #b9c8e2; }
+.fs-state { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 15px; line-height: 1.2; color: #8fdcff; }
+.fs-state i { width: 8px; height: 8px; border-radius: 50%; background: #5cccff; box-shadow: 0 0 0 4px rgba(92, 204, 255, .2); animation: ck-breathe 1.6s ease-in-out infinite; }
+.fs-state b { animation: ln-focus .35s ease-out; }
+.fs[data-found] .fs-state { color: #ff9ccb; }
+.fs[data-found] .fs-state i { background: #ff52a8; box-shadow: 0 0 0 4px rgba(255, 82, 168, .24); }
+.fs-stage { position: absolute; right: -6px; bottom: -12px; width: 224px; height: 232px; pointer-events: none; }
+/* Light under the head, so it stands on something. */
+.fs-stage::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 11%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(92, 204, 255, .5), transparent); filter: blur(4px); }
+.fs-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .35s; }
+.fs-stage canvas { opacity: 0; }
+.fs[data-alive] .fs-stage canvas { opacity: 1; }
+.fs[data-alive] .fs-stage img { opacity: 0; }
+/* With an event on air there is room for one card in a lower window, and the event has it. */
+@media (max-height: 800px) { .ln-hero:has(.ln-onair) .fs { display: none; } }
 /* One soft light runs round the edge of the window, once in a visit. */
 @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .ln-arrive { position: fixed; inset: 0; z-index: 70; pointer-events: none; padding: 5px; background: conic-gradient(from var(--turn), transparent 0 58%, #FF6363 74%, #F20C8F 84%, #083A85 94%, transparent); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); filter: drop-shadow(0 0 14px rgba(242, 12, 143, .55)); animation: ln-arrive 3s ease-in-out both; }
@@ -237,31 +263,54 @@ a.ln-btn { border-radius: 20px; }
 .ln-book-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; align-items: end; }
 .ln-book-top p { grid-column: 1; color: var(--soft); }
 .ln-book-top .ln-chips { grid-column: 2; grid-row: 1 / 3; }
-.ln-book-body { display: grid; grid-template-columns: minmax(260px, 330px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-top: 24px; transition: opacity .2s; }
+.ln-book-body { margin-top: 24px; transition: opacity .2s; }
 .ln-book-body[aria-busy="true"] { opacity: .45; }
-.ln-print { min-width: 0; }
-.ln-print-pic { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--hollow); }
-.ln-print-pic img { object-fit: cover; object-position: 50% 30%; animation: ln-develop .5s ease-out; transition: transform .6s var(--out); }
-.ln-print-pic:hover img { transform: scale(1.025); }
-.ln-shots { display: flex; gap: 6px; margin-top: 6px; }
-.ln-shots button { position: relative; flex: 1; max-width: 25%; height: 48px; overflow: hidden; border: 0; background: var(--hollow); cursor: pointer; opacity: .62; transition: opacity .18s; }
-.ln-shots button:hover, .ln-shots button[aria-pressed="true"] { opacity: 1; }
-.ln-shots button[aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--brand); }
-.ln-shots img { object-fit: cover; }
-.ln-print-say { padding-top: 12px; }
-.ln-print-say h3 { overflow-wrap: anywhere; }
-.ln-print-say p { margin: 4px 0 12px; color: var(--soft); }
-.ln-print-say b { display: block; color: var(--ink); }
-.ln-sheet { display: grid; grid-template-columns: repeat(5, 1fr); row-gap: 8px; padding: 10px 6px; background: var(--pale); box-shadow: inset 0 0 0 1px var(--rule); }
-.ln-neg { position: relative; min-width: 0; padding: 0 5px; background: none; border: 0; color: var(--soft); font: inherit; text-align: left; cursor: pointer; }
-.ln-neg-pic { position: relative; display: block; aspect-ratio: 1 / .93; overflow: hidden; background: var(--hollow); }
-.ln-neg-pic img { object-fit: cover; object-position: 50% 30%; transition: transform .5s var(--out); }
-.ln-neg:hover .ln-neg-pic img { transform: scale(1.05); }
-.ln-neg-no { display: block; margin-top: 3px; font-size: 14px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ln-neg-no span { color: var(--ink); font-weight: 700; margin-right: 2px; }
-.ln-pencil { position: absolute; z-index: 2; left: -5px; top: -8px; width: calc(100% + 10px); height: calc(100% - 4px); overflow: visible; pointer-events: none; animation: ln-mark .35s var(--out); }
-.ln-pencil path { fill: none; stroke: var(--pink); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-@keyframes ln-mark { from { opacity: 0; transform: scale(1.3) rotate(-14deg); } }
+/* The round gallery. The lights are down in either theme, so the work is what shines. */
+.gl { --k: .96; --ink: #fff; --soft: #d5dcea; position: relative; height: 704px; overflow: clip; isolation: isolate; background: #05070d; color: #fff; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.gl[data-held] { cursor: grabbing; }
+.gl-glow { position: absolute; inset: 0; z-index: -1; opacity: .62; -webkit-mask-image: radial-gradient(ellipse 62% 78% at 50% 44%, #000, transparent); mask-image: radial-gradient(ellipse 62% 78% at 50% 44%, #000, transparent); }
+.gl-glow img { object-fit: cover; filter: blur(34px) saturate(1.7); transform: scale(1.1); animation: gl-lamp .9s ease-out; }
+@keyframes gl-lamp { from { opacity: 0; } }
+.gl-room { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 38%; }
+.gl-room::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#05070d 0, transparent 13%, transparent 56%, rgba(5, 7, 13, .9) 76%, #05070d 100%), linear-gradient(90deg, rgba(5, 7, 13, .72), transparent 20%, transparent 80%, rgba(5, 7, 13, .72)); }
+.gl-world { position: absolute; left: 50%; top: 38%; width: 0; height: 0; transform-style: preserve-3d; transform: scale3d(var(--k), var(--k), var(--k)); }
+.gl-col { position: absolute; left: -110px; top: -138px; width: 220px; height: 276px; padding: 0; border: 0; border-radius: 0; background: none; cursor: inherit; transform-style: preserve-3d; }
+.gl-pic { position: absolute; inset: 0; background: #131824; backface-visibility: hidden; cursor: pointer; }
+.gl-pic img { object-fit: cover; object-position: 50% 30%; opacity: var(--lit); }
+.gl-col:hover .gl-pic img { opacity: max(var(--lit), .86); }
+.gl-col[aria-pressed="true"] .gl-pic { box-shadow: 0 34px 60px -14px rgba(0, 0, 0, .85); }
+.gl[data-held] .gl-pic { cursor: grabbing; }
+.gl-col:focus-visible { outline: 0; }
+.gl-col:focus-visible .gl-pic { outline: 3px solid #fff; outline-offset: 3px; }
+/* The camera finds its focus on whoever is in front. */
+.gl-focus { --w: calc(420px * var(--k)); --h: calc(518px * var(--k)); position: absolute; left: calc(50% - var(--w) / 2); top: calc(38% - var(--h) / 2); width: var(--w); height: var(--h); pointer-events: none; animation: gl-focus .5s .34s var(--out) both; transition: opacity .15s; }
+.gl-focus[data-held] { opacity: 0 !important; }
+.gl-focus i { position: absolute; width: 26px; height: 26px; border: solid var(--pink); border-width: 3px 0 0 3px; }
+.gl-focus i:nth-child(1) { left: 0; top: 0; } .gl-focus i:nth-child(2) { right: 0; top: 0; rotate: 90deg; } .gl-focus i:nth-child(3) { right: 0; bottom: 0; rotate: 180deg; } .gl-focus i:nth-child(4) { left: 0; bottom: 0; rotate: 270deg; }
+@keyframes gl-focus { from { opacity: 0; transform: scale(1.16); } 60% { transform: scale(.985); } }
+.gl-say { position: absolute; left: 0; right: 0; bottom: 88px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; width: min(100% - 2 * var(--side), 820px); margin-inline: auto; cursor: auto; }
+.gl-name { min-width: 0; animation: gl-name .5s var(--out); }
+@keyframes gl-name { from { opacity: 0; transform: translateY(14px); } }
+.gl-name h3 { font-size: 34px; line-height: 1.1; overflow-wrap: anywhere; }
+.gl-name p { margin-top: 5px; color: var(--soft); }
+.gl-name b { color: #fff; white-space: nowrap; }
+.gl-name b::before { content: '·'; margin: 0 .4em; font-weight: 400; }
+.gl-act { display: flex; align-items: center; gap: 22px; flex: none; }
+.gl-shots { display: flex; gap: 2px; }
+.gl-shots button { display: grid; place-items: center; width: 34px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; }
+.gl-shots i { width: 26px; height: 4px; background: rgba(255, 255, 255, .42); transition: background .2s, height .2s; }
+.gl-shots button:hover i { background: #fff; }
+.gl-shots button[aria-pressed="true"] i { height: 6px; background: var(--pink); }
+.gl-see { color: #0b1020; background: #fff; }
+.gl-see:hover { background: #ffe1ef; }
+/* The focus ring of the lens, with the people as its distances. */
+.gl-ring { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; align-items: center; gap: 14px; width: min(100% - 2 * var(--side), 820px); margin-inline: auto; }
+.gl-ring canvas { flex: 1; min-width: 0; width: 100%; height: 56px; cursor: ew-resize; }
+.gl-ring::after { content: ''; position: absolute; left: 50%; top: 21px; width: 3px; height: 34px; margin-left: -1.5px; background: var(--pink); box-shadow: 0 0 12px var(--pink); pointer-events: none; }
+.gl-go { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid rgba(255, 255, 255, .4); border-radius: 50%; color: #fff; background: rgba(5, 7, 13, .5); cursor: pointer; transition: background .18s, color .18s; }
+.gl-go:hover:not(:disabled) { color: #0b1020; background: #fff; }
+.gl-go:disabled { opacity: .35; cursor: default; }
+.gl :is(a, button):focus-visible { outline-color: #fff; }
 .ln-book-end { margin-top: 8px; text-align: right; }
 
 /* 6. Live */
@@ -308,7 +357,6 @@ a.ln-btn { border-radius: 20px; }
 .ln-hand { font-family: 'Alex Brush', cursive; font-size: 86px; text-anchor: middle; fill: var(--ink); opacity: 0; transition: opacity .25s; }
 .ln-hand-w { fill: #fff; }
 .ln-ways { opacity: 0; transition: opacity .25s; }
-.ln-ways text { font-size: 28px; font-weight: 700; text-anchor: middle; fill: var(--ink); }
 .ln-lens [data-on] { opacity: 1; }
 .ln-steps { margin-top: 18px; }
 .ln-steps li { border-top: 1px solid var(--rule); }
@@ -316,7 +364,8 @@ a.ln-btn { border-radius: 20px; }
 .ln-steps button:hover, .ln-steps [data-on] button { color: var(--ink); }
 .ln-steps li { position: relative; }
 .ln-steps li[data-on]::before { content: ''; position: absolute; left: 0; top: -2px; width: 72px; height: 3px; background: var(--brand); }
-.ln-steps p { max-width: 34em; max-height: 0; opacity: 0; visibility: hidden; transition: max-height .32s var(--out), opacity .2s; }
+.ln-steps :is(p, .ln-step-say) { max-width: 34em; max-height: 0; opacity: 0; visibility: hidden; transition: max-height .32s var(--out), opacity .2s; }
+.ln-steps [data-on] .ln-step-say { max-height: 170px; opacity: 1; visibility: visible; }
 .ln-steps [data-on] p { max-height: 110px; opacity: 1; visibility: visible; padding-bottom: 12px; }
 
 /* 8. Creators: the dashboard on a laptop */
@@ -470,11 +519,43 @@ a.ln-btn { border-radius: 20px; }
 /* 12. The last frame: a pale strip of film, held by its end so the empty frame is always in view */
 .ln-last { display: flex; justify-content: flex-end; background: var(--pale); overflow: hidden; padding-block: 40px var(--gap); }
 /* Held by its right end inside as well: Safari counts the photos at their full size and makes the strip too long, which left it empty. */
-.ln-roll { justify-content: flex-end; --h: 250px; --hole: repeating-linear-gradient(90deg, var(--perf) 0 10px, transparent 10px 24px); flex: none; display: flex; align-items: center; gap: 9px; width: max-content; padding: 24px 0; background: var(--hole) 0 7px / 100% 9px no-repeat, var(--hole) 0 calc(100% - 7px) / 100% 9px no-repeat, var(--card); box-shadow: 0 0 0 1px var(--rule), 0 20px 36px -26px rgba(5, 32, 71, .5); }
+.ln-roll { justify-content: flex-end; --h: 250px; flex: none; display: flex; align-items: center; gap: 9px; width: max-content; position: relative; padding: 36px 0; overflow: clip; isolation: isolate;
+  /* Film is lit from behind in either theme, so what stands on it is light in both. */
+  --ink: #fff; --soft: #ffe3ee; --navy: #fff; --brand: linear-gradient(96deg, #ffd9a0, #ffb0da); background: #3a0a3a; color: #fff; box-shadow: 0 0 0 1px rgba(255, 150, 120, .35), 0 24px 46px -26px rgba(120, 10, 70, .75); }
+.ln-gate { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+/* The colours of a reel's burnt end, moving slowly behind the holes. Dark enough under the words. */
+.ln-lamp { position: absolute; inset: -30% -20%; background: radial-gradient(ellipse 26% 70% at 18% 40%, #ff7a3c 0%, transparent 70%), radial-gradient(ellipse 30% 80% at 44% 78%, #f20c8f 0%, transparent 72%), radial-gradient(ellipse 34% 90% at 72% 46%, #8d0f63 0%, transparent 75%), radial-gradient(ellipse 24% 70% at 94% 26%, #d8413b 0%, transparent 72%), linear-gradient(100deg, #4a0c46, #6a0f55 50%, #3a0b4a); animation: ln-lamp 15s ease-in-out infinite alternate; }
+@keyframes ln-lamp { from { transform: translateX(-7%) scale(1); } to { transform: translateX(7%) scale(1.12); } }
+.ln-gate canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The edge of the film with its holes: the upper one runs to the right, the lower one to the left. */
+.ln-holes { position: absolute; left: -30px; right: -30px; height: 26px; background: #14030f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='26'%3E%3Crect x='7' y='6' width='16' height='14' rx='3.5' fill='%23fff3dc'/%3E%3C/svg%3E") 0 0 / 30px 26px repeat-x; will-change: transform; }
+.ln-holes-t { top: 0; box-shadow: 0 1px 0 rgba(255, 170, 110, .5); animation: ln-run .5s linear infinite; }
+.ln-holes-b { bottom: 0; box-shadow: 0 -1px 0 rgba(255, 170, 110, .5); animation: ln-run .5s linear infinite reverse; }
+@keyframes ln-run { from { transform: translateX(-30px); } to { transform: translateX(0); } }
+/* The pictures sit a little loose in the gate. */
+.ln-roll > .ln-roll-f { animation: ln-weave .9s steps(1) infinite; }
+@keyframes ln-weave { 0%, 100% { transform: none; } 22% { transform: translate(.6px, -.8px); } 48% { transform: translate(-.5px, .6px); } 74% { transform: translate(.4px, .9px); } }
+.ln-roll[data-paused] :is(.ln-lamp, .ln-holes, .ln-roll-f, .ln-leader *) { animation-play-state: paused; }
+.ln-leader { position: absolute; right: 18px; bottom: 18px; width: 96px; height: 96px; padding: 0; border: 0; clip-path: circle(50%); overflow: hidden; color: #fff; background: rgba(20, 3, 15, .34); cursor: pointer; }
+.ln-leader svg:not(.ln-leader-icon svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ln-leader path, .ln-leader circle { fill: none; stroke: #fff3dc; stroke-width: 1.4; opacity: .8; }
+.ln-leader .ln-leader-icon path { fill: currentColor; stroke: none; opacity: 1; }
+.ln-leader text { font-size: 58px; font-weight: 700; text-anchor: middle; fill: #fff3dc; opacity: 0; animation: ln-three 3s steps(1) infinite; }
+.ln-leader text:nth-of-type(2) { animation-delay: 1s; }
+.ln-leader text:nth-of-type(3) { animation-delay: 2s; }
+@keyframes ln-three { 0% { opacity: 1; } 33.34%, 100% { opacity: 0; } }
+.ln-leader-hand { position: absolute; inset: -22%; background: conic-gradient(rgba(255, 243, 220, .5), rgba(255, 243, 220, .16) 1turn); -webkit-mask: linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0); animation: ln-hand 1s linear infinite; }
+@keyframes ln-hand { to { transform: rotate(360deg); } }
+.ln-leader-icon { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 3, 15, .72); opacity: 0; transition: opacity .18s; }
+.ln-leader:hover .ln-leader-icon, .ln-leader:focus-visible .ln-leader-icon, .ln-leader[aria-pressed="true"] .ln-leader-icon { opacity: 1; }
+.ln-roll .ln-btn-pink { color: #9c0a5c; background: #fff; }
+.ln-roll .ln-btn-pink:hover { background: #ffe1ef; }
+.ln-roll .ln-btn-line { background: rgba(20, 3, 15, .35); }
+.ln-roll .ln-btn-line:hover { color: #3a0a3a; background: #fff; border-color: #fff; }
 .ln-roll-f { position: relative; flex: none; width: calc(var(--h) * .75); height: var(--h); }
 .ln-roll-f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ln-roll-f small { position: absolute; left: 7px; bottom: 4px; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 0 4px #000; }
-.ln-roll-you { --w: linear-gradient(var(--pink) 0 0); flex: none; width: min(600px, 92vw); min-height: var(--h); padding: 22px 40px; margin-right: max(12px, calc((100vw - 1240px) / 2)); display: flex; flex-direction: column; justify-content: center; background: var(--w) 0 0 / 30px 3px, var(--w) 0 0 / 3px 30px, var(--w) 100% 0 / 30px 3px, var(--w) 100% 0 / 3px 30px, var(--w) 0 100% / 30px 3px, var(--w) 0 100% / 3px 30px, var(--w) 100% 100% / 30px 3px, var(--w) 100% 100% / 3px 30px; background-repeat: no-repeat; }
+.ln-roll-you { position: relative; --w: linear-gradient(var(--pink) 0 0); flex: none; width: min(600px, 92vw); min-height: var(--h); padding: 22px 40px; margin-right: max(12px, calc((100vw - 1240px) / 2)); display: flex; flex-direction: column; justify-content: center; background: var(--w) 0 0 / 30px 3px, var(--w) 0 0 / 3px 30px, var(--w) 100% 0 / 30px 3px, var(--w) 100% 0 / 3px 30px, var(--w) 0 100% / 30px 3px, var(--w) 0 100% / 3px 30px, var(--w) 100% 100% / 30px 3px, var(--w) 100% 100% / 3px 30px; background-repeat: no-repeat; }
 .ln-roll-you p { margin: 12px 0 18px; max-width: 32em; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -503,7 +584,6 @@ a.ln-btn { border-radius: 20px; }
   .ln-live-say { order: 2; }
   .ln-player-wrap { order: 1; }
   .ln-pay-in { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 36px; }
-  .ln-sheet { grid-template-columns: repeat(4, 1fr); }
   .ln-app { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: 4px 24px; align-items: start; }
   .ln-hero-in p { max-width: 18.5em; }
   .ln-app .ln-qr { grid-column: 2; grid-row: 1 / 3; justify-items: center; text-align: center; max-width: 170px; }
@@ -519,6 +599,13 @@ a.ln-btn { border-radius: 20px; }
   .ln-hero-in small { margin-top: 8px; font-size: 15px; }
   .ln-hero > .ln-pause { top: 12px; bottom: auto; }
   .ln-hero-in { display: flex; flex-direction: column; align-items: flex-start; }
+  /* The first screen keeps the picture, the headline and both buttons; the head looks up over its lower edge. */
+  .ln-hero:not(:has(.ln-onair)) { height: calc(100svh - 64px); max-height: 780px; min-height: 694px; }
+  .ln-hero:has(.ln-onair) .fs { display: none; }
+  .fs { width: 100%; min-height: 122px; margin-top: 46px; padding: 16px 168px 14px 18px; }
+  .ln .fs-title { font-size: 21px; }
+  .fs-line { font-size: 15px; }
+  .fs-stage { width: 186px; height: 194px; right: -8px; }
   .ln-onair { order: -1; width: 100%; margin: 0 0 18px; padding: 14px 16px; }
   .ln-onair .ln-ink { font-size: 30px; }
   .ln-onair strong { font-size: 18px; }
@@ -569,12 +656,14 @@ a.ln-btn { border-radius: 20px; }
 
   .ln-book-top .ln-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--side) * -1); padding: 6px var(--side); scrollbar-width: none; }
   .ln-book-top .ln-chip { flex: none; }
-  .ln-book-body { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
-  .ln-print-pic { aspect-ratio: 1.35; }
-  .ln-print-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
-  .ln-print-say p { grid-row: 2; margin: 0; }
-  .ln-print-say .ln-btn { grid-column: 2; grid-row: 1 / 3; }
-  .ln-sheet { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 30%; overflow-x: auto; margin-inline: calc(var(--side) * -1); padding: 12px var(--side); overscroll-behavior-x: contain; scrollbar-width: none; }
+  .ln-book-body { margin-top: 14px; }
+  .gl { --k: .74; height: 636px; }
+  .gl-room, .gl-room::after { perspective-origin: 50% 32%; }
+  .gl-world { top: 32%; }
+  .gl-focus { top: calc(32% - var(--h) / 2); }
+  .gl-say { flex-direction: column; align-items: stretch; gap: 10px; bottom: 80px; }
+  .gl-name h3 { font-size: 27px; }
+  .gl-act { justify-content: space-between; }
   .ln-book-end { text-align: left; }
   .ln-player { aspect-ratio: 1.12; }
   .ln-wish { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--side) * -1); margin-bottom: 10px; padding: 29px var(--side) 6px; scrollbar-width: none; position: relative; }
@@ -621,12 +710,28 @@ a.ln-btn { border-radius: 20px; }
   .ln-roll { --h: 200px; width: 100%; animation: none; }
   .ln-last { padding-block: 20px 36px; }
   .ln-roll-you { width: 80vw; margin-right: 4vw; padding: 20px; }
+  .ln-leader { right: 14px; bottom: 16px; width: 84px; height: 84px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .fs { padding-right: 164px; }
+  .ln .fs-title { font-size: 21px; }
+  .fs-stage { width: 186px; height: 194px; }
+}
+@media (max-width: 359px) {
+  .ln-hero:not(:has(.ln-onair)) { min-height: 760px; }
+  .ln-leader { right: 10px; bottom: 12px; width: 62px; height: 62px; }
+  .gl { --k: .62; }
+  .fs { padding-right: 128px; }
+  .fs-line { display: none; }
+  .fs-stage { width: 150px; height: 156px; }
 }
 @keyframes ln-sweep-tall { to { transform: translateX(400%); } }
 /* A short, wide window still shows the headline, both buttons and the note. */
 @media (min-width: 768px) and (max-height: 620px) {
   .ln-hero-in p { margin: 12px 0 14px; }
   .ln-hero-in small { margin-top: 8px; }
+  .fs { min-height: 124px; margin-top: 34px; padding-block: 15px 13px; }
+  .fs-stage { width: 190px; height: 196px; }
   .ln-onair { margin-top: 14px; padding: 12px 18px; }
   .ln-onair .ln-ink { font-size: 28px; }
 }
@@ -635,6 +740,11 @@ a.ln-btn { border-radius: 20px; }
 @media (prefers-reduced-motion: reduce) {
   .dv-wire { display: none; }
   .ln-dash { filter: none; }
+  .fs { transform: none; }
+  .gl-focus, .gl-name, .gl-glow img { animation: none; }
+  .ln-lamp, .ln-holes, .ln-roll > .ln-roll-f, .ln-leader * { animation: none !important; }
+  .ln-leader text:first-of-type { opacity: 1; }
+  .fs, .fs-edge::before, .fs-state i { animation: none; }
   .ln-say, .ln-heart { animation: none !important; }
   .ln-say { bottom: auto; top: 40%; }
   .ln-arrive { background: linear-gradient(96deg, #FF6363, #F20C8F, #083A85); animation: none !important; opacity: .8; }

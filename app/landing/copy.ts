@@ -14,6 +14,7 @@ const en = {
     book: 'Find A Photographer',
     scene: 'People at their events: a graduate, a singer, a wedding dancer, a birthday',
   },
+  face: { title: 'One *selfie* finds your photos.', line: 'Read, matched, then deleted.', reading: 'Reading the face', found: 'Photos found' },
   find: {
     title: 'You were there. Your photos are _here_.',
     line: 'Pretend you were at one of these events. Pick a guest and watch the wall.',
@@ -73,6 +74,8 @@ const en = {
     profile: 'See profile',
     more: 'See all photographers',
     sheet: 'Photographers. Choose one to see their work.',
+    prev: 'Previous photographer',
+    next: 'Next photographer',
     empty: 'Nobody is listed for this yet. Try another kind of work.',
     error: 'The list did not load.',
     retry: 'Try again',
@@ -99,7 +102,7 @@ const en = {
     prev: 'Previous step',
     steps: [
       { name: 'Agree', text: 'Pick a package and send the booking. The photographer confirms it.' },
-      { name: 'Pay', text: 'Pay with MTN MoMo, Airtel Money or a bank card.' },
+      { name: 'Pay', text: 'Pay the way you already pay.' },
       { name: 'Held', text: 'The photographer gets a first part after accepting. Connekyt holds the rest.' },
       { name: 'Delivered', text: 'Your photos arrive in your own album.' },
       { name: 'Released', text: 'Only now does the photographer get the part that was held for delivery.' },
@@ -190,6 +193,7 @@ const fr: Copy = {
     book: 'Trouver un photographe',
     scene: 'Des gens à leurs événements : une diplômée, un chanteur, une danseuse de mariage, un anniversaire',
   },
+  face: { title: 'Un *selfie* retrouve vos photos.', line: 'Lu, comparé, puis supprimé.', reading: 'Lecture du visage', found: 'Photos trouvées' },
   find: {
     title: 'Vous y étiez. Vos photos sont _ici_.',
     line: 'Imaginez que vous étiez à l’un de ces événements. Choisissez un invité et regardez le mur.',
@@ -249,6 +253,8 @@ const fr: Copy = {
     profile: 'Voir le profil',
     more: 'Voir tous les photographes',
     sheet: 'Photographes. Choisissez-en un pour voir son travail.',
+    prev: 'Photographe précédent',
+    next: 'Photographe suivant',
     empty: 'Personne dans cette catégorie pour l’instant. Essayez-en une autre.',
     error: 'La liste ne s’est pas chargée.',
     retry: 'Réessayer',
@@ -275,7 +281,7 @@ const fr: Copy = {
     prev: 'Étape précédente',
     steps: [
       { name: 'Accord', text: 'Choisissez une formule et envoyez la réservation. Le photographe la confirme.' },
-      { name: 'Paiement', text: 'Payez avec MTN MoMo, Airtel Money ou une carte bancaire.' },
+      { name: 'Paiement', text: 'Payez comme vous en avez l’habitude.' },
       { name: 'Retenu', text: 'Le photographe reçoit une première partie après avoir accepté. Connekyt garde le reste.' },
       { name: 'Livré', text: 'Vos photos arrivent dans votre album.' },
       { name: 'Versé', text: 'C’est seulement là que le photographe reçoit la partie retenue pour la livraison.' },
@@ -365,6 +371,7 @@ const es: Copy = {
     book: 'Buscar fotógrafo',
     scene: 'Gente en sus eventos: una graduada, un cantante, una bailarina de boda, un cumpleaños',
   },
+  face: { title: 'Un *selfie* encuentra tus fotos.', line: 'Se lee, se compara y se borra.', reading: 'Leyendo el rostro', found: 'Fotos encontradas' },
   find: {
     title: 'Tú estabas allí. Tus fotos están _aquí_.',
     line: 'Imagina que estuviste en uno de estos eventos. Elige a alguien y mira la pared.',
@@ -424,6 +431,8 @@ const es: Copy = {
     profile: 'Ver perfil',
     more: 'Ver todos los fotógrafos',
     sheet: 'Fotógrafos. Elige uno para ver su trabajo.',
+    prev: 'Fotógrafo anterior',
+    next: 'Fotógrafo siguiente',
     empty: 'Todavía no hay nadie en esta categoría. Prueba con otra.',
     error: 'La lista no se cargó.',
     retry: 'Reintentar',
@@ -450,7 +459,7 @@ const es: Copy = {
     prev: 'Paso anterior',
     steps: [
       { name: 'Acuerdo', text: 'Elige un paquete y envía la reserva. El fotógrafo la confirma.' },
-      { name: 'Pago', text: 'Paga con MTN MoMo, Airtel Money o tarjeta bancaria.' },
+      { name: 'Pago', text: 'Paga como siempre pagas.' },
       { name: 'Retenido', text: 'El fotógrafo recibe una primera parte tras aceptar. Connekyt guarda el resto.' },
       { name: 'Entregado', text: 'Tus fotos llegan a tu propio álbum.' },
       { name: 'Liberado', text: 'Solo entonces recibe el fotógrafo la parte retenida para la entrega.' },

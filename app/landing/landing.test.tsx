@@ -8,11 +8,14 @@ import { withWork, work, type Card } from './cards';
 import { COPY } from './copy';
 import { byPrice, looksLikeLogo } from './feature';
 import { QUESTIONS } from './faq';
+import { buildFace, front } from './faceMesh';
 import FindYourself from './FindYourself';
 import Hero, { along } from './Hero';
 import { lastGood } from './data';
 import { cover } from './lens';
 import Now, { pickEvents } from './Now';
+import PayCards from '../components/PayCards';
+import { away, column } from './Gallery';
 import Pay from './Pay';
 import Title from './Title';
 import { WALL } from './wall';
@@ -199,9 +202,54 @@ it('may fetch pictures from the backend on the server, where that is a local add
   expect([...config.matchAll(/hostname: '([^']+)'/g)].map((m) => m[1])).toEqual(['backend.connekyt.com', '**.r2.cloudflarestorage.com']);
 });
 
+it('sculpts a head with a nose in front, eyes set back, and no broken point anywhere', () => {
+  expect(front(0, -0.17)).toBeGreaterThan(front(0, 0.2) + 0.15);
+  expect(front(0.268, 0.085)).toBeLessThan(front(0.25, 0.24));
+  const f = buildFace(), points = f.skin.length / 6;
+  for (const list of [f.skin, f.loops, f.marks, f.net]) expect(list.every(Number.isFinite)).toBe(true);
+  expect(Math.max(...f.solid)).toBeLessThan(points);
+  expect(Math.max(...f.grid)).toBeLessThan(points);
+  expect(points).toBeLessThan(65536);
+  // Left and right are the same face.
+  expect(front(-0.3, -0.1)).toBeCloseTo(front(0.3, -0.1), 6);
+});
+
+it('has the face search in the first answer, with its picture, before any graphics run', () => {
+  const html = renderToString(<Hero />);
+  expect(html).toMatch(/class="fs"[^>]*href="\/user\/find-my-photos"|href="\/user\/find-my-photos"[^>]*class="fs"/);
+  expect(html).toContain('/landing/face-still.webp');
+  expect(fs.readFileSync('app/landing/faceScene.ts', 'utf8')).toContain('alpha: true');
+});
+
+it('shows the ways to pay as cards that still say their names', () => {
+  const html = renderToString(<PayCards />);
+  expect([...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1])).toEqual(['MTN MoMo', 'Airtel Money', 'Visa', 'Mastercard']);
+  // The answer the cards stand in for is still the one about paying, in every language.
+  for (const l of ['en', 'fr', 'es'] as const) expect(QUESTIONS[l].faq[4].a).toMatch(/^[^.]*MTN MoMo[^.]*Mastercard\. \S/);
+});
+
 it('is the public home page, open to search engines', () => {
   const page = fs.readFileSync('app/page.tsx', 'utf8');
   expect(page).toContain('<Landing');
   expect(page).toContain('canonical: "/"');
   expect(page).not.toContain('index: false');
+});
+
+it('hangs the gallery so that somebody is always in front and the circle has no gap', () => {
+  expect(column(0)).toMatchObject({ x: 0, hidden: false, open: 1 });
+  expect(column(1).open).toBe(0);
+  // Fifteen people close the circle, so the last one hangs just left of the first. Three people make a wall with two ends.
+  expect(away(14, 0, 15)).toBe(-1);
+  expect(away(2, 0, 3)).toBe(2);
+  // The wall curves towards the visitor on both sides.
+  expect(column(4).z).toBeGreaterThan(column(2).z);
+  expect(column(-3).x).toBeCloseTo(-column(3).x);
+});
+
+it('gives every moving thing its own name, so one part cannot restyle another', () => {
+  const css = fs.readFileSync('app/landing/landing.css', 'utf8');
+  const names = [...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
+  expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  // The count over the photo wall once shared its name with the film leader and was pulled into the corner of the hero.
+  expect(css).not.toMatch(/\.ln-count \{[^}]*position: absolute/);
 });

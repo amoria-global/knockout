@@ -17,6 +17,10 @@ Everything in `public/landing/`.
 | Hero panel | A speaker at a lectern | Pexels 6952134, cropped so the flag is out of the picture | Same | Same |
 | `ev-birthday.*`; `tv-birthday.*`, `wb3`, `wb4`; hero panel; all three in `sc-birthday-*` | A birthday outdoors | Pexels 8684353; 8684416; 8684625 | Same | Same |
 | `ev-choir.*`, `wc3`; `wc2` and a hero panel | Church choirs | Pexels 8775639; 16863297 | Same | Same |
+| `face-sheet.webp` | Eight of the wall's pictures, small, for the face search card | The files `w*.webp` above | Same as each | Same |
+| The head in the hero, `face-still.webp` | A head sculpted from formulas in `faceMesh.ts`, and one picture of it | Made here. Nobody's face, no model file | Ours | No |
+| `pay-momo.webp`, `pay-airtel.webp` | The MoMo from MTN and Airtel Money logos, trimmed, not altered | `public/mtn.png`, `public/airtel.png`, already used at checkout | Their owners' marks, shown only to say that we accept them | When the brands change them |
+| Visa and Mastercard marks | Drawn as vectors in `PayCards.tsx` | react-icons (Simple Icons); the two circles by their published colours | Same | Same |
 | Photographers' pictures, event covers, Explore photos | Public listings, loaded from the API, shown with a link to the profile, event or item | Backend | As on the pages they link to | No |
 | `world.json` | Land and Rwanda as points for the map | Natural Earth | Public domain | No |
 | `public/fonts/alex-brush-400.woff2` | Calligraphy | Alex Brush, Google Fonts | SIL Open Font License | No |

@@ -6,6 +6,7 @@ import { themeNow } from '@/lib/theme/theme';
 import Sparks from '../components/Sparks';
 import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
+import FaceScan from './FaceScan';
 import { useCalm } from './hooks';
 import type { Kind } from './kinds';
 import { cover, createLens, type Lens } from './lens';
@@ -101,7 +102,7 @@ export default function Hero() {
     /** Half the side of the focus frame, and how low and how far left it may go before it meets the words. */
     let half = 0, low = 0, edge = 0;
     /** Beside the words the frame stands clear of them. A hand may still take it anywhere. */
-    const clear = (p: { x: number; y: number }) => (shape === 'wide' && p.y + half + 40 > words.offsetTop ? { x: Math.max(p.x, edge + half + 14), y: p.y } : p);
+    const clear = (p: { x: number; y: number }) => (shape === 'wide' && p.y + half + 40 > words.offsetTop ? { x: Math.max(p.x, edge + Math.min(half, Math.max(0, p.y - 10)) + 14), y: p.y } : p);
     const keep = (p: { x: number; y: number }) => (shape === 'tall' ? { x: p.x, y: Math.min(p.y, low - half - 8) } : p);
     const faceNow = () => {
       if (airRef.current) {
@@ -334,6 +335,7 @@ export default function Hero() {
           <a className="ln-btn ln-btn-2 ln-btn-line" href="/user/photographers">{c.hero.book}</a>
         </div>
         <small>{c.hero.findNote}</small>
+        <FaceScan paused={paused} />
         {it && live.phase !== 'none' && !(live.phase === 'live' && live.small) && (
           <div className="ln-onair" data-phase={live.phase}>
             {live.phase === 'live' && <Sparks n={9} />}

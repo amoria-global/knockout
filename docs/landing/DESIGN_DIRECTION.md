@@ -27,7 +27,7 @@ Thirty frames from seven events on the wall. Choose the graduate, the dancer or 
 | | Composition | 1440 | 390 |
 |---|---|---|---|
 | Every kind of day | White. Seven words to run a finger down; the picture beside them follows. | Words left, picture right | Picture on top, words below |
-| Book | A contact sheet of real photographers with one large print. Pencil circle marks the choice; chips filter by kind of work. | Print left, sheet right | Print, then a sheet that swipes |
+| Book | A round, dark gallery of real photographers. The wall curves around you; whoever is in front takes their pictures off it and opens them, and their own photo lights the room. Turned by dragging, by the focus ring, by the arrows or by choosing someone. It only draws while something moves. | Wall of columns, the chosen prints in the middle, name and ring under them | The same room, closer |
 | One moment, every screen | A laptop, a phone and a TV on one clock: a wish typed on the phone lands on the TV while photos fill the laptop. Weddings, birthdays or concerts. Each screen draws itself in as lines, then becomes real. | Three devices on one table | TV on top, laptop and phone below |
 | Live | Dot grid. A player split by a divider you drag between any two of the seven events, and wishes you send that rise over it. | Words left, player right, off the edge | Player first, full width |
 | Pay | A lens. Turn its ring through five stops: agree, pay, held, delivered, released. The blades close on "held" and open on the photo. | Lens left, larger than its column | Lens above, step below |
@@ -54,3 +54,11 @@ They are on every public page, so they carry the same language in the quietest f
 Dark is the default (owner, 2026-12-25). The switch is a small button in the bar at every size, and is written out in the phone menu. The choice stays on the device and is applied before the first paint (`lib/theme/theme.ts`). Night values for every token are in `app/landing/dark.css`, and a test fails if a new token has none. Only pages that call `useThemedPage` and pass `themed` to the navbar have a dark version, so the switch never appears where it would do nothing.
 
 A live card is red, not gradient: a line that breathes and small stars that come and go about every three seconds, never a flash. The map cannot be dragged, so the whole world is in view at every size. Its + and - buttons go from the world to Africa with its neighbours, to Africa, to Rwanda, always towards Kigali, then two steps closer to the chosen town.
+
+## The last strip of film
+
+The page ends the way an old film begins. The holes run past, the upper row to the right and the lower to the left, over the burnt colours of a reel's end. Scratches, hairs and dust jump twelve times a second, and the lamp flutters: softly, and never more than twice a second, so it is safe to look at. The 3, 2, 1 of the leader is also the button that stops it all.
+
+## The face search card
+
+It shows the search instead of explaining it. A head of light, sculpted in code, stands on a short dark card in the hero and out of its top edge. A line of rose light reads it from crown to chin and bends over every feature; the points and their net light up behind the line; then the three photos of that guest leave the ones going round the head and come forward. One round takes 8.4 seconds. The head turns towards the pointer. The still picture is there first and stays if the graphics fail, if the hero is paused or for people who ask for less motion. The card is dark in both themes, because light needs the dark.

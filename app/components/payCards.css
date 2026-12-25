@@ -1,0 +1,27 @@
+/* The four payment cards, see PayCards.tsx. */
+.pm { display: flex; margin: 0; padding: 0; list-style: none; }
+.pm-card { display: block; }
+.pm svg.pm-card { width: 100%; height: auto; border-radius: 8.4%/13.4%; }
+
+.pm-row { gap: 7px; }
+.pm-row li { width: 51px; border-radius: 4.5px; box-shadow: 0 3px 8px -3px rgba(3, 12, 34, .55); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.pm-row li:hover { transform: translateY(-3px); }
+
+/* A hand of cards. They are dealt when the step opens, lean on each other, and the one under the pointer comes forward. */
+.pm-hand { perspective: 900px; padding: 14px 6px 20px; }
+.pm-hand li { position: relative; flex: 0 1 112px; min-width: 0; border-radius: 9.4px; box-shadow: 0 16px 26px -14px rgba(3, 12, 34, .75), 0 2px 6px -2px rgba(3, 12, 34, .4); transform: rotateY(-20deg) rotateZ(var(--lean)) translateY(var(--rise)); transform-origin: 50% 120%; transition: transform .38s cubic-bezier(.2, .8, .2, 1); }
+.pm-hand li + li { margin-left: -14px; }
+.pm-hand li:nth-child(1) { --lean: -5deg; --rise: 3px; }
+.pm-hand li:nth-child(2) { --lean: -1.6deg; --rise: -1px; }
+.pm-hand li:nth-child(3) { --lean: 1.6deg; --rise: -1px; }
+.pm-hand li:nth-child(4) { --lean: 5deg; --rise: 3px; }
+.pm-hand li:hover { z-index: 2; transform: rotateY(0) rotateZ(0) translateY(-10px) scale(1.07); }
+.pm-hand li::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .5) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat; pointer-events: none; }
+[data-on] .pm-hand li::after { animation: pm-shine 1s ease-out .55s backwards; }
+.pm-hand li:nth-child(2), .pm-hand li:nth-child(2)::after { animation-delay: .08s !important; }
+.pm-hand li:nth-child(3), .pm-hand li:nth-child(3)::after { animation-delay: .16s !important; }
+.pm-hand li:nth-child(4), .pm-hand li:nth-child(4)::after { animation-delay: .24s !important; }
+[data-on] .pm-hand li { animation: pm-deal .55s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes pm-deal { from { opacity: 0; transform: translate(-70px, 46px) rotateY(-70deg) rotateZ(-22deg) scale(.8); } }
+@keyframes pm-shine { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .pm-hand li, .pm-hand li::after { animation: none !important; } }

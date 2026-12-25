@@ -42,6 +42,8 @@
 .ft-low { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 28px; padding: 14px 0 18px; font-size: 15px; color: var(--soft); }
 .ft-low::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, #FF6363, #083A85); }
 .ft-low b { color: var(--ink); }
+.ft-low:has(.ft-pay) { align-items: center; }
+.ft-pay { display: flex; align-items: center; gap: 12px; }
 
 @media (max-width: 1023px) {
   .ft-talk { grid-template-columns: minmax(0, 1fr); }

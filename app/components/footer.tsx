@@ -7,6 +7,7 @@ import { newsletterSubscribe } from '@/lib/APIs/public';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { CONTACT } from '@/lib/seo/facts';
 import { useSiteCopy } from './siteCopy';
+import PayCards from './PayCards';
 import { StoreBadges } from './StoreBadges';
 import './sizes.css';
 import './footer.css';
@@ -67,7 +68,7 @@ export default function Footer() {
         </nav>
         <div className="ft-low">
           <p>© {new Date().getFullYear()} Amoria Connekyt. {c.rights}</p>
-          <p>{c.pay} <b>MTN MoMo</b>, <b>Airtel Money</b>, <b>{c.card}</b></p>
+          {HAS_HOW.has(pathname) ? <div className="ft-pay"><span>{c.pay}</span><PayCards /></div> : <p>{c.pay} <b>MTN MoMo</b>, <b>Airtel Money</b>, <b>{c.card}</b></p>}
           <p>{c.made}</p>
         </div>
       </div>

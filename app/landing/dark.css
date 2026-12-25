@@ -43,7 +43,7 @@ html[data-ck-theme="dark"] body { background: #0b111d; }
 [data-ck-theme="dark"] #ln-metal stop:nth-child(2) { stop-color: #27324a; }
 [data-ck-theme="dark"] #ln-metal stop:nth-child(3) { stop-color: #141d30; }
 [data-ck-theme="dark"] .ln-lens svg > circle:nth-of-type(2) { stroke: #5f6f8c; }
-[data-ck-theme="dark"] .ln-lens rect { fill: #162136; }
+[data-ck-theme="dark"] .ln-lens svg > g > rect { fill: #162136; }
 [data-ck-theme="dark"] .ln-barrel path { stroke: #dfe8f6; }
 [data-ck-theme="dark"] .ln-barrel text { fill: #b4c0d4; }
 [data-ck-theme="dark"] .ln-barrel text[data-on] { fill: #fff; }
@@ -58,7 +58,6 @@ html[data-ck-theme="dark"] body { background: #0b111d; }
 /* The map keeps its own night, a little bluer than the page round it. */
 [data-ck-theme="dark"] .wm { background: radial-gradient(ellipse 60% 80% at 60% 45%, #0d356f 0%, #07275a 42%, #041a3c 100%); }
 [data-ck-theme="dark"] .ln-qr > div { padding: 8px; background: #fff !important; box-sizing: content-box; }
-[data-ck-theme="dark"] .ln-roll { box-shadow: 0 0 0 1px var(--rule), 0 24px 40px -26px #000; }
 
 /* The bar */
 [data-ck-theme="dark"] :is(.nv-logo, .ft-logo) img { filter: brightness(1.45) saturate(.95); }

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useCopy } from './copy';
+import PayCards, { PAY_WAYS, PayCard } from '../components/PayCards';
 import Title from './Title';
 import { useCalm } from './hooks';
 
@@ -117,7 +118,7 @@ export default function Pay() {
               <rect x="-220" y="-220" width="440" height="440" fill="#f7f9fc" />
               <image href="/landing/pay-photo.webp" x="-216" y="-216" width="432" height="432" className="ln-pay-photo" data-on={step >= 3 || undefined} />
               <text className="ln-hand" y="22" data-on={step === 0 || undefined}>{c.pay.steps[0].name}</text>
-              <g className="ln-ways" data-on={step === 1 || undefined}><text y="-26">MTN MoMo</text><text y="14">Airtel Money</text><text y="54">Visa, Mastercard</text></g>
+              <g className="ln-ways" data-on={step === 1 || undefined}>{PAY_WAYS.map((way, i) => <PayCard key={way} way={way} x={i % 2 ? 4 : -90} y={i < 2 ? -58 : 4} width={86} height={54} />)}</g>
               {Array.from({ length: BLADES }, (_, i) => <path key={i} ref={(el) => { blades.current[i] = el; }} d={blade(i, OPEN[0])} fill="url(#ln-blade)" stroke="#6c7687" strokeWidth="1.2" />)}
               <text className="ln-hand ln-hand-w" y="22" data-on={step === 2 || undefined}>{c.pay.steps[2].name}</text>
               <circle r={R} fill="url(#ln-glass)" />
@@ -137,7 +138,8 @@ export default function Pay() {
             {c.pay.steps.map((s, i) => (
               <li key={s.name} data-on={i === step || undefined}>
                 <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>{s.name}</button>
-                <p>{s.text}</p>
+                {/* The names are the pictures' own words, so nothing is lost to a screen reader. */}
+                {i === 1 ? <div className="ln-step-say">{s.text}<PayCards look="hand" /></div> : <p>{s.text}</p>}
               </li>
             ))}
           </ol>
