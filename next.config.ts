@@ -101,6 +101,9 @@ const nextConfig: NextConfig = {
   // through SWC routes them through Next's bundler and resolves the module graph cleanly.
   transpilePackages: ['react-pageflip', 'page-flip'],
   images: {
+    // On the server backend.connekyt.com is this same machine (/etc/hosts), and next/image refuses a local address, so every picture from
+    // the backend answered 400 there and nowhere else. The hosts below are still the only ones it may ask.
+    dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
         protocol: 'https',

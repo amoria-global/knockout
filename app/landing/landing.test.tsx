@@ -193,6 +193,12 @@ it('never defines a colour by itself, which would quietly switch off the rule th
   for (const [, name, value] of css.matchAll(/(--[a-z-]+):([^;}]+)[;}]/g)) expect(value, name).not.toContain(`var(${name})`);
 });
 
+it('may fetch pictures from the backend on the server, where that is a local address, and only from our own hosts', () => {
+  const config = fs.readFileSync('next.config.ts', 'utf8');
+  expect(config).toContain('dangerouslyAllowLocalIP: true');
+  expect([...config.matchAll(/hostname: '([^']+)'/g)].map((m) => m[1])).toEqual(['backend.connekyt.com', '**.r2.cloudflarestorage.com']);
+});
+
 it('is the public home page, open to search engines', () => {
   const page = fs.readFileSync('app/page.tsx', 'utf8');
   expect(page).toContain('<Landing');
