@@ -15,7 +15,7 @@ interface Spot {
   kind: Kind;
   /** Seconds into the shot when the focus comes to this person. */
   from: number;
-  /** The middle of the face, 0 to 1 of the frame, at these seconds into the shot. Marked by hand on the film. */
+  /** The middle of the face, 0 to 1 of the frame, at these seconds into the shot. Followed through the film from one checked position. */
   at: [number, number, number][];
   /** The same face in the opening still, when the first mark is later in the shot. */
   still?: [number, number];
@@ -25,25 +25,25 @@ interface Film { w: number; h: number; /** Seconds in each shot. */ len: number;
 const FILMS: Record<'wide' | 'tall', Film> = {
   wide: { w: 1404, h: 810, len: 3.6, shots: [
     { panels: ['choir', 'concert', 'wedding'], visit: [
-      { kind: 'concert', from: 0, at: [[0.1, 0.559, 0.234], [0.4, 0.542, 0.214], [0.7, 0.528, 0.256], [1, 0.527, 0.214], [1.3, 0.545, 0.265], [1.6, 0.572, 0.231], [1.9, 0.6, 0.291], [2.2, 0.578, 0.225]] },
-      { kind: 'wedding', from: 2.45, at: [[2.5, 0.924, 0.331], [2.8, 0.883, 0.336], [3.1, 0.844, 0.341], [3.4, 0.809, 0.371]], still: [0.82, 0.318] }] },
+      { kind: 'concert', from: 0, at: [[0.04, 0.538, 0.238], [0.25, 0.529, 0.221], [0.46, 0.524, 0.198], [0.67, 0.519, 0.24], [0.88, 0.521, 0.236], [1.08, 0.533, 0.221], [1.29, 0.547, 0.276], [1.5, 0.554, 0.232], [1.71, 0.568, 0.252], [1.92, 0.577, 0.286], [2.13, 0.573, 0.242], [2.33, 0.553, 0.278], [2.54, 0.536, 0.273], [2.75, 0.523, 0.249], [2.96, 0.51, 0.279], [3.17, 0.5, 0.247], [3.38, 0.486, 0.266], [3.54, 0.476, 0.285]] },
+      { kind: 'wedding', from: 2.45, at: [[1.08, 0.993, 0.289], [1.29, 0.993, 0.294], [1.5, 0.987, 0.305], [1.71, 0.979, 0.309], [1.92, 0.973, 0.318], [2.13, 0.964, 0.316], [2.33, 0.947, 0.315], [2.54, 0.922, 0.328], [2.75, 0.891, 0.34], [2.96, 0.863, 0.339], [3.17, 0.838, 0.35], [3.38, 0.815, 0.366], [3.54, 0.801, 0.37]], still: [0.82, 0.318] }] },
     { panels: ['sport', 'graduation', 'birthday'], visit: [
-      { kind: 'graduation', from: 0, at: [[0.1, 0.506, 0.335], [0.7, 0.505, 0.338], [1.3, 0.507, 0.345], [1.6, 0.516, 0.341]] },
-      { kind: 'birthday', from: 1.8, at: [[1.9, 0.85, 0.302], [2.2, 0.855, 0.337], [2.5, 0.873, 0.336], [2.8, 0.891, 0.306], [3.1, 0.896, 0.306], [3.4, 0.873, 0.321]] }] },
+      { kind: 'graduation', from: 0, at: [[0.07, 0.5, 0.322], [0.27, 0.505, 0.322], [0.48, 0.511, 0.332], [0.69, 0.512, 0.336], [0.9, 0.514, 0.327], [1.11, 0.518, 0.329], [1.32, 0.518, 0.336], [1.52, 0.521, 0.328], [1.73, 0.526, 0.327], [1.94, 0.525, 0.328], [2.15, 0.525, 0.327], [2.36, 0.524, 0.327], [2.57, 0.515, 0.317], [2.77, 0.516, 0.306], [2.98, 0.525, 0.326], [3.19, 0.527, 0.333], [3.4, 0.533, 0.322], [3.52, 0.535, 0.322]] },
+      { kind: 'birthday', from: 1.8, at: [[0.07, 0.869, 0.338], [0.27, 0.869, 0.341], [0.48, 0.865, 0.326], [0.69, 0.867, 0.313], [0.9, 0.867, 0.31], [1.11, 0.867, 0.31], [1.32, 0.867, 0.301], [1.52, 0.864, 0.277], [1.73, 0.856, 0.273], [1.94, 0.85, 0.292], [2.15, 0.853, 0.324], [2.36, 0.86, 0.34], [2.57, 0.872, 0.325], [2.77, 0.89, 0.297], [2.98, 0.9, 0.292], [3.19, 0.888, 0.293], [3.4, 0.866, 0.304], [3.52, 0.856, 0.308]] }] },
     { panels: ['graduation', 'conference', 'wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.1, 0.909, 0.38], [0.4, 0.893, 0.334], [0.7, 0.881, 0.332], [1, 0.854, 0.296], [1.3, 0.82, 0.29], [1.6, 0.79, 0.353]] },
-      { kind: 'conference', from: 1.75, at: [[1.9, 0.501, 0.155], [2.2, 0.503, 0.155], [2.5, 0.505, 0.155], [2.8, 0.501, 0.153], [3.1, 0.499, 0.151], [3.4, 0.495, 0.151]] }] },
+      { kind: 'wedding', from: 0, at: [[0.05, 0.911, 0.383], [0.26, 0.901, 0.357], [0.47, 0.892, 0.331], [0.67, 0.882, 0.329], [0.88, 0.868, 0.306], [1.09, 0.845, 0.292], [1.3, 0.825, 0.294], [1.42, 0.817, 0.303], [1.6, 0.790, 0.344], [1.8, 0.762, 0.353]] },
+      { kind: 'conference', from: 1.75, at: [[0.05, 0.559, 0.162], [0.26, 0.555, 0.161], [0.47, 0.548, 0.157], [0.67, 0.54, 0.156], [0.88, 0.533, 0.156], [1.09, 0.526, 0.156], [1.3, 0.519, 0.156], [1.51, 0.512, 0.156], [1.72, 0.51, 0.156], [1.92, 0.51, 0.156], [2.13, 0.508, 0.156], [2.34, 0.508, 0.156], [2.55, 0.508, 0.159], [2.76, 0.506, 0.159], [2.97, 0.503, 0.159], [3.17, 0.503, 0.16], [3.38, 0.503, 0.171], [3.51, 0.503, 0.175]] }] },
   ] },
   tall: { w: 540, h: 960, len: 2.8, shots: [
-    { panels: ['concert'], visit: [{ kind: 'concert', from: 0, at: [[0.1, 0.645, 0.232], [0.4, 0.582, 0.199], [0.7, 0.547, 0.241], [1, 0.604, 0.193], [1.3, 0.626, 0.25], [1.6, 0.682, 0.207], [1.9, 0.732, 0.279], [2.2, 0.71, 0.215], [2.5, 0.652, 0.265]] }] },
-    { panels: ['birthday'], visit: [{ kind: 'birthday', from: 0, at: [[0.1, 0.598, 0.334], [0.4, 0.6, 0.326], [0.7, 0.601, 0.31], [1, 0.596, 0.309], [1.3, 0.586, 0.302], [1.6, 0.573, 0.28], [1.9, 0.559, 0.292], [2.2, 0.573, 0.322], [2.5, 0.595, 0.334]] }] },
+    { panels: ['concert'], visit: [{ kind: 'concert', from: 0, at: [[0.04, 0.635, 0.231], [0.25, 0.617, 0.217], [0.46, 0.59, 0.196], [0.67, 0.567, 0.232], [0.88, 0.567, 0.22], [1.08, 0.601, 0.202], [1.29, 0.628, 0.251], [1.5, 0.673, 0.218], [1.71, 0.724, 0.245], [1.92, 0.755, 0.279], [2.13, 0.752, 0.246], [2.33, 0.697, 0.285], [2.54, 0.647, 0.284], [2.75, 0.618, 0.265]] }] },
+    { panels: ['birthday'], visit: [{ kind: 'birthday', from: 0, at: [[0.08, 0.588, 0.324], [0.28, 0.592, 0.327], [0.49, 0.583, 0.314], [0.7, 0.588, 0.305], [0.91, 0.587, 0.301], [1.12, 0.586, 0.301], [1.33, 0.586, 0.292], [1.53, 0.577, 0.271], [1.74, 0.548, 0.273], [1.95, 0.531, 0.29], [2.16, 0.532, 0.315], [2.37, 0.551, 0.33], [2.58, 0.597, 0.318], [2.74, 0.632, 0.3]] }] },
     { panels: ['wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.1, 0.93, 0.36], [0.4, 0.877, 0.346], [0.7, 0.653, 0.353], [1, 0.442, 0.332]] },
-      { kind: 'wedding', from: 1.2, at: [[1.3, 0.841, 0.312], [1.6, 0.717, 0.318], [1.9, 0.608, 0.332], [2.2, 0.47, 0.346], [2.5, 0.285, 0.356]] }] },
-    { panels: ['graduation'], visit: [{ kind: 'graduation', from: 0, at: [[0.1, 0.513, 0.33], [0.7, 0.519, 0.33], [1.3, 0.514, 0.33], [1.9, 0.527, 0.33], [2.5, 0.569, 0.34]] }] },
+      { kind: 'wedding', from: 0, at: [[0.07, 0.965, 0.372], [0.28, 0.901, 0.367], [0.48, 0.776, 0.354], [0.69, 0.627, 0.354], [0.9, 0.461, 0.347], [1.11, 0.331, 0.337], [1.32, 0.23, 0.343], [1.53, 0.14, 0.347], [1.73, 0.062, 0.337], [1.86, 0.03, 0.337]] },
+      { kind: 'wedding', from: 1.2, at: [[0.57, 0.973, 0.341], [0.78, 0.959, 0.329], [0.98, 0.935, 0.325], [1.19, 0.871, 0.32], [1.4, 0.783, 0.317], [1.61, 0.716, 0.326], [1.82, 0.652, 0.328], [2.03, 0.581, 0.325], [2.23, 0.484, 0.336], [2.44, 0.342, 0.352], [2.65, 0.193, 0.349], [2.73, 0.171, 0.349]] }] },
+    { panels: ['graduation'], visit: [{ kind: 'graduation', from: 0, at: [[0.06, 0.492, 0.303], [0.27, 0.507, 0.303], [0.48, 0.515, 0.313], [0.68, 0.52, 0.317], [0.89, 0.537, 0.308], [1.1, 0.545, 0.31], [1.31, 0.545, 0.319], [1.52, 0.558, 0.309], [1.73, 0.57, 0.308], [1.93, 0.568, 0.313], [2.14, 0.568, 0.312], [2.35, 0.565, 0.315], [2.56, 0.547, 0.312], [2.73, 0.548, 0.306]] }] },
     { panels: ['wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.1, 0.726, 0.366], [0.4, 0.652, 0.319], [0.7, 0.637, 0.313], [1, 0.562, 0.286], [1.3, 0.459, 0.28], [1.6, 0.373, 0.333], [1.9, 0.244, 0.384]] },
-      { kind: 'wedding', from: 2, at: [[2.2, 0.838, 0.319], [2.5, 0.681, 0.344]] }] },
+      { kind: 'wedding', from: 0, at: [[0.05, 0.717, 0.383], [0.26, 0.689, 0.357], [0.47, 0.658, 0.329], [0.68, 0.631, 0.327], [0.88, 0.586, 0.305], [1.09, 0.522, 0.291], [1.3, 0.453, 0.295], [1.43, 0.43, 0.304], [1.6, 0.367, 0.345], [1.9, 0.266, 0.389], [2, 0.240, 0.389]] },
+      { kind: 'wedding', from: 2, at: [[0.05, 0.886, 0.32], [0.26, 0.887, 0.301], [0.47, 0.902, 0.285], [0.68, 0.928, 0.274], [0.88, 0.959, 0.265], [1.09, 0.973, 0.257], [1.3, 0.973, 0.254], [1.51, 0.973, 0.262], [1.72, 0.95, 0.275], [1.93, 0.926, 0.296], [2.13, 0.897, 0.299], [2.34, 0.829, 0.299], [2.55, 0.692, 0.319], [2.72, 0.607, 0.332]] }] },
   ] },
 };
 /** Where the face is at this moment, between the two nearest marks. */
@@ -86,7 +86,7 @@ export default function Hero() {
     let W = 0, H = 0, R = 0, raf = 0, face = 0, lens: Lens | null = null, onScreen = true, dead = false;
     let settled = false, steered = -HOLD, turn = 0, last = 0, lastVideo = -1, locked = false, still = 0;
     /** Whether the film is what the visitor sees now, when its last new frame came, and when a frame was last checked. */
-    let showing = false, moved = 0, checked = -1e9, rad = 0;
+    let goal = '', was = '', showing = false, moved = 0, checked = -1e9, rad = 0;
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
     let open = 1;
 
@@ -114,10 +114,14 @@ export default function Hero() {
       const { shot, into } = shotNow(), box = cover(W, H, film.w, film.h);
       const rolling = showing && !vid.paused;
       // While the film runs each face gets its share of the shot; over the still, the focus goes round by the clock.
-      const n = showing ? shot.visit.reduce((m, v, i) => (into >= v.from ? i : m), 0) : face % shot.visit.length;
-      const spot = shot.visit[n];
       // The frame follows with a short delay, so it aims where the face will be by then.
-      const p = !showing && spot.still ? spot.still : along(spot.at, into + (rolling ? 0.27 : 0));
+      const point = (v: Spot) => (!showing && v.still ? v.still : along(v.at, into + (rolling ? 0.27 : 0)));
+      const inView = (v: Spot) => { const x = box.x + point(v)[0] * box.w; return x > half * 0.6 && x < W - half * 0.6; };
+      let n = showing ? shot.visit.reduce((m, v, i) => (into >= v.from ? i : m), 0) : face % shot.visit.length;
+      // A narrow window cuts off the outer events. Somebody who can be seen is chosen instead.
+      if (!inView(shot.visit[n])) { const other = shot.visit.findIndex(inView); if (other >= 0) n = other; }
+      const spot = shot.visit[n], p = point(spot);
+      goal = `${film.shots.indexOf(shot)}${shape === 'tall' ? `-${n}` : ''}`;
       say(spot.kind);
       return clear(keep({ x: Math.min(W - 24, Math.max(24, box.x + p[0] * box.w)), y: box.y + p[1] * box.h }));
     };
@@ -175,6 +179,8 @@ export default function Hero() {
         face += 1; turn = now + HOLD;
       }
       if (free && (air || !stopRef.current)) Object.assign(to, faceNow()); else if (!free) under();
+      // At a cut the picture goes soft and the frame is already on the next face when it comes up sharp.
+      if (goal !== was) { was = goal; if (free && showing && !air) { Object.assign(at, to); rad = fit(); open = 0; place(); } }
       const k = 1 - Math.exp(-dt / (free ? 260 : 70));
       const dx = to.x - at.x, dy = to.y - at.y, far = Math.hypot(dx, dy);
       at.x += dx * k; at.y += dy * k;

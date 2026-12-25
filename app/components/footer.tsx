@@ -18,7 +18,7 @@ const SOCIAL = [
   { icon: FaFacebookF, href: 'https://www.facebook.com/search/top?q=amoria%20connekyt', label: 'Facebook' },
 ];
 /** Pages that carry the section "How it works" points to. */
-const HAS_HOW = new Set(['/', '/landing-next']);
+const HAS_HOW = new Set(['/']);
 
 /** The end of every page: news and contact in one card, then the site's links in plain columns. */
 export default function Footer() {

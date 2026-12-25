@@ -50,7 +50,6 @@ export function readLive(events: PublicEvent[], now: number, seen: Map<string, {
 
 const EMPTY: LiveState = { phase: 'none', items: [], viewers: {}, pick: 0, small: false, events: null };
 let state = EMPTY;
-let held = false;
 let lastGood = 0;
 let timer = 0;
 const seen = new Map<string, { item: LiveItem; at: number }>();
@@ -60,9 +59,8 @@ const sizeKey = (items: LiveItem[]) => `ck_live_small:${items.map((i) => i.id).s
 const remembered = (items: LiveItem[]) => { try { return sessionStorage.getItem(sizeKey(items)) === '1'; } catch { return false; } };
 
 async function ask() {
-  if (held || document.hidden) return;
+  if (document.hidden) return;
   const res = await getPublicEvents({ size: 100 }).catch(() => null);
-  if (held) return;
   const now = Date.now();
   if (!res?.success || !res.data) {
     // Without an answer for a minute we no longer know that it is live, so we stop saying so.
@@ -78,7 +76,7 @@ async function ask() {
   for (const l of next.items) {
     const n = await apiClient.get<{ viewerCount?: number }>(`/api/remote/public/events/${l.id}/viewers`, { skipAuth: true, retries: 0 }).catch(() => null);
     const count = n?.success ? n.data?.viewerCount : undefined;
-    if (!held && typeof count === 'number') set({ viewers: { ...state.viewers, [l.id]: count } });
+    if (typeof count === 'number') set({ viewers: { ...state.viewers, [l.id]: count } });
   }
 }
 const back = () => { if (!document.hidden) void ask(); };
@@ -103,6 +101,4 @@ export const sizeLive = (small: boolean) => {
   set({ small });
 };
 export const askNow = () => { if (!state.events) void ask(); };
-/** For the preview page only: shows a made-up state and stops asking the server. Nothing on the public site calls this. */
-export const holdLive = (next: Partial<LiveState> | null) => { held = !!next; if (next) set({ ...EMPTY, events: state.events, ...next }); else set(EMPTY); };
 export const watchHref = (id: string) => `/user/events/view-event?id=${encodeURIComponent(id)}`;

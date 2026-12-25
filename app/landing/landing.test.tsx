@@ -110,10 +110,11 @@ describe('real data', () => {
   });
 });
 
-it('review switches exist on the preview route and nowhere else', () => {
-  const users = ['app/page.tsx', 'app/HomeClient.tsx', ...fs.readdirSync('app/landing').map((n) => `app/landing/${n}`), ...fs.readdirSync('app/components').filter((n) => n.endsWith('.tsx')).map((n) => `app/components/${n}`)]
-    .filter((n) => !n.includes('.test.') && /PreviewLive|holdLive/.test(fs.readFileSync(n, 'utf8')));
-  expect(users).toEqual([]);
+it('carries nothing that was only for reviewing: no switch bar, no ?live= and no made-up events', () => {
+  const all = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+  const files = ['app/page.tsx', ...all('app/landing'), ...all('lib/live'), 'app/components/LiveCapsule.tsx', 'app/components/navbar.tsx'].filter((n) => /\.tsx?$/.test(n) && !n.includes('.test.'));
+  for (const n of files) expect(fs.readFileSync(n, 'utf8'), n).not.toMatch(/PreviewLive|holdLive|sample-1|'Sample: |get\('live'\)/);
+  expect(fs.existsSync('app/landing-next')).toBe(false);
 });
 
 it('writes headings as real text with real spaces', () => {
@@ -187,6 +188,9 @@ it('the map zooms by its two buttons only, and cannot be dragged', () => {
   expect(src).toContain('c.where.further');
 });
 
-it('the preview stays out of search engines', () => {
-  expect(fs.readFileSync('app/landing-next/page.tsx', 'utf8')).toContain('index: false, follow: false');
+it('is the public home page, open to search engines', () => {
+  const page = fs.readFileSync('app/page.tsx', 'utf8');
+  expect(page).toContain('<Landing');
+  expect(page).toContain('canonical: "/"');
+  expect(page).not.toContain('index: false');
 });

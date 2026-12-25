@@ -4,7 +4,7 @@
  * here still waits for the visitor's language before it draws anything.
  */
 const PAGES = new Set([
-  '/', '/landing-next', '/user/photographers', '/user/events', '/user/find-my-photos', '/user/about', '/user/help-center', '/user/photographer-guide',
+  '/', '/user/photographers', '/user/events', '/user/find-my-photos', '/user/about', '/user/help-center', '/user/photographer-guide',
   '/user/trust-safety', '/user/privacy-policy', '/user/terms-of-service', '/user/contact_us', '/user/hall-of-fame',
 ]);
 
