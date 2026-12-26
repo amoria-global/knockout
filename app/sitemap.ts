@@ -3,6 +3,7 @@ import {
   SITE_URL, fetchSitemapFeed,
   eventUrl, photographerUrl, livestreamUrl, galleryUrl,
 } from '@/lib/seo/seo';
+import { onlyPublic } from '@/lib/seo/publicOnly';
 
 // No lastModified: the feed carries slugs only, and a generation time stamped on every URL teaches crawlers to ignore
 // the field. Add real updatedAt values here once the feed returns them.
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/get-app`, changeFrequency: 'monthly', priority: 0.5 },
   ];
 
-  const feed = await fetchSitemapFeed().catch(() => ({ events: [], photographers: [], streams: [], galleries: [] }));
+  const feed = await fetchSitemapFeed().then(onlyPublic).catch(() => ({ events: [], photographers: [], streams: [], galleries: [] }));
 
   const eventRoutes: MetadataRoute.Sitemap = feed.events.map(slug => ({
     url: eventUrl(slug),

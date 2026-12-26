@@ -3,6 +3,7 @@ import { scriptJson } from "@/lib/seo/safeHtml";
 import { notFound, redirect } from 'next/navigation';
 import type { PublicEvent } from '@/lib/APIs/public';
 import ViewEventClient from '../view-event/view-event.client';
+import { isListedEvent } from '@/lib/seo/publicOnly';
 import {
   resolveSlug, fetchEventForSeo, eventIsClosed, eventSeoTitle, eventSeoDescription,
   absUrl, eventUrl, SITE_URL, SITE_NAME,
@@ -48,7 +49,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description,
     // opened by an invitation, so it is for the people who were sent the link
-    ...(ev.eventVisibility?.toUpperCase() === 'PRIVATE' ? { robots: { index: false, follow: false } } : {}),
+    // or it is not on our events page: a customer's own booking, or waiting for approval
+    ...(ev.eventVisibility?.toUpperCase() === 'PRIVATE' || !(await isListedEvent(r.id)) ? { robots: { index: false, follow: false } } : {}),
     alternates: { canonical: url },
     openGraph: {
       type: 'website',

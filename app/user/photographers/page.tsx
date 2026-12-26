@@ -1,5 +1,6 @@
 import PhotographersPage from '../../pages/photographer/photographers';
-import { fetchFirstPhotographers, staticPageMetadata } from "@/lib/seo/seo";
+import { fetchFirstPhotographers, fetchSitemapFeed, staticPageMetadata } from "@/lib/seo/seo";
+import { slugsFor } from "@/lib/seo/publicOnly";
 
 export const metadata = staticPageMetadata({
   title: "Book Event Photographers and Videographers in Rwanda",
@@ -13,5 +14,7 @@ export default async function Photographers({ searchParams }: Props) {
   const { category } = await searchParams;
   // The first results come with the page, so nobody (and no search engine) waits for a second request to see a photographer.
   const initial = await fetchFirstPhotographers(typeof category === 'string' ? category : undefined);
-  return <PhotographersPage initial={initial} />;
+  // Straight to each profile's own address, without the detour through ?id=.
+  const slugs = initial ? await slugsFor(initial.content.map((c) => c.id), fetchSitemapFeed) : {};
+  return <PhotographersPage initial={initial} slugs={slugs} />;
 }

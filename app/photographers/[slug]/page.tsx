@@ -5,9 +5,11 @@ import type { Photographer } from '@/lib/APIs/public';
 import { notFound, redirect } from 'next/navigation';
 import ViewProfilePage, { ProfilePendingScreen } from '../../pages/photographer/view-profile';
 import {
-  resolveSlug, fetchPhotographerForSeo, photographerUnavailableReason, photographerDisplayName,
-  clamp, absUrl, photographerUrl, SITE_URL, SITE_NAME,
+  resolveSlug, fetchPhotographerForSeo, photographerUnavailableReason,
+  absUrl, photographerUrl, SITE_URL, SITE_NAME,
 } from '@/lib/seo/seo';
+import { isInDirectory, isTestSlug } from '@/lib/seo/publicOnly';
+import { photographerDescription, photographerJsonLd, photographerTitle } from '@/lib/seo/photographerFacts';
 
 /**
  * Canonical SEO route for photographer profiles.
@@ -41,18 +43,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       : { title: r.title || 'Photographer' };
   }
 
-  const name = photographerDisplayName(p);
-  const title = `Book - ${name}`;
-  const description = clamp(
-    p.about || p.professionalPhilosophy ||
-    `Book ${name} for professional event photography and live streaming on ${SITE_NAME}.`
-  );
+  const title = photographerTitle(p);
+  const description = photographerDescription(p);
   const image = absUrl(p.profilePicture) || absUrl(p.coverPicture);
   const url = photographerUrl(r.slug);
 
   return {
     title,
     description,
+    // Not in our own directory: an unfinished profile or a test account. The page opens, but it is not offered in search.
+    ...((await isInDirectory(r.id)) && !isTestSlug(r.slug) ? {} : { robots: { index: false, follow: true } }),
     alternates: { canonical: url },
     openGraph: {
       type: 'profile',
@@ -80,16 +80,7 @@ export default async function Page({ params }: { params: Params }) {
 
   const p = await fetchPhotographerForSeo(r.id);
 
-  const jsonLd = p ? {
-    '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    name: photographerDisplayName(p),
-    description: clamp(p.about || p.professionalPhilosophy || `Book ${photographerDisplayName(p)} on ${SITE_NAME}.`),
-    ...(p.city ? { areaServed: p.city } : {}),
-    ...(p.profilePicture ? { image: absUrl(p.profilePicture) } : {}),
-    url: photographerUrl(r.slug),
-    provider: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
-  } : null;
+  const jsonLd = p ? photographerJsonLd(p, photographerUrl(r.slug), SITE_URL, absUrl(p.profilePicture)) : null;
 
   return (
     <>

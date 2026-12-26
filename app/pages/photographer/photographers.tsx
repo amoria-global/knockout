@@ -162,7 +162,7 @@ const PriceSlider: React.FC<{
   );
 };
 
-const Photographers: React.FC<{ initial?: CardPage | null }> = ({ initial = null }) => {
+const Photographers: React.FC<{ initial?: CardPage | null; slugs?: Record<string, string> }> = ({ initial = null, slugs = {} }) => {
   const t = useTranslations('photographers');
   const searchParams = useSearchParams();
   const toast = useToast();
@@ -1589,7 +1589,7 @@ const Photographers: React.FC<{ initial?: CardPage | null }> = ({ initial = null
                       )}
                       <a
                         className="ph-cta"
-                        href={`/user/photographers/view-profile?id=${photographer.id}`}
+                        href={slugs[photographer.id] ? `/photographers/${slugs[photographer.id]}` : `/user/photographers/view-profile?id=${photographer.id}`}
                         aria-label={`View ${displayName}'s profile`}
                       >
                         {t('getInTouch')} <i className="bi bi-arrow-right" />

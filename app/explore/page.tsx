@@ -4,12 +4,12 @@ import ExploreClient from "./ExploreClient";
 import { BACKEND_BASE, feedUrl, type ExploreItem, type Facets } from "./exploreApi";
 
 export const metadata: Metadata = {
-  title: "Explore · Connekyt",
+  title: "Buy Event Photos and Video Clips from Rwanda",
   alternates: { canonical: "/explore" },
-  description: "Photos and short video clips from Connekyt creators. Watch a preview, pick what you love and get the original in your inbox.",
+  description: "Photos and short video clips for sale by photographers in Rwanda. Preview the collection, pay by Mobile Money or card, and get the original in your inbox.",
   openGraph: {
-    title: "Explore · Connekyt",
-    description: "Photos and video clips from creators across Africa and beyond.",
+    title: "Buy Event Photos and Video Clips from Rwanda | Amoria Connekyt",
+    description: "Photos and short video clips for sale by photographers in Rwanda.",
     type: "website",
   },
 };
