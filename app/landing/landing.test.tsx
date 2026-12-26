@@ -16,6 +16,7 @@ import { cover } from './lens';
 import Now, { pickEvents } from './Now';
 import PayCards from '../components/PayCards';
 import { away, column } from './Gallery';
+import { height } from './hills';
 import { daysTo, pagesBetween } from './TearOff';
 import Pay from './Pay';
 import Title from './Title';
@@ -279,4 +280,11 @@ it('still draws the land and the head in a browser without 3D graphics', () => {
   expect(read('FaceScan.tsx')).toContain('createFlatFace');
   // Both ways of drawing the head take their pose from the same place, so they cannot drift apart.
   for (const n of ['faceScene.ts', 'faceFlat.ts']) expect(read(n), n).toContain('poseOf(m, lx, ly)');
+});
+
+it('raises Rwanda where it really is high', () => {
+  const kigali = height(30.06, -1.94);
+  expect(height(29.447, -1.507)).toBeGreaterThan(kigali + 1200); // Karisimbi
+  expect(height(30.75, -2.1)).toBeLessThan(kigali); // the eastern plain
+  expect(height(29.45, -2.2)).toBeGreaterThan(kigali + 300); // the ridge above Lake Kivu
 });

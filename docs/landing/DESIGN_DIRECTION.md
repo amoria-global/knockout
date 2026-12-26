@@ -59,6 +59,10 @@ A live card is red, not gradient: a line that breathes and small stars that come
 
 The next event is a date, so it is shown as a real wall calendar: its pages go over the top from today to the day, beside a ticket whose stub counts the days. With several events the visitor chooses one and the pages turn to it. Explore sells prints, so it is a darkroom: red light, a rope, prints that develop when somebody comes in and swing when the page or the line moves. Nothing is counted once they hang still.
 
+## The towns of Rwanda
+
+The land of a thousand hills is shown as hills. Heights are an illustration built from real places, not survey data. Light over a town is as tall as the number of its photographers asks for, on a logarithmic scale, so one photographer still shows beside eighty four.
+
 ## What a common Intel chip taught us
 
 Many tiny shapes on a graphics canvas crashed the driver of an Intel HD 520 and took every 3D drawing with it, so the film dust is drawn by the processor, and the map, the face and the hero put themselves back after a crash. Two films on screen together halved the frames of the page, so Film.tsx copies each picture to a canvas.

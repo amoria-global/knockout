@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useLive } from '@/lib/live/liveNow';
 import { work } from './cards';
 import { useCopy } from './copy';
+import { createHills, type Hills, type Look } from './hills';
 import type { Town } from './data';
 import { useCalm, useSeen } from './hooks';
 import Title from './Title';
 import { CITIES, createDots, createPoints, flat, KIGALI, toScreen, TOWNS, unpack, type Points, type View } from './world';
 
 /** Which side of its dot a town's name stands, so that neighbours do not write over each other. */
-const SIDE: Record<string, string> = { Musanze: 'l', Rubavu: 'l', Muhanga: 'l', Huye: 'l', Kigali: 'b' };
+const SIDE: Record<string, string> = { Musanze: 'l', Rubavu: 'l', Muhanga: 'l', Huye: 'l', Kigali: 't' };
 /** Narrower than this the words stand under the map (same width as in landing.css). */
 const STACKED = 1200;
 /** The globe turns for one and a half seconds, long enough to be noticed, and opens into the map as Africa comes round to the front. */
@@ -26,6 +27,8 @@ interface Engine {
   /** One step in (1) or out (-1). Nobody can drag, so every step keeps Kigali on the way between the world and the country. */
   step: (way: 1 | -1, country: Frame, spot: [number, number]) => Ends;
   send: (city: number) => void;
+  /** Puts the light on a town. */
+  pick: (town: string | null) => void;
   waves: (at: [number, number][]) => void;
 }
 
@@ -38,6 +41,7 @@ export default function Where({ towns }: { towns: Town[] }) {
   const dots = useRef<HTMLCanvasElement>(null);
   const lines = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
+  const crowd = useRef<Record<string, number>>({});
   const near = useSeen(box, { margin: '500px', once: true });
   const [inside, setInside] = useState(false);
   const [town, setTown] = useState<string | null>(null);
@@ -45,6 +49,7 @@ export default function Where({ towns }: { towns: Town[] }) {
   const [ends, setEnds] = useState<Ends>({ in: false, out: true });
   const known = towns.filter((t) => TOWNS[t.name]);
   const here = known.find((t) => t.name === town);
+  useEffect(() => { crowd.current = Object.fromEntries(towns.map((t) => [t.name, t.count])); }, [towns]);
 
   useEffect(() => {
     const el = box.current, dc = dots.current, lc = lines.current;
@@ -57,6 +62,8 @@ export default function Where({ towns }: { towns: Town[] }) {
     const say = el.parentElement?.querySelector<HTMLElement>('.wm-say');
     let k0 = 100, zoom = 1, words = 0, wave: [number, number][] = [];
     const sent: { i: number; at: number }[] = [];
+    let hills: Hills | null = null, chosen: string | null = null, chosenAt = 0, px = 0, py = 0;
+    const look: Look = { rise: 0, yaw: 0, tilt: 0.86, light: null, since: 9 };
     const nodes = [...el.querySelectorAll<HTMLElement>('[data-lon]')];
     const [hx, hy] = flat(14, 12);
 
@@ -96,7 +103,15 @@ export default function Where({ towns }: { towns: Town[] }) {
       g.clearRect(0, 0, v.W, v.H);
       if (!points) byDot?.(g, v, time, dpr);
       g.globalCompositeOperation = 'lighter';
-      const [ox, oy] = toScreen(v, KIGALI.lon, KIGALI.lat);
+      // The country tips back and its hills rise as we come close; it sways a little, and leans towards the pointer.
+      look.rise = close * close * (3 - 2 * close);
+      look.yaw += ((calm ? 0 : Math.sin(time * 0.32) * 0.07) + px * 0.2 - look.yaw) * (calm ? 1 : 0.06); look.tilt += (0.86 + py * 0.1 - look.tilt) * 0.06;
+      look.light = chosen ? TOWNS[chosen] : null; look.since = calm ? 9 : (now - chosenAt) / 1000;
+      const spot = (lon: number, lat: number): [number, number] => { if (!hills || close <= 0) return toScreen(v, lon, lat); const p = hills.at(v, look, lon, lat); return [p[0], p[1]]; };
+      if (hills && close > 0) { hills.draw(g, v, look, calm ? 1 : time, dpr); g.globalCompositeOperation = 'lighter'; }
+      const [ox, oy] = spot(KIGALI.lon, KIGALI.lat);
+      /** How far the light over a town reaches up: more photographers, more light. */
+      const beam = (name: string) => (26 + 20 * Math.log2((crowd.current[name] ?? 0) + 1)) * Math.min(1, v.k / 9000) * look.rise;
       const seen = Math.max(0, (flatness - 0.7) / 0.3) * far;
       if (seen > 0.01) CITIES.forEach((p, i) => {
         const [x, y] = toScreen(v, p.lon, p.lat), d = Math.hypot(x - ox, y - oy), qx = (ox + x) / 2, qy = (oy + y) / 2 - d * 0.32;
@@ -125,16 +140,29 @@ export default function Where({ towns }: { towns: Town[] }) {
       if (flatness > 0.6) {
         const breathe = calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * 1.4), a = (flatness - 0.6) / 0.4;
         stamp(1, ox, oy, 34 + breathe * 14, 0.55 * a * far); stamp(0, ox, oy, 15 + breathe * 3, a);
-        if (close > 0.05) for (const n of Object.values(TOWNS)) { const [x, y] = toScreen(v, ...n); stamp(1, x, y, 20, 0.75 * close); }
+        if (close > 0.05) for (const [name, at] of Object.entries(TOWNS)) {
+          if (!crowd.current[name]) continue;
+          const [x, y] = spot(...at), mine = name === chosen, up = beam(name), col = mine ? '255,150,205' : '150,210,255';
+          for (const [w, a] of mine ? [[26, 0.13], [11, 0.24], [3, 0.95]] : [[12, 0.1], [2.4, 0.75]]) {
+            const ray = g.createLinearGradient(0, y, 0, y - up);
+            ray.addColorStop(0, `rgba(${col},${a})`); ray.addColorStop(0.75, `rgba(${col},${a * 0.6})`); ray.addColorStop(1, `rgba(${col},0)`);
+            g.globalAlpha = look.rise; g.fillStyle = ray; g.fillRect(x - w / 2, y - up, w, up);
+          }
+          stamp(mine ? 3 : 1, x, y, mine ? 24 : 17, 0.85 * close);
+          if (!mine) continue;
+          g.strokeStyle = '#ff7fc0'; g.lineWidth = 1.6;
+          for (let r = 0; r < 3; r++) { const t = calm ? (r + 1) / 4 : (time * 0.36 + r / 3) % 1; g.globalAlpha = (1 - t) * 0.8 * look.rise; g.beginPath(); g.ellipse(x, y, 7 + t * 46, (7 + t * 46) * Math.cos(look.tilt * look.rise), 0, 0, 7); g.stroke(); }
+          if (!calm) for (let d = 0; d < 5; d++) { const t = (time * 0.3 + d / 5) % 1; stamp(0, x + Math.sin(d * 2.4 + time) * 5, y - up * t, 3.6, (1 - t) * look.rise); }
+        }
         // A live event sends rings of light from where it is.
-        for (const w of wave) { const [x, y] = toScreen(v, ...w); for (let r = 0; r < 3; r++) { const t = calm ? (r + 1) / 4 : (time * 0.42 + r / 3) % 1; g.globalAlpha = (1 - t) * 0.9; g.strokeStyle = r % 2 ? LIGHT[3] : LIGHT[2]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8 + t * (phone ? 44 : 70), 0, 7); g.stroke(); } }
+        for (const w of wave) { const [x, y] = spot(...w); for (let r = 0; r < 3; r++) { const t = calm ? (r + 1) / 4 : (time * 0.42 + r / 3) % 1; g.globalAlpha = (1 - t) * 0.9; g.strokeStyle = r % 2 ? LIGHT[3] : LIGHT[2]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8 + t * (phone ? 44 : 70), 0, 7); g.stroke(); } }
       }
       g.globalAlpha = 1;
       // Where the town's card begins; a name that would run under it, or into the words, is left out.
       const till = words ? v.W - Math.max(48, (v.W - 1240) / 2 + 48) - 344 : v.W;
       for (const n of nodes) {
-        const [x, y] = toScreen(v, Number(n.dataset.lon), Number(n.dataset.lat)), isTown = n.dataset.kind === 'town';
-        const show = flatness > 0.9 && (isTown ? close > 0.6 : far > 0.6) && x > Math.max(6, words + 20) + (words && isTown && n.dataset.side === 'l' ? 74 : 0) && (!isTown || !words || x < till - (n.dataset.side ? 30 : 100)) && y > 6 && x < v.W - 6 && y < v.H - 6;
+        const isTown = n.dataset.kind === 'town', [x, ground] = spot(Number(n.dataset.lon), Number(n.dataset.lat)), y = ground - (n.dataset.side === 't' ? beam(n.dataset.name ?? '') : 0);
+        const show = flatness > 0.9 && (isTown ? close > 0.6 : far > 0.6) && x > Math.max(6, words + 20) + (words && isTown && n.dataset.side === 'l' ? 74 : 0) && (!isTown || !words || x < till - (n.dataset.side === 'l' ? 20 : n.dataset.side ? 40 : 60)) && y > 6 && x < v.W - 6 && y < v.H - 6;
         n.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
         if (n.hidden === show) n.hidden = !show;
       }
@@ -189,6 +217,7 @@ export default function Where({ towns }: { towns: Town[] }) {
       home() { to.cx = hx; to.cy = hy; to.zoom = 1; jump(); },
       send(i) { if (!calm) sent.push({ i, at: performance.now() }); },
       waves(at) { wave = at; jump(); },
+      pick(town) { if (town !== chosen) chosenAt = performance.now(); chosen = town; jump(); },
     };
     // When the graphics chip starts over, everything on it is gone. The land is then put back, instead of leaving an empty sea.
     let land: Float32Array | null = null;
@@ -199,15 +228,21 @@ export default function Where({ towns }: { towns: Town[] }) {
     dc.addEventListener('webglcontextlost', dark); dc.addEventListener('webglcontextrestored', relight);
     const io = new IntersectionObserver((all) => { const x = all[all.length - 1]; on = x.isIntersecting; if (x.intersectionRatio >= 0.4) ready = true; drawnAt = 0; go(); }, { threshold: [0, 0.4] });
     const ro = new ResizeObserver(() => { size(); if (calm) jump(); });
+    const lean = (e: PointerEvent) => { const b = el.getBoundingClientRect(); px = ((e.clientX - b.left) / b.width) * 2 - 1; py = ((e.clientY - b.top) / b.height) * 2 - 1; };
+    const rest = () => { px = py = 0; };
+    const area = el.parentElement!;
+    if (!calm) { area.addEventListener('pointermove', lean, { passive: true }); area.addEventListener('pointerleave', rest); }
     io.observe(el); ro.observe(el);
-    fetch('/landing/world.json').then((r) => r.json()).then((d) => { if (!dead) { land = unpack(d); relight(); } }).catch(() => {});
+    fetch('/landing/world.json').then((r) => r.json()).then((d) => { if (!dead) { land = unpack({ ...d, rw: [] }); hills = createHills(d.rw); relight(); } }).catch(() => {});
     jump();
-    return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); dc.removeEventListener('webglcontextlost', dark); dc.removeEventListener('webglcontextrestored', relight); points?.end(); engine.current = null; };
+    return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); area.removeEventListener('pointermove', lean); area.removeEventListener('pointerleave', rest); dc.removeEventListener('webglcontextlost', dark); dc.removeEventListener('webglcontextrestored', relight); points?.end(); engine.current = null; };
   }, [near, calm]);
 
   // Where the live events are, when they say so in words we can place.
   const liveAt = live.phase === 'live' ? live.items.map((i) => Object.keys(TOWNS).find((t) => i.location?.toLowerCase().includes(t.toLowerCase()))).filter(Boolean).join() : '';
   useEffect(() => { engine.current?.waves(liveAt ? liveAt.split(',').map((t) => TOWNS[t]) : []); }, [liveAt, near]);
+
+  useEffect(() => { engine.current?.pick(town); }, [town, near]);
 
   const visit = (name: string | null) => {
     setTown(name); setCity(null);
@@ -244,7 +279,7 @@ export default function Where({ towns }: { towns: Town[] }) {
         ))}
         <button type="button" className="wm-node wm-kigali" data-lon={KIGALI.lon} data-lat={KIGALI.lat} hidden aria-label={c.where.rwanda} onClick={rwanda}><span>Kigali</span></button>
         {known.map((t) => (
-          <button key={t.name} type="button" className="wm-node wm-t" data-kind="town" data-side={SIDE[t.name]} data-lon={TOWNS[t.name][0]} data-lat={TOWNS[t.name][1]} data-on={town === t.name || undefined} hidden
+          <button key={t.name} type="button" className="wm-node wm-t" data-kind="town" data-name={t.name} data-side={SIDE[t.name]} data-lon={TOWNS[t.name][0]} data-lat={TOWNS[t.name][1]} data-on={town === t.name || undefined} hidden
             aria-label={`${t.name}, ${c.where.count(t.count)}`} onClick={() => visit(t.name)}><span>{t.name} <b>{t.count}</b></span></button>
         ))}
         <div className="wm-tools">
@@ -265,10 +300,11 @@ export default function Where({ towns }: { towns: Town[] }) {
         {inside && here && (
           <div className="wm-town" aria-live="polite">
             <p><b>{here.name}</b>{c.where.count(here.count)}</p>
-            <ul>
-              {here.people.slice(0, 4).map((p) => (
-                <li key={p.id}><a href={`/user/photographers/view-profile?id=${encodeURIComponent(p.id)}`}>
-                  {(p.avatar || work(p)[0]) ? <Image src={(p.avatar || work(p)[0])!} alt="" width={44} height={44} /> : <i>{p.name.slice(0, 1)}</i>}<span>{p.name}</span>
+            <ul key={here.name} data-few={here.people.length < 2 || undefined}>
+              {here.people.slice(0, 4).map((p, i) => (
+                <li key={p.id} style={{ '--i': i } as React.CSSProperties}><a href={`/user/photographers/view-profile?id=${encodeURIComponent(p.id)}`}>
+                  <span className="wm-work">{(work(p)[0] || p.avatar) ? <Image src={(work(p)[0] || p.avatar)!} alt="" fill sizes="300px" /> : <i>{p.name.slice(0, 1)}</i>}</span>
+                  <span className="wm-who">{p.avatar && <Image src={p.avatar} alt="" width={44} height={44} />}<b>{p.name}</b></span>
                 </a></li>
               ))}
             </ul>
