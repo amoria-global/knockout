@@ -7,7 +7,7 @@ import { useCopy } from './copy';
 import type { Town } from './data';
 import { useCalm, useSeen } from './hooks';
 import Title from './Title';
-import { CITIES, createPoints, flat, KIGALI, toScreen, TOWNS, unpack, type Points, type View } from './world';
+import { CITIES, createDots, createPoints, flat, KIGALI, toScreen, TOWNS, unpack, type Points, type View } from './world';
 
 /** Which side of its dot a town's name stands, so that neighbours do not write over each other. */
 const SIDE: Record<string, string> = { Musanze: 'l', Rubavu: 'l', Muhanga: 'l', Huye: 'l', Kigali: 'b' };
@@ -51,7 +51,7 @@ export default function Where({ towns }: { towns: Town[] }) {
     if (!near || !el || !dc || !lc) return;
     const g = lc.getContext('2d');
     if (!g) return;
-    let dead = false, raf = 0, on = false, points: Points | null = null, began = 0, opens = 0, ready = false, wasInside = false, dpr = 1, drawnAt = 0;
+    let dead = false, raf = 0, on = false, points: Points | null = null, byDot: ReturnType<typeof createDots> | null = null, began = 0, opens = 0, ready = false, wasInside = false, dpr = 1, drawnAt = 0;
     const v: View = { W: 1, H: 1, cx: 0, cy: 0, k: 100, mx: 0, my: 0, bend: calm ? 0 : 1, turn: -0.9, near: 0 };
     const to = { cx: 0, cy: 0, zoom: 1 };
     const say = el.parentElement?.querySelector<HTMLElement>('.wm-say');
@@ -94,6 +94,7 @@ export default function Where({ towns }: { towns: Town[] }) {
       points?.draw(v, calm ? 1 : time, dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, v.W, v.H);
+      if (!points) byDot?.(g, v, time, dpr);
       g.globalCompositeOperation = 'lighter';
       const [ox, oy] = toScreen(v, KIGALI.lon, KIGALI.lat);
       const seen = Math.max(0, (flatness - 0.7) / 0.3) * far;
@@ -191,8 +192,10 @@ export default function Where({ towns }: { towns: Town[] }) {
     };
     // When the graphics chip starts over, everything on it is gone. The land is then put back, instead of leaving an empty sea.
     let land: Float32Array | null = null;
-    const relight = () => { if (land && !dead) { points = createPoints(dc, land); jump(); go(); } };
-    const dark = (e: Event) => { e.preventDefault(); points = null; };
+    // Until then, or where there is no 3D at all, the land is drawn on the ordinary canvas with the lines.
+    const byHand = () => { if (land && !dead) { byDot ??= createDots(land); jump(); go(); } };
+    const relight = () => { if (land && !dead) { points = createPoints(dc, land); if (!points) byHand(); jump(); go(); } };
+    const dark = (e: Event) => { e.preventDefault(); points = null; byHand(); };
     dc.addEventListener('webglcontextlost', dark); dc.addEventListener('webglcontextrestored', relight);
     const io = new IntersectionObserver((all) => { const x = all[all.length - 1]; on = x.isIntersecting; if (x.intersectionRatio >= 0.4) ready = true; drawnAt = 0; go(); }, { threshold: [0, 0.4] });
     const ro = new ResizeObserver(() => { size(); if (calm) jump(); });

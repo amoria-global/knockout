@@ -17,12 +17,14 @@ export default function FaceScan({ paused }: { paused: boolean }) {
   const [alive, setAlive] = useState(false);
   const [found, setFound] = useState(true);
   const stop = useRef(false);
+  /** Without 3D graphics the head is drawn as plain lines, on a new canvas, because one that has begun in 3D stays so. */
+  const [plain, setPlain] = useState(false);
   useEffect(() => { stop.current = paused; card.current?.dispatchEvent(new Event('face-wake')); }, [paused]);
 
   useEffect(() => {
     const el = card.current, cv = canvas.current;
     if (!el || !cv || calm) return;
-    let scene: FaceScene | null = null, dead = false, raf = 0, seen = false, clock = 0, last = 0, said = true, wait = 0, tx = 0, ty = 0;
+    let scene: FaceScene | null = null, dead = false, raf = 0, back = 0, seen = false, clock = 0, last = 0, said = true, wait = 0, tx = 0, ty = 0;
     const phone = window.matchMedia('(max-width: 767px)').matches;
     const fit = () => scene?.size({ width: cv.clientWidth || 1, height: cv.clientHeight || 1, dpr: Math.min(window.devicePixelRatio || 1, 2) });
     const go = () => { if (!raf && !dead && scene && seen && !document.hidden && !stop.current) raf = requestAnimationFrame(tick); };
@@ -30,7 +32,7 @@ export default function FaceScan({ paused }: { paused: boolean }) {
     const tick = (now: number) => {
       raf = 0;
       if (!scene) return;
-      if (phone && now - last < 30) { go(); return; }
+      if ((phone || plain) && now - last < 30) { go(); return; }
       clock += Math.min(60, now - (last || now)) / 1000; last = now;
       const t = Math.min(1, clock / 1.7), gather = 1 - (1 - t) ** 3, run = Math.max(0, clock - 1.1), into = run % round;
       if (!scene.draw({ time: clock, into, gather, x: tx, y: ty })) { failed(); return; }
@@ -43,10 +45,10 @@ export default function FaceScan({ paused }: { paused: boolean }) {
       try {
         const [make, sheet] = await Promise.all([import('./faceScene'), new Promise<HTMLImageElement>((ok, no) => { const i = new window.Image(); i.onload = () => ok(i); i.onerror = no; i.src = '/landing/face-sheet.webp'; })]);
         if (dead) return;
-        const made = await make.createFaceScene(cv, sheet);
+        const made = plain ? await (await import('./faceFlat')).createFlatFace(cv, sheet) : await make.createFaceScene(cv, sheet);
         if (dead) { made?.end(); return; }
         scene = made;
-        if (!scene) return;
+        if (!scene) { if (!plain) setPlain(true); return; }
         round = make.ROUND; at = make.FOUND; gone = make.GONE;
         fit();
         setAlive(true);
@@ -57,9 +59,11 @@ export default function FaceScan({ paused }: { paused: boolean }) {
     let scrolled = -1e9;
     const rolls = () => { scrolled = performance.now(); };
     window.addEventListener('scroll', rolls, { passive: true });
-    const lost = (e: Event) => { e.preventDefault(); failed(); };
-    const again = () => { void begin(); };
+    // The chip is given a moment to come back. When it does not, the head goes on without it.
+    const lost = (e: Event) => { e.preventDefault(); failed(); back = window.setTimeout(() => setPlain(true), 2500); };
+    const again = () => { window.clearTimeout(back); void begin(); };
     let begun = false;
+    if (plain) { begun = true; void begin(); }
     const start = () => {
       if (begun || dead) return;
       window.clearTimeout(wait);
@@ -91,7 +95,7 @@ export default function FaceScan({ paused }: { paused: boolean }) {
     area?.addEventListener('pointerleave', away);
     return () => {
       dead = true;
-      cancelAnimationFrame(raf); window.clearTimeout(wait);
+      cancelAnimationFrame(raf); window.clearTimeout(wait); window.clearTimeout(back);
       first.forEach((n) => window.removeEventListener(n, start));
       window.removeEventListener('load', later);
       io.disconnect(); ro.disconnect();
@@ -104,7 +108,7 @@ export default function FaceScan({ paused }: { paused: boolean }) {
       area?.removeEventListener('pointerleave', away);
       scene?.end();
     };
-  }, [calm]);
+  }, [calm, plain]);
 
   return (
     <a ref={card} className="fs" href="/user/find-my-photos" data-alive={(alive && !calm) || undefined} data-found={found || undefined} data-paused={paused || undefined}>
@@ -116,7 +120,7 @@ export default function FaceScan({ paused }: { paused: boolean }) {
       </span>
       <span className="fs-stage" aria-hidden="true">
         <img src="/landing/face-still.webp" alt="" width={448} height={464} decoding="async" fetchPriority="low" />
-        <canvas ref={canvas} />
+        <canvas key={plain ? 'plain' : 'chip'} ref={canvas} />
       </span>
     </a>
   );

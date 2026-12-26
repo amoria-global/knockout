@@ -90,6 +90,52 @@ export function createPoints(canvas: HTMLCanvasElement, data: Float32Array): Poi
     end() { gl.deleteProgram(prog); gl.deleteBuffer(buf); },
   };
 }
+/** The same land without the graphics chip: small dots on an ordinary canvas. Once the map lies still, one finished picture of it is used. */
+export function createDots(data: Float32Array): (g: CanvasRenderingContext2D, v: View, time: number, dpr: number) => void {
+  const n = data.length / 4, still = document.createElement('canvas'), COLORS = ['#a8d4ff', '#c4e2ff', '#e2f0ff', '#ffffff'], DEEP = 4;
+  const fx = new Float32Array(n), fy = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const lon = data[i * 4], lat = data[i * 4 + 1]; fx[i] = lon * (0.62 + 0.38 * Math.cos(lat)); fy[i] = -lat * 1.08; }
+  const order = [...Array(n).keys()].sort((p, q) => data[p * 4 + 2] - data[q * 4 + 2]);
+  let kept = '';
+  const dots = (g: CanvasRenderingContext2D, v: View, round: boolean) => {
+    const ball = Math.min(v.W, v.H) * 0.44, ct = Math.cos(-0.12), st = Math.sin(-0.12), world = Math.min(4, Math.max(2.1, v.k * 0.0125)), own = Math.min(5.6, Math.max(2.1, v.k * 0.00037));
+    // By colour and by depth, so the brush only changes a few times.
+    const paths = Array.from({ length: COLORS.length * (DEEP + 1) * 2 }, () => new Path2D());
+    order.forEach((i, at) => {
+      const lon = data[i * 4], lat = data[i * 4 + 1], home = data[i * 4 + 3] > 0.5;
+      let x = (fx[i] - v.cx) * v.k, y = (fy[i] - v.cy) * v.k, back = 1;
+      if (v.bend > 0) {
+        const l = lon - v.turn, cl = Math.cos(lat), sl = Math.sin(lat), depth = sl * st + cl * Math.cos(l) * ct, e = Math.min(1, Math.max(0, (depth + 0.12) / 0.47));
+        x += (cl * Math.sin(l) * ball - x) * v.bend; y += (-(sl * ct - cl * Math.cos(l) * st) * ball - y) * v.bend;
+        back = 1 - v.bend + e * e * (3 - 2 * e) * v.bend;
+      }
+      x += v.mx; y += v.my;
+      const deep = Math.round(back * DEEP);
+      if (!deep || x < -4 || y < -4 || x > v.W + 4 || y > v.H + 4) return;
+      const size = (home ? own : world) * 0.84, p = paths[(home ? COLORS.length * (DEEP + 1) : 0) + Math.floor((at / n) * COLORS.length) * (DEEP + 1) + deep];
+      if (round) { p.moveTo(x + size / 2, y); p.arc(x, y, size / 2, 0, 7); } else p.rect(x - size / 2, y - size / 2, size * 0.9, size * 0.9);
+    });
+    paths.forEach((p, i) => {
+      const home = i >= COLORS.length * (DEEP + 1), c = Math.floor(i / (DEEP + 1)) % COLORS.length, deep = i % (DEEP + 1);
+      const alpha = (deep / DEEP) * (0.72 + c * 0.08) * (home ? v.near : 1 - v.near * 0.85);
+      if (!deep || alpha < 0.02) return;
+      g.globalAlpha = alpha; g.fillStyle = COLORS[c]; g.fill(p);
+    });
+    g.globalAlpha = 1;
+  };
+  let before = '';
+  return (g, v, _time, dpr) => {
+    const now = [v.W, v.H, v.k.toFixed(2), v.cx.toFixed(4), v.cy.toFixed(4), v.mx.toFixed(1), v.my.toFixed(1), v.bend.toFixed(4), v.bend ? v.turn.toFixed(3) : 0, v.near.toFixed(3), dpr].join();
+    if (now !== kept && now !== before) { before = now; dots(g, v, false); return; }
+    if (now !== kept) {
+      still.width = Math.round(v.W * dpr); still.height = Math.round(v.H * dpr);
+      const s = still.getContext('2d', { willReadFrequently: true });
+      if (!s) { dots(g, v, true); return; }
+      s.setTransform(dpr, 0, 0, dpr, 0, 0); dots(s, v, true); kept = now;
+    }
+    g.globalAlpha = 1; g.drawImage(still, 0, 0, v.W, v.H);
+  };
+}
 export const toScreen = (v: View, lon: number, lat: number): [number, number] => {
   const [x, y] = flat(lon, lat);
   return [(x - v.cx) * v.k + v.mx, (y - v.cy) * v.k + v.my];

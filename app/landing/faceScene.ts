@@ -69,7 +69,26 @@ export interface FaceView { width: number; height: number; dpr: number; }
 export interface Moment { /** Seconds since the start. */ time: number; /** Seconds into this round. */ into: number; /** 0 to 1 while the points fly together. */ gather: number; /** Where the pointer is, -1 to 1. */ x: number; y: number }
 export interface FaceScene { draw: (m: Moment) => boolean; size: (v: FaceView) => void; end: () => void }
 
-const ease = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const ease = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+export const DROP = 0.1, ZOOM = 3.18;
+/** Where the head looks and how far the reading is at a moment. Shared by both ways of drawing. */
+export function poseOf(m: Moment, lx: number, ly: number) {
+  const s = m.into, found = ease(FOUND - 0.35, FOUND + 0.25, s) * (1 - ease(GONE, GONE + 0.6, s)), lit = 1 - ease(GONE, GONE + 0.6, s);
+  return {
+    found, lit, scan: 1.06 - 2.1 * ease(0.35, 3.45, s), beam: ease(0.2, 0.5, s) * (1 - ease(3.4, 3.65, s)),
+    yaw: Math.sin(m.time * 0.62 + 0.4) * 0.5 * (1 - found * 0.55) + lx * 0.45, pitch: 0.05 + Math.sin(m.time * 0.43) * 0.05 - ly * 0.22,
+  };
+}
+/** The photos: round the head, and the three of this guest to the front once they are found. Farthest first. */
+export function photosOf(m: Moment, found: number, lx: number) {
+  return Array.from({ length: PHOTOS }, (_, i) => {
+    const a = (i / PHOTOS) * 2 * Math.PI + m.time * 0.32, slot = SAME.indexOf(i), mine = slot < 0 ? 0 : ease(slot * 0.13, 0.75 + slot * 0.13, found * 1.05), dim = slot < 0 ? found : 0;
+    const orbit = [Math.cos(a) * 1.16, -0.2 - Math.sin(a - 0.25) * 0.66, Math.sin(a) * 1.05 - 0.05], goal = [[-0.82, -0.66, 0.78], [0, -1.04, 1.0], [0.82, -0.66, 0.78]][Math.max(0, slot)];
+    const float = Math.sin(m.time * 1.6 + slot * 2) * 0.02 * mine;
+    return { i, mine, z: orbit[2] + (goal[2] - orbit[2]) * mine, x: orbit[0] + (goal[0] - orbit[0]) * mine + lx * 0.08 * mine, y: orbit[1] + (goal[1] - orbit[1]) * mine + float, spin: -Math.cos(a) * 0.85 * (1 - mine) + (slot - 1) * -0.32 * mine, big: 1 + 0.22 * mine, shown: ease(0.55, 1, m.gather) * (1 - dim) };
+  }).sort((p, q) => p.z - q.z);
+}
 
 const breath = () => new Promise<void>((ok) => { setTimeout(ok, 0); });
 
@@ -78,7 +97,7 @@ export async function createFaceScene(canvas: HTMLCanvasElement, sheet: TexImage
   // Clear while empty, so the still picture under the canvas shows until there is something better.
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
-  // Without a graphics chip every frame would be worked out by the processor; the still picture is better.
+  // Without a graphics chip every frame would be worked out by the processor; faceFlat.ts does that with far less work.
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   if (info && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) return null;
   // The graphics chip translates the programs by itself; asking for the result too early would hold everything up.
@@ -113,16 +132,13 @@ export async function createFaceScene(canvas: HTMLCanvasElement, sheet: TexImage
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
   let W = 1, H = 1, dpr = 1, last: Moment | null = null, lx = 0, ly = 0;
-  const DROP = 0.1;
   const use = (b: WebGLBuffer | null, lit: boolean) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.enableVertexAttribArray(0);
     if (lit) { gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); } else { gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); }
   };
   const paint = (m: Moment) => {
-    const asp = W / H, zoom = 3.18, s = m.into, found = ease(FOUND - 0.35, FOUND + 0.25, s) * (1 - ease(GONE, GONE + 0.6, s)), lit = 1 - ease(GONE, GONE + 0.6, s);
-    const scan = 1.06 - 2.1 * ease(0.35, 3.45, s), beam = ease(0.2, 0.5, s) * (1 - ease(3.4, 3.65, s));
-    const yaw = Math.sin(m.time * 0.62 + 0.4) * 0.5 * (1 - found * 0.55) + lx * 0.45, pitch = 0.05 + Math.sin(m.time * 0.43) * 0.05 - ly * 0.22;
+    const asp = W / H, zoom = ZOOM, { found, lit, scan, beam, yaw, pitch } = poseOf(m, lx, ly);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
@@ -146,13 +162,7 @@ export async function createFaceScene(canvas: HTMLCanvasElement, sheet: TexImage
     gl.useProgram(card.pr); use(quad, false);
     const g = (n: string, v: number) => gl.uniform1f(card.u(n), v);
     g('asp', asp); g('zoom', zoom); g('drop', DROP);
-    const list = Array.from({ length: PHOTOS }, (_, i) => {
-      const a = (i / PHOTOS) * 2 * Math.PI + m.time * 0.32, slot = SAME.indexOf(i), mine = slot < 0 ? 0 : ease(slot * 0.13, 0.75 + slot * 0.13, found * 1.05), dim = slot < 0 ? found : 0;
-      const orbit = [Math.cos(a) * 1.16, -0.2 - Math.sin(a - 0.25) * 0.66, Math.sin(a) * 1.05 - 0.05], goal = [[-0.82, -0.66, 0.78], [0, -1.04, 1.0], [0.82, -0.66, 0.78]][Math.max(0, slot)];
-      const float = Math.sin(m.time * 1.6 + slot * 2) * 0.02 * mine;
-      return { i, mine, z: orbit[2] + (goal[2] - orbit[2]) * mine, x: orbit[0] + (goal[0] - orbit[0]) * mine + lx * 0.08 * mine, y: orbit[1] + (goal[1] - orbit[1]) * mine + float, spin: -Math.cos(a) * 0.85 * (1 - mine) + (slot - 1) * -0.32 * mine, big: 1 + 0.22 * mine, shown: ease(0.55, 1, m.gather) * (1 - dim) };
-    }).sort((p, q) => p.z - q.z);
-    for (const c of list) {
+    for (const c of photosOf(m, found, lx)) {
       if (c.shown < 0.06) continue; // one that can hardly be seen would still cut a hole in what is behind it
       g('cell', c.i); g('spin', c.spin); g('shown', c.shown); g('mine', c.mine);
       gl.uniform3f(card.u('at'), c.x, c.y, c.z); gl.uniform2f(card.u('half_'), 0.155 * c.big, 0.2 * c.big);
