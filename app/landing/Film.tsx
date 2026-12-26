@@ -14,7 +14,7 @@ export default function Film({ src, poster }: { src?: string; poster: string }) 
     const copy = () => {
       if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
       g.drawImage(v, 0, 0);
-      cv.hidden = false;
+      if (cv.hidden) { cv.hidden = false; v.style.opacity = '0'; } // a covered film would still be drawn
       id = v.requestVideoFrameCallback(copy);
     };
     id = v.requestVideoFrameCallback(copy);

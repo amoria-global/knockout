@@ -321,12 +321,16 @@ a.ln-btn { border-radius: 20px; }
 .ln-wish > span { flex-basis: 100%; font-weight: 700; }
 .ln-chip-heart { width: 40px; padding: 0; display: grid; place-items: center; color: var(--pink-ink); }
 .ln-player { position: relative; aspect-ratio: 8 / 6.4; max-height: 470px; width: 100%; overflow: hidden; background: #0c1018; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; box-shadow: 0 24px 44px -26px rgba(5, 32, 71, .55); }
-.ln-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The films are tall and the player is wide: the upper part is shown, because that is where the faces are. */
+.ln-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+/* Each film slides so that its middle stays in the middle of its own side of the line; nobody hides behind it. */
+.ln-player > .ln-film { transform: translateX(calc(var(--split) / 2)); }
+.ln-cut .ln-film { transform: translateX(calc((var(--split) - 100%) / 2)); }
 /* A plain box cuts the upper film. A clip-path over a playing film halved the frames of the whole page. */
 .ln-player { container-type: inline-size; }
 .ln-cut { position: absolute; inset: 0 auto 0 0; width: var(--split); overflow: hidden; }
 .ln-cut .ln-film { width: 100cqi; max-width: none; }
-.ln-player:not([data-drag]) :is(.ln-cut, .ln-line, .ln-rise) { transition: width .16s ease-out, left .16s ease-out, right .16s ease-out; }
+.ln-player:not([data-drag]) :is(.ln-cut, .ln-line, .ln-rise, .ln-film) { transition: transform .16s ease-out, width .16s ease-out, left .16s ease-out, right .16s ease-out; }
 .ln-line { position: absolute; z-index: 2; left: var(--split); top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; }
 .ln-line div { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #083A85; box-shadow: 0 4px 18px rgba(0, 0, 0, .35); transition: transform .2s var(--out); }
 .ln-player[data-drag] .ln-line div { transform: scale(.88); }

@@ -6,20 +6,21 @@ Everything in `public/landing/`.
 |---|---|---|---|---|
 | `ev-wedding.*`, `lv-wedding.*`, `tv-wedding.*`, `sc-wedding-*`, wedding panels in `hero-*`, stills `w0NNN.webp`, `face-dancer.webp`, `pay-photo.webp` | A Rwandan wedding | `public/live-stream.mp4`, in this repository since 2025-10-27 | The owner confirmed on 2026-12-24 that the people in the film gave permission. Keep the written releases with the company's records. | No |
 | `ev-graduation.*`; hero panel | A graduate in cap and gown; graduates clapping | Pexels 7945766; 7945851 | Pexels licence: free, commercial use, no credit needed | With our own, when we have it |
-| `wg1` to `wg3`, `face-graduate`; `wg4`; `wg5` and a hero panel | The graduate of the guest wall; graduates together | Pexels 8060814; 8060864; 8060932 | Same | Same |
+| `wg1` to `wg5`, `face-graduate` | The graduate of the guest wall | Pexels photos 18824111, 18824121, 18824118, 18824124, 18824128 | Same | Same |
+| Hero panel | Two graduates take a selfie | Pexels 7945770 | Same | Same |
 | `ev-concert.*`, part of `sc-concert-*` | A concert crowd and stage | Pexels 12525478 | Same | Same |
-| `lv-concert.*`, `tv-concert.*`, part of `sc-concert-*` | A singer with raised hands in front | Pexels 9006150 | Same | Same |
+| `lv-concert.*`, `tv-concert.*`, part of `sc-concert-*` | A singer and the band | Pexels 9006139; 9006148; 9006146 | Same | Same |
 | Hero panel, part of `sc-concert-*` | A guitarist | Pexels 8043364 | Same | Same |
 | `ws1` to `ws5`, `face-singer`, part of `sc-concert-*` | The singer of the guest wall | Pexels 9005891 | Same | Same |
 | `ev-sport.*`, `wp4` | A match | Pexels 11918917 | Same | Same |
 | `wp1` to `wp3`, hero panel | One against one, basketball | Pexels 8693844 | Same | Same |
 | `ev-conference.*`, `wt3`; `wt4` | Speakers | Pexels 8716433; 8716579 | Same | Same |
 | Hero panel | A speaker at a lectern | Pexels 6952134, cropped so the flag is out of the picture | Same | Same |
-| `ev-birthday.*`; `tv-birthday.*`, `wb3`, `wb4`; hero panel; all three in `sc-birthday-*` | A birthday outdoors | Pexels 8684353; 8684416; 8684625 | Same | Same |
+| `ev-birthday.*`; `tv-birthday.*`; hero panel; `sc-birthday-*`; `wb3`, `wb4` | A birthday outdoors | Pexels 8684348; 8684361; 8684626; those with 8684344, 8684349, 8684351, 8684616; 8684416, 8684349 | Same | Same |
 | `ev-choir.*`, `wc3`, `wc2` and a hero panel | A Black church choir | Pexels 16863297 | Same | Same |
-| `step-photographer`, `step-first-part`, `step-paid` | Photographers with their cameras | Pexels photos 38388845, 16133182, 16025054 | Same | Same |
-| `step-calendar`, `step-phone`, `step-handshake` | Hands: a calendar, a phone, a handshake | Pexels photos 7581018, 1458283, 9489081 | Same | Same |
-| `step-vault` (made lighter), `step-padlock` | A bank vault in Sao Paulo; a brass padlock | Pexels photos 12651886, 36740854 | Same | Same |
+| `step-photographer`, `step-first-part`, `step-paid` | Photographers with their cameras | Pexels photos 38388845, 16133182, 30517381 (Abuja) | Same | Same |
+| `step-calendar`, `step-phone`, `step-handshake` | Hands: a calendar, a phone, a handshake | Pexels photos 7581018, 7432872, 9489081 | Same | Same |
+| `step-vault` (made lighter), `step-padlock` | A bank vault in Sao Paulo; a brass padlock | Pexels photos 12651886, 846288 | Same | Same |
 | `step-photo-1` to `step-photo-4` | The wedding, cut from the files above | `live-stream.mp4` | As the wedding | No |
 | `face-sheet.webp` | Eight of the wall's pictures, small, for the face search card | The files `w*.webp` above | Same as each | Same |
 | The head in the hero, `face-still.webp` | A head sculpted from formulas in `faceMesh.ts`, and one picture of it | Made here. Nobody's face, no model file | Ours | No |
@@ -35,7 +36,7 @@ Left out on purpose: the pictures that look AI-generated (`family`, `students`, 
 
 ## Shots to produce
 
-The stock people are not Rwandan events. In this order, replace them with our own, each with a signed release, 6 s, 4K, portrait, face in the upper half:
+The people on the page are Black throughout, as the owner asked on 2026-12-26, but the stock ones are not at Rwandan events. In this order, replace them with our own, each with a signed release, 6 s, 4K, portrait, face in the upper half:
 
 1. A graduate at a Rwandan university, laughing with family.
 2. A performer on a Kigali stage, from the stage side.
