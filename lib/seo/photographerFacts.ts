@@ -38,7 +38,7 @@ export function photographerDescription(p: ProfileForSeo): string {
   const name = photographerDisplayName(p), kinds = kindsOf(p).slice(0, 3).map((k) => k.toLowerCase()), place = placeOf(p), price = fromPrice(p), reviews = p.reviews?.length ?? 0;
   const who = `${name} is a photographer${place ? ` in ${place}` : ''}${kinds.length ? ` for ${list(kinds)} work` : ''}.`;
   const more = [price && `Packages from ${said(price)}.`, reviews > 0 && p.rating ? `Rated ${p.rating} of 5 by ${reviews} ${reviews === 1 ? 'client' : 'clients'}.` : ''].filter(Boolean).join(' ');
-  return clamp(`${who} ${more} See their work and free dates, then book on Connekyt.`.replace(/\s+/g, ' '), 170);
+  return clamp(`${who} ${more} See their work and book on Connekyt.`.replace(/\s+/g, ' '), 170);
 }
 
 export function photographerJsonLd(p: ProfileForSeo, url: string, site: string, image?: string) {

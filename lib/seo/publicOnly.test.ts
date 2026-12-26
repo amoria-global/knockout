@@ -39,11 +39,11 @@ describe('a photographer in a search result', () => {
     packages: [{ price: 200000, currencyAbbreviation: 'RWF', isActive: true }, { price: 150000, currencyAbbreviation: 'RWF' }, { price: 50, currencyAbbreviation: 'RWF' }, { price: 90000, currencyAbbreviation: 'RWF', isActive: false }] };
   it('says what they do, where, and from what price', () => {
     expect(photographerTitle(p)).toBe('Aline U., Wedding Photographer in Huye');
-    expect(photographerDescription(p)).toBe('Aline U. is a photographer in Huye, Rwanda for wedding and portrait work. Packages from RWF 150,000. See their work and free dates, then book on Connekyt.');
+    expect(photographerDescription(p)).toBe('Aline U. is a photographer in Huye, Rwanda for wedding and portrait work. Packages from RWF 150,000. See their work and book on Connekyt.');
   });
   it('leaves out what is not known, and claims no rating nobody gave', () => {
     const bare: ProfileForSeo = { id: '2', firstName: 'Ben', city: 'Goma', rating: 0, reviews: [] };
-    expect(photographerDescription(bare)).toBe('Ben is a photographer in Goma. See their work and free dates, then book on Connekyt.');
+    expect(photographerDescription(bare)).toBe('Ben is a photographer in Goma. See their work and book on Connekyt.');
     const ld = photographerJsonLd(bare, 'u', 's');
     expect(ld).not.toHaveProperty('aggregateRating');
     expect(ld).not.toHaveProperty('priceRange');
@@ -55,4 +55,9 @@ describe('a photographer in a search result', () => {
 it('never shows the working notes of a booking', () => {
   const d = eventSeoDescription({ id: 'x', title: 'Wedding', eventDate: '2026-12-10', description: '[OFFER_SCOPE] | Client: Individual | Coverage: 6 hrs' });
   expect(d).toBe('Wedding on 2026-12-10. Book or watch live on Amoria Connekyt.');
+});
+
+it('keeps the label on a clip from moving the Explore buttons of the same name', async () => {
+  const css = (await import('node:fs')).readFileSync('app/explore/explore.css', 'utf8');
+  expect(css).not.toMatch(/^\.xp-pill \{[^}]*position: absolute/m);
 });
