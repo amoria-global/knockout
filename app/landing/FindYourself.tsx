@@ -117,6 +117,7 @@ export default function FindYourself() {
         </div>
         <div className="ln-find-go">
           <a className="ln-btn ln-btn-pink" href="/user/find-my-photos">{c.find.cta}</a>
+          <a className="ln-text" href="/user/browse-photos">{c.find.browse}</a>
           <p className="ln-fine">{c.find.real}</p>
         </div>
       </div>

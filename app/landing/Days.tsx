@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useCopy } from './copy';
+import Notes from './Notes';
 import Title from './Title';
 import { PauseIcon } from './Hero';
 import { useCalm, useSeen } from './hooks';
@@ -24,7 +25,7 @@ export default function Days() {
   }, [run, kind, near]);
 
   return (
-    <section className="ln-days" aria-labelledby="ln-days-title">
+    <section id="plan" className="ln-days" aria-labelledby="ln-days-title">
       <div className="ln-in ln-days-in">
         <div className="ln-days-say">
           <Title id="ln-days-title" text={c.days.title} />
@@ -44,7 +45,9 @@ export default function Days() {
           <p className="ln-days-line" aria-live="polite">{c.days.says[kind]}</p>
         </div>
         <div className="ln-days-end">
+          <Notes list={c.days.notes} />
           <p>{c.days.other}</p>
+          <a className="ln-text" href="#live">{c.days.formats}</a>
           <a className="ln-btn ln-btn-2 ln-btn-white" href={`/user/photographers${kind === 'wedding' ? '?category=Wedding' : ''}`}>{c.days.cta}</a>
         </div>
       </div>

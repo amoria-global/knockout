@@ -101,6 +101,7 @@ export default function Screens() {
         </div>
         <button type="button" className="ln-pause sc-pause" aria-pressed={paused} aria-label={paused ? c.play : c.pause} onClick={() => setPaused(!paused)}><PauseIcon paused={paused} /></button>
       </div>
+      <p className="ln-in sc-book"><b>{s.book}.</b> {s.bookLine}</p>
       <p className="ln-in ln-fine sc-note">{s.note}</p>
     </section>
   );

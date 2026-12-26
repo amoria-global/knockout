@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { useCopy } from './copy';
+import Notes from './Notes';
 import Title from './Title';
 import { useSeen } from './hooks';
 import { Laptop } from './Screens';
@@ -31,7 +32,7 @@ export default function Creators() {
   };
 
   return (
-    <section className="ln-make ln-dots" aria-labelledby="ln-make-title">
+    <section id="creators" className="ln-make ln-dots" aria-labelledby="ln-make-title">
       <div className="ln-in ln-make-top">
         <Title id="ln-make-title" text={k.title} />
         <div>
@@ -108,6 +109,8 @@ export default function Creators() {
         </div></Laptop>
         <p className="ln-fine">{k.example}</p>
       </div>
+      <Notes className="ln-in" list={k.notes} />
+      <p className="ln-in ln-after"><a href="/explore">{k.sample}</a> <a href="/explore/license">{k.rights}</a></p>
     </section>
   );
 }

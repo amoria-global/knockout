@@ -7,7 +7,7 @@ import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
 import { withWork, work, type Card } from './cards';
 import { COPY } from './copy';
 import { byPrice, looksLikeLogo } from './feature';
-import { QUESTIONS } from './faq';
+import { PAYING, QUESTIONS } from './faq';
 import { buildFace, front } from './faceMesh';
 import FindYourself from './FindYourself';
 import Hero, { along } from './Hero';
@@ -33,7 +33,7 @@ const flat = (o: unknown): string[] => (typeof o === 'string' ? [o] : typeof o =
 describe('the first answer from the server', () => {
   it('already holds the headline, with real spaces, and both buttons', () => {
     const html = renderToString(<Hero />);
-    expect(text(/<h1[^>]*>(.*?)<\/h1>/.exec(html)![1])).toBe('Come into focus.');
+    expect(text(/<h1[^>]*>(.*?)<\/h1>/.exec(html)![1])).toBe('Bring Moments to Life.');
     expect(html).toContain('href="/user/find-my-photos"');
     expect(html).toContain('href="/user/photographers"');
   });
@@ -227,7 +227,7 @@ it('shows the ways to pay as cards that still say their names', () => {
   const html = renderToString(<PayCards />);
   expect([...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1])).toEqual(['MTN MoMo', 'Airtel Money', 'Visa', 'Mastercard']);
   // The answer the cards stand in for is still the one about paying, in every language.
-  for (const l of ['en', 'fr', 'es'] as const) expect(QUESTIONS[l].faq[4].a).toMatch(/^[^.]*MTN MoMo[^.]*Mastercard\. \S/);
+  for (const l of ['en', 'fr', 'es'] as const) expect(QUESTIONS[l].faq[PAYING].a).toMatch(/^[^.]*MTN MoMo[^.]*Mastercard\. \S/);
 });
 
 it('is the public home page, open to search engines', () => {
@@ -298,4 +298,16 @@ it('deals a hand of four cards at every step, in every hand its own', () => {
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]);
   for (const src of [...html.matchAll(/src="(\/landing\/step-[^"]+)"/g)].map((m) => m[1])) expect(fs.existsSync(`public${src}`), src).toBe(true);
+});
+
+it('names no feature that is not built, in any language', () => {
+  const said = (['en', 'fr', 'es'] as const).flatMap((l) => [...flat(COPY[l]), ...QUESTIONS[l].faq.flatMap((x) => [x.q, x.a])]).join(' ');
+  expect(said).not.toMatch(/memory book|ai studio|voice note/i);
+});
+
+it('has a place on the page for every link that jumps within it', () => {
+  const src = fs.readdirSync('app/landing').filter((n) => /\.tsx$/.test(n) && !n.includes('.test.')).map((n) => fs.readFileSync(`app/landing/${n}`, 'utf8')).join('');
+  const to = [...src.matchAll(/["']#([a-z-]+)["']/g)].map((m) => m[1]).filter((id) => !/^[a-f]{3,6}$/.test(id)); // not the colours
+  expect(to.length).toBeGreaterThan(5);
+  for (const id of to) expect(src, id).toContain(`id="${id}"`);
 });

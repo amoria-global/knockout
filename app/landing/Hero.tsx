@@ -336,10 +336,10 @@ export default function Hero() {
         <Title as="h1" id="ln-hero-title" text={c.hero.title} />
         <p>{c.hero.line}</p>
         <div className="ln-acts">
-          <a className="ln-btn ln-btn-pink" href="/user/find-my-photos">{c.hero.find}</a>
-          <a className="ln-btn ln-btn-2 ln-btn-line" href="/user/photographers">{c.hero.book}</a>
+          <a className="ln-btn ln-btn-pink" href="/user/photographers">{c.hero.book}</a>
+          <a className="ln-btn ln-btn-2 ln-btn-line" href="/user/find-my-photos">{c.hero.find}</a>
         </div>
-        <small>{c.hero.findNote}</small>
+        <small>{c.hero.findNote} <a href="#creators">{c.hero.tools}</a></small>
         <FaceScan paused={paused} />
         {it && live.phase !== 'none' && !(live.phase === 'live' && live.small) && (
           <div className="ln-onair" data-phase={live.phase}>

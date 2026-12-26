@@ -3,6 +3,7 @@ import Landing from "./landing/Landing";
 import { fetchLandingData } from "./landing/data";
 
 export const metadata: Metadata = {
+  description: "Discover creative talent in Rwanda, experience weddings, concerts and graduations live, find your photos with a selfie, and buy or sell unforgettable moments.",
   alternates: { canonical: "/" },
 };
 

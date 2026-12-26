@@ -311,7 +311,22 @@ a.ln-btn { border-radius: 20px; }
 .gl-go:hover:not(:disabled) { color: #0b1020; background: #fff; }
 .gl-go:disabled { opacity: .35; cursor: default; }
 .gl :is(a, button):focus-visible { outline-color: #fff; }
-.ln-book-end { margin-top: 8px; text-align: right; }
+.ln-book-end { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 40px; }
+.ln-book-end p { max-width: 44em; }
+
+/* Three short notes in type, under a section. */
+.ln-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 56px); margin-top: 34px; }
+.ln .ln-notes h3 { font-size: 20px; margin-bottom: 6px; }
+.ln .ln-notes p { max-width: 32em; font-size: 17px; line-height: 1.45; color: var(--soft); }
+.ln-days-end .ln-notes { flex-basis: 100%; margin: 18px 0 8px; }
+.ln-after { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+.ln :is(.ln-after, .ln-book-end p, .ln-hero-in small, .ln-help) a { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
+.ln .dk :is(.ln-text, .ln-after a) { color: #fff; }
+.ln-help { margin-top: 18px; }
+.ln-hero-in small a { display: block; width: fit-content; margin-top: 4px; }
+.ln-help :is(b, a) { display: block; }
+.sc-book { position: relative; margin-top: 18px; text-align: center; }
+.ln :is(#plan, #live, #creators, #where, #ask) { scroll-margin-top: 64px; }
 
 /* 6. Live */
 .ln-live { padding: var(--gap) 0; background-color: var(--grey); background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.2px); background-size: 17px 17px; }
@@ -482,9 +497,11 @@ a.ln-btn { border-radius: 20px; }
 .nx-gone a:hover em { text-decoration-color: var(--pink); }
 
 /* Explore: the darkroom. Red light, a rope, and prints that are for sale. */
-.dk { --ink: #fff; --soft: #ffd9d0; position: relative; isolation: isolate; overflow: clip; padding: 46px 0 34px; color: #fff; background: radial-gradient(ellipse 58% 92% at 50% 0, #c3210f 0, #860f0a 34%, transparent 74%), linear-gradient(#4a0806, #240303 72%, #170202); }
-.dk-lamp { position: absolute; z-index: -1; left: 50%; top: 0; width: 120px; margin-left: -60px; filter: drop-shadow(0 12px 26px rgba(255, 92, 60, .95)); }
-@media (min-width: 768px) and (max-width: 1100px) { .dk-lamp { left: 64%; } }
+.dk { --lamp: 50%; --ink: #fff; --soft: #ffd9d0; position: relative; isolation: isolate; overflow: clip; padding: 46px 0 34px; color: #fff; background: radial-gradient(ellipse 58% 92% at var(--lamp) 0, #c3210f 0, #860f0a 34%, transparent 74%), linear-gradient(#4a0806, #240303 72%, #170202); }
+.dk-lamp { position: absolute; z-index: -1; left: var(--lamp); top: 0; width: 120px; margin-left: -60px; filter: drop-shadow(0 12px 26px rgba(255, 92, 60, .95)); }
+/* Beside the title, which is longer in French and Spanish. */
+@media (min-width: 768px) { .dk { --lamp: 68%; } }
+@media (min-width: 768px) and (max-width: 1100px) { .dk { --lamp: 84%; } }
 .dk-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 30px; }
 .ln .dk-title { font-size: var(--ck-h2); line-height: 1.08; }
 .dk-top p { margin-top: 4px; color: var(--soft); }
@@ -629,7 +646,7 @@ a.ln-btn { border-radius: 20px; }
 .ln-roll-f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ln-roll-f small { position: absolute; left: 7px; bottom: 4px; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 0 4px #000; }
 .ln-roll-you { position: relative; --w: linear-gradient(var(--pink) 0 0); flex: none; width: min(600px, 92vw); min-height: var(--h); padding: 22px 40px; margin-right: max(12px, calc((100vw - 1240px) / 2)); display: flex; flex-direction: column; justify-content: center; background: var(--w) 0 0 / 30px 3px, var(--w) 0 0 / 3px 30px, var(--w) 100% 0 / 30px 3px, var(--w) 100% 0 / 3px 30px, var(--w) 0 100% / 30px 3px, var(--w) 0 100% / 3px 30px, var(--w) 100% 100% / 30px 3px, var(--w) 100% 100% / 3px 30px; background-repeat: no-repeat; }
-.ln-roll-you p { margin: 12px 0 18px; max-width: 32em; }
+.ln-roll-you p { margin: 12px 0 18px; max-width: 25em; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .ln-roll { animation: ln-wind linear both; animation-timeline: view(); animation-range: entry 0% cover 48%; }
@@ -663,6 +680,7 @@ a.ln-btn { border-radius: 20px; }
 }
 @media (max-width: 767px) {
   .ln { font-size: 17px; --gap: 32px; }
+  .ln-notes { grid-template-columns: 1fr; gap: 18px; margin-top: 24px; }
   .ln-hero { align-items: flex-end; max-height: 720px; min-height: 500px; }
   .ln-veil, .ln-hero[data-air] .ln-veil { background: linear-gradient(to top, rgba(var(--veil), .98) 0, rgba(var(--veil), .96) var(--low, 34%), rgba(var(--veil), 0) calc(var(--low, 34%) + 22%)); }
   /* The name stands above the frame, on the far side from the headline. */

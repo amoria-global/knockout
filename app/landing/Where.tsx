@@ -270,7 +270,7 @@ export default function Where({ towns }: { towns: Town[] }) {
   const world = () => { setTown(null); setEnds({ in: false, out: true }); setCity(null); engine.current?.home(); };
 
   return (
-    <section className="wm" aria-labelledby="ln-where-title">
+    <section id="where" className="wm" aria-labelledby="ln-where-title">
       <div ref={box} className="wm-map" role="group" aria-label={c.where.map}>
         <canvas ref={dots} aria-hidden="true" /><canvas ref={lines} aria-hidden="true" />
         {CITIES.map((p, i) => (

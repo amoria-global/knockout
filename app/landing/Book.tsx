@@ -4,6 +4,7 @@ import { apiClient } from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/config';
 import type { CardPage } from '@/lib/APIs/public/get-photographers/route';
 import { useCopy } from './copy';
+import Notes from './Notes';
 import Title from './Title';
 import { withWork, type Card } from './cards';
 import Gallery from './Gallery';
@@ -55,7 +56,8 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
           <Gallery key={list.map((p) => p.id).join()} list={list} profile={profile} />
         </div>
       )}
-      <div className="ln-in ln-book-end"><a className="ln-text" href={`/user/photographers${kind ? `?category=${encodeURIComponent(kind)}` : ''}`}>{c.book.more}</a></div>
+      <Notes className="ln-in" list={c.book.notes} to={['/user/photographers?category=Wedding', '/user/photographers', '/user/photographers']} />
+      <div className="ln-in ln-book-end"><p>{c.book.before} <a href="#ask">{c.book.faq}</a></p><a className="ln-text" href={`/user/photographers${kind ? `?category=${encodeURIComponent(kind)}` : ''}`}>{c.book.more}</a></div>
     </section>
   );
 }

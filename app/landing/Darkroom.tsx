@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { money, type ExploreItem } from '../explore/exploreApi';
 import { useCopy } from './copy';
 import { useCalm, useSeen } from './hooks';
+import Notes from './Notes';
 import Title from './Title';
 
 /** How deep the rope hangs at each clip. */
@@ -92,6 +93,8 @@ export default function Darkroom({ items }: { items: ExploreItem[] }) {
         ))}
         <li className="dk-rope" aria-hidden="true"><svg ref={rope} width="0" height="60"><path d={path} /></svg></li>
       </ul>
+      <Notes className="ln-in" list={c.now.notes} to={['/user/find-my-photos', '/explore/license', '/explore/license']} />
+      <p className="ln-in ln-after">{c.now.license} <a href="#creators">{c.now.sell}</a></p>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useCopy } from './copy';
 import Film from './Film';
+import Notes from './Notes';
 import Title from './Title';
 import { PauseIcon } from './Hero';
 import { useCalm, useSeen } from './hooks';
@@ -58,7 +59,7 @@ export default function Live() {
   };
 
   return (
-    <section className="ln-live" aria-labelledby="ln-live-title">
+    <section id="live" className="ln-live" aria-labelledby="ln-live-title">
       <div className="ln-live-in">
         <div className="ln-live-say">
           <Title id="ln-live-title" text={c.live.title} />
@@ -106,6 +107,8 @@ export default function Live() {
           <figcaption><span>{c.live.split}</span><span>{c.live.demo}</span></figcaption>
         </figure>
       </div>
+      <Notes className="ln-in" list={c.live.notes} to={['#ask', '#where', '/get-app']} />
+      <p className="ln-in ln-after">{c.live.host} <a href="#plan">{c.live.plan}</a></p>
     </section>
   );
 }

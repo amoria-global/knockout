@@ -20,10 +20,14 @@ export const FEATURES: { title: string; text: string }[] = [
 export const FAQ: { q: string; a: string }[] = [
   { q: 'What is Amoria Connekyt?', a: SUMMARY },
   { q: 'How do I book a photographer on Connekyt?', a: 'Open Photographers, choose a town, a date and a budget, compare profiles, pick a package and send the booking. The photographer confirms it, and you follow everything in your account.' },
+  { q: 'How do I choose a creative?', a: 'Look for an event like yours in their portfolio. Confirm who will attend, what you will receive and when it will arrive.' },
   { q: 'How do I find photos of myself from an event?', a: 'Open Find My Photos, choose the event or search all published events, and take or upload a selfie. You see the photos that appear to include you. It is free and needs no account.' },
-  { q: 'What happens to my selfie?', a: 'It is compared with the event photos and deleted when the results come back. It is not stored and not used for anything else. Private events and private albums are never searched this way.' },
-  { q: 'How can I pay?', a: 'With MTN MoMo, Airtel Money, Visa or Mastercard. For bookings, part of the payment is held until the photographer delivers the photos.' },
+  { q: 'What happens to my selfie?', a: 'Find My Photos compares your selfie with photos from the event you choose, or from all published events. We delete the selfie when we return your results. Private events and private albums are never searched this way.' },
+  { q: 'How can I pay?', a: 'With MTN MoMo, Airtel Money, Visa or Mastercard. Choose from the Mobile Money and card options shown at checkout. Check the currency and total before you confirm.' },
+  { q: 'When does the creative get paid?', a: 'For milestone bookings, funds are released as agreed stages are completed, and part is held until the photos are delivered. Review the schedule before you confirm.' },
+  { q: 'Can I use a photo in an advertisement?', a: 'A personal download does not cover advertising. Ask the creator for a license that covers your campaign.' },
   { q: 'Can I watch an event without being there?', a: 'Yes. Open the event on the website, in the app or on a TV. Some streams are free and some need a ticket, which the event page shows before you pay.' },
+  { q: 'Can I join a private stream?', a: 'Open the invitation from your host. If the broadcast requires a ticket, confirm your access before it starts.' },
   { q: 'Is there a Connekyt app?', a: 'Yes, for Android on Google Play and for iPhone on the App Store. The website works on any phone, computer or tablet.' },
   { q: 'Which languages does Connekyt support?', a: 'English, French and Spanish.' },
 ];
