@@ -1,0 +1,46 @@
+# Landing assets
+
+Everything in `public/landing/`.
+
+| Files | What | Source | Licence or permission | Replace? |
+|---|---|---|---|---|
+| `ev-wedding.*`, `lv-wedding.*`, `tv-wedding.*`, `sc-wedding-*`, wedding panels in `hero-*`, stills `w0NNN.webp`, `face-dancer.webp`, `pay-photo.webp` | A Rwandan wedding | `public/live-stream.mp4`, in this repository since 2025-10-27 | The owner confirmed on 2026-12-24 that the people in the film gave permission. Keep the written releases with the company's records. | No |
+| `ev-graduation.*`; hero panel | A graduate in cap and gown; graduates clapping | Pexels 7945766; 7945851 | Pexels licence: free, commercial use, no credit needed | With our own, when we have it |
+| `wg1` to `wg5`, `face-graduate` | The graduate of the guest wall | Pexels photos 18824111, 18824121, 18824118, 18824124, 18824128 | Same | Same |
+| Hero panel | Two graduates take a selfie | Pexels 7945770 | Same | Same |
+| `ev-concert.*`, part of `sc-concert-*` | A concert crowd and stage | Pexels 12525478 | Same | Same |
+| `lv-concert.*`, `tv-concert.*`, part of `sc-concert-*` | A singer and the band | Pexels 9006139; 9006148; 9006146 | Same | Same |
+| Hero panel, part of `sc-concert-*` | A guitarist | Pexels 8043364 | Same | Same |
+| `ws1` to `ws5`, `face-singer`, part of `sc-concert-*` | The singer of the guest wall | Pexels 9005891 | Same | Same |
+| `ev-sport.*`, `wp4` | A match | Pexels 11918917 | Same | Same |
+| `wp1` to `wp3`, hero panel | One against one, basketball | Pexels 8693844 | Same | Same |
+| `ev-conference.*`, `wt3`; `wt4` | Speakers | Pexels 8716433; 8716579 | Same | Same |
+| Hero panel | A speaker at a lectern | Pexels 6952134, cropped so the flag is out of the picture | Same | Same |
+| `ev-birthday.*`; `tv-birthday.*`; hero panel; `sc-birthday-*`; `wb3`, `wb4` | A birthday outdoors | Pexels 8684348; 8684361; 8684626; those with 8684344, 8684349, 8684351, 8684616; 8684416, 8684349 | Same | Same |
+| `ev-choir.*`, `wc3`, `wc2` and a hero panel | A Black church choir | Pexels 16863297 | Same | Same |
+| `step-photographer`, `step-first-part`, `step-paid` | Photographers with their cameras | Pexels photos 38388845, 16133182, 30517381 (Abuja) | Same | Same |
+| `step-calendar`, `step-phone`, `step-handshake` | Hands: a calendar, a phone, a handshake | Pexels photos 7581018, 7432872, 9489081 | Same | Same |
+| `step-vault` (made lighter), `step-padlock` | A bank vault in Sao Paulo; a brass padlock | Pexels photos 12651886, 846288 | Same | Same |
+| `step-photo-1` to `step-photo-4` | The wedding, cut from the files above | `live-stream.mp4` | As the wedding | No |
+| `face-sheet.webp` | Eight of the wall's pictures, small, for the face search card | The files `w*.webp` above | Same as each | Same |
+| The head in the hero, `face-still.webp` | A head sculpted from formulas in `faceMesh.ts`, and one picture of it | Made here. Nobody's face, no model file | Ours | No |
+| `pay-momo.webp`, `pay-airtel.webp` | The MoMo from MTN and Airtel Money logos, trimmed, not altered | `public/mtn.png`, `public/airtel.png`, already used at checkout | Their owners' marks, shown only to say that we accept them | When the brands change them |
+| Visa and Mastercard marks | Drawn as vectors in `PayCards.tsx` | react-icons (Simple Icons); the two circles by their published colours | Same | Same |
+| Photographers' pictures, event covers, Explore photos | Public listings, loaded from the API, shown with a link to the profile, event or item | Backend | As on the pages they link to | No |
+| `world.json` | Land and Rwanda as points for the map | Natural Earth | Public domain | No |
+| `public/fonts/alex-brush-400.woff2` | Calligraphy | Alex Brush, Google Fonts | SIL Open Font License | No |
+
+Pexels asks three things of us: do not show the people in a bad light, do not suggest they endorse Connekyt, and do not resell the clips. So the page calls them sample photos and never names them as clients. Each clip's page is `https://www.pexels.com/video/<number>/`.
+
+Left out on purpose: the pictures that look AI-generated (`family`, `students`, `gallery`, `rated`, `scan`, `live`, `pay`), `bako.mp4` (broadcast footage, not ours) and `live-stream-2.mp4` (a concert filmed from the crowd, artist unknown).
+
+## Shots to produce
+
+The people on the page are Black throughout, as the owner asked on 2026-12-26, but the stock ones are not at Rwandan events. In this order, replace them with our own, each with a signed release, 6 s, 4K, portrait, face in the upper half:
+
+1. A graduate at a Rwandan university, laughing with family.
+2. A performer on a Kigali stage, from the stage side.
+3. Match day: football or basketball at a local ground.
+4. A speaker at a Kigali conference, facing three quarters to the lens.
+5. A child's birthday, just before the candles go out.
+6. A church choir in full voice.

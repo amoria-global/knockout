@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import HomeClient from "./HomeClient";
-import AtAGlance from "./components/AtAGlance";
-import { fetchDirectoryFacts } from "@/lib/seo/seo";
+import Landing from "./landing/Landing";
+import { fetchLandingData } from "./landing/data";
 
-// The home page is a client component, so its metadata lives in this server wrapper.
 export const metadata: Metadata = {
+  description: "Discover creative talent in Rwanda, experience weddings, concerts and graduations live, find your photos with a selfie, and buy or sell unforgettable moments.",
   alternates: { canonical: "/" },
 };
 
@@ -12,5 +11,5 @@ export const metadata: Metadata = {
 export const revalidate = 600;
 
 export default async function Page() {
-  return <HomeClient glance={<AtAGlance live={await fetchDirectoryFacts()} />} />;
+  return <Landing data={await fetchLandingData()} />;
 }

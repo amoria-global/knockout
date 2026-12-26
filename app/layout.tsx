@@ -66,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* The page font comes from this site and is asked for first, so text does not change shape after it is drawn. The two script
             fonts (used on a few pages) load without blocking the first paint. */}
