@@ -50,6 +50,15 @@ const en = {
     links: { about: 'About', hall: 'Hall of fame', donate: 'Donate', help: 'Help Center', guide: 'Photographer Guide', contact: 'Contact' },
     kinds: { event: 'Events', 'baby shower': 'Baby Shower' } as Record<string, string>,
   },
+  getApp: {
+    title: 'Your event in your', pen: 'pocket',
+    line: 'Check your booking on the way to the venue, join a live event from home and find your photos when the gallery opens.',
+    pick: 'What the app does',
+    scenes: { find: 'One selfie finds your photos', live: 'Watch live and send a wish', alert: 'Know when your photos arrive' },
+    scan: 'Scan the QR code to get Connekyt.', free: 'Free on iPhone and Android.',
+    found: 'Your photos', live: 'Live', wishes: ['Congratulations!', 'We are dancing with you'],
+    ready: 'Your photos are ready', readyLine: 'Birthday album', sample: 'Sample screens', close: 'Close',
+  },
   footer: {
     label: 'Footer',
     tagline: 'The Smart Way to Capture Life',
@@ -130,6 +139,15 @@ const fr: SiteCopy = {
     links: { about: 'À propos', hall: 'Panthéon', donate: 'Faire un don', help: 'Centre d’aide', guide: 'Guide du photographe', contact: 'Contact' },
     kinds: { event: 'Événements', 'baby shower': 'Fête de naissance' },
   },
+  getApp: {
+    title: 'Votre événement dans la', pen: 'poche',
+    line: 'Vérifiez votre réservation en route, suivez un direct depuis chez vous et retrouvez vos photos quand la galerie ouvre.',
+    pick: 'Ce que fait l’application',
+    scenes: { find: 'Un selfie retrouve vos photos', live: 'Suivez le direct, envoyez un vœu', alert: 'Sachez quand vos photos arrivent' },
+    scan: 'Scannez le QR code pour obtenir Connekyt.', free: 'Gratuit sur iPhone et Android.',
+    found: 'Vos photos', live: 'En direct', wishes: ['Félicitations !', 'On danse avec vous'],
+    ready: 'Vos photos sont prêtes', readyLine: 'Album d’anniversaire', sample: 'Écrans d’exemple', close: 'Fermer',
+  },
   footer: {
     label: 'Pied de page',
     tagline: 'La façon intelligente de capturer la vie',
@@ -208,6 +226,15 @@ const es: SiteCopy = {
     loggedOut: 'Has cerrado la sesión.',
     links: { about: 'Acerca de', hall: 'Salón de la fama', donate: 'Donar', help: 'Centro de ayuda', guide: 'Guía del fotógrafo', contact: 'Contacto' },
     kinds: { event: 'Eventos', 'baby shower': 'Fiesta de bebé' },
+  },
+  getApp: {
+    title: 'Tu evento en el', pen: 'bolsillo',
+    line: 'Revisa tu reserva camino al lugar, únete a un directo desde casa y encuentra tus fotos cuando se abra la galería.',
+    pick: 'Qué hace la aplicación',
+    scenes: { find: 'Un selfie encuentra tus fotos', live: 'Mira en directo y envía un deseo', alert: 'Entérate cuando lleguen tus fotos' },
+    scan: 'Escanea el código QR para obtener Connekyt.', free: 'Gratis en iPhone y Android.',
+    found: 'Tus fotos', live: 'En directo', wishes: ['¡Felicidades!', 'Bailamos con ustedes'],
+    ready: 'Tus fotos están listas', readyLine: 'Álbum de cumpleaños', sample: 'Pantallas de ejemplo', close: 'Cerrar',
   },
   footer: {
     label: 'Pie de página',
