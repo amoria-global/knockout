@@ -1,13 +1,18 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react';
 import { useCopy } from './copy';
 import PayCards, { PAY_WAYS, PayCard } from '../components/PayCards';
+import StepCards, { type StepHand } from './StepCards';
 import Title from './Title';
-import { useCalm } from './hooks';
+import { useCalm, useSeen } from './hooks';
+
+const never = () => () => {};
 
 const BLADES = 9, R = 214, STEP = 72;
 /** How far the aperture stands open at each step, 0 to 1. */
 const OPEN = [0.6, 0.46, 0, 0.97, 0.97];
+/** The hand of cards beside each step; the second one is the ways to pay. */
+const HAND: (StepHand | 'pay')[] = ['agree', 'pay', 'held', 'delivered', 'released'];
 
 /** One blade of an iris: along one side of the opening, out to the barrel, and back. */
 function blade(i: number, open: number): string {
@@ -32,6 +37,10 @@ export default function Pay() {
   const calm = useCalm();
   const [turns, setTurns] = useState(0);
   const step = ((turns % 5) + 5) % 5;
+  // The first hand is dealt when somebody is there to see it. Without JavaScript it simply lies on the table.
+  const list = useRef<HTMLOListElement>(null);
+  const seen = useSeen(list, { threshold: 0.4, once: true });
+  const here = useSyncExternalStore(never, () => true, () => false);
   const blades = useRef<(SVGPathElement | null)[]>([]);
   const ring = useRef<SVGGElement>(null);
   const now = useRef({ open: OPEN[0], ang: 0 });
@@ -134,12 +143,12 @@ export default function Pay() {
         </div>
         <div className="ln-pay-say">
           <Title id="ln-pay-title" text={c.pay.title} />
-          <ol className="ln-steps">
+          <ol ref={list} className="ln-steps" data-wait={(here && !seen && !calm) || undefined}>
             {c.pay.steps.map((s, i) => (
               <li key={s.name} data-on={i === step || undefined}>
                 <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>{s.name}</button>
-                {/* The names are the pictures' own words, so nothing is lost to a screen reader. */}
-                {i === 1 ? <div className="ln-step-say">{s.text}<PayCards look="hand" /></div> : <p>{s.text}</p>}
+                {/* The payment cards say their names to a screen reader; the other hands only picture the words above them. */}
+                <div className="ln-step-say">{s.text}{HAND[i] === 'pay' ? <PayCards look="hand" /> : <StepCards step={HAND[i]} />}</div>
               </li>
             ))}
           </ol>

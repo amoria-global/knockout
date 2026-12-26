@@ -288,3 +288,14 @@ it('raises Rwanda where it really is high', () => {
   expect(height(30.75, -2.1)).toBeLessThan(kigali); // the eastern plain
   expect(height(29.45, -2.2)).toBeGreaterThan(kigali + 300); // the ridge above Lake Kivu
 });
+
+it('deals a hand of four cards at every step, in every hand its own', () => {
+  const html = renderToString(<Pay />);
+  const hands = html.split('ln-step-say').slice(1);
+  expect(hands).toHaveLength(5);
+  for (const h of hands) expect(h.split('</ul>')[0].match(/<li>/g)).toHaveLength(4);
+  // Two gradients with one name would paint a card in another card's colours.
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]);
+  for (const src of [...html.matchAll(/src="(\/landing\/step-[^"]+)"/g)].map((m) => m[1])) expect(fs.existsSync(`public${src}`), src).toBe(true);
+});

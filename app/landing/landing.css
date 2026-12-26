@@ -367,9 +367,8 @@ a.ln-btn { border-radius: 20px; }
 .ln-steps button:hover, .ln-steps [data-on] button { color: var(--ink); }
 .ln-steps li { position: relative; }
 .ln-steps li[data-on]::before { content: ''; position: absolute; left: 0; top: -2px; width: 72px; height: 3px; background: var(--brand); }
-.ln-steps :is(p, .ln-step-say) { max-width: 34em; max-height: 0; opacity: 0; visibility: hidden; transition: max-height .32s var(--out), opacity .2s; }
-.ln-steps [data-on] .ln-step-say { max-height: 170px; opacity: 1; visibility: visible; }
-.ln-steps [data-on] p { max-height: 110px; opacity: 1; visibility: visible; padding-bottom: 12px; }
+.ln-step-say { max-width: 34em; max-height: 0; opacity: 0; visibility: hidden; transition: max-height .32s var(--out), opacity .2s; }
+.ln-steps [data-on] .ln-step-say { max-height: 250px; opacity: 1; visibility: visible; }
 
 /* 8. Creators: the dashboard on a laptop */
 .ln-make { padding: var(--gap) 0; background: var(--pale); }

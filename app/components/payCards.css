@@ -24,4 +24,32 @@
 [data-on] .pm-hand li { animation: pm-deal .55s cubic-bezier(.2, .8, .2, 1) backwards; }
 @keyframes pm-deal { from { opacity: 0; transform: translate(-70px, 46px) rotateY(-70deg) rotateZ(-22deg) scale(.8); } }
 @keyframes pm-shine { from { background-position: 130% 0; } to { background-position: -30% 0; } }
-@media (prefers-reduced-motion: reduce) { .pm-hand li, .pm-hand li::after { animation: none !important; } }
+
+[data-wait] .pm-hand { visibility: hidden; }
+[data-wait] .pm-hand li, [data-wait] .pm-hand li::after, [data-wait] .pm-hand svg * { animation: none !important; }
+
+/* The hands of the other steps, see StepCards.tsx. Once a hand is dealt, each card does its one small thing. */
+.pm-hand li > img { display: block; width: 100%; height: auto; aspect-ratio: 96 / 60; object-fit: cover; border: 4px solid #fff; border-radius: inherit; }
+.sk :is(.sk-dial, .sk-slice, .sk-heart, .sk-day, .sk-plane, .sk-fly, .sk-note, .sk-drop, .sk-shackle) { transform-box: fill-box; transform-origin: 50% 50%; }
+.sk-tick { stroke-dasharray: 1; }
+[data-on] .sk-tick { animation: sk-draw .4s ease-out .95s backwards; }
+[data-on] .sk-day { animation: sk-pop .45s cubic-bezier(.3, 1.7, .5, 1) .7s backwards; }
+[data-on] .sk-plane { animation: sk-plane .9s cubic-bezier(.2, .8, .2, 1) .45s backwards; }
+[data-on] .sk-slice { animation: sk-slice .6s cubic-bezier(.3, 1.6, .5, 1) .6s backwards; }
+[data-on] .sk-drop { animation: sk-drop .55s cubic-bezier(.3, 1.5, .6, 1) .7s backwards; }
+[data-on] .sk-late { animation-delay: .86s; }
+[data-on] .sk-dial { animation: sk-dial 1.3s cubic-bezier(.4, 0, .1, 1) .5s backwards; }
+[data-on] .sk-heart { animation: sk-pop .5s cubic-bezier(.3, 1.8, .5, 1) .9s backwards; }
+.sk .sk-shackle { transform-origin: 0 100%; }
+[data-on] .sk-shackle { animation: sk-open .5s cubic-bezier(.3, 1.6, .5, 1) .6s backwards; }
+[data-on] .sk-fly { animation: sk-fly .7s cubic-bezier(.2, .8, .2, 1) .5s backwards; }
+[data-on] .sk-note { animation: sk-pop .5s cubic-bezier(.3, 1.5, .5, 1) .75s backwards; }
+@keyframes sk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sk-pop { from { opacity: 0; transform: scale(.2); } }
+@keyframes sk-plane { from { opacity: 0; transform: translate(-44px, 24px) rotate(16deg); } }
+@keyframes sk-slice { from { transform: translate(-6px, 4px); } }
+@keyframes sk-drop { from { opacity: 0; transform: translateY(-30px); } }
+@keyframes sk-dial { from { transform: rotate(-300deg); } }
+@keyframes sk-open { from { transform: translateY(6px); } }
+@keyframes sk-fly { from { opacity: 0; transform: translateX(-46px); } }
+@media (prefers-reduced-motion: reduce) { .pm-hand li, .pm-hand li::after, .sk * { animation: none !important; } }

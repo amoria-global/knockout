@@ -59,6 +59,10 @@ A live card is red, not gradient: a line that breathes and small stars that come
 
 The next event is a date, so it is shown as a real wall calendar: its pages go over the top from today to the day, beside a ticket whose stub counts the days. With several events the visitor chooses one and the pages turn to it. Explore sells prints, so it is a darkroom: red light, a rope, prints that develop when somebody comes in and swing when the page or the line moves. Nothing is counted once they hang still.
 
+## The payment steps
+
+Every step of the ring deals a hand of four cards the size of the payment cards, and each hand tells its step from left to right: a package, a day, the request and a handshake; the coin with a slice out, the photographer's first part, the safe and the shield; three photos and their album; the open lock, the money on its way, the message and the wallet. They picture the words beside them and add no promise of their own.
+
 ## The towns of Rwanda
 
 The land of a thousand hills is shown as hills. Heights are an illustration built from real places, not survey data. Light over a town is as tall as the number of its photographers asks for, on a logarithmic scale, so one photographer still shows beside eighty four.
