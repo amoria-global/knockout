@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./QrCodeSvg', () => ({ default: () => <svg data-testid="qr" /> }));
 
+vi.mock('../providers/LanguageProvider', () => ({ useLanguage: () => ({ locale: 'en', setLocale: vi.fn() }) }));
+import fs from 'node:fs';
 import GetAppModal from './GetAppModal';
 
 let root: Root | null = null;
@@ -29,7 +31,7 @@ afterEach(() => {
 describe('GetAppModal', () => {
   it('iPhone: the App Store badge comes first, then Google Play', () => {
     const h = mount('ios');
-    expect(h.textContent).toContain('Best for your iPhone');
+    expect(h.querySelector('[data-testid="qr"]')).toBeNull();
     const labels = Array.from(h.querySelectorAll('a.sb-badge')).map((a) => a.getAttribute('aria-label'));
     expect(labels).toEqual(['Download on the App Store', 'Get it on Google Play']);
   });
@@ -46,13 +48,39 @@ describe('GetAppModal', () => {
     expect(h.querySelectorAll('a.sb-badge')).toHaveLength(2);
   });
 
-  it('shows all three capabilities and closes from the button and the backdrop', () => {
+  it('goes through its three scenes, stops when one is chosen, and closes from the button, the backdrop and Escape', () => {
+    vi.useFakeTimers();
     const onClose = vi.fn();
-    const h = mount('ios', onClose);
-    expect(h.querySelectorAll('.ga-card')).toHaveLength(3);
+    const h = mount(null, onClose);
+    const scene = () => h.querySelector('.ga-screen')!.getAttribute('data-scene');
+    expect(scene()).toBe('find');
+    act(() => { vi.advanceTimersByTime(4700); });
+    expect(scene()).toBe('live');
+    act(() => h.querySelectorAll<HTMLElement>('.ga-scenes button')[2].click());
+    act(() => { vi.advanceTimersByTime(20000); });
+    expect(scene()).toBe('alert');
     act(() => (h.querySelector('.ga-close') as HTMLElement).click());
     act(() => (h.querySelector('.ga-overlay') as HTMLElement).click());
-    expect(onClose).toHaveBeenCalledTimes(2);
+    act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(onClose).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+  });
+
+  it('gives the page back its scroll and the focus to what opened it', () => {
+    const opener = document.createElement('button'); document.body.appendChild(opener); opener.focus();
+    mount(null);
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.activeElement!.getAttribute('role')).toBe('dialog');
+    act(() => root!.render(<GetAppModal isOpen={false} onClose={() => {}} />));
+    expect(document.body.style.overflow).toBe('');
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  it('shows only pictures we have, and claims no speed or quality we cannot prove', () => {
+    const src = fs.readFileSync('app/components/GetAppModal.tsx', 'utf8');
+    for (const [, f] of src.matchAll(/'(\/landing\/[\w.-]+\.(?:webp|mp4))'/g)) expect(fs.existsSync(`public${f}`), f).toBe(true);
+    expect(mount(null).textContent).not.toMatch(/0\.3s|1080|zero audio lag|RAW/i);
   });
 
   it('keeps its spacing out of Tailwind utilities', () => {
@@ -63,6 +91,5 @@ describe('GetAppModal', () => {
       /(^|\s)-?(p|m|px|py|pt|pb|mt|mb|ml|mr|mx|my)-\d/.test(el.getAttribute('class') ?? ''),
     );
     expect(bad).toHaveLength(0);
-    expect(h.querySelector('style')?.textContent).toContain('.ga-body{');
   });
 });

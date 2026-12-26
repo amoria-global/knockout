@@ -1,0 +1,82 @@
+/* The app window. A phone stands up out of its top edge; the event it shows lights the stage behind it. */
+.ga-overlay { --out: cubic-bezier(.2, .8, .2, 1); position: fixed; inset: 0; z-index: 10000; display: flex; padding: 76px 20px 24px; overflow-y: auto; background: rgba(3, 8, 20, .84); animation: ga-dim .2s ease-out; }
+.ga-sheet { --fg: #14181f; --soft: #414b5a; --card: #fff; --line: #dbe3ee; --act: #083A85; --ink: linear-gradient(96deg, #d40a7c, #083A85);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 372px; width: 100%; max-width: 920px; margin: auto; color: var(--fg); background: var(--card); border-radius: var(--ck-card); outline: 0; font-family: 'Pragati Narrow', sans-serif; font-size: 18px; line-height: 1.4; box-shadow: 0 50px 100px -30px #000; animation: ga-in .42s var(--out); }
+[data-ck-theme="dark"] .ga-sheet { --fg: #fff; --soft: #b9c9e2; --card: #101b30; --line: rgba(255, 255, 255, .16); --act: #9cc3ff; --ink: linear-gradient(96deg, #ff5fb4, #9db8ff); }
+.ga-sheet :focus-visible { outline: 3px solid #F20C8F; outline-offset: 3px; }
+
+.ga-say { display: flex; flex-direction: column; justify-content: center; padding: 38px 34px 34px 40px; }
+.ga-say h2 { font-size: clamp(32px, 3.6vw, 44px); font-weight: 700; line-height: 1.06; letter-spacing: -.005em; }
+.ga-say h2 em { font-family: 'Alex Brush', cursive; font-style: normal; font-weight: 400; font-size: 1.5em; line-height: .72; letter-spacing: 0; padding: .2em .1em .34em .12em; margin: -.2em -.06em -.34em -.12em; background: var(--ink); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ga-say > p { margin-top: 14px; max-width: 26em; color: var(--soft); }
+
+/* What it does, in words. The line under the one on screen fills while it shows. */
+.ga-scenes { list-style: none; margin: 18px 0 24px; }
+.ga-scenes button.ck-keep-radius { border-radius: 0 !important; }
+.ga-scenes button { position: relative; display: block; width: 100%; min-height: 44px; padding: 8px 0; font: inherit; font-size: 20px; font-weight: 700; line-height: 1.2; text-align: left; color: var(--soft); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; transition: color .2s; }
+.ga-scenes button:hover, .ga-scenes [aria-pressed="true"] { color: var(--fg); }
+.ga-scenes [aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, #F20C8F, #5b8cff); transform-origin: 0 50%; }
+.ga-scenes [aria-pressed="true"][data-runs]::after { animation: ga-fill var(--stay) linear; }
+
+.ga-get { display: flex; align-items: center; gap: 20px; }
+.ga-get p { margin-bottom: 10px; font-weight: 700; line-height: 1.25; }
+.ga-qr { flex: none; background: #fff; }
+.ga-qr > div { border: 0 !important; box-shadow: none !important; border-radius: 8px !important; }
+
+.ga-stage { position: relative; min-height: 520px; clip-path: inset(-90px 0 0 0 round 0 0 var(--ck-card) 0); }
+.ga-glow { position: absolute; inset: 0; overflow: hidden; background: #0a1430; border-radius: 0 var(--ck-card) var(--ck-card) 0; }
+.ga-glow img { width: 100%; height: 100%; object-fit: cover; opacity: .62; filter: blur(26px) saturate(1.5); scale: 1.25; animation: ga-dim .7s ease-out; }
+.ga-phone { position: absolute; left: 50%; top: -52px; width: 262px; height: 548px; margin-left: -131px; padding: 9px; border-radius: 44px; background: #05070d; box-shadow: inset 0 0 0 2px #4a5468, inset 0 0 0 3px #11151f, 0 40px 60px -16px rgba(0, 0, 0, .8); animation: ga-stand .75s .06s var(--out) backwards; }
+.ga-phone::after { content: ''; position: absolute; z-index: 3; left: 50%; top: 19px; width: 76px; height: 21px; margin-left: -38px; border-radius: 12px; background: #05070d; }
+.ga-screen { position: relative; height: 100%; overflow: hidden; border-radius: 35px; color: #fff; background: #0c1426; animation: ga-dim .4s ease-out; }
+.ga-screen video, .ga-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.ga-found { display: flex; align-items: center; gap: 9px; padding: 50px 14px 12px; font-size: 20px; line-height: 1.1; }
+.ga-found img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #F20C8F; }
+.ga-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 9px; }
+.ga-wall span { position: relative; aspect-ratio: 3 / 5.1; overflow: hidden; border-radius: 7px; animation: ga-develop .5s calc(.35s + var(--i) * .16s) ease-out backwards; }
+.ga-wall img { width: 100%; height: 100%; object-fit: cover; }
+.ga-wall i { --w: linear-gradient(#ff2fa0 0 0); position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; background: var(--w) 0 0 / 13px 2px, var(--w) 0 0 / 2px 13px, var(--w) 100% 0 / 13px 2px, var(--w) 100% 0 / 2px 13px, var(--w) 0 100% / 13px 2px, var(--w) 0 100% / 2px 13px, var(--w) 100% 100% / 13px 2px, var(--w) 100% 100% / 2px 13px; background-repeat: no-repeat; animation: ga-lock .4s calc(.9s + var(--i) * .16s) var(--out) backwards; }
+
+.ga-live { position: absolute; left: 14px; top: 52px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; font-size: 15px; background: #D40029; border-radius: 12px; }
+.ga-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.ga-wishes { position: absolute; inset: auto 12px 84px; display: grid; gap: 7px; justify-items: start; }
+.ga-wishes span { padding: 6px 12px; font-size: 16px; font-weight: 700; line-height: 1.2; color: #14181f; background: rgba(255, 255, 255, .94); border-radius: 14px 14px 14px 3px; animation: ga-up .5s calc(.6s + var(--i) * .8s) var(--out) backwards; }
+
+.ga-back { filter: brightness(.68); }
+.ga-clock { position: relative; padding-top: 66px; text-align: center; font-size: 60px; font-weight: 700; line-height: 1; }
+.ga-clock small { display: block; margin-top: 4px; font-size: 16px; font-weight: 400; }
+.ga-note { position: absolute; inset: 366px 11px auto; display: flex; align-items: center; gap: 9px; padding: 10px 12px 10px 8px; font-size: 15px; line-height: 1.2; color: #14181f; background: rgba(255, 255, 255, .95); border-radius: 17px; animation: ga-drop .55s .6s var(--out) backwards; }
+.ga-note img { flex: none; width: 38px; height: 38px; object-fit: contain; }
+.ga-note b { display: block; font-size: 17px; }
+.ga-sample { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 40px 0 10px; text-align: center; font-size: 14px; color: #fff; background: linear-gradient(transparent, rgba(4, 9, 22, .92) 62%); }
+
+.ga-close { position: absolute; z-index: 5; right: 12px; top: 12px; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: rgba(5, 10, 24, .62); border: 0; border-radius: 50%; cursor: pointer; }
+.ga-close:hover { background: #050a18; }
+
+@keyframes ga-dim { from { opacity: 0; } }
+@keyframes ga-in { from { opacity: 0; transform: translateY(22px); } }
+@keyframes ga-stand { from { opacity: 0; transform: translateY(190px) rotate(-7deg); } }
+@keyframes ga-fill { from { transform: scaleX(0); } }
+@keyframes ga-develop { from { opacity: 0; filter: blur(9px); } }
+@keyframes ga-lock { from { opacity: 0; transform: scale(1.7); } }
+@keyframes ga-up { from { opacity: 0; transform: translateY(24px); } }
+@keyframes ga-drop { from { opacity: 0; transform: translateY(-26px) scale(.95); } }
+
+@media (max-width: 767px) {
+  .ga-overlay { padding: 66px 0 0; }
+  .ga-sheet { grid-template-columns: 1fr; margin: auto 0 0; border-radius: 18px 18px 0 0; font-size: 17px; }
+  .ga-stage { order: -1; min-height: 262px; clip-path: inset(-60px 0 0 0); }
+  .ga-glow { border-radius: 18px 18px 0 0; }
+  .ga-phone { top: -40px; }
+  .ga-wishes { inset: auto auto 304px 12px; }
+  .ga-clock { padding-top: 52px; font-size: 44px; }
+  .ga-note { top: 150px; }
+  .ga-say { padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); }
+  .ga-say h2 { font-size: 32px; }
+  .ga-say > p { margin-top: 10px; }
+  .ga-scenes { margin: 10px 0 18px; }
+  .ga-scenes button { font-size: 18px; }
+}
+@media (min-width: 768px) and (max-height: 660px) { .ga-overlay { padding-block: 60px 12px; } .ga-stage { min-height: 0; } .ga-say { padding-block: 24px; } .ga-scenes { margin: 10px 0 16px; } }
+@media (prefers-reduced-motion: reduce) { .ga-overlay, .ga-overlay * { animation: none !important; transition: none !important; } }
