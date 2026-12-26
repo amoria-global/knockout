@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: 'hourly', priority: 1 },
     { url: `${SITE_URL}/user/photographers`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE_URL}/wedding-photographers-in-kigali`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}/user/events`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}/user/find-my-photos`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/explore`, changeFrequency: 'daily', priority: 0.7 },

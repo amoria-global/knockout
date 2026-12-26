@@ -8,6 +8,7 @@
  */
 
 import type { CardPage, PhotographerFilterOptions } from '@/lib/APIs/public/get-photographers/route';
+import { publicDescription } from '@/lib/events/publicDescription';
 import type { PaginatedEvents } from '@/lib/APIs/public/get-events/route';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://connekyt.com').replace(/\/+$/, '');
@@ -327,7 +328,8 @@ export function eventSeoTitle(ev: SeoEvent): string {
 
 export function eventSeoDescription(ev: SeoEvent): string {
   // A booking keeps its working notes in the description. Those are for the photographer, not for a search result.
-  if (ev.description?.trim() && !/\[(OFFER|DRAFT)_[A-Z]+\]/.test(ev.description)) return clamp(ev.description);
+  const own = publicDescription(ev.description);
+  if (own) return clamp(own);
   const bits = [
     ev.title,
     ev.eventDate ? `on ${ev.eventDate}` : '',

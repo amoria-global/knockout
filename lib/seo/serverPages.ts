@@ -5,7 +5,7 @@
  */
 const PAGES = new Set([
   '/', '/user/photographers', '/user/events', '/user/find-my-photos', '/user/about', '/user/help-center', '/user/photographer-guide',
-  '/user/trust-safety', '/user/privacy-policy', '/user/terms-of-service', '/user/contact_us', '/user/hall-of-fame', '/explore',
+  '/user/trust-safety', '/user/privacy-policy', '/user/terms-of-service', '/user/contact_us', '/user/hall-of-fame', '/explore', '/wedding-photographers-in-kigali',
 ]);
 
 /** One photographer's page and one event's page, by their names in the address. */
