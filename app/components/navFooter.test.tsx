@@ -1,7 +1,9 @@
+import fs from 'node:fs';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
+import { pickWorks } from '@/lib/nav/navPictures';
 import { SITE_COPY } from './siteCopy';
 import { eventKinds, nextEvents } from './useNavData';
 
@@ -84,12 +86,30 @@ describe('the events menu', () => {
   it('puts live kinds first and forgets what ended more than two days ago', () => {
     const r = eventKinds([ev({ eventCategory: cat('Birthday') }), ev({ eventCategory: cat('Concert'), eventStatus: 'ONGOING', hasLiveStream: true, eventDate: '2026-12-24' }),
       ev({ eventCategory: cat('Sports'), eventStatus: 'COMPLETED', eventDate: '2026-05-01', updatedAt: '2026-05-02' })], now);
-    expect(r).toEqual({ kinds: [{ value: 'concert', live: true }, { value: 'birthday', live: false }], anyLive: true });
+    expect(r).toEqual({ kinds: [{ value: 'concert', live: true, photo: null }, { value: 'birthday', live: false, photo: null }], anyLive: true });
   });
   it('names events that were given no kind instead of saying there is nothing', () => {
     expect(eventKinds([ev({ title: 'BEN & RAYA', eventCategory: null })], now).kinds).toEqual([]);
     expect(nextEvents([ev({ id: '2', title: 'Later', eventDate: '2027-03-01' }), ev({ id: '1', title: 'BEN & RAYA' })]).map((e) => e.title)).toEqual(['BEN & RAYA', 'Later']);
   });
+});
+
+describe('the pictures beside the menus', () => {
+  const card = (id: string, specialties: string[], pictures: string[]) => ({ id, name: id, specialties, pictures }) as never;
+  it('shows a different photographer for each kind, specialists first, and never a logo', async () => {
+    const both = card('both', ['Wedding', 'Fashion', 'Product'], ['b0', 'b1']), only = card('only', ['Fashion'], ['logo', 'f1']);
+    const got = await pickWorks([['Fashion', [both, only]], ['Wedding', [both]], ['Product', [both]]], async (u) => u !== 'logo');
+    expect(got).toEqual({ fashion: 'f1', wedding: 'b1' });
+  });
+  it('takes an event\u2019s own cover, and has a file for every page that has a fixed one', () => {
+    expect(nextEvents([ev1])[0].photo).toBe('cover.jpg');
+    const src = fs.readFileSync('app/components/navbar.tsx', 'utf8');
+    expect(src).not.toContain('/landing/ev-');
+    const files = [...src.matchAll(/'(\/nav\/[a-z]+\.webp)'/g)].map((m) => m[1]);
+    expect(files).toHaveLength(6);
+    for (const f of files) expect(fs.existsSync(`public${f}`), f).toBe(true);
+  });
+  const ev1 = { id: '1', title: 'A', eventDate: '2027-01-01', eventStatus: 'PUBLISHED', eventPhoto: 'cover.jpg' } as PublicEvent;
 });
 
 describe('footer', () => {

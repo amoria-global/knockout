@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -27,11 +28,10 @@ type Menu = 'photographers' | 'events' | 'more';
 const LANGUAGE: Record<string, string> = { en: 'English', fr: 'Français', es: 'Español', rw: 'Kinyarwanda', sw: 'Kiswahili' };
 /** Pages that open on a full dark picture: the bar is clear over it and turns dark, not white, once the page scrolls. */
 const DARK_HERO = ['/user/events/view-event', '/user/events/join-package'];
-/** A picture for each kind of work or event; anything else shows the first. */
-const PICTURE: Record<string, string> = {
-  wedding: 'wedding', portrait: 'graduation', commercial: 'conference', fashion: 'concert', product: 'birthday',
-  concert: 'concert', graduation: 'graduation', academic: 'graduation', birthday: 'birthday', sports: 'sport', conference: 'conference',
-  corporate: 'conference', religious: 'choir', cultural: 'wedding', entertainment: 'concert', gathering: 'birthday',
+/** What each page under "More" shows itself: a shot of its film, or its own headline. The Hall of Fame has the cover of Umudende, the event it honours. */
+const PAGE: Record<string, string> = {
+  '/user/about': '/nav/about.webp', '/user/hall-of-fame': '/nav/hall.webp', '/user/donations': '/nav/donate.webp', '/user/help-center': '/nav/help.webp',
+  '/user/photographer-guide': '/nav/guide.webp', '/user/contact_us': '/nav/contact.webp',
 };
 const title = (s: string) => s.replace(/[-_]+/g, ' ').replace(/(^|\s)\S/g, (l) => l.toUpperCase());
 
@@ -44,7 +44,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
   const { showBanner } = useToast();
   const router = useRouter();
   const pathname = usePathname() ?? '/';
-  const { photography, events, next, read } = useNavData();
+  const { photography, events, next, pictures, read } = useNavData();
 
   const [menu, setMenu] = useState<Menu | null>(null);
   const [pop, setPop] = useState<'lang' | 'user' | null>(null);
@@ -128,9 +128,9 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
     ['/user/help-center', c.links.help], ['/user/photographer-guide', c.links.guide], ['/user/contact_us', c.links.contact],
   ];
 
-  const works = photography.map((k) => ({ key: k, href: `/user/photographers?category=${encodeURIComponent(k.toLowerCase())}`, name: kindName(k, 'photographerCategories'), live: false }));
+  const works = photography.map((k) => ({ key: k, href: `/user/photographers?category=${encodeURIComponent(k.toLowerCase())}`, name: kindName(k, 'photographerCategories'), live: false, photo: pictures?.works?.[k.toLowerCase()] ?? null }));
   // Kinds of event when they are known, otherwise the next events by name.
-  const shows = events && !events.length ? next.map((e) => ({ key: e.id, href: `/user/events/view-event?id=${encodeURIComponent(e.id)}`, name: e.title, live: false })) : (events ?? []).map((k) => ({ key: k.value, href: `/user/events?category=${encodeURIComponent(k.value)}`, name: kindName(k.value, 'eventCategories'), live: k.live }));
+  const shows = events && !events.length ? next.map((e) => ({ key: e.id, href: `/user/events/view-event?id=${encodeURIComponent(e.id)}`, name: e.title, live: false, photo: e.photo })) : (events ?? []).map((k) => ({ key: k.value, href: `/user/events?category=${encodeURIComponent(k.value)}`, name: kindName(k.value, 'eventCategories'), live: k.live, photo: k.photo }));
 
   const avatar = (
     <span className="nv-face">
@@ -161,14 +161,16 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
     <ul className="nv-kinds">
       {list.map((k) => (
         <li key={k.key}>
-          <Link href={k.href} onClick={close} onPointerEnter={() => setPicture(PICTURE[k.key.toLowerCase()] ?? null)} onFocus={() => setPicture(PICTURE[k.key.toLowerCase()] ?? null)}>
+          <Link href={k.href} onClick={close} onPointerEnter={() => setPicture(k.photo)} onFocus={() => setPicture(k.photo)}>
             {k.name}{k.live && <em className="nv-live">{c.live}</em>}
           </Link>
         </li>
       ))}
     </ul>
   );
-  const shown = picture ?? (menu === 'events' ? 'concert' : menu === 'more' ? 'graduation' : 'wedding');
+  const pageOf = (href: string) => PAGE[href] ?? null;
+  // Before a link is pointed at, the first one that has a picture.
+  const shown = picture ?? (menu === 'more' ? pageOf(more[0][0]) : (menu === 'events' ? shows : works).find((k) => k.photo)?.photo);
 
   return (
     <>
@@ -248,13 +250,13 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
               {menu === 'photographers' && kinds(works)}
               {menu === 'events' && (shows.length ? kinds(shows) : events && <p className="nv-none">{c.eventsNone}</p>)}
               {menu === 'more' && (
-                <ul className="nv-kinds">{more.map(([href, name]) => <li key={href}><Link href={href} prefetch={false} onClick={close} aria-current={here(href) ? 'page' : undefined}>{name}</Link></li>)}</ul>
+                <ul className="nv-kinds">{more.map(([href, name]) => <li key={href}><Link href={href} prefetch={false} onClick={close} onPointerEnter={() => setPicture(pageOf(href))} onFocus={() => setPicture(pageOf(href))} aria-current={here(href) ? 'page' : undefined}>{name}</Link></li>)}</ul>
               )}
               <div className="nv-panel-go">
                 {menu === 'photographers' && <><Link href="/user/photographers" onClick={close}>{c.photographersAll}</Link><Link href="/user/auth/signup?userType=Photographer" onClick={close}>{c.join}</Link></>}
                 {menu === 'events' && <Link href="/user/events" onClick={close}>{c.eventsAll}</Link>}
               </div>
-              <div className="nv-pic" aria-hidden="true"><img key={shown} src={`/landing/ev-${shown}.webp`} alt="" width={480} height={600} /></div>
+              {shown && <div className="nv-pic" aria-hidden="true"><Image key={shown} src={shown} alt="" fill sizes="220px" /></div>}
             </div>
           )}
         </div>

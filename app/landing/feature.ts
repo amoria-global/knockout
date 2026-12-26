@@ -15,7 +15,7 @@ export function looksLikeLogo(rgb: Uint8Array | Buffer): boolean {
   const top = [...seen.values()].sort((a, b) => b - a);
   return top[0] / n > 0.42 || (top[0] + (top[1] ?? 0) + (top[2] ?? 0)) / n > 0.7;
 }
-async function isPhoto(url: string): Promise<boolean> {
+export async function isPhoto(url: string): Promise<boolean> {
   const known = looked.get(url);
   if (known !== undefined) return known;
   try {
