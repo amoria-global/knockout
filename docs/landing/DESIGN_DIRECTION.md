@@ -61,7 +61,7 @@ The next event is a date, so it is shown as a real wall calendar: its pages go o
 
 ## The payment steps
 
-Every step of the ring deals a hand of four cards the size of the payment cards, and each hand tells its step from left to right: a package, a day, the request and a handshake; the coin with a slice out, the photographer's first part, the safe and the shield; three photos and their album; the open lock, the money on its way, the message and the wallet. They picture the words beside them and add no promise of their own.
+Every step of the ring deals a hand of four cards the size of the payment cards. They hold only real things, photographs and the marks of the companies themselves, because drawn icons looked made up beside real logos. Each hand tells its step from left to right, pictures the words beside it, and adds no promise of its own.
 
 ## The towns of Rwanda
 

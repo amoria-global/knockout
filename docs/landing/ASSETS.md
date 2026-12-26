@@ -16,7 +16,11 @@ Everything in `public/landing/`.
 | `ev-conference.*`, `wt3`; `wt4` | Speakers | Pexels 8716433; 8716579 | Same | Same |
 | Hero panel | A speaker at a lectern | Pexels 6952134, cropped so the flag is out of the picture | Same | Same |
 | `ev-birthday.*`; `tv-birthday.*`, `wb3`, `wb4`; hero panel; all three in `sc-birthday-*` | A birthday outdoors | Pexels 8684353; 8684416; 8684625 | Same | Same |
-| `ev-choir.*`, `wc3`; `wc2` and a hero panel | Church choirs | Pexels 8775639; 16863297 | Same | Same |
+| `ev-choir.*`, `wc3`, `wc2` and a hero panel | A Black church choir | Pexels 16863297 | Same | Same |
+| `step-photographer`, `step-first-part`, `step-paid` | Photographers with their cameras | Pexels photos 38388845, 16133182, 16025054 | Same | Same |
+| `step-calendar`, `step-phone`, `step-handshake` | Hands: a calendar, a phone, a handshake | Pexels photos 7581018, 1458283, 9489081 | Same | Same |
+| `step-vault` (made lighter), `step-padlock` | A bank vault in Sao Paulo; a brass padlock | Pexels photos 12651886, 36740854 | Same | Same |
+| `step-photo-1` to `step-photo-4` | The wedding, cut from the files above | `live-stream.mp4` | As the wedding | No |
 | `face-sheet.webp` | Eight of the wall's pictures, small, for the face search card | The files `w*.webp` above | Same as each | Same |
 | The head in the hero, `face-still.webp` | A head sculpted from formulas in `faceMesh.ts`, and one picture of it | Made here. Nobody's face, no model file | Ours | No |
 | `pay-momo.webp`, `pay-airtel.webp` | The MoMo from MTN and Airtel Money logos, trimmed, not altered | `public/mtn.png`, `public/airtel.png`, already used at checkout | Their owners' marks, shown only to say that we accept them | When the brands change them |
