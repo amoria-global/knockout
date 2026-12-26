@@ -10,6 +10,7 @@ import FaceScan from './FaceScan';
 import { useCalm } from './hooks';
 import type { Kind } from './kinds';
 import { cover, createLens, type Lens } from './lens';
+import { createFlatLens } from './lensFlat';
 import Title from './Title';
 
 interface Spot {
@@ -172,7 +173,7 @@ export default function Hero() {
       raf = 0;
       if (dead || !onScreen) return;
       // Thirty frames a second is as smooth as the film itself and leaves a phone half its time for everything else.
-      if (shape === 'tall' && last && now - last < 30) { go(); return; }
+      if ((shape === 'tall' || lens?.slow) && last && now - last < 30) { go(); return; }
       const dt = Math.min(50, now - (last || now)); last = now;
       const free = now - steered > HOLD, air = airRef.current;
       if (air) show(false);
@@ -262,7 +263,7 @@ export default function Hero() {
     const start = () => {
       if (dead || saver || begun || stopRef.current) return; // somebody who wants stillness keeps the stills and the CSS lens
       begun = true;
-      lens = createLens(cv);
+      lens = createLens(cv) ?? createFlatLens(cv);
       if (!lens) return;
       cv.addEventListener('webglcontextlost', lost);
       cv.addEventListener('webglcontextrestored', again);

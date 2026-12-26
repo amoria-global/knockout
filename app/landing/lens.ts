@@ -37,9 +37,11 @@ export interface Lens {
   tone: (dark: boolean) => void;
   size: (w: number, h: number) => void;
   end: () => void;
+  /** Painted by the processor: thirty pictures a second are enough. */
+  slow?: boolean;
 }
 
-/** Null when this device has no real graphics chip or no WebGL 2; the page then uses its CSS lens. */
+/** Null when this device has no real graphics chip or no WebGL 2; lensFlat.ts then does the same by hand. */
 export function createLens(canvas: HTMLCanvasElement): Lens | null {
   // Transparent until something is drawn: an empty canvas shows the still picture under it, never black.
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
