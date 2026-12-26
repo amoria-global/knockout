@@ -278,6 +278,8 @@ it('still draws the land and the head in a browser without 3D graphics', () => {
   const read = (n: string) => fs.readFileSync(`app/landing/${n}`, 'utf8');
   expect(read('Where.tsx')).toMatch(/if \(!points\) byHand\(\)/);
   expect(read('FaceScan.tsx')).toContain('createFlatFace');
+  // Without this the hero film never started there, though nobody had paused it.
+  expect(read('Hero.tsx')).toContain('createLens(cv) ?? createFlatLens(cv)');
   // Both ways of drawing the head take their pose from the same place, so they cannot drift apart.
   for (const n of ['faceScene.ts', 'faceFlat.ts']) expect(read(n), n).toContain('poseOf(m, lx, ly)');
 });
