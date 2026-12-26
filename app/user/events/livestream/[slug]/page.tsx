@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { scriptJson } from "@/lib/seo/safeHtml";
 import { notFound, redirect } from 'next/navigation';
 import LivestreamClient from './livestream.client';
+import { isListedEvent } from '@/lib/seo/publicOnly';
 import {
   resolveSlug, fetchEventForSeo, eventSeoDescription,
   absUrl, livestreamUrl, SITE_URL, SITE_NAME,
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title,
     description,
+    ...((await isListedEvent(r.id)) ? {} : { robots: { index: false, follow: false } }),
     alternates: { canonical: url },
     openGraph: {
       type: 'video.other',

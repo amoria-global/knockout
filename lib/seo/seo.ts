@@ -326,7 +326,8 @@ export function eventSeoTitle(ev: SeoEvent): string {
 }
 
 export function eventSeoDescription(ev: SeoEvent): string {
-  if (ev.description && ev.description.trim()) return clamp(ev.description);
+  // A booking keeps its working notes in the description. Those are for the photographer, not for a search result.
+  if (ev.description?.trim() && !/\[(OFFER|DRAFT)_[A-Z]+\]/.test(ev.description)) return clamp(ev.description);
   const bits = [
     ev.title,
     ev.eventDate ? `on ${ev.eventDate}` : '',
