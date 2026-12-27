@@ -60,6 +60,19 @@ describe('Find My Photos', () => {
     expect(html).toContain('--r:1.5');
   });
 
+  it('shows a handful on the stage alone, and hangs more of them on the wall too', () => {
+    const of = (n: number) => renderToStaticMarkup(<Album f={find({ freeAlbumTitle: 'PC', displayedPhotos: Array.from({ length: n }, (_, i) => photo(`p${i}`)) })} c={c} />);
+    expect(of(2)).not.toContain('fa-sheet');
+    expect(of(2)).toContain(c.album.selectAll);
+    expect(of(2)).toContain('Buy for RWF 2,000');
+    expect(of(4)).toContain('fa-sheet');
+  });
+
+  it('signs what is not paid for once, with the name of the photographer, and leaves what is yours clean', () => {
+    const html = renderToStaticMarkup(<Album f={find({ freeAlbumPhotographer: 'Kigali Lens', displayedPhotos: [photo('a'), photo('b', { isPurchased: true }), photo('c', { price: 0 }), photo('d')] })} c={c} />);
+    expect(html.match(/class="fa-sign"[^>]*>Kigali Lens</g)).toHaveLength(2);
+  });
+
   it('does not claim photos when a search found none', () => {
     const html = renderToStaticMarkup(<Album f={find({ isFiltered: true })} c={c} />);
     expect(html).toContain(c.album.none);

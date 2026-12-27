@@ -41,7 +41,7 @@ const en = {
     quota: 'Free photos', used: (n: number, of: number | string) => `${n} of ${of} chosen`, extra: (p: string) => `Every extra photo is ${p}`, extras: (n: number) => `${n} extra in your choice`, owned: (n: number) => `${n} already yours`,
     none: 'No photo matched.', noneLine: 'Try another selfie with your face straight and in good light, or ask your photographer for the album code.', tryAgain: 'Try another selfie',
     view: 'Look closer', select: 'Select this photo', unselect: 'Take out of the selection', yours: 'Yours', freeTag: 'Free', download: 'Download', buy: (p: string) => `Buy for ${p}`,
-    hint: 'Tap a photo to look closer. Tap its circle to select it.',
+    deck: 'The photos, one by one', play: 'Play the photos', pause: 'Pause the photos', wall: 'All together', hint: 'Tap a photo to look closer. Tap its circle to select it.',
   },
   tray: {
     label: 'Your selection', chosen: (n: number) => `${n} photo${s(n)} selected`, clear: 'Clear', get: (n: number) => `Download ${n}`, buy: (n: number, p: string) => `Buy ${n} for ${p}`,
@@ -113,7 +113,7 @@ const fr: FindCopy = {
     quota: 'Photos gratuites', used: (n, of) => `${n} sur ${of} choisies`, extra: (p) => `Chaque photo en plus coûte ${p}`, extras: (n) => `${n} en plus dans votre choix`, owned: (n) => `${n} déjà à vous`,
     none: 'Aucune photo trouvée.', noneLine: 'Essayez un autre selfie, de face et bien éclairé, ou demandez le code de l’album à votre photographe.', tryAgain: 'Essayer un autre selfie',
     view: 'Voir de plus près', select: 'Choisir cette photo', unselect: 'Retirer du choix', yours: 'À vous', freeTag: 'Gratuit', download: 'Télécharger', buy: (p) => `Acheter pour ${p}`,
-    hint: 'Touchez une photo pour l’agrandir. Touchez son cercle pour la choisir.',
+    deck: 'Les photos, une par une', play: 'Lancer les photos', pause: 'Mettre en pause', wall: 'Toutes ensemble', hint: 'Touchez une photo pour l’agrandir. Touchez son cercle pour la choisir.',
   },
   tray: {
     label: 'Votre choix', chosen: (n) => `${n} photo${s(n)} choisie${s(n)}`, clear: 'Effacer', get: (n) => `Télécharger ${n}`, buy: (n, p) => `Acheter ${n} pour ${p}`,
@@ -182,7 +182,7 @@ const es: FindCopy = {
     quota: 'Fotos gratis', used: (n, of) => `${n} de ${of} elegidas`, extra: (p) => `Cada foto extra cuesta ${p}`, extras: (n) => `${n} extra en tu selección`, owned: (n) => `${n} ya son tuyas`,
     none: 'Ninguna foto coincide.', noneLine: 'Prueba otro selfie, de frente y con buena luz, o pide el código del álbum a tu fotógrafo.', tryAgain: 'Probar otro selfie',
     view: 'Ver de cerca', select: 'Elegir esta foto', unselect: 'Quitar de la selección', yours: 'Tuya', freeTag: 'Gratis', download: 'Descargar', buy: (p) => `Comprar por ${p}`,
-    hint: 'Toca una foto para verla de cerca. Toca su círculo para elegirla.',
+    deck: 'Las fotos, una por una', play: 'Reproducir las fotos', pause: 'Pausar las fotos', wall: 'Todas juntas', hint: 'Toca una foto para verla de cerca. Toca su círculo para elegirla.',
   },
   tray: {
     label: 'Tu selección', chosen: (n) => `${n} foto${s(n)} elegida${s(n)}`, clear: 'Borrar', get: (n) => `Descargar ${n}`, buy: (n, p) => `Comprar ${n} por ${p}`,
