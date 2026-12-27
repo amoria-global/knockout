@@ -25,7 +25,7 @@ const FILMS: Record<'wide' | 'tall', { w: number; h: number; shots: Shot[] }> = 
     { scene: 'discover', pos: [0.1, 0], own: true, visit: [{ from: 0, at: [0.53, 0.4] }] },
     { scene: 'sell', top: true, pos: [1, 0.5], visit: [{ from: 0, at: [0.68, 0.54] }] },
     { scene: 'relive', pos: [0.6, 0], visit: [{ from: 0, at: [0.54, 0.34] }, { from: 1.5, at: [0.77, 0.47] }] },
-    { scene: 'explore', pos: [0.5, 0.5], visit: [{ from: 0, at: [0.6, 0.5] }] },
+    { scene: 'explore', pos: [0.2, 0], visit: [{ from: 0, at: [0.55, 0.5] }, { from: 1.5, at: [0.2, 0.5] }] },
   ] },
   tall: { w: 1080, h: 916, shots: [
     { scene: 'capture', pos: [0.5, 0], visit: [{ from: 0, at: [0.4, 0.31] }, { from: 1.5, at: [0.6, 0.24] }] },
@@ -34,7 +34,7 @@ const FILMS: Record<'wide' | 'tall', { w: number; h: number; shots: Shot[] }> = 
     { scene: 'discover', pos: [0.5, 0], own: true, visit: [{ from: 0, at: [0.54, 0.4] }] },
     { scene: 'sell', top: true, pos: [0.8, 1], visit: [{ from: 0, at: [0.72, 0.55] }] },
     { scene: 'relive', pos: [0.6, 0], visit: [{ from: 0, at: [0.6, 0.34] }, { from: 1.5, at: [0.83, 0.42] }] },
-    { scene: 'explore', pos: [0.5, 0.5], visit: [{ from: 0, at: [0.5, 0.45] }] },
+    { scene: 'explore', pos: [0.5, 0], visit: [{ from: 0, at: [0.78, 0.45] }, { from: 1.5, at: [0.24, 0.45] }] },
   ] },
 };
 /** A cover we know nothing about: people usually stand in the middle, a little above it. */
