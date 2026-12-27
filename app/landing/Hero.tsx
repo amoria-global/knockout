@@ -70,7 +70,7 @@ export default function Hero() {
     let W = 0, H = 0, R = 0, raf = 0, face = 0, onScreen = true, dead = false;
     let settled = false, steered = -HOLD, turn = 0, last = 0, locked = false, still = 0, rad = 0, goal = '', was = '';
     /** Whether the film is what the visitor sees now. */
-    let showing = false, begun = false;
+    let showing = false, begun = false, clock = 0;
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
 
     let said: Scene = 'capture';
@@ -85,7 +85,9 @@ export default function Hero() {
     const say = (x: Shot) => { if (x.scene !== said) { said = x.scene; frame(x); setShot(x); } };
     /** The shot on screen now, and how far into it we are. */
     const shotNow = () => {
-      const t = showing ? vid.currentTime : 0, n = Math.min(film.shots.length - 1, Math.floor(t / LEN));
+      // During a jump the clock is already there while the picture is not: the name waits for the picture.
+      if (showing && !vid.seeking) clock = vid.currentTime;
+      const t = showing ? clock : 0, n = Math.min(film.shots.length - 1, Math.floor(t / LEN));
       return { shot: film.shots[n], into: t - n * LEN };
     };
     const words = el.querySelector<HTMLElement>('.ln-hero-in')!;
