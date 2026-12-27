@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { scriptJson } from "@/lib/seo/safeHtml";
+import { isListedEvent } from '@/lib/seo/publicOnly';
 import ViewEventClient from './view-event.client';
 import {
   fetchEventForSeo, eventSeoTitle, eventSeoDescription, absUrl,
@@ -34,6 +35,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   return {
     title,
     description,
+    // An invitation's own link: for the people who were sent it, unless the event is on our events page.
+    ...(ev.eventVisibility?.toUpperCase() === 'PRIVATE' || !(await isListedEvent(ev.id)) ? { robots: { index: false, follow: false } } : {}),
     alternates: { canonical: url },
     openGraph: {
       type: 'website',

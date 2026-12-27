@@ -56,7 +56,7 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
           <Gallery key={list.map((p) => p.id).join()} list={list} profile={profile} />
         </div>
       )}
-      <Notes className="ln-in" list={c.book.notes} to={['/user/photographers?category=Wedding', '/user/photographers', '/user/photographers']} />
+      <Notes className="ln-in" list={c.book.notes} to={['/wedding-photographers-in-kigali', '/user/photographers', '/user/photographers']} />
       <div className="ln-in ln-book-end"><p>{c.book.before} <a href="#ask">{c.book.faq}</a></p><a className="ln-text" href={`/user/photographers${kind ? `?category=${encodeURIComponent(kind)}` : ''}`}>{c.book.more}</a></div>
     </section>
   );

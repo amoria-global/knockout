@@ -33,6 +33,7 @@ import { useOtpRefusal } from '@/lib/auth/useOtpRefusal';
 import { googleAuth } from '@/lib/APIs/auth/google/route';
 import RegionBlockedNotice from '@/app/components/RegionBlockedNotice';
 import { regionBlockFromEvent } from '@/lib/regionBlock';
+import { publicDescription } from '@/lib/events/publicDescription';
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
@@ -1304,6 +1305,7 @@ function ViewEventContent({ eventIdProp, initial = null, onChecked }: { eventIdP
     );
   }
 
+  const about = publicDescription(selectedEvent.description);
   return (
     <>
       <AmoriaKNavbar />
@@ -1620,11 +1622,11 @@ function ViewEventContent({ eventIdProp, initial = null, onChecked }: { eventIdP
 
                   <h1 className="ve-hero-title">{selectedEvent.title}</h1>
 
-                  {selectedEvent.description && (
+                  {about && (
                     <p className="ve-hero-tagline">
-                      {selectedEvent.description.length > 180
-                        ? `${selectedEvent.description.slice(0, 180)}…`
-                        : selectedEvent.description}
+                      {about.length > 180
+                        ? `${about.slice(0, 180)}…`
+                        : about}
                     </p>
                   )}
 
@@ -1785,12 +1787,12 @@ function ViewEventContent({ eventIdProp, initial = null, onChecked }: { eventIdP
                         <h2 className="ve-card-h">About this event</h2>
                       </header>
                       <div className={`ve-about ${descExpanded ? 'is-open' : ''}`}>
-                        {selectedEvent.description ? (
-                          <p className="ve-about-text">{selectedEvent.description}</p>
+                        {about ? (
+                          <p className="ve-about-text">{about}</p>
                         ) : (
                           <p className="ve-about-text ve-about-text--placeholder">No description provided yet. Check back soon.</p>
                         )}
-                        {selectedEvent.description && selectedEvent.description.length > 320 && (
+                        {about && about.length > 320 && (
                           <button type="button" className="ve-readmore" onClick={() => setDescExpanded(v => !v)}>
                             {descExpanded ? 'Show less' : 'Read more'}
                             <i className={descExpanded ? 'bi bi-chevron-up' : 'bi bi-chevron-down'} aria-hidden="true" />
