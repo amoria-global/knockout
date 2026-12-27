@@ -1,0 +1,131 @@
+/*
+ * The look every page shares: colours by day and by night, headings with the pen, buttons, chips, notes and questions. The home page is
+ * where it was drawn; its own sections stay in app/landing. A page puts class "ln" on its <main> and calls useThemedPage().
+ * Ink is near-black, navy is for what can be pressed, pink marks a choice, and there is one strong gradient on a screen at most.
+ * Heading and button sizes come from app/components/sizes.css.
+ */
+.ln {
+  --navy: #083A85; --deep: #052047; --pink: #F20C8F; --pink-ink: #B8046A; --coral: #FF6363; --ink: #14181f; --soft: #414b5a; --rule: #d9e0ea; --pale: #f7f9fc; --grey: #ebedf0;
+  /* Surfaces and lines by what they are for; dark.css gives each its night value. */
+  --page: #fff; --card: #fff; --float: rgba(255, 255, 255, .9); --hollow: #e8ecf2; --edge: #bcc8d8; --mute: #5a6677; --dot: rgba(30, 58, 120, .16); --under: rgba(8, 58, 133, .3); --veil: 245, 247, 251; --perf: #c3cedd;
+  --fill: #083A85; --fill-h: #052047; --mix: linear-gradient(96deg, #D90A80, #083A85); --red: #D40029;
+  --brand: linear-gradient(96deg, #F20C8F, #083A85); --logo: linear-gradient(96deg, #FF6363, #083A85);
+  --out: cubic-bezier(.2, .8, .2, 1); --side: clamp(20px, 4vw, 48px); --gap: clamp(44px, 4.2vw, 62px);
+  color: var(--ink); background: var(--page); font-size: 17px; line-height: 1.45; overflow-x: clip;
+}
+.ln :where(h1, h2, h3) { font-weight: 700; color: var(--ink); line-height: 1.08; letter-spacing: -.005em; text-wrap: balance; }
+.ln h2 { font-size: var(--ck-h2); }
+.ln h3 { font-size: var(--ck-h3); line-height: 1.2; }
+.ln ul, .ln ol { list-style: none; }
+.ln img { display: block; }
+.ln :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.ln-in { max-width: 1240px; margin-inline: auto; padding-inline: var(--side); }
+.ln-dots { background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.2px); background-size: 17px 17px; }
+.ln-fine { font-size: 15px; line-height: 1.4; color: var(--soft); }
+.ln-hear { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The pen. Real words in the heading, set larger, sitting on the same line, written from left to right as they come into view. */
+.ln-ink { font-family: 'Alex Brush', cursive; font-style: normal; font-weight: 400; font-size: 1.5em; line-height: .72; letter-spacing: 0; padding: .2em .14em .34em .2em; margin: -.2em -.1em -.34em -.15em; display: inline-block; vertical-align: -.045em; color: var(--ink); }
+.ln-ink-grad { color: var(--pink-ink); background: var(--brand); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ln :is(h2, h3) .ln-ink { animation: ln-write linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes ln-write { from { -webkit-mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 260% 100% no-repeat; mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 260% 100% no-repeat; } to { -webkit-mask: linear-gradient(100deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat; mask: linear-gradient(100deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat; } }
+
+/* Buttons. globals.css gives every <button> its pill; links match it here. */
+.ln-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ck-main-h); padding: 6px calc(var(--ck-main-p) - 2px); border: 2px solid transparent; font: inherit; font-size: var(--ck-main-t); font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .18s, color .18s, border-color .18s, transform .18s var(--out); }
+a.ln-btn { border-radius: 20px; }
+.ln-btn-2 { min-height: var(--ck-btn-h); padding: 5px calc(var(--ck-btn-p) - 1px); border-width: 1.5px; font-size: var(--ck-btn-t); }
+.ln-btn:active { transform: scale(.97); }
+/* A breath deeper than the brand pink: at 16 px, white on #F20C8F is 4.0 to 1 and the standard asks for 4.5. */
+.ln-btn-pink { background: #E00B84; color: #fff; }
+.ln-btn-pink:hover { background: #c4066f; }
+.ln-btn-navy, .ln-btn-white { background: var(--fill); color: #fff; }
+.ln-btn-navy:hover, .ln-btn-white:hover { background: var(--fill-h); }
+.ln-btn-line { background: var(--card); color: var(--navy); border-color: var(--navy); }
+.ln-btn-line:hover { background: var(--fill); color: #fff; }
+.ln-btn-red { position: relative; color: #fff; background: #D40029; border: 0; }
+.ln-btn-red:hover { background: #B00022; }
+.ln-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ln-text { display: inline-flex; align-items: center; min-height: 44px; font: inherit; font-weight: 700; color: var(--navy); background: none; border: 0; padding: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--under); cursor: pointer; transition: text-decoration-color .18s; }
+.ln-text:hover { text-decoration-color: var(--pink); }
+.ln-chips { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.ln-chip { min-height: var(--ck-pill-h); padding: 4px calc(var(--ck-pill-p) - 1px); font: inherit; font-size: var(--ck-pill-t); font-weight: 700; line-height: 1.15; color: var(--ink); background: var(--card); border: 1px solid var(--edge); cursor: pointer; transition: background-color .18s, color .18s, border-color .18s, transform .18s var(--out); }
+.ln-chip:hover { border-color: var(--navy); color: var(--navy); }
+.ln-chip:active { transform: scale(.96); }
+.ln-chip[aria-pressed="true"] { background: var(--fill); border-color: var(--fill); color: #fff; }
+.ln-blank { padding-block: 32px; font-size: 19px; display: grid; gap: 12px; justify-items: start; }
+.ln-pause { position: absolute; z-index: 3; right: 14px; bottom: 14px; width: var(--ck-icon); height: var(--ck-icon); display: grid; place-items: center; color: var(--ink); background: var(--float); border: 0; cursor: pointer; }
+.ln-pause:hover { background: var(--card); color: var(--navy); }
+
+/* Three short notes in type, under a section. */
+.ln-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 56px); margin-top: 34px; }
+.ln .ln-notes h3 { font-size: 20px; margin-bottom: 6px; }
+.ln .ln-notes p { max-width: 32em; font-size: 17px; line-height: 1.45; color: var(--soft); }
+.ln-after { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+.ln :is(.ln-after, .ln-book-end p, .ln-hero-in small, .ln-help) a { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
+.ln .dk :is(.ln-text, .ln-after a) { color: #fff; }
+
+/* Questions that open. */
+.ln-faq details { border-top: 1px solid var(--rule); }
+.ln-faq details:last-child { border-bottom: 1px solid var(--rule); }
+.ln-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 48px; padding: 9px 0; font-size: 18px; font-weight: 700; line-height: 1.25; cursor: pointer; list-style: none; }
+.ln-faq summary:hover { color: var(--navy); }
+.ln-faq summary::-webkit-details-marker { display: none; }
+.ln-faq summary::after { content: ''; flex: none; width: 14px; height: 14px; background: linear-gradient(var(--navy) 0 0) 50% / 100% 2px no-repeat, linear-gradient(var(--navy) 0 0) 50% / 2px 100% no-repeat; transition: rotate .25s var(--out); }
+.ln-faq [open] summary::after { rotate: 45deg; }
+.ln-faq details p { padding: 0 34px 14px 0; max-width: 44em; }
+
+@media (max-width: 767px) {
+  .ln { font-size: 17px; --gap: 32px; }
+  .ln-notes { grid-template-columns: 1fr; gap: 18px; margin-top: 24px; }
+}
+
+/* Night. An event hall after the lights go down: night blue instead of black, photographs as the light sources. */
+html[data-ck-theme="dark"] { color-scheme: dark; }
+html[data-ck-theme="dark"] body { background: #0b111d; }
+[data-ck-theme="dark"] .ln {
+  --ink: #eef3fb; --soft: #b4c0d4; --mute: #97a5bc; --navy: #9cc2ff; --pink-ink: #ff8ac9; --red: #ff6079;
+  --page: #0b111d; --pale: #0f1829; --grey: #0d1422; --card: #162136; --float: rgba(18, 28, 46, .86); --hollow: #1c2942;
+  --rule: #24324c; --edge: #435576; --dot: rgba(150, 182, 235, .12); --under: rgba(156, 194, 255, .4); --veil: 11, 17, 29; --perf: #3a4c6e;
+  --fill: #2a63c4; --fill-h: #3a76da; --mix: linear-gradient(96deg, #D90A80, #2a56b0); --brand: linear-gradient(96deg, #ff62b2, #8fbcff);
+}
+[data-ck-theme="dark"] .ln-btn-line { background: rgba(18, 28, 46, .7); }
+[data-ck-theme="dark"] .ln-btn-line:hover { background: var(--fill); border-color: var(--fill); }
+
+/* The bar */
+[data-ck-theme="dark"] :is(.nv-logo, .ft-logo) img { filter: brightness(1.45) saturate(.95); }
+[data-ck-theme="dark"] .nv { --fg: #eef3fb; --soft: #b4c0d4; --bg: #0b111d; --panel: #121c2f; --line: #26344f; }
+[data-ck-theme="dark"] .nv[data-solid] { --bg: #0e1626; box-shadow: 0 1px 0 #24324c, 0 12px 30px -18px #000; }
+[data-ck-theme="dark"] :is(.nv-link, .nv-tool, .nv-theme):hover { color: #fff; }
+[data-ck-theme="dark"] .nv-theme { color: #ffd27a; }
+@media (hover: hover) { [data-ck-theme="dark"] .nv-theme:hover { color: #ffe0a3; background: rgba(255, 255, 255, .12); } }
+[data-ck-theme="dark"] .nv-link[aria-current]::before { --w: linear-gradient(96deg, #ff62b2, #8fbcff); }
+[data-ck-theme="dark"] :is(.nv-signup, .nv-face) { background: #2a63c4; }
+[data-ck-theme="dark"] .nv-signup:hover { background: #3a76da; }
+[data-ck-theme="dark"] .nv-sheet-lang [aria-pressed="true"] { background: #2a63c4; border-color: #2a63c4; }
+[data-ck-theme="dark"] :is(.lc-btn, .lc-panel) { color: #eef3fb; background: #162136; }
+[data-ck-theme="dark"] .lc-panel { box-shadow: 0 24px 60px -12px #000, 0 0 0 1px #2c3c5a; }
+[data-ck-theme="dark"] .lc-btn b { color: #ff8195; }
+[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-btn { box-shadow: 0 0 0 1px #435576; }
+[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-btn b { color: #eef3fb; }
+[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-go a { background: #2a63c4; }
+[data-ck-theme="dark"] .lc-pic { background: #1c2942; }
+[data-ck-theme="dark"] .lc-pic b { color: #eef3fb; background: #162136; }
+[data-ck-theme="dark"] :is(.lc-line, .nv .lc-small) { color: #b4c0d4; }
+[data-ck-theme="dark"] .lc-go button { color: #9cc2ff; border-color: #435576; }
+
+/* The end of the page and the way back up */
+[data-ck-theme="dark"] .ft { --ink: #eef3fb; --soft: #b4c0d4; --navy: #9cc2ff; --line: #2c3c5a; --card: #1a2740; --band: #111a2c; --fill: #2a63c4; --field: #6d80a3; }
+[data-ck-theme="dark"] .ft-row input { background: #0f1829; }
+[data-ck-theme="dark"] .ft-row input::placeholder { color: #a3b1c8; }
+[data-ck-theme="dark"] .ft-row button:hover { background: #3a76da; }
+[data-ck-theme="dark"] .ft-card { box-shadow: 0 18px 38px -22px #000; }
+[data-ck-theme="dark"] .ft-brand .ft-thanks { background: linear-gradient(96deg, #ff62b2, #8fbcff); -webkit-background-clip: text; background-clip: text; }
+[data-ck-theme="dark"] .ft-low::before { background: linear-gradient(90deg, #FF6363, #5a94ff); }
+[data-ck-theme="dark"] .btt { color: #9cc2ff; background: #162136; border-color: #435576; }
+
+/* Turning from one to the other opens like an iris, from the switch. */
+.ck-turning::view-transition-old(root), .ck-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

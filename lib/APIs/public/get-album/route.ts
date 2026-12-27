@@ -15,6 +15,8 @@ export interface AlbumPhoto {
   price?: number;
   alt?: string;
   eventTitle?: string;
+  width?: number;
+  height?: number;
 }
 
 export interface AlbumPricing {

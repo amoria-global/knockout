@@ -12,6 +12,7 @@ import type { LandingData } from './data';
 import { QUESTIONS } from './faq';
 import Hero from './Hero';
 import LiveAmbient from './LiveAmbient';
+import '../styles/base.css';
 import './landing.css';
 import './dark.css';
 

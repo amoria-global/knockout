@@ -24,6 +24,8 @@ export interface MatchedPhoto {
   albumType?: 'paid' | 'free';
   currencyAbbreviation?: string;
   currencyId?: string;
+  width?: number;
+  height?: number;
 }
 
 export interface FacialRecognitionResponse {

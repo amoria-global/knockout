@@ -16,6 +16,8 @@ export interface FreeAlbumPhoto {
   sortOrder: number;
   createdAt: string;
   isFree: boolean;
+  width?: number;
+  height?: number;
 }
 
 export interface FreeAlbumData {
