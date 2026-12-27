@@ -4,10 +4,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-vi.mock('./exploreApi', async (orig) => ({ ...(await orig<typeof import('./exploreApi')>()), fetchItem: () => Promise.reject(new Error('off')), fetchFeed: () => Promise.reject(new Error('off')) }));
+const feed = vi.fn((q: { q?: string }): Promise<unknown> => Promise.reject(new Error(`off ${q.q ?? ''}`)));
+vi.mock('./exploreApi', async (orig) => ({ ...(await orig<typeof import('./exploreApi')>()), fetchItem: () => Promise.reject(new Error('off')), fetchFeed: (q: { q?: string }) => feed(q) }));
 import { EXPLORE } from './copy';
 import type { ExploreItem } from './exploreApi';
 import Field from './Field';
+import Finder from './Finder';
 import Look from './Look';
 import { Basket, Bought } from './Windows';
 import type { Shop } from './useExplore';
@@ -72,6 +74,63 @@ describe('Explore', () => {
     await show(<Bought s={shop()} t={t} c={c} />);
     expect(host.textContent).toContain('codeHint');
     expect(host.textContent).toContain('recoverTitle');
+  });
+
+  describe('the search window', () => {
+    const facets = { categories: [{ name: 'FASHION', label: 'Fashion', count: 6, clips: 0 }, { name: 'NATURE', label: 'Nature', count: 8, clips: 0 }] };
+    const type = async (v: string) => {
+      const el = host.querySelector('input')!;
+      await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); });
+      await act(async () => { await new Promise((ok) => setTimeout(ok, 260)); });
+    };
+    const send = () => act(async () => { host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    const open = async (x: object = {}) => {
+      const s = { f: { q: '', cur: 'USD' }, facets, patch: vi.fn(), setQLive: vi.fn(), openTile: vi.fn(), ...x };
+      await show(<Finder s={shop(s)} t={t} c={c} covers={[item('a'), item('b')]} onClose={none} onChosen={none} />);
+      return s;
+    };
+    beforeEach(() => { localStorage.clear(); feed.mockReset(); });
+
+    it('has something to choose before a word is typed', async () => {
+      const s = await open();
+      expect(host.textContent).toContain('Sky Edition');
+      await press('Fashion');
+      expect(s.patch).toHaveBeenCalledWith(expect.objectContaining({ category: 'FASHION', q: '' }));
+      expect(feed).not.toHaveBeenCalled();
+    });
+
+    it('shows the photos while somebody types and leaves the shop alone until they choose', async () => {
+      feed.mockResolvedValue({ items: [item('kcc')], nextCursor: null });
+      const s = await open();
+      await type('kig');
+      expect(host.querySelector('.xq-pics img')?.getAttribute('src')).toBe('/kcc.jpg');
+      expect(s.patch).not.toHaveBeenCalled();
+      await send();
+      expect(s.patch).toHaveBeenCalledWith(expect.objectContaining({ q: 'kig', category: '' }));
+      await show(<p />);
+      await open();
+      expect(host.textContent).toContain('kig');
+    });
+
+    it('takes the name of a kind for the kind, with or without its accents and capitals', async () => {
+      feed.mockResolvedValue({ items: [], nextCursor: null });
+      const s = await open();
+      await type(' FASHIÓN ');
+      await send();
+      expect(s.patch).toHaveBeenCalledWith(expect.objectContaining({ category: 'FASHION', q: '' }));
+    });
+
+    it('offers a way on when nothing is there, and does not call a broken line an empty shop', async () => {
+      feed.mockResolvedValueOnce({ items: [], nextCursor: null });
+      await open();
+      await type('zzz');
+      expect(host.textContent).toContain(c.nothing('zzz'));
+      expect(host.textContent).toContain('Nature');
+      feed.mockRejectedValueOnce(new Error('off'));
+      await type('zzzz');
+      expect(host.textContent).toContain('errorTitle');
+      expect(host.textContent).not.toContain(c.nothing('zzzz'));
+    });
   });
 
   it('has all its words in French and Spanish', () => {

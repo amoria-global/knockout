@@ -5,6 +5,8 @@ import { useLanguage } from '../providers/LanguageProvider';
 const en = {
   /** Kinds of photos by the name the server gives them, where its English label is not enough. */
   kinds: {} as Record<string, string>,
+  find: 'Search the shop', findHint: 'What are you looking for?', wipe: 'Clear', past: 'You searched for', forget: 'Forget these', looking: 'Looking...', hits: (n: string) => (n === '1' ? '1 found' : `${n} found`), showAll: (n: string) => (n === '1' ? 'Show it in the shop' : `Show all ${n} in the shop`),
+  nothing: (q: string) => `Nothing for “${q}” yet`, nothingLine: 'Try a place, a name or a kind of photo.', kindsHead: 'Kinds of photos', makersHead: 'Creators',
   title: 'Photos and clips worth *keeping*.', line: 'Made by photographers in Rwanda. Drag the wall, open what you love, and get the original in your inbox.',
   drag: 'Drag to wander', stop: 'Stop the wall', go: 'Let the wall drift',
   wall: 'See it on a wall', photo: 'Back to the photo', onWall: (t: string) => `${t}, framed on a living room wall`,
@@ -20,6 +22,8 @@ const en = {
 type Copy = typeof en;
 const fr: Copy = {
   kinds: { PRESS: 'Presse', NEWSPAPER: 'Journal', LUXURY: 'Luxe', DIPLOMATIC: 'Diplomatie', NATURE: 'Nature', ENVIRONMENT: 'Environnement', FASHION: 'Mode', SPORTS: 'Sport', ARCHITECTURE: 'Architecture', ART: 'Art', TRAVEL: 'Voyage', WILDLIFE: 'Animaux sauvages', FOOD: 'Cuisine', LIFESTYLE: 'Art de vivre', BUSINESS: 'Affaires', POLITICS: 'Politique', CULTURE: 'Culture', EDUCATION: 'Éducation', HEALTH: 'Santé', TECHNOLOGY: 'Technologie', AERIAL: 'Vues aériennes', ABSTRACT: 'Abstrait' },
+  find: 'Chercher dans la boutique', findHint: 'Que cherchez-vous ?', wipe: 'Effacer', past: 'Vous avez cherché', forget: 'Oublier', looking: 'Recherche...', hits: (n) => (n === '1' ? '1 résultat' : `${n} résultats`), showAll: (n) => (n === '1' ? 'Le voir dans la boutique' : `Voir les ${n} dans la boutique`),
+  nothing: (q) => `Rien pour « ${q} » pour l’instant`, nothingLine: 'Essayez un lieu, un nom ou un genre de photo.', kindsHead: 'Genres de photos', makersHead: 'Créateurs',
   title: 'Des photos et clips à *garder*.', line: 'Faits par des photographes au Rwanda. Faites glisser le mur, ouvrez ce que vous aimez et recevez l’original par email.',
   drag: 'Glissez pour flâner', stop: 'Arrêter le mur', go: 'Laisser dériver le mur',
   wall: 'La voir au mur', photo: 'Revenir à la photo', onWall: (t) => `${t}, encadrée au mur d’un salon`,
@@ -34,6 +38,8 @@ const fr: Copy = {
 };
 const es: Copy = {
   kinds: { PRESS: 'Prensa', NEWSPAPER: 'Periódico', LUXURY: 'Lujo', DIPLOMATIC: 'Diplomacia', NATURE: 'Naturaleza', ENVIRONMENT: 'Medio ambiente', FASHION: 'Moda', SPORTS: 'Deporte', ARCHITECTURE: 'Arquitectura', ART: 'Arte', TRAVEL: 'Viajes', WILDLIFE: 'Fauna', FOOD: 'Gastronomía', LIFESTYLE: 'Estilo de vida', BUSINESS: 'Negocios', POLITICS: 'Política', CULTURE: 'Cultura', EDUCATION: 'Educación', HEALTH: 'Salud', TECHNOLOGY: 'Tecnología', AERIAL: 'Vistas aéreas', ABSTRACT: 'Abstracto' },
+  find: 'Buscar en la tienda', findHint: '¿Qué estás buscando?', wipe: 'Borrar', past: 'Has buscado', forget: 'Olvidar', looking: 'Buscando...', hits: (n) => (n === '1' ? '1 resultado' : `${n} resultados`), showAll: (n) => (n === '1' ? 'Verlo en la tienda' : `Ver los ${n} en la tienda`),
+  nothing: (q) => `Nada para «${q}» por ahora`, nothingLine: 'Prueba con un lugar, un nombre o un tipo de foto.', kindsHead: 'Tipos de fotos', makersHead: 'Creadores',
   title: 'Fotos y clips para *guardar*.', line: 'Hechos por fotógrafos en Ruanda. Arrastra el muro, abre lo que te guste y recibe el original en tu correo.',
   drag: 'Arrastra para pasear', stop: 'Parar el muro', go: 'Dejar que el muro se mueva',
   wall: 'Verla en una pared', photo: 'Volver a la foto', onWall: (t) => `${t}, enmarcada en la pared de un salón`,

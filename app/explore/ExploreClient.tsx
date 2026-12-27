@@ -10,7 +10,9 @@ import Notes from "../landing/Notes";
 import Title from "../landing/Title";
 import { useExploreCopy } from "./copy";
 import { clock, money, type ExploreItem, type Facets } from "./exploreApi";
+import { normalizeItem } from "./exploreTitles";
 import Field from "./Field";
+import Finder from "./Finder";
 import Icon from "./Icon";
 import Look from "./Look";
 import { columnsFor, layoutColumns } from "./masonry";
@@ -44,7 +46,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
   const { f, list } = s;
 
   // The wall keeps the photos the page came with, whatever is searched for afterwards.
-  const [walls, setWalls] = useState<ExploreItem[]>(() => (initial?.items ?? []).filter(i => i.thumbnailUrl));
+  const [walls, setWalls] = useState<ExploreItem[]>(() => (initial?.items ?? []).filter(i => i.thumbnailUrl).map(normalizeItem));
   useEffect(() => { if (!walls.length && s.items.length && !s.filtersActive) setWalls(s.items.filter(i => i.thumbnailUrl)); }, [walls.length, s.items, s.filtersActive]);
 
   const feed = useRef<HTMLDivElement>(null), shop = useRef<HTMLElement>(null);
@@ -72,8 +74,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
         <button type="button" className="xc-pic ck-keep-radius" style={{ aspectRatio: String(ratioOf(it)) }} aria-label={`${t("openItem")}: ${title}, ${it.creator.name}`}
           onClick={e => s.openTile(e.currentTarget, it)} onFocus={() => video && setOver(it.id)} onBlur={() => setOver(null)}
           onKeyDown={e => { if ((e.key === "a" || e.key === "A") && !e.ctrlKey && !e.metaKey) { e.preventDefault(); s.toggleCart(it, e.currentTarget.querySelector("img")); } }}>
-          {it.thumbnailUrl && <img src={it.thumbnailUrl} alt="" width={640} height={Math.round(640 / ratioOf(it))} loading={order < 5 ? "eager" : "lazy"} decoding="async" draggable={false}
-            srcSet={it.srcset?.["640"] && it.srcset?.["1600"] ? `${it.srcset["640"]} 640w, ${it.srcset["1600"]} 1600w` : undefined} sizes={`${Math.round(colW)}px`} />}
+          {it.thumbnailUrl && <img src={it.thumbnailUrl} alt="" width={640} height={Math.round(640 / ratioOf(it))} loading={order < 5 ? "eager" : "lazy"} decoding="async" draggable={false} />}
           {video && it.previewVideoUrl && <ClipTilePreview item={it} label={title} active={over === it.id} />}
           {video && <span className="xc-time"><Icon name="play" size={14} solid /> {clock(it.fullDurationSeconds || it.durationSeconds) || t("clip")}</span>}
         </button>
@@ -88,14 +89,18 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
     );
   };
 
-  const search = (
-    <form className="xs" role="search" onSubmit={e => { e.preventDefault(); s.patch({ q: s.qLive.trim() }); toShop(); }}>
-      <Icon name="search" />
-      <input type="search" value={s.qLive} onChange={e => s.setQLive(e.target.value)} aria-label={t("searchPlaceholder")} placeholder={t("searchPlaceholder")} enterKeyHint="search" />
-      {s.qLive && <button type="button" className="xs-x" aria-label={t("clearAll")} onClick={() => { s.setQLive(""); s.patch({ q: "" }); }}><Icon name="close" size={16} /></button>}
-      <button type="submit" className="ln-btn ln-btn-pink">{t("searchBtn")}</button>
-    </form>
-  );
+  const [finding, setFinding] = useState(false);
+  // "/" opens the search, as on every large shop, unless somebody is typing or a window is open.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]") || document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      setFinding(true);
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, []);
+  const clearWord = () => { s.setQLive(""); s.patch({ q: "" }); };
 
   return (
     <>
@@ -107,7 +112,9 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           <div className="ln-in xh-in">
             <div><Title as="h1" id="xp-title" text={c.title} /><p>{c.line}</p></div>
             <div>
-              {search}
+              <button type="button" className="xs" aria-haspopup="dialog" onClick={() => setFinding(true)}>
+                <Icon name="search" size={22} /><span data-word={f.q ? "" : undefined}>{f.q || c.findHint}</span><kbd aria-hidden="true">/</kbd><i>{t("searchBtn")}</i>
+              </button>
               <p className="xh-more">
                 {s.trendingShown.length > 0 && <span>{t("trending")}{s.trendingShown.map(g => <button key={g.key} type="button" className="ln-text" onClick={() => { s.patch({ tag: g.tag, category: "category" in g ? (g.category as string) : "", saved: false }); toShop(); }}>{("category" in g && c.kinds[g.category as string]) || g.label}</button>)}</span>}
                 <button type="button" className="ln-text" onClick={() => s.setOwnOpen(true)}>{t("alreadyBought")}</button>
@@ -124,9 +131,11 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
                 <button type="button" className="ln-chip" aria-pressed={f.type === "PHOTO"} onClick={() => s.patch({ saved: false, type: f.type === "PHOTO" ? "" : "PHOTO" })}>{t("photos")}</button>
                 <button type="button" className="ln-chip" aria-pressed={f.type === "VIDEO"} onClick={() => s.patch({ saved: false, type: f.type === "VIDEO" ? "" : "VIDEO" })}>{t("clips")}</button>
                 {s.facets?.categories.map(x => <button key={x.name} type="button" className="ln-chip" aria-pressed={f.category === x.name} onClick={() => s.patch({ saved: false, category: f.category === x.name ? "" : x.name })}>{c.kinds[x.name] ?? x.label} <small>{x.count}</small></button>)}
+                {f.q && <button type="button" className="ln-chip" aria-pressed aria-label={`${t("clearAll")}: ${f.q}`} onClick={clearWord}>{f.q} <Icon name="close" size={12} /></button>}
                 {f.tag && <button type="button" className="ln-chip" aria-pressed onClick={() => s.patch({ tag: "" })}>{f.tag} <Icon name="close" size={12} /></button>}
               </div>
               <div className="xb-acts">
+                <button type="button" onClick={() => setFinding(true)} aria-haspopup="dialog" aria-label={c.find}><Icon name="search" /></button>
                 <label className="xb-sort"><span className="ln-hear">{t("sortMenu")}</span><select value={f.sort} onChange={e => s.patch({ sort: e.target.value as Sort })}>{s.sorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
                 <button type="button" onClick={s.openFilters} aria-haspopup="dialog" aria-label={s.activeCount ? t("filtersWith", { n: s.activeCount }) : t("filters")}><Icon name="filters" /><span>{s.activeCount ? t("filtersWith", { n: s.activeCount }) : t("filters")}</span></button>
                 <button type="button" aria-pressed={f.saved} aria-label={`${t("saved")} ${s.saves.length || ""}`.trim()} onClick={() => s.patch({ saved: !f.saved })}><Icon name="heart" solid={f.saved} /><span>{t("saved")}{s.saves.length > 0 ? ` ${s.saves.length}` : ""}</span></button>
@@ -137,8 +146,8 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
 
           <div className="ln-wide">
             <div className="xg-top">
-              <h2 id="xp-list">{f.saved ? t("saved") : t("latest")}</h2>
-              <p role="status">{s.found !== null ? t("itemsFound", { n: s.found }) : t("itemsFoundMore", { n: list.length })}</p>
+              <h2 id="xp-list">{f.saved ? t("saved") : f.q ? `“${f.q}”` : t("latest")}</h2>
+              <p role="status">{s.listLoading && !list.length ? c.looking : s.found !== null ? t("itemsFound", { n: s.found }) : t("itemsFoundMore", { n: list.length })}</p>
               {s.filtersActive && <button type="button" className="ln-text" onClick={s.clearFilters}>{t("clearFilters")}</button>}
             </div>
 
@@ -219,6 +228,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
             saved={s.saves.includes(s.openItem.id)} onSave={() => s.toggleSave(s.openItem!.id)} onOpen={s.openAny}
             owned={s.unlocked?.items.find(u => u.id === s.openItem!.id && u.playUrl) || null} onUnlock={() => s.setOwnOpen(true)} />
         )}
+        {finding && <Finder s={s} t={t} c={c} covers={walls} onClose={() => setFinding(false)} onChosen={() => setTimeout(toShop, 40)} />}
         {s.filtersOpen && <Filters s={s} t={t} c={c} />}
         {s.drawer && <Basket s={s} t={t} c={c} />}
         {s.ownOpen && <Bought s={s} t={t} c={c} />}

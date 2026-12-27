@@ -87,7 +87,7 @@ export default function Look({ item, list, title, t, c, currency, onClose, onSte
           </figure>
         ) : (
           <figure key={item.id} style={{ "--r": ratio } as CSSProperties}>
-            <img src={item.previewUrl || item.thumbnailUrl || undefined} alt={title} draggable={false} srcSet={item.srcset?.["640"] && item.srcset?.["1600"] ? `${item.srcset["640"]} 640w, ${item.srcset["1600"]} 1600w` : undefined} sizes="(min-width: 1024px) 60vw, 100vw" />
+            <img src={item.previewUrl || item.thumbnailUrl || undefined} alt={title} draggable={false} />
           </figure>
         )}
         {[list[at - 1], list[at + 1]].filter(x => x?.previewUrl).map(x => <img key={x.id} src={x.previewUrl!} alt="" hidden />)}

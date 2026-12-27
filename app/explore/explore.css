@@ -22,25 +22,45 @@
 .xh-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 20px clamp(28px, 5vw, 80px); margin-top: -46px; padding-bottom: 40px; pointer-events: none; }
 .xh-in > * > * { pointer-events: auto; }
 .xh-in h1 { max-width: 11em; } .xh-in h1 + p { max-width: 29em; margin-top: 14px; font-size: 18px; }
-.xs { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; color: var(--soft); background: var(--card); border: 1.5px solid var(--edge); border-radius: 30px; box-shadow: 0 24px 44px -28px rgba(4, 12, 30, .8); }
-.xs:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 26%, transparent); }
-.xs input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 18px; color: var(--ink); background: none; border: 0; outline: 0; } .xs input::placeholder { color: var(--mute); opacity: 1; } .xs input::-webkit-search-cancel-button { display: none; }
-.xs .ln-btn { min-height: 44px; border-radius: 22px; } .xs svg { flex: none; }
-.xs-x { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--soft); background: none; border: 0; cursor: pointer; }
+/* It looks like a field and opens the search window, so that there is one search, the same from here, from the bar and from the "/" key. */
+.xs { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 6px 6px 20px; font: inherit; font-size: 18px; text-align: left; color: var(--soft); background: var(--card); border: 1.5px solid var(--edge); border-radius: 30px !important; box-shadow: 0 24px 44px -28px rgba(4, 12, 30, .8); cursor: text; transition: border-color .18s, box-shadow .18s; }
+.xs:hover { border-color: var(--navy); box-shadow: 0 24px 44px -24px rgba(4, 12, 30, .9); }
+.xs svg { flex: none; } .xs span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mute); } .xs [data-word] { font-weight: 700; color: var(--ink); }
+.xs kbd { flex: none; min-width: 26px; font: inherit; font-size: 16px; line-height: 24px; text-align: center; color: var(--soft); border: 1px solid var(--edge); border-radius: 6px; } @media (hover: none) { .xs kbd { display: none; } }
+.xs i { flex: none; display: grid; place-items: center; height: 46px; padding: 0 22px; font-size: 17px; font-style: normal; font-weight: 700; color: #fff; background: #E00B84; border-radius: 23px; transition: background-color .18s; } .xs:hover i { background: #c4066f; }
+
+/* The search window */
+.xq { display: grid; }
+.xq-top { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 0 62px 0 22px; background: var(--card); border-bottom: 1px solid var(--rule); border-radius: var(--ck-card) var(--ck-card) 0 0; }
+.xq-top > svg { flex: none; color: var(--navy); } .xq ~ .dg-x { z-index: 3; top: 12px; }
+.ln .xq-top input { flex: 1; min-width: 0; min-height: 60px; padding: 0; font: inherit; font-size: 22px; color: var(--ink); caret-color: var(--pink); background: none; border: 0; outline: 0; box-shadow: none; } .xq-top input::placeholder { color: var(--mute); opacity: 1; }
+.xq-top button, .xq h3 button { min-height: 44px; padding: 0 8px; font: inherit; font-size: 16px; font-weight: 700; color: var(--navy); background: none; border: 0; cursor: pointer; } .xq-top button:hover, .xq h3 button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.xq-room { display: grid; gap: 24px; padding: 20px 22px 26px; }
+.xq section { min-width: 0; } .xq h3 { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-bottom: 8px; font-size: 17px; overflow-wrap: anywhere; } .xq h3 + p { margin-top: -4px; color: var(--soft); }
+.xq :is(.xq-kinds, .xq-pics, .xq-makers) button { padding: 0; font: inherit; color: var(--ink); text-align: left; background: none; border: 0; cursor: pointer; } .ln.xp .xq .ck-keep-radius { border-radius: 0 !important; }
+.xq-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(164px, 1fr)); gap: 10px; }
+.xq .xq-kinds button { position: relative; height: 104px; overflow: hidden; color: #fff; background: #1b2a47; } .xq-kinds img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; transition: scale .5s var(--out); }
+.xq-kinds button::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 20%, rgba(4, 9, 22, .88)); } .xq-kinds span { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 8px; font-size: 16px; } .xq-kinds b { margin-right: 4px; font-size: 18px; }
+.xq-pics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; } .xq-pics i { height: 132px; }
+.xq-pics span { position: relative; display: block; height: 132px; margin-bottom: 6px; overflow: hidden; background: var(--hollow); } .xq-pics img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: scale .5s var(--out); } .xq-pics span svg { position: absolute; left: 8px; top: 8px; color: #fff; filter: drop-shadow(0 1px 3px #000); }
+.xq-pics b { display: block; overflow: hidden; font-size: 16px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; } .xq-pics small { font-size: 15px; color: var(--soft); }
+@media (hover: hover) { .xq :is(.xq-kinds, .xq-pics) button:hover img { scale: 1.06; } }
+.xq-makers { display: flex; flex-wrap: wrap; gap: 8px; } .xq .xq-makers button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 3px 16px 3px 4px; border: 1px solid var(--edge); border-radius: 24px !important; } .xq-makers button:hover { color: var(--navy) !important; border-color: var(--navy) !important; } .xq-makers img { width: 40px; height: 40px; object-fit: cover; object-position: 50% 28%; border-radius: 50%; } .xq-makers b { font-size: 16px; }
+.xq-all { width: 100%; margin-top: 16px; }
 .xh-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 22px; margin-top: 6px; } .xh-more span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--soft); }
 
 /* 2. The bar that stays while you shop */
 .xg { scroll-margin-top: 64px; padding-bottom: 60px; }
 .xb { position: sticky; z-index: 40; top: 64px; background: var(--page); border-block: 1px solid var(--rule); }
 .xb-in { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; min-height: 64px; }
-.xb-chips { flex-wrap: nowrap; min-width: 0; padding-block: 10px; overflow-x: auto; scrollbar-width: none; } .xb-chips::-webkit-scrollbar { display: none; } .xb-chips .ln-chip { flex: none; } .xb-chips small { font-size: 15px; font-weight: 400; opacity: .8; }
+.xb-chips { flex-wrap: nowrap; min-width: 0; padding-block: 10px; overflow-x: auto; scrollbar-width: none; } .xb-chips::-webkit-scrollbar { display: none; } .xb-chips .ln-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; } .xb-chips small { font-size: 15px; font-weight: 400; opacity: .8; }
 .xb-acts { flex: none; display: flex; align-items: center; gap: 2px; }
 .xb-acts > button, .xb-sort select { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 22px; cursor: pointer; white-space: nowrap; }
 .xb-acts > button:hover, .xb-sort select:hover { color: var(--navy); background: var(--hollow); } .xb-acts [aria-pressed="true"] { color: var(--pink-ink); }
 .xb-sort option { color: var(--ink); background: var(--card); }
 
 /* 3. The photos */
-.xg-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; padding: 30px 0 18px; } .xg-top h2, .xg-top h3 { font-size: 30px; } .xg-top p { color: var(--soft); } .xg-top .ln-text { margin-left: auto; }
+.xg-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; padding: 30px 0 18px; } .xg-top h2, .xg-top h3 { font-size: 30px; overflow-wrap: anywhere; } .xg-top p { color: var(--soft); } .xg-top .ln-text { margin-left: auto; }
 .xg-cols { display: flex; align-items: flex-start; } .xg-cols > div { flex: 1; min-width: 0; display: grid; }
 .xc { position: relative; min-width: 0; }
 .xc-pic { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; background: var(--hollow); border: 0; cursor: zoom-in; }
@@ -136,7 +156,8 @@
 }
 @media (max-width: 767px) {
   .xf-room { height: 46svh; } .xf-hint { top: 10px; font-size: 15px; } .xh-in { padding-bottom: 24px; } .xh-in h1 + p { margin-top: 10px; font-size: 17px; }
-  .xs { padding-left: 14px; } .xs .ln-btn { padding-inline: 16px; }
+  .xs { min-height: 56px; gap: 10px; padding-left: 16px; font-size: 17px; } .xs i { height: 42px; padding: 0 17px; font-size: 16px; }
+  .xq-top { min-height: 62px; padding: 0 56px 0 16px; border-radius: 0; } .ln .xq-top input { font-size: 19px; } .xq ~ .dg-x { top: 9px; right: 6px; } .xq-room { gap: 20px; padding: 16px 16px 28px; } .xq-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xq-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xb-in { flex-direction: column; align-items: stretch; gap: 0; padding-block: 4px; } .xb-chips { padding-block: 6px 4px; margin-inline: -14px; padding-inline: 14px; } .xb-acts { justify-content: space-between; } .xb-sort select { padding-left: 0; font-size: 16px; }
   .xg-top { padding: 20px 0 12px; } .xg-top h2, .xg-top h3 { font-size: 25px; }
   .xc-say { align-items: flex-start; padding-top: 6px; } .xc-say p a { display: none; } .xc-say b { font-size: 16px; } .xc-buy { left: 0; bottom: 4px; min-height: 40px; padding: 0; border: 0; justify-content: space-between; } .xc-buy[aria-pressed="true"] { color: var(--pink-ink); background: none; }
@@ -144,4 +165,4 @@
   .xt { left: 14px; right: 14px; justify-items: stretch; } .xt-bag i { margin-left: auto; }
   .xv-tools button { font-size: 15px; padding: 0 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .xp-mv { display: none; } .xc-wait, .xt > *, .xc-pic > img { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .xq img { transition: none; } .xp-mv { display: none; } .xc-wait, .xt > *, .xc-pic > img { animation: none; transition: none; } }
