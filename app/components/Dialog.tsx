@@ -7,7 +7,7 @@ import './dialog.css';
  * It holds the page still, keeps Tab inside, closes with Escape and gives the focus back. While {@code busy} it cannot be closed, so
  * nobody loses something half done. Must stand inside an element with class "ln", which gives it its colours.
  */
-export default function Dialog({ labelledBy, onClose, busy = false, wide = false, closeLabel, children }: { labelledBy: string; onClose: () => void; busy?: boolean; wide?: boolean; closeLabel: string; children: ReactNode }) {
+export default function Dialog({ labelledBy, onClose, busy = false, wide = false, side = false, closeLabel, children }: { labelledBy: string; onClose: () => void; busy?: boolean; wide?: boolean; /** Stands at the right edge, the full height: a basket, a list of filters. */ side?: boolean; closeLabel: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef({ onClose, busy });
   useEffect(() => { latest.current = { onClose, busy }; });
@@ -31,7 +31,7 @@ export default function Dialog({ labelledBy, onClose, busy = false, wide = false
   }, []);
 
   return (
-    <div className="dg" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+    <div className="dg" data-side={side || undefined} onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <div ref={box} className="dg-box" data-wide={wide || undefined} role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1}>
         {children}
         {!busy && (

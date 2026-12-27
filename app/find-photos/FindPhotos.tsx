@@ -15,6 +15,7 @@ import Viewer from './Viewer';
 import { DetailsWindow, ExtrasWindow, SelfieWindow, UnlockWindow } from './Windows';
 import '../components/sizes.css';
 import '../styles/base.css';
+import '../styles/viewer.css';
 import './find.css';
 
 const Footer = dynamic(() => import('../components/footer'));

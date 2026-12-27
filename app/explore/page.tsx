@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { preload } from "react-dom";
 import ExploreClient from "./ExploreClient";
 import { BACKEND_BASE, feedUrl, type ExploreItem, type Facets } from "./exploreApi";
 
@@ -33,14 +32,5 @@ async function firstFacets(): Promise<Facets | null> {
 
 export default async function Page() {
   const [initial, facets] = await Promise.all([firstPage(), firstFacets()]);
-  // The hero picture is the largest paint on the page, so the browser is told about it before any script runs.
-  const hero = initial?.items.find(i => i.previewUrl && i.mediaType === "PHOTO" && (i.aspectRatio || 1) >= 1.2) || initial?.items.find(i => i.previewUrl);
-  if (hero?.previewUrl) {
-    const s640 = hero.srcset?.["640"]; const s1600 = hero.srcset?.["1600"];
-    preload(hero.previewUrl, {
-      as: "image", fetchPriority: "high",
-      ...(s640 && s1600 ? { imageSrcSet: `${s640} 640w, ${s1600} 1600w`, imageSizes: "(max-width: 900px) 320px, 100vw" } : {}),
-    });
-  }
   return <ExploreClient initial={initial} initialFacets={facets} />;
 }
