@@ -9,6 +9,8 @@ const ALLOWED_ORIGINS = new Set<string>([
   'https://dashboard.connekyt.com',
   'http://localhost:3000',
   'http://localhost:3001',
+  // A local preview on another port names itself when it is started. Never set on the server.
+  ...(process.env.LOCAL_PREVIEW_ORIGIN?.startsWith('http://localhost:') ? [process.env.LOCAL_PREVIEW_ORIGIN] : []),
 ]);
 
 /** Allow any http:// private-network origin in development (LAN mobile testing). */

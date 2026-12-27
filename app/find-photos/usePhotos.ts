@@ -21,6 +21,7 @@ import {
 } from '@/lib/APIs/public/get-free-album/route';
 import { API_CONFIG, API_ENDPOINTS } from '@/lib/api/config';
 import type { Notices } from './copy';
+import { asJpeg } from './selfie';
 
 // Photo shape used throughout the page, augmented with album-purchase fields
 export type PhotoItem = {
@@ -511,12 +512,18 @@ export function usePhotos(w: Notices) {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => takeFile(e.target.files?.[0]);
   /** A photo from the file picker, or dropped on the mirror. */
-  const takeFile = (file: File | undefined) => {
-    if (!file || !file.type.startsWith('image/')) return;
+  const takeFile = async (chosen: File | undefined) => {
+    if (!chosen) return;
     stopCamera();
     setCameraRefused(false);
-    setUploadedFile(file);
     setScanError(null);
+    const file = await asJpeg(chosen);
+    if (!file) {
+      clearSelfie();
+      setScanError(w.unreadable);
+      return;
+    }
+    setUploadedFile(file);
     const reader = new FileReader();
     reader.onload = (ev) => {
       setUploadedPreview(ev.target?.result as string);
@@ -573,7 +580,8 @@ export function usePhotos(w: Notices) {
         if (err.toLowerCase().includes('no face detected')) {
           setScanError('NO_FACE');
         } else {
-          setScanError(err || w.noMatch);
+          // What the site's own passage to the server says is for us, not for a visitor.
+          setScanError(/origin not allowed|proxy|upstream/i.test(err) ? w.scanFailed : err || w.noMatch);
         }
       }
     } catch {

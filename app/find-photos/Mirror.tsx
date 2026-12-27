@@ -32,7 +32,7 @@ export default function Mirror({ f, c }: { f: Find; c: FindCopy }) {
   }, [look, calm]);
 
   const drag = (on: boolean) => (e: DragEvent) => { if (look === 'scan') return; e.preventDefault(); setOver(on); };
-  const drop = (e: DragEvent) => { if (look === 'scan') return; e.preventDefault(); setOver(false); f.takeFile(e.dataTransfer.files?.[0]); };
+  const drop = (e: DragEvent) => { if (look === 'scan') return; e.preventDefault(); setOver(false); void f.takeFile(e.dataTransfer.files?.[0]); };
   const g = GUESTS[guest];
   const said = f.scanError === 'NO_FACE' ? c.mirror.noFace : f.scanError || (f.cameraRefused ? c.mirror.refused : '');
 
