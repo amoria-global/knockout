@@ -1,10 +1,14 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadDictionary, loadMessages } from '@/lib/i18n/loadLocale';
 import { LanguageProvider, useLanguage } from './LanguageProvider';
 import { useTranslations } from 'next-intl';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+// The words of another language are fetched when they are asked for; here they are in the house already.
+beforeAll(async () => { await Promise.all([loadDictionary(), ...(['fr', 'es', 'rw', 'sw'] as const).map(loadMessages)]); });
 
 function TestConsumer() {
   const { locale, setLocale } = useLanguage();

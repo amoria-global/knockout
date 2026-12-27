@@ -9,7 +9,9 @@ import { startSmoothWheel } from '@/lib/motion/smoothWheel';
 gsap.registerPlugin(ScrollTrigger);
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import HalfEarth from "../components/HalfEarth";
+import { useNear } from "@/lib/motion/useNear";
+// The globe brings a 3D library of 320 KB, and it stands at the very end of a long page.
+const HalfEarth = dynamic(() => import("../components/HalfEarth"), { ssr: false });
 import DotGrid from "../components/DotGrid";
 import ElectricBorder from "../components/ElectricBorder";
 import ContainerScroll from "../components/ContainerScroll";
@@ -313,6 +315,7 @@ const About = () => {
   // Using a ref instead of state means scroll updates never trigger React re-renders,
   // so the WebGL globe stays at full 60fps during scroll.
   const earthProgressRef = useRef<number>(0);
+  const [globeRef, globeNear] = useNear<HTMLDivElement>();
 
   const journeyMilestones = [
     { year: 2025, title: 'The Birth of Our Vision:', highlight: "We're Turning Ideas Into Actions", paragraphs: ["Originally, this started as an idea, but it has started to blossom into something larger than that. People were noticing the obstacles and setbacks that creators in the industry had. They didn't have the right tools and platforms to promote themselves and their work properly.", 'Amoria Connekyt started as a vision to promote creators, but it also helps serve as a bridge to new tools and opportunities.'] },
@@ -3074,11 +3077,11 @@ const About = () => {
           </div>
 
           {/* Globe */}
-          <div className="earth-globe-wrap">
-            <HalfEarth
+          <div className="earth-globe-wrap" ref={globeRef}>
+            {globeNear ? <HalfEarth
               height={1400}
               progressRef={earthProgressRef}
-            />
+            /> : <div style={{ height: 1400 }} />}
           </div>
         </div>
 
