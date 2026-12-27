@@ -25,7 +25,7 @@ import path from 'node:path';
  * happy-dom has no such dependency and Testing Library supports both.
  *
  * NO @vitejs/plugin-react HERE, on purpose. Its current major imports
- * `vite/internal`, which the vite 7 that Vitest 3 resolves does not export, so
+ * `vite/internal`, which the vite 7 this repo is held to (package.json, resolutions) does not export, so
  * adding it fails the run at startup before a single test loads. Nothing in
  * this suite needs a JSX transform yet. Whoever writes the first COMPONENT
  * test will need to add the plugin at a version matching the installed vite -

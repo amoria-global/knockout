@@ -18,13 +18,13 @@ describe('Official Connekyt notification sound utility', () => {
     const pauseMock = vi.fn();
 
     // Mock Audio in window
-    (global as any).Audio = vi.fn().mockImplementation((src: string) => ({
+    (global as any).Audio = vi.fn().mockImplementation(function (src: string) { return {
       src,
       volume: 1,
       play: playMock,
       pause: pauseMock,
       currentTime: 0,
-    }));
+    }; });
 
     const stopRingtone = playNotificationSound('ringtone', 0.9);
     expect(global.Audio).toHaveBeenCalledWith('/sounds/connekyt_ringtone.mp3');
@@ -36,13 +36,13 @@ describe('Official Connekyt notification sound utility', () => {
 
   it('plays chime sound path for chime type', () => {
     const playMock = vi.fn().mockResolvedValue(undefined);
-    (global as any).Audio = vi.fn().mockImplementation((src: string) => ({
+    (global as any).Audio = vi.fn().mockImplementation(function (src: string) { return {
       src,
       volume: 1,
       play: playMock,
       pause: vi.fn(),
       currentTime: 0,
-    }));
+    }; });
 
     playNotificationSound('chime');
     expect(global.Audio).toHaveBeenCalledWith('/sounds/connekyt_chime.mp3');
