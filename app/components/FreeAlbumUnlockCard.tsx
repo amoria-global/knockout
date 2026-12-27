@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useTheme } from '@/lib/theme/theme';
+import { useFindCopy } from '../find-photos/copy';
 import XentriPayModal from './XentriPayModal';
 import {
   getFreeAlbumUnlockQuote,
@@ -25,6 +27,7 @@ export default function FreeAlbumUnlockCard({ code, message, onUnlocked }: Props
   const [quote, setQuote] = useState<FreeAlbumUnlockQuote | null>(null);
   const [open, setOpen] = useState(false);
   const archived = isArchivedMessage(message);
+  const { archive: c } = useFindCopy(), night = useTheme() === 'dark';
 
   useEffect(() => {
     setQuote(null);
@@ -44,30 +47,10 @@ export default function FreeAlbumUnlockCard({ code, message, onUnlocked }: Props
   const price = `${Number(quote.fee).toLocaleString()} ${quote.currency}`;
 
   return (
-    <div
-      role="region"
-      aria-label="Unlock this album"
-      style={{
-        marginTop: 12,
-        padding: '14px 16px',
-        borderRadius: 14,
-        border: '1px solid rgba(242,12,143,0.45)',
-        background: 'rgba(8,58,133,0.35)',
-        color: '#fff',
-      }}
-    >
-      <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: 15 }}>This album is archived</p>
-      <p style={{ margin: '0 0 12px', fontSize: 13.5, opacity: 0.85 }}>
-        Albums close after 6 months. Pay the archive fee of {price} to open it again for another 6 months.
-      </p>
-      <button
-        type="button"
-        className="fr-btn-brand"
-        onClick={() => setOpen(true)}
-        style={{ width: '100%' }}
-      >
-        Unlock for {price}
-      </button>
+    <div role="region" aria-label={c.title} className="fu">
+      <b>{c.title}</b>
+      <p>{c.line(price)}</p>
+      <button type="button" className="ln-btn ln-btn-pink" onClick={() => setOpen(true)}>{c.go(price)}</button>
       <XentriPayModal
         isOpen={open}
         onClose={() => setOpen(false)}
@@ -80,8 +63,8 @@ export default function FreeAlbumUnlockCard({ code, message, onUnlocked }: Props
         currencyId=""
         paymentType="free_album_unlock"
         unlockCode={code}
-        title="Unlock album"
-        darkMode
+        title={c.pay}
+        darkMode={night}
       />
     </div>
   );

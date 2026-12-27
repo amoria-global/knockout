@@ -24,6 +24,12 @@ export interface MatchedPhoto {
   albumType?: 'paid' | 'free';
   currencyAbbreviation?: string;
   currencyId?: string;
+  /** For sale and not paid for: the server put the photographer's name into the picture, so the page does not. */
+  signed?: boolean;
+  /** The same for the large view. */
+  previewUrl?: string;
+  width?: number;
+  height?: number;
 }
 
 export interface FacialRecognitionResponse {

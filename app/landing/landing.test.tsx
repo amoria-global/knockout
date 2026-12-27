@@ -31,6 +31,11 @@ vi.mock('../providers/LanguageProvider', () => ({ useLanguage: () => ({ locale }
 const text = (html: string) => html.replace(/<[^>]+>/g, '');
 const flat = (o: unknown): string[] => (typeof o === 'string' ? [o] : typeof o === 'function' ? [o(1), o(5), o('X')] : o && typeof o === 'object' ? Object.values(o).flatMap(flat) : []);
 
+/** The shared look and the home page's own sections, as the browser gets them. */
+const BASE = fs.readFileSync('app/styles/base.css', 'utf8');
+const CSS = BASE + fs.readFileSync('app/landing/landing.css', 'utf8');
+const NIGHT = BASE + fs.readFileSync('app/landing/dark.css', 'utf8');
+
 describe('the first answer from the server', () => {
   it('already holds the headline, with real spaces, and both buttons', () => {
     const html = renderToString(<Hero />);
@@ -157,7 +162,7 @@ it('keeps the focus on the face between two marks', () => {
 });
 
 it('takes every heading and button size from the shared list', () => {
-  const css = fs.readFileSync('app/landing/landing.css', 'utf8');
+  const css = CSS;
   for (const b of ['.ln-btn', '.ln-btn-2', '.ln-chip', '.ln-seg button', '.wm-go button, .wm-chips button']) expect(css.split('\n').find((l) => l.startsWith(`${b} {`)), b).toMatch(/min-height: var\(--ck-(main|btn|pill)-h\)/);
   expect(css).toMatch(/\.ln h2 \{ font-size: var\(--ck-h2\)/);
 });
@@ -182,7 +187,7 @@ it('answers the same questions in every language', () => {
 
 it('gives every colour token of the page a night value', () => {
   const names = (css: string, from: string) => new Set((css.slice(css.indexOf(from), css.indexOf('}', css.indexOf(from))).match(/--[a-z-]+(?=:)/g) ?? []));
-  const day = names(fs.readFileSync('app/landing/landing.css', 'utf8'), '.ln {'), night = names(fs.readFileSync('app/landing/dark.css', 'utf8'), '.ln {');
+  const day = names(CSS, '.ln {'), night = names(NIGHT, '"dark"] .ln {');
   const same = ['--deep', '--pink', '--coral', '--logo', '--out', '--side', '--gap'];
   expect([...day].filter((n) => !night.has(n) && !same.includes(n))).toEqual([]);
 });
@@ -195,7 +200,7 @@ it('the map zooms by its two buttons only, and cannot be dragged', () => {
 });
 
 it('never defines a colour by itself, which would quietly switch off the rule that uses it', () => {
-  const css = fs.readFileSync('app/landing/landing.css', 'utf8') + fs.readFileSync('app/landing/dark.css', 'utf8');
+  const css = CSS + NIGHT;
   for (const [, name, value] of css.matchAll(/(--[a-z-]+):([^;}]+)[;}]/g)) expect(value, name).not.toContain(`var(${name})`);
 });
 
@@ -256,7 +261,7 @@ it('hangs the gallery so that somebody is always in front and the circle has no 
 });
 
 it('gives every moving thing its own name, so one part cannot restyle another', () => {
-  const css = fs.readFileSync('app/landing/landing.css', 'utf8');
+  const css = CSS;
   const names = [...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
   expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   // The count over the photo wall once shared its name with the film leader and was pulled into the corner of the hero.

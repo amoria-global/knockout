@@ -2,17 +2,6 @@
  * The home page at night: an event hall after the lights go down. Night blue instead of black, photographs as the light sources, the
  * brand pink and coral as the lamps. Most of it is new values for the tokens in landing.css; the rest are things that were drawn for paper.
  */
-html[data-ck-theme="dark"] { color-scheme: dark; }
-html[data-ck-theme="dark"] body { background: #0b111d; }
-[data-ck-theme="dark"] .ln {
-  --ink: #eef3fb; --soft: #b4c0d4; --mute: #97a5bc; --navy: #9cc2ff; --pink-ink: #ff8ac9; --red: #ff6079;
-  --page: #0b111d; --pale: #0f1829; --grey: #0d1422; --card: #162136; --float: rgba(18, 28, 46, .86); --hollow: #1c2942;
-  --rule: #24324c; --edge: #435576; --dot: rgba(150, 182, 235, .12); --under: rgba(156, 194, 255, .4); --veil: 11, 17, 29; --perf: #3a4c6e;
-  --fill: #2a63c4; --fill-h: #3a76da; --mix: linear-gradient(96deg, #D90A80, #2a56b0); --brand: linear-gradient(96deg, #ff62b2, #8fbcff);
-}
-[data-ck-theme="dark"] .ln-btn-line { background: rgba(18, 28, 46, .7); }
-[data-ck-theme="dark"] .ln-btn-line:hover { background: var(--fill); border-color: var(--fill); }
-
 /* Hero */
 [data-ck-theme="dark"] :is(.ln-hero, .ln-air) { background: #0b111d; }
 [data-ck-theme="dark"] .ln-soft { opacity: .42; }
@@ -58,38 +47,3 @@ html[data-ck-theme="dark"] body { background: #0b111d; }
 /* The map keeps its own night, a little bluer than the page round it. */
 [data-ck-theme="dark"] .wm { background: radial-gradient(ellipse 60% 80% at 60% 45%, #0d356f 0%, #07275a 42%, #041a3c 100%); }
 [data-ck-theme="dark"] .ln-qr > div { padding: 8px; background: #fff !important; box-sizing: content-box; }
-
-/* The bar */
-[data-ck-theme="dark"] :is(.nv-logo, .ft-logo) img { filter: brightness(1.45) saturate(.95); }
-[data-ck-theme="dark"] .nv { --fg: #eef3fb; --soft: #b4c0d4; --bg: #0b111d; --panel: #121c2f; --line: #26344f; }
-[data-ck-theme="dark"] .nv[data-solid] { --bg: #0e1626; box-shadow: 0 1px 0 #24324c, 0 12px 30px -18px #000; }
-[data-ck-theme="dark"] :is(.nv-link, .nv-tool, .nv-theme):hover { color: #fff; }
-[data-ck-theme="dark"] .nv-theme { color: #ffd27a; }
-@media (hover: hover) { [data-ck-theme="dark"] .nv-theme:hover { color: #ffe0a3; background: rgba(255, 255, 255, .12); } }
-[data-ck-theme="dark"] .nv-link[aria-current]::before { --w: linear-gradient(96deg, #ff62b2, #8fbcff); }
-[data-ck-theme="dark"] :is(.nv-signup, .nv-face) { background: #2a63c4; }
-[data-ck-theme="dark"] .nv-signup:hover { background: #3a76da; }
-[data-ck-theme="dark"] .nv-sheet-lang [aria-pressed="true"] { background: #2a63c4; border-color: #2a63c4; }
-[data-ck-theme="dark"] :is(.lc-btn, .lc-panel) { color: #eef3fb; background: #162136; }
-[data-ck-theme="dark"] .lc-panel { box-shadow: 0 24px 60px -12px #000, 0 0 0 1px #2c3c5a; }
-[data-ck-theme="dark"] .lc-btn b { color: #ff8195; }
-[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-btn { box-shadow: 0 0 0 1px #435576; }
-[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-btn b { color: #eef3fb; }
-[data-ck-theme="dark"] .lc:not([data-phase="live"]) .lc-go a { background: #2a63c4; }
-[data-ck-theme="dark"] .lc-pic { background: #1c2942; }
-[data-ck-theme="dark"] .lc-pic b { color: #eef3fb; background: #162136; }
-[data-ck-theme="dark"] :is(.lc-line, .nv .lc-small) { color: #b4c0d4; }
-[data-ck-theme="dark"] .lc-go button { color: #9cc2ff; border-color: #435576; }
-
-/* The end of the page and the way back up */
-[data-ck-theme="dark"] .ft { --ink: #eef3fb; --soft: #b4c0d4; --navy: #9cc2ff; --line: #2c3c5a; --card: #1a2740; --band: #111a2c; --fill: #2a63c4; --field: #6d80a3; }
-[data-ck-theme="dark"] .ft-row input { background: #0f1829; }
-[data-ck-theme="dark"] .ft-row input::placeholder { color: #a3b1c8; }
-[data-ck-theme="dark"] .ft-row button:hover { background: #3a76da; }
-[data-ck-theme="dark"] .ft-card { box-shadow: 0 18px 38px -22px #000; }
-[data-ck-theme="dark"] .ft-brand .ft-thanks { background: linear-gradient(96deg, #ff62b2, #8fbcff); -webkit-background-clip: text; background-clip: text; }
-[data-ck-theme="dark"] .ft-low::before { background: linear-gradient(90deg, #FF6363, #5a94ff); }
-[data-ck-theme="dark"] .btt { color: #9cc2ff; background: #162136; border-color: #435576; }
-
-/* Turning from one to the other opens like an iris, from the switch. */
-.ck-turning::view-transition-old(root), .ck-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

@@ -10,6 +10,7 @@ import Title from '../landing/Title';
 import { rwf, TOWN } from './copy';
 import { stepOf, type Kigali, type Person } from './data-shape';
 import '../components/sizes.css';
+import '../styles/base.css';
 import '../landing/landing.css';
 import '../landing/dark.css';
 import './town.css';
