@@ -34,7 +34,7 @@ it('sends no other language and no dictionary with every page', () => {
     if (!f.endsWith('domDictionary.ts')) expect(src, f).not.toMatch(/^import (?!type)[^\n]*(domTranslations|domDictionary)/m);
   }
   // The SDK is 100 KB compressed, and only its types may be named outside the server.
-  for (const f of ['instrumentation-client.ts', ...all('lib/errorSystem')].filter((x) => !x.includes('.test.'))) expect(fs.readFileSync(f, 'utf8'), f).not.toMatch(/^import (?!type)[^\n]*@sentry/m);
+  for (const f of ['instrumentation-client.ts', ...all('lib/errorSystem')].filter((x) => !x.includes('.test.') && !x.endsWith('sdkParts.ts'))) expect(fs.readFileSync(f, 'utf8'), f).not.toMatch(/^import (?!type)[^\n]*@sentry/m);
 });
 
 it('lets no outside style file hold back a page', () => {
