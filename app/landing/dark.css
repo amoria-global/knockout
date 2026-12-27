@@ -4,7 +4,6 @@
  */
 /* Hero */
 [data-ck-theme="dark"] :is(.ln-hero, .ln-air) { background: #0b111d; }
-[data-ck-theme="dark"] .ln-soft { opacity: .42; }
 [data-ck-theme="dark"] .ln-air :is(.ln-far, .ln-soft) { opacity: .5; }
 [data-ck-theme="dark"] .ln-onair { box-shadow: 0 18px 44px -18px #000, 0 0 0 1px #2c3c5a; }
 [data-ck-theme="dark"] .ln-onair[data-phase="live"]::before { box-shadow: 0 0 0 1.5px #ff2f55, 0 0 38px 0 rgba(255, 0, 51, .55); }

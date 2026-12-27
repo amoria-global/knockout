@@ -2,60 +2,41 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { pickLive, useLive, watchHref } from '@/lib/live/liveNow';
-import { themeNow } from '@/lib/theme/theme';
 import Sparks from '../components/Sparks';
 import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
 import FaceScan from './FaceScan';
 import { useCalm } from './hooks';
-import type { Kind } from './kinds';
-import { cover, createLens, type Lens } from './lens';
-import { createFlatLens } from './lensFlat';
+import { cover } from './cover';
 import Title from './Title';
 
-interface Spot {
-  kind: Kind;
-  /** Seconds into the shot when the focus comes to this person. */
-  from: number;
-  /** The middle of the face, 0 to 1 of the frame, at these seconds into the shot. Followed through the film from one checked position. */
-  at: [number, number, number][];
-  /** The same face in the opening still, when the first mark is later in the shot. */
-  still?: [number, number];
-}
-interface Film { w: number; h: number; /** Seconds in each shot. */ len: number; shots: { /** The kind of event in each panel, left to right. */ panels: Kind[]; visit: Spot[] }[] }
-/** The hero film is a few shots in a row, each of one or three events side by side. */
-const FILMS: Record<'wide' | 'tall', Film> = {
-  wide: { w: 1404, h: 810, len: 3.6, shots: [
-    { panels: ['choir', 'concert', 'wedding'], visit: [
-      { kind: 'concert', from: 0, at: [[0.04, 0.538, 0.238], [0.25, 0.529, 0.221], [0.46, 0.524, 0.198], [0.67, 0.519, 0.24], [0.88, 0.521, 0.236], [1.08, 0.533, 0.221], [1.29, 0.547, 0.276], [1.5, 0.554, 0.232], [1.71, 0.568, 0.252], [1.92, 0.577, 0.286], [2.13, 0.573, 0.242], [2.33, 0.553, 0.278], [2.54, 0.536, 0.273], [2.75, 0.523, 0.249], [2.96, 0.51, 0.279], [3.17, 0.5, 0.247], [3.38, 0.486, 0.266], [3.54, 0.476, 0.285]] },
-      { kind: 'wedding', from: 2.45, at: [[1.08, 0.993, 0.289], [1.29, 0.993, 0.294], [1.5, 0.987, 0.305], [1.71, 0.979, 0.309], [1.92, 0.973, 0.318], [2.13, 0.964, 0.316], [2.33, 0.947, 0.315], [2.54, 0.922, 0.328], [2.75, 0.891, 0.34], [2.96, 0.863, 0.339], [3.17, 0.838, 0.35], [3.38, 0.815, 0.366], [3.54, 0.801, 0.37]], still: [0.82, 0.318] }] },
-    { panels: ['sport', 'graduation', 'birthday'], visit: [
-      { kind: 'graduation', from: 0, at: [[0.07, 0.5, 0.322], [0.27, 0.505, 0.322], [0.48, 0.511, 0.332], [0.69, 0.512, 0.336], [0.9, 0.514, 0.327], [1.11, 0.518, 0.329], [1.32, 0.518, 0.336], [1.52, 0.521, 0.328], [1.73, 0.526, 0.327], [1.94, 0.525, 0.328], [2.15, 0.525, 0.327], [2.36, 0.524, 0.327], [2.57, 0.515, 0.317], [2.77, 0.516, 0.306], [2.98, 0.525, 0.326], [3.19, 0.527, 0.333], [3.4, 0.533, 0.322], [3.52, 0.535, 0.322]] },
-      { kind: 'birthday', from: 1.8, at: [[0.07, 0.846, 0.449], [0.27, 0.85, 0.449], [0.48, 0.846, 0.453], [0.69, 0.838, 0.461], [0.9, 0.836, 0.445], [1.11, 0.839, 0.434], [1.32, 0.846, 0.441], [1.52, 0.853, 0.446], [1.73, 0.858, 0.443], [1.94, 0.855, 0.428], [2.15, 0.853, 0.402], [2.36, 0.851, 0.427], [2.57, 0.852, 0.473], [2.77, 0.84, 0.487], [2.98, 0.828, 0.487], [3.19, 0.827, 0.472], [3.4, 0.84, 0.452], [3.52, 0.843, 0.454]] }] },
-    { panels: ['graduation', 'conference', 'wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.05, 0.911, 0.383], [0.26, 0.901, 0.357], [0.47, 0.892, 0.331], [0.67, 0.882, 0.329], [0.88, 0.868, 0.306], [1.09, 0.845, 0.292], [1.3, 0.825, 0.294], [1.42, 0.817, 0.303], [1.6, 0.790, 0.344], [1.8, 0.762, 0.353]] },
-      { kind: 'conference', from: 1.75, at: [[0.05, 0.559, 0.162], [0.26, 0.555, 0.161], [0.47, 0.548, 0.157], [0.67, 0.54, 0.156], [0.88, 0.533, 0.156], [1.09, 0.526, 0.156], [1.3, 0.519, 0.156], [1.51, 0.512, 0.156], [1.72, 0.51, 0.156], [1.92, 0.51, 0.156], [2.13, 0.508, 0.156], [2.34, 0.508, 0.156], [2.55, 0.508, 0.159], [2.76, 0.506, 0.159], [2.97, 0.503, 0.159], [3.17, 0.503, 0.16], [3.38, 0.503, 0.171], [3.51, 0.503, 0.175]] }] },
+export type Scene = 'capture' | 'create' | 'experience' | 'discover' | 'sell' | 'relive' | 'explore';
+interface Shot { scene: Scene; /** The clip draws a focus frame of its own, so ours steps back and only the name stays. */ own?: true; /** Its name stands at the top, because the clip shows something at the bottom. */ top?: true; /** Which part of the clip stays in view, across and down, 0 to 1: the people clear of the headline. */ pos: [number, number]; /** A little closer, to leave out a label at the edge of the clip. */ zoom?: number; visit: { /** Seconds into the shot. */ from: number; /** The middle of the face, 0 to 1 of the frame. */ at: [number, number] }[] }
+/** Where a scene leads when its name is pressed. */
+const LEADS: Record<Scene, string> = { capture: '/user/photographers', create: '#creators', experience: '/user/events', discover: '/user/find-my-photos', sell: '/user/auth/signup?userType=Photographer', relive: '/user/browse-photos', explore: '/explore' };
+/** Seconds in each shot. */
+const LEN = 3;
+/** The hero film: seven scenes in a row, each named in the focus frame. A camera that hardly moves, so one mark for a face is enough. */
+const FILMS: Record<'wide' | 'tall', { w: number; h: number; shots: Shot[] }> = {
+  wide: { w: 1920, h: 1080, shots: [
+    { scene: 'capture', pos: [0.25, 0], visit: [{ from: 0, at: [0.41, 0.32] }, { from: 1.5, at: [0.58, 0.27] }] },
+    { scene: 'create', pos: [0.7, 0], visit: [{ from: 0, at: [0.76, 0.47] }] },
+    { scene: 'experience', pos: [1, 0], zoom: 1.14, visit: [{ from: 0, at: [0.57, 0.51] }] },
+    { scene: 'discover', pos: [0.1, 0], own: true, visit: [{ from: 0, at: [0.53, 0.4] }] },
+    { scene: 'sell', top: true, pos: [1, 0.5], visit: [{ from: 0, at: [0.68, 0.54] }] },
+    { scene: 'relive', pos: [0.6, 0], visit: [{ from: 0, at: [0.54, 0.34] }, { from: 1.5, at: [0.77, 0.47] }] },
+    { scene: 'explore', pos: [0.2, 0], visit: [{ from: 0, at: [0.55, 0.5] }, { from: 1.5, at: [0.2, 0.5] }] },
   ] },
-  tall: { w: 540, h: 960, len: 2.8, shots: [
-    { panels: ['concert'], visit: [{ kind: 'concert', from: 0, at: [[0.04, 0.635, 0.231], [0.25, 0.617, 0.217], [0.46, 0.59, 0.196], [0.67, 0.567, 0.232], [0.88, 0.567, 0.22], [1.08, 0.601, 0.202], [1.29, 0.628, 0.251], [1.5, 0.673, 0.218], [1.71, 0.724, 0.245], [1.92, 0.755, 0.279], [2.13, 0.752, 0.246], [2.33, 0.697, 0.285], [2.54, 0.647, 0.284], [2.75, 0.618, 0.265]] }] },
-    { panels: ['birthday'], visit: [{ kind: 'birthday', from: 0, at: [[0.08, 0.582, 0.425], [0.28, 0.595, 0.425], [0.49, 0.582, 0.429], [0.7, 0.559, 0.436], [0.91, 0.549, 0.421], [1.12, 0.554, 0.413], [1.33, 0.574, 0.417], [1.53, 0.595, 0.42], [1.74, 0.609, 0.418], [1.95, 0.604, 0.405], [2.16, 0.597, 0.38], [2.37, 0.588, 0.403], [2.58, 0.592, 0.447], [2.74, 0.577, 0.459]] }] },
-    { panels: ['wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.07, 0.965, 0.372], [0.28, 0.901, 0.367], [0.48, 0.776, 0.354], [0.69, 0.627, 0.354], [0.9, 0.461, 0.347], [1.11, 0.331, 0.337], [1.32, 0.23, 0.343], [1.53, 0.14, 0.347], [1.73, 0.062, 0.337], [1.86, 0.03, 0.337]] },
-      { kind: 'wedding', from: 1.2, at: [[0.57, 0.973, 0.341], [0.78, 0.959, 0.329], [0.98, 0.935, 0.325], [1.19, 0.871, 0.32], [1.4, 0.783, 0.317], [1.61, 0.716, 0.326], [1.82, 0.652, 0.328], [2.03, 0.581, 0.325], [2.23, 0.484, 0.336], [2.44, 0.342, 0.352], [2.65, 0.193, 0.349], [2.73, 0.171, 0.349]] }] },
-    { panels: ['graduation'], visit: [{ kind: 'graduation', from: 0, at: [[0.06, 0.492, 0.303], [0.27, 0.507, 0.303], [0.48, 0.515, 0.313], [0.68, 0.52, 0.317], [0.89, 0.537, 0.308], [1.1, 0.545, 0.31], [1.31, 0.545, 0.319], [1.52, 0.558, 0.309], [1.73, 0.57, 0.308], [1.93, 0.568, 0.313], [2.14, 0.568, 0.312], [2.35, 0.565, 0.315], [2.56, 0.547, 0.312], [2.73, 0.548, 0.306]] }] },
-    { panels: ['wedding'], visit: [
-      { kind: 'wedding', from: 0, at: [[0.05, 0.717, 0.383], [0.26, 0.689, 0.357], [0.47, 0.658, 0.329], [0.68, 0.631, 0.327], [0.88, 0.586, 0.305], [1.09, 0.522, 0.291], [1.3, 0.453, 0.295], [1.43, 0.43, 0.304], [1.6, 0.367, 0.345], [1.9, 0.266, 0.389], [2, 0.240, 0.389]] },
-      { kind: 'wedding', from: 2, at: [[0.05, 0.886, 0.32], [0.26, 0.887, 0.301], [0.47, 0.902, 0.285], [0.68, 0.928, 0.274], [0.88, 0.959, 0.265], [1.09, 0.973, 0.257], [1.3, 0.973, 0.254], [1.51, 0.973, 0.262], [1.72, 0.95, 0.275], [1.93, 0.926, 0.296], [2.13, 0.897, 0.299], [2.34, 0.829, 0.299], [2.55, 0.692, 0.319], [2.72, 0.607, 0.332]] }] },
+  tall: { w: 1080, h: 916, shots: [
+    { scene: 'capture', pos: [0.5, 0], visit: [{ from: 0, at: [0.4, 0.31] }, { from: 1.5, at: [0.6, 0.24] }] },
+    { scene: 'create', pos: [0.6, 0], visit: [{ from: 0, at: [0.67, 0.45] }] },
+    { scene: 'experience', pos: [0.5, 0], visit: [{ from: 0, at: [0.56, 0.49] }] },
+    { scene: 'discover', pos: [0.5, 0], own: true, visit: [{ from: 0, at: [0.54, 0.4] }] },
+    { scene: 'sell', top: true, pos: [0.8, 1], visit: [{ from: 0, at: [0.72, 0.55] }] },
+    { scene: 'relive', pos: [0.6, 0], visit: [{ from: 0, at: [0.6, 0.34] }, { from: 1.5, at: [0.83, 0.42] }] },
+    { scene: 'explore', pos: [0.5, 0], visit: [{ from: 0, at: [0.78, 0.45] }, { from: 1.5, at: [0.24, 0.45] }] },
   ] },
 };
-/** Where the face is at this moment, between the two nearest marks. */
-export function along(at: Spot['at'], t: number): [number, number] {
-  const n = at.findIndex((m) => m[0] >= t);
-  if (n < 0) return [at[at.length - 1][1], at[at.length - 1][2]];
-  if (n === 0) return [at[0][1], at[0][2]];
-  const [p, q] = [at[n - 1], at[n]], m = (t - p[0]) / (q[0] - p[0]);
-  return [p[1] + (q[1] - p[1]) * m, p[2] + (q[2] - p[2]) * m];
-}
 /** A cover we know nothing about: people usually stand in the middle, a little above it. */
 const USUAL: [number, number] = [0.5, 0.36];
 const HOLD = 3600;
@@ -64,11 +45,12 @@ export default function Hero() {
   const c = useCopy();
   const calm = useCalm();
   const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
-  const [kind, setKind] = useState<Kind>('concert');
-  const stop = paused || calm;
+  const [shot, setShot] = useState<Shot>(FILMS.wide.shots[0]);
+  /** The name of a scene leads somewhere, so the film waits while a hand or the keyboard is on it. */
+  const [held, setHeld] = useState(false);
+  const stop = paused || calm || held;
   const stopRef = useRef(stop);
   useEffect(() => { stopRef.current = stop; }, [stop]);
   const { locale } = useLanguage();
@@ -81,30 +63,37 @@ export default function Hero() {
   useEffect(() => { airRef.current = onAir; faceRef.current = it?.face ?? USUAL; root.current?.dispatchEvent(new Event('lens-wake')); }, [onAir, it?.id, it?.face]);
 
   useEffect(() => {
-    const el = root.current, cv = canvas.current, vid = video.current;
-    if (!el || !cv || !vid) return;
+    const el = root.current, vid = video.current;
+    if (!el || !vid) return;
     const shape = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide';
-    const film = FILMS[shape];
-    let W = 0, H = 0, R = 0, raf = 0, face = 0, lens: Lens | null = null, onScreen = true, dead = false;
-    let settled = false, steered = -HOLD, turn = 0, last = 0, lastVideo = -1, locked = false, still = 0;
-    /** Whether the film is what the visitor sees now, when its last new frame came, and when a frame was last checked. */
-    let goal = '', was = '', showing = false, moved = 0, checked = -1e9, rad = 0;
+    const film = FILMS[shape], scene = el.querySelector<HTMLElement>('.ln-scene')!, room = { w: 0, h: 0, x: 0 };
+    let W = 0, H = 0, R = 0, raf = 0, face = 0, onScreen = true, dead = false;
+    let settled = false, steered = -HOLD, turn = 0, last = 0, locked = false, still = 0, rad = 0, goal = '', was = '';
+    /** Whether the film is what the visitor sees now. */
+    let showing = false, begun = false;
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
-    let open = 1;
 
-    let said: Kind = 'concert';
-    const say = (k: Kind) => { if (k !== said) { said = k; setKind(k); } };
+    let said: Scene = 'capture';
+    /** The new framing goes on in the same moment as the new scene, not a render later. */
+    const frame = (x: Shot) => { scene.style.setProperty('--pos', `${posOf(x)[0] * 100}% ${posOf(x)[1] * 100}%`); scene.style.setProperty('--zoom', `${x.zoom ?? 1}`); };
+    /** In a window taller than wide only a part of the clip fits: the face goes to the middle of it. */
+    const posOf = (x: Shot): [number, number] => {
+      if (shape === 'tall' || room.w > room.h * 1.1) return x.pos;
+      const w = cover(room.w, room.h, film.w, film.h).w;
+      return [Math.min(1, Math.max(0, (x.visit[0].at[0] * w - room.w / 2) / (w - room.w || 1))), x.pos[1]];
+    };
+    const say = (x: Shot) => { if (x.scene !== said) { said = x.scene; frame(x); setShot(x); } };
     /** The shot on screen now, and how far into it we are. */
     const shotNow = () => {
-      const t = vid.currentTime % (film.len * film.shots.length), n = Math.min(film.shots.length - 1, Math.floor(t / film.len));
-      return { shot: film.shots[n], into: t - n * film.len };
+      const t = showing ? vid.currentTime : 0, n = Math.min(film.shots.length - 1, Math.floor(t / LEN));
+      return { shot: film.shots[n], into: t - n * LEN };
     };
     const words = el.querySelector<HTMLElement>('.ln-hero-in')!;
     /** Half the side of the focus frame, and how low and how far left it may go before it meets the words. */
     let half = 0, low = 0, edge = 0;
     /** Beside the words the frame stands clear of them. A hand may still take it anywhere. */
     const clear = (p: { x: number; y: number }) => (shape === 'wide' && p.y + half + 40 > words.offsetTop ? { x: Math.max(p.x, edge + Math.min(half, Math.max(0, p.y - 10)) + 14), y: p.y } : p);
-    const keep = (p: { x: number; y: number }) => (shape === 'tall' ? { x: p.x, y: Math.min(p.y, low - half - 8) } : p);
+    const keep = (p: { x: number; y: number }) => (shape === 'tall' ? { x: p.x, y: Math.min(p.y, low - half - (airRef.current ? 8 : 74)) } : p);
     const faceNow = () => {
       if (airRef.current) {
         const [fx, fy] = faceRef.current, pic = el.querySelector<HTMLImageElement>('.ln-air-box .ln-sharp');
@@ -113,33 +102,20 @@ export default function Hero() {
         const nw = pic?.naturalWidth || 16, nh = pic?.naturalHeight || 9, k = Math.max(w / nw, h / nh);
         return keep({ x: Math.min(W - half, Math.max(x + half, x + (w - nw * k) * 0.5 + fx * nw * k)), y: Math.max(60, (h - nh * k) * 0.4 + fy * nh * k) });
       }
-      const { shot, into } = shotNow(), box = cover(W, H, film.w, film.h);
-      const rolling = showing && !vid.paused;
+      const { shot, into } = shotNow(), box = cover(room.w, room.h, film.w, film.h, ...posOf(shot), shot.zoom), left = room.x + box.x;
       // While the film runs each face gets its share of the shot; over the still, the focus goes round by the clock.
-      // The frame follows with a short delay, so it aims where the face will be by then.
-      const point = (v: Spot) => (!showing && v.still ? v.still : along(v.at, into + (rolling ? 0.27 : 0)));
-      const inView = (v: Spot) => { const x = box.x + point(v)[0] * box.w; return x > half * 0.6 && x < W - half * 0.6; };
-      let n = showing ? shot.visit.reduce((m, v, i) => (into >= v.from ? i : m), 0) : face % shot.visit.length;
-      // A narrow window cuts off the outer events. Somebody who can be seen is chosen instead.
-      if (!inView(shot.visit[n])) { const other = shot.visit.findIndex(inView); if (other >= 0) n = other; }
-      const spot = shot.visit[n], p = point(spot);
-      goal = `${film.shots.indexOf(shot)}${shape === 'tall' ? `-${n}` : ''}`;
-      say(spot.kind);
-      return clear(keep({ x: Math.min(W - 24, Math.max(24, box.x + p[0] * box.w)), y: box.y + p[1] * box.h }));
+      const n = showing ? shot.visit.reduce((m, v, i) => (into >= v.from ? i : m), 0) : face % shot.visit.length, p = shot.visit[n].at;
+      goal = shot.scene;
+      say(shot);
+      return clear(keep({ x: Math.min(W - half, Math.max(half, left + p[0] * box.w)), y: box.y + p[1] * box.h }));
     };
-    /** Which event is under the hand that is steering. */
-    const under = () => {
-      if (airRef.current) return;
-      const { shot } = shotNow(), box = cover(W, H, film.w, film.h);
-      say(shot.panels[Math.min(shot.panels.length - 1, Math.max(0, Math.floor(((at.x - box.x) / box.w) * shot.panels.length)))]);
-    };
-    const ring = el.querySelector<HTMLElement>('.ln-ring')!;
+    const ring = el.querySelector<HTMLElement>('.ln-ring')!, story = el.querySelector<HTMLElement>('.ln-story')!;
     // Written on the two things that move, not on the section, so the rest of the hero is not styled again on every frame.
     const place = () => {
       ring.style.transform = `translate3d(${(at.x - rad).toFixed(1)}px, ${(at.y - rad).toFixed(1)}px, 0)`;
       ring.style.setProperty('--fr', `${rad.toFixed(1)}px`);
       ring.toggleAttribute('data-over', shape === 'wide' && at.x - half < edge);
-      if (el.hasAttribute('data-film')) return;
+      if (!airRef.current) return;
       el.querySelectorAll<HTMLElement>('.ln-sharp').forEach((sharp) => {
         sharp.style.setProperty('--fx', `${at.x.toFixed(1)}px`);
         sharp.style.setProperty('--fy', `${at.y.toFixed(1)}px`);
@@ -148,13 +124,6 @@ export default function Hero() {
     };
     /** Near the top edge the frame is a little smaller, so all four corners stay in view and the face stays in the middle. */
     const fit = () => (performance.now() - steered > HOLD ? Math.max(R * 0.45, Math.min(R, (to.y - (shape === 'tall' || airRef.current ? 44 : 10)) / 0.6)) : R);
-    const show = (on: boolean) => {
-      if (on === showing) return;
-      showing = on;
-      el.toggleAttribute('data-film', on);
-      // The still under it takes over with its own clear spot where the focus is now.
-      if (!on) place();
-    };
     const measure = () => {
       const fresh = W === 0;
       W = el.clientWidth; H = el.clientHeight;
@@ -163,60 +132,34 @@ export default function Hero() {
       edge = Math.max(0, ...[...words.querySelectorAll('h1, p, .ln-acts, .ln-onair')].map((n) => n.getBoundingClientRect().right - el.getBoundingClientRect().left)) || 0;
       el.style.setProperty('--low', `${words.offsetHeight}px`);
       el.style.setProperty('--fr', `${R.toFixed(0)}px`);
+      Object.assign(room, { w: scene.clientWidth, h: scene.clientHeight, x: scene.offsetLeft });
+      frame(shotNow().shot);
       if (fresh || performance.now() - steered > HOLD) Object.assign(to, faceNow());
       if (fresh) { Object.assign(at, to); rad = fit(); place(); }
-      lens?.size(W, H);
-      checked = -1e9;
     };
 
     const tick = (now: number) => {
       raf = 0;
       if (dead || !onScreen) return;
-      // Thirty frames a second is as smooth as the film itself and leaves a phone half its time for everything else.
-      if ((shape === 'tall' || lens?.slow) && last && now - last < 30) { go(); return; }
       const dt = Math.min(50, now - (last || now)); last = now;
       const free = now - steered > HOLD, air = airRef.current;
-      if (air) show(false);
       if (free && !stopRef.current && now > turn) {
         face += 1; turn = now + HOLD;
       }
-      if (free && (air || !stopRef.current)) Object.assign(to, faceNow()); else if (!free) under();
-      // At a cut the picture goes soft and the frame is already on the next face when it comes up sharp.
-      if (goal !== was) { was = goal; if (free && showing && !air) { Object.assign(at, to); rad = fit(); open = 0; place(); } }
+      if (free) Object.assign(to, faceNow());
+      if (showing) story.style.setProperty('--p', (shotNow().into / LEN).toFixed(3));
+      // At a cut the frame is on the next face at once.
+      if (goal !== was) { was = goal; if (free && showing && !air) { Object.assign(at, to); rad = fit(); place(); } }
       const k = 1 - Math.exp(-dt / (free ? 260 : 70));
       const dx = to.x - at.x, dy = to.y - at.y, far = Math.hypot(dx, dy);
       at.x += dx * k; at.y += dy * k;
       const grow = fit() - rad;
       rad += grow * k;
-      // The lens hunts while it travels and bites when it arrives.
-      // At a cut everything goes soft for a moment and the next event comes up sharp, the way a camera changes its mind.
-      const into = showing ? shotNow().into : 1, cut = into < 0.1 || into > film.len - 0.22;
-      const want = cut ? 0 : far > R * 0.7 ? 0.62 : 1;
-      open += (want - open) * (1 - Math.exp(-dt / (cut ? 55 : 150)));
       still = far < R * 0.3 ? still + dt : 0;
       if (still > 140 !== locked) { locked = !locked; el.toggleAttribute('data-locked', locked); }
       if (far > 0.1 || Math.abs(grow) > 0.2) place();
-      if (lens && !air) {
-        const again = vid.currentTime < lastVideo;
-        const fresh = vid.currentTime !== lastVideo && vid.currentTime > 0 && vid.readyState >= 2;
-        if (fresh || (showing && (far > 0.1 || Math.abs(want - open) > 0.003 || Math.abs(grow) > 0.2))) {
-          const drawn = lens.draw(vid, fresh, { x: at.x, y: at.y, r: rad * (0.8 + 0.2 * open), open });
-          if (fresh) {
-            lastVideo = vid.currentTime; moved = now;
-            // A frame counts once it has been drawn and seen to be a picture. Looked at again every second, and when the film starts over.
-            if (again || now - checked > (showing ? 1000 : 250)) {
-              const good = drawn && lens.real();
-              checked = now;
-              show(good);
-            }
-          }
-        }
-        // The film has stopped by itself, on a slow line for one: the still is better than a frozen or empty picture.
-        if (vid.paused) moved = now;
-        if (showing && now - moved > 1500) show(false);
-      }
-      // Without the film there is nothing to draw between two moves.
-      if ((lens && !vid.paused && !air) || far > 0.1 || still <= 140 || Math.abs(want - open) > 0.003 || Math.abs(grow) > 0.2) go();
+      // While the film runs every frame is looked at, so that a new scene is framed at once.
+      if (far > 0.1 || still <= 140 || Math.abs(grow) > 0.2 || (showing && !vid.paused && !air)) go();
       else if (!stopRef.current) window.setTimeout(go, Math.max(60, turn - now));
     };
     const go = () => { if (!raf && !dead && onScreen) raf = requestAnimationFrame(tick); };
@@ -228,8 +171,8 @@ export default function Hero() {
       go();
     };
     const io = new IntersectionObserver(([e]) => {
-      onScreen = e.isIntersecting; last = 0; moved = performance.now();
-      if (onScreen && lens && !stopRef.current) void vid.play().catch(() => {});
+      onScreen = e.isIntersecting; last = 0;
+      if (onScreen && begun && !stopRef.current) void vid.play().catch(() => {});
       if (!onScreen) vid.pause();
       go();
     });
@@ -241,38 +184,31 @@ export default function Hero() {
     el.addEventListener('pointerdown', steer, { passive: true });
     const wake = () => { if (settled) start(); go(); };
     el.addEventListener('lens-wake', wake);
-    const turned = () => { lens?.tone(themeNow() === 'dark'); if (showing) lens?.draw(vid, false, { x: at.x, y: at.y, r: rad * (0.8 + 0.2 * open), open }); go(); };
-    window.addEventListener('ck-theme', turned);
-
     // The words and buttons are already working. The film starts at the first touch, or once the page has settled.
     const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    let begun = false;
-    /** No film after all: the stills carry the hero, with the same focus moving over them. */
-    const failed = () => { show(false); lens = null; vid.pause(); go(); };
-    /** The graphics chip started over: the stills stand in, and the film comes back when the chip does. */
-    const lost = (e: Event) => { e.preventDefault(); failed(); };
-    const again = () => { begun = false; start(); };
-    /** Back from another tab: the first frame is looked at again before it is trusted. */
+    /** The film shows once it really has a picture. Until then, and whenever it cannot play, the still under it stays. */
+    const seen = () => { if (vid.currentTime > 0 && !showing) { showing = true; el.setAttribute('data-film', ''); go(); } };
+    const names = vid.canPlayType('video/webm; codecs="vp9"') ? ['webm', 'mp4'] : ['mp4'];
+    const load = () => { vid.src = `/landing/hero-${shape}.${names[0]}`; vid.load(); void vid.play().catch(() => {}); };
+    const failed = () => { showing = false; el.removeAttribute('data-film'); names.shift(); if (names.length && !dead) load(); else go(); };
+    /** Back from another tab. */
     const back = () => {
       if (document.hidden) return;
-      checked = -1e9; moved = performance.now(); last = 0;
-      if (lens && onScreen && !stopRef.current) void vid.play().catch(() => {});
+      last = 0;
+      if (begun && onScreen && !stopRef.current) void vid.play().catch(() => {});
       go();
     };
     document.addEventListener('visibilitychange', back);
+    vid.addEventListener('timeupdate', seen);
+    /** A segment of the story was pressed: that scene, from its beginning. */
+    const jump = (e: Event) => { if (showing) { vid.currentTime = (e as CustomEvent<number>).detail * LEN + 0.02; steered = -HOLD; } };
+    el.addEventListener('lens-scene', jump);
+    vid.addEventListener('seeked', go);
+    vid.addEventListener('error', failed);
     const start = () => {
-      if (dead || saver || begun || stopRef.current) return; // somebody who wants stillness keeps the stills and the CSS lens
+      if (dead || saver || begun || stopRef.current) return; // somebody who wants stillness keeps the still
       begun = true;
-      lens = createLens(cv) ?? createFlatLens(cv);
-      if (!lens) return;
-      cv.addEventListener('webglcontextlost', lost);
-      cv.addEventListener('webglcontextrestored', again);
-      vid.addEventListener('error', failed);
-      lens.tone(themeNow() === 'dark');
-      lens.size(W, H);
-      vid.src = `/landing/hero-${shape}.mp4`;
-      vid.load();
-      void vid.play().catch(() => {});
+      load();
       go();
     };
     let settle = 0;
@@ -288,16 +224,15 @@ export default function Hero() {
       window.removeEventListener('load', onLoad);
       window.clearTimeout(settle);
       document.removeEventListener('visibilitychange', back);
-      cv.removeEventListener('webglcontextlost', lost);
-      cv.removeEventListener('webglcontextrestored', again);
+      vid.removeEventListener('timeupdate', seen);
+      vid.removeEventListener('seeked', go);
+      el.removeEventListener('lens-scene', jump);
       vid.removeEventListener('error', failed);
       first.forEach((n) => window.removeEventListener(n, start));
       el.removeEventListener('pointermove', steer);
       el.removeEventListener('pointerdown', steer);
       el.removeEventListener('lens-wake', wake);
-      window.removeEventListener('ck-theme', turned);
       vid.pause();
-      lens?.end();
     };
   }, []);
 
@@ -310,17 +245,15 @@ export default function Hero() {
 
   return (
     <section ref={root} className="ln-hero" data-air={onAir || undefined} aria-labelledby="ln-hero-title">
-      <div className="ln-scene" role="img" aria-label={c.hero.scene}>
+      <div className="ln-scene" data-top={shot.top} role="img" aria-label={c.hero.scene}>
         <picture>
-          <source media="(max-width: 767px)" srcSet="/landing/hero-tall-soft.webp" />
-          <img className="ln-soft" src="/landing/hero-wide-soft.webp" alt="" width={96} height={55} />
-        </picture>
-        <picture>
+          <source media="(max-width: 767px)" type="image/avif" srcSet="/landing/hero-tall.avif" />
           <source media="(max-width: 767px)" srcSet="/landing/hero-tall.webp" />
-          <img className="ln-sharp" src="/landing/hero-wide.webp" alt="" width={1560} height={900} fetchPriority="high" />
+          <source type="image/avif" srcSet="/landing/hero-wide.avif" />
+          <img src="/landing/hero-wide.webp" alt="" width={1920} height={1080} fetchPriority="high" />
         </picture>
         <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-        <canvas ref={canvas} aria-hidden="true" />
+        <i key={shot.scene} className="ln-shutter" />
       </div>
       {onAir && it.cover && (
         <div className="ln-air" key={it.id} aria-hidden="true">
@@ -332,7 +265,7 @@ export default function Hero() {
         </div>
       )}
       <div className="ln-veil" aria-hidden="true" />
-      <div className="ln-ring" aria-hidden="true"><i /><i /><i /><i /><span key={onAir ? 'air' : kind}>{onAir ? c.now.live : c.events[kind]}</span></div>
+      <div className="ln-ring" data-own={(!onAir && shot.own) || undefined} aria-hidden="true"><i /><i /><i /><i />{onAir && <span>{c.now.live}</span>}</div>
       <div className="ln-hero-in">
         <Title as="h1" id="ln-hero-title" text={c.hero.title} />
         <p>{c.hero.line}</p>
@@ -356,6 +289,15 @@ export default function Hero() {
             </div>
           </div>
         )}
+      </div>
+      <div className="ln-story" hidden={onAir} data-top={shot.top}>
+        <a href={LEADS[shot.scene]} onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHeld(true)} onBlur={() => setHeld(false)}>
+          <b key={shot.scene} className="ln-ink">{c.hero.scenes[shot.scene]}</b>
+          <span>{c.hero.leads[shot.scene]} <i aria-hidden="true">›</i></span>
+        </a>
+        <div role="group" aria-label={c.hero.story}>
+          {FILMS.wide.shots.map((x, n) => <button key={x.scene} type="button" className="ck-keep-radius" aria-label={c.hero.scenes[x.scene]} title={c.hero.scenes[x.scene]} aria-current={x.scene === shot.scene || undefined} data-done={n < FILMS.wide.shots.findIndex((y) => y.scene === shot.scene) || undefined} onClick={() => root.current?.dispatchEvent(new CustomEvent('lens-scene', { detail: n }))}><i /></button>)}
+        </div>
       </div>
       <button type="button" className="ln-pause" aria-pressed={paused} aria-label={paused ? c.play : c.pause} onClick={() => setPaused(!paused)}>
         <PauseIcon paused={paused} />
