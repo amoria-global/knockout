@@ -6,12 +6,12 @@ import { execSync } from 'node:child_process';
 const withNextIntl = createNextIntlPlugin('./i18n.ts');
 
 // The release Sentry files every error under: the commit being built, read from git, so no variable has to be set by
-// hand. Outside a git checkout it is simply absent.
+// hand. The server unpacks each release into a folder without git, named <time>-<commit>, so there the folder says it.
 function gitSha(): string | undefined {
   try {
     return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || undefined;
   } catch {
-    return undefined;
+    return /[\\/]\d{14}-([0-9a-f]{7,40})$/.exec(process.cwd())?.[1];
   }
 }
 const release = process.env.SENTRY_RELEASE || gitSha();
