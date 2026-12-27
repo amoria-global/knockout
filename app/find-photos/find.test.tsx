@@ -69,7 +69,8 @@ describe('Find My Photos', () => {
   });
 
   it('signs what is not paid for once, with the name of the photographer, and leaves what is yours clean', () => {
-    const html = renderToStaticMarkup(<Album f={find({ freeAlbumPhotographer: 'Kigali Lens', displayedPhotos: [photo('a'), photo('b', { isPurchased: true }), photo('c', { price: 0 }), photo('d')] })} c={c} />);
+    const html = renderToStaticMarkup(<Album f={find({ freeAlbumPhotographer: 'Kigali Lens', displayedPhotos: [photo('a'), photo('b', { isPurchased: true }), photo('c', { price: 0 }), photo('d'), photo('e', { signed: true })] })} c={c} />);
+    // On the wall: "a" and "d". The server signed "e" itself.
     expect(html.match(/class="fa-sign"[^>]*>Kigali Lens</g)).toHaveLength(2);
   });
 

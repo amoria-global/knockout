@@ -39,6 +39,8 @@ export type PhotoItem = {
   isPurchased?: boolean;
   /** The event it is from: a search looks through many. The server names no photographer in a search, on purpose. */
   eventTitle?: string;
+  /** The photographer's name is in the picture already. */
+  signed?: boolean;
   /** Its shape, when the server knows it, so that the sheet keeps its place before it has loaded. */
   width?: number;
   height?: number;
@@ -383,8 +385,9 @@ export function usePhotos(w: Notices) {
             // original. Locked paid photos have url=null, so both resolve
             // to the thumb - originals only leave via the purchase path.
             url: p.thumbnailUrl || p.url || '',
-            fullUrl: p.url || p.thumbnailUrl || '',
+            fullUrl: p.url || p.previewUrl || p.thumbnailUrl || '',
             alt: p.alt || p.eventTitle || 'Event photo',
+            signed: p.signed,
             width: p.width,
             height: p.height,
             price: p.price ?? perPhotoPrice,
@@ -487,8 +490,9 @@ export function usePhotos(w: Notices) {
         const photos = (response.data.photos ?? []).map((p: AlbumPhoto) => ({
           id: p.id,
           url: p.thumbnailUrl || p.url || '',
-          fullUrl: p.url || p.thumbnailUrl || '',
+          fullUrl: p.url || p.previewUrl || p.thumbnailUrl || '',
           alt: p.alt || p.eventTitle || 'Event photo',
+          signed: p.signed,
           width: p.width,
           height: p.height,
           price: p.price ?? perPhotoPrice,
@@ -554,7 +558,7 @@ export function usePhotos(w: Notices) {
           const mapped: PhotoItem[] = photos.map((p: MatchedPhoto) => ({
             id: p.id,
             url: p.thumbnailUrl || p.url || '',
-            fullUrl: p.url || p.thumbnailUrl || '',
+            fullUrl: p.url || p.previewUrl || p.thumbnailUrl || '',
             alt: p.alt || p.eventTitle || 'Event photo',
             price: p.pricePerImage,
             albumId: p.albumId,
@@ -563,6 +567,7 @@ export function usePhotos(w: Notices) {
             currencyId: p.currencyId,
             isPurchased: p.isPurchased,
             eventTitle: p.eventTitle,
+            signed: p.signed,
             width: p.width,
             height: p.height,
           }));

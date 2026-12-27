@@ -131,7 +131,7 @@ export default function Stage({ cells, ratioOf, stamp, sign, c, onOpen, onSeen, 
                   style={{ width: w, height: h, zIndex: leaving ? 20 : 10 - d, '--x': `${right - w * (1 + scale) / 2}px`, '--s': scale, '--d': d, '--far': d > BEHIND ? 0 : 1 } as CSSProperties}>
                   <button type="button" className="ck-keep-radius" tabIndex={d === 0 ? 0 : -1} aria-hidden={d > 0 || undefined} onClick={() => press(x, d)} aria-label={`${c.album.view}: ${x.photo.alt}, ${c.viewer.of(at + 1, n)}`}>
                     <img src={stamp(x.photo.url)} alt="" draggable={false} fetchPriority={d === 0 ? 'high' : undefined} decoding="async" ref={(el) => onSeen(id, el)} onLoad={(e) => onSeen(id, e.currentTarget)} />
-                    {x.locked && <span className="fa-sign" aria-hidden="true">{sign}</span>}
+                    {x.locked && !x.photo.signed && <span className="fa-sign" aria-hidden="true">{sign}</span>}
                   </button>
                   {d === 0 && x.owned && <span className="fa-tag" data-owned="">{c.album.yours}</span>}
                 </div>

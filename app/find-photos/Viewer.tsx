@@ -48,7 +48,7 @@ export default function Viewer({ f, c }: { f: Find; c: FindCopy }) {
       <div className="fv-room" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         <figure key={p.id}>
           <img src={stamp(p.fullUrl || p.url)} alt={p.alt} draggable={false} />
-          {locked && <span className="fv-sign" style={{ '--r': f.photoRatios[p.id] ?? 1, '--fit': Math.min(0.13, 1.9 / (f.freeAlbumPhotographer || 'Connekyt').length) } as CSSProperties} aria-hidden="true">{f.freeAlbumPhotographer || 'Connekyt'}</span>}
+          {locked && !p.signed && <span className="fv-sign" style={{ '--r': f.photoRatios[p.id] ?? 1, '--fit': Math.min(0.13, 1.9 / (f.freeAlbumPhotographer || 'Connekyt').length) } as CSSProperties} aria-hidden="true">{f.freeAlbumPhotographer || 'Connekyt'}</span>}
         </figure>
         {/* The next ones are fetched already, so that going on feels instant. */}
         {[list[at - 1], list[at + 1]].filter(Boolean).map((x) => <img key={x.id} src={stamp(x.fullUrl || x.url)} alt="" hidden />)}

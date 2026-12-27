@@ -117,7 +117,7 @@ export default function Album({ f, c }: { f: Find; c: FindCopy }) {
                     <button type="button" className="fa-pic ck-keep-radius" onClick={() => tap(x)} aria-label={`${selecting && x.selectable ? (x.order ? c.album.unselect : c.album.select) : c.album.view}: ${x.photo.alt}, ${i + 1}`}>
                       <img src={stamp(x.photo.url)} alt="" draggable={false} loading={i < 6 ? 'eager' : 'lazy'} fetchPriority={i < 3 ? 'high' : undefined} decoding="async"
                         ref={(el) => f.markPhotoLoaded(id, el)} onLoad={(e) => f.markPhotoLoaded(id, e.currentTarget)} />
-                      {x.locked && <span className="fa-sign" aria-hidden="true">{sign}</span>}
+                      {x.locked && !x.photo.signed && <span className="fa-sign" aria-hidden="true">{sign}</span>}
                     </button>
                     {x.selectable && <button type="button" className="fa-pick" aria-pressed={x.order > 0} aria-label={`${x.order ? c.album.unselect : c.album.select}, ${i + 1}`} onClick={() => toggle(id)}><i>{x.order || ''}</i></button>}
                     {x.tag && x.tag !== one && <span className="fa-tag">{x.tag}</span>}
