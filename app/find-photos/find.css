@@ -189,10 +189,11 @@
 /* 5. One photo, the lights down */
 .fv { position: fixed; inset: 0; z-index: 10001; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 330px; color: #eef3fb; background: #060a14; outline: 0; animation: fp-dim .2s; }
 .fv-room { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 26px 74px 16px; }
-.fv figure { position: relative; display: grid; max-width: 100%; max-height: 100%; min-height: 0; overflow: hidden; animation: fv-in .32s var(--out); }
-.fv figure img { max-width: 100%; max-height: calc(100svh - 132px); object-fit: contain; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.fv-sign { position: absolute; left: 0; right: 0; top: 58%; padding: .3em; font: 400 calc(min(62vw, (100svh - 132px) * var(--r)) * var(--fit))/1.2 'Alex Brush', cursive; text-align: center; white-space: nowrap; color: rgba(255, 255, 255, .5); text-shadow: 0 2px 22px rgba(4, 9, 22, .5); rotate: -7deg; pointer-events: none; }
-.fv-go { position: absolute; right: 14px; top: 50%; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; translate: 0 -50%; color: #fff; background: rgba(255, 255, 255, .11); border: 0; border-radius: 50%; cursor: pointer; }
+/* As large as the room allows by its shape: a preview is only 640 px and would stand there like a stamp. */
+.fv figure { --high: calc(100svh - 132px); position: relative; container-type: inline-size; width: min(100%, 1080px, var(--high) * var(--r)); aspect-ratio: var(--r); overflow: hidden; animation: fv-in .32s var(--out); }
+.fv figure img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fv-sign { position: absolute; left: 0; right: 0; top: 58%; padding: .3em; font: 400 calc(100cqw * var(--fit))/1.2 'Alex Brush', cursive; text-align: center; white-space: nowrap; color: rgba(255, 255, 255, .5); text-shadow: 0 2px 22px rgba(4, 9, 22, .5); rotate: -7deg; pointer-events: none; }
+.fv-go { position: absolute; right: 14px; top: 50%; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; translate: 0 -50%; color: #fff; background: rgba(20, 30, 52, .62); border: 0; border-radius: 50%; cursor: pointer; }
 .fv-go[data-back] { right: auto; left: 14px; } .fv-go:hover { background: rgba(255, 255, 255, .24); }
 .fv-side { grid-row: 1 / 3; grid-column: 2; display: flex; flex-direction: column; gap: 22px; padding: 80px 28px 28px; background: #0d1526; }
 .fv-side h2 { font-size: 34px; color: #fff; } .fv-side p { margin-top: 8px; color: #b4c0d4; }
@@ -230,14 +231,13 @@
 @media (max-width: 1023px) {
   .fd-in { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 18px; padding-block: 24px 18px; min-height: 0; } .fd::before { background: linear-gradient(color-mix(in srgb, var(--page) 80%, transparent), color-mix(in srgb, var(--page) 62%, transparent) 40%, transparent 75%); }
   .fd-deck { height: min(56svh, var(--need)); }
-  .fv-sign { font-size: calc(min(96vw, (100svh - 370px) * var(--r)) * var(--fit)); }
   .fg-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; padding-top: 34px; }
   .fg-say { text-align: center; } .fg-say > p { margin-inline: auto; } .fg-only { justify-content: center; text-align: left; }
   .fg-stage { grid-column: 1; grid-row: auto; min-height: 0; padding: 34px 0 6px; }
   .fg-wall { inset: -40px -20vw -20px; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 70%, transparent); }
   .fg-more { justify-self: center; width: 100%; max-width: 460px; padding-top: 14px; } .fg-more > .ln-fine { text-align: center; }
   .fv { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
-  .fv-room { padding: 66px 8px 10px; } .fv figure img { max-height: calc(100svh - 370px); }
+  .fv-room { padding: 66px 8px 10px; } .fv figure { --high: calc(100svh - 370px); }
   .fv-strip { grid-row: 2; padding: 0 10px 12px; } .fv-side { grid-column: 1; grid-row: 3; gap: 12px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); }
   .fv-side h2 { font-size: 26px; } .fv-side > div > p { font-size: 16px; line-height: 1.3; margin-top: 3px; } .fv-acts { grid-auto-flow: column; grid-auto-columns: 1fr; } .fv-note { display: none; }
 }
