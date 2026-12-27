@@ -2,7 +2,7 @@
  * The Sentry SDK, fetched after the page has settled instead of before it could answer a touch. Nothing is missed meanwhile: errors are
  * caught from the first moment, kept, and handed over with their stacks when it arrives. An error also makes it come at once.
  */
-export type Sdk = typeof import('@sentry/nextjs');
+export type Sdk = typeof import('./sdkParts');
 type Setup = (sdk: Sdk) => void;
 
 let sdk: Sdk | null = null;
@@ -17,7 +17,7 @@ export const sdkExpected = (): boolean => !failed && (sdk !== null || setup !== 
 /** Called if it never arrives, so that the plain sender can take over. */
 export function whenSdkFails(run: () => void): void { if (failed) run(); else onFail.push(run); }
 
-export function loadSdk(get: () => Promise<Sdk> = () => import('@sentry/nextjs')): Promise<Sdk> {
+export function loadSdk(get: () => Promise<Sdk> = () => import('./sdkParts')): Promise<Sdk> {
   return (coming ??= get().then((s) => { setup?.(s); sdk = s; return s; }, (e) => { failed = true; onFail.splice(0).forEach((f) => f()); throw e; }));
 }
 
