@@ -11,9 +11,9 @@ import { PAYING, QUESTIONS } from './faq';
 import { homeMetadata } from './meta';
 import { buildFace, front } from './faceMesh';
 import FindYourself from './FindYourself';
-import Hero, { along } from './Hero';
+import Hero from './Hero';
 import { lastGood } from './data';
-import { cover } from './lens';
+import { cover } from './cover';
 import Now, { pickEvents } from './Now';
 import PayCards from '../components/PayCards';
 import { away, column } from './Gallery';
@@ -118,6 +118,7 @@ describe('real data', () => {
   });
   it('lands the picture like object-fit cover does', () => {
     expect(cover(100, 100, 200, 100)).toEqual({ w: 200, h: 100, x: -50, y: 0 });
+    expect(cover(100, 100, 200, 100, 1)).toMatchObject({ x: -100 });
   });
 });
 
@@ -152,13 +153,6 @@ it('keeps the last good answer when the server is slow, but not for ever', () =>
   expect(lastGood('x', [1], t)).toEqual([1]);
   expect(lastGood('x', null, t + 3_600_000)).toEqual([1]);
   expect(lastGood('x', null, t + 7 * 3_600_000)).toBeNull();
-});
-
-it('keeps the focus on the face between two marks', () => {
-  const at: [number, number, number][] = [[1, 0.2, 0.4], [2, 0.4, 0.2]];
-  expect(along(at, 0)).toEqual([0.2, 0.4]);
-  expect(along(at, 1.5).map((n) => +n.toFixed(2))).toEqual([0.3, 0.3]);
-  expect(along(at, 9)).toEqual([0.4, 0.2]);
 });
 
 it('takes every heading and button size from the shared list', () => {
@@ -281,7 +275,7 @@ it('turns the calendar from today to the event, without missing it or taking all
 
 it('puts the map back after the graphics chip starts over, and keeps the film dust away from it', () => {
   const read = (n: string) => fs.readFileSync(`app/landing/${n}`, 'utf8');
-  for (const n of ['Where.tsx', 'Hero.tsx', 'FaceScan.tsx']) expect(read(n), n).toContain('webglcontextrestored');
+  for (const n of ['Where.tsx', 'FaceScan.tsx']) expect(read(n), n).toContain('webglcontextrestored');
   expect(read('world.ts')).not.toContain('loseContext');
   expect(read('FilmLeader.tsx')).toContain('willReadFrequently: true');
 });
@@ -290,8 +284,6 @@ it('still draws the land and the head in a browser without 3D graphics', () => {
   const read = (n: string) => fs.readFileSync(`app/landing/${n}`, 'utf8');
   expect(read('Where.tsx')).toMatch(/if \(!points\) byHand\(\)/);
   expect(read('FaceScan.tsx')).toContain('createFlatFace');
-  // Without this the hero film never started there, though nobody had paused it.
-  expect(read('Hero.tsx')).toContain('createLens(cv) ?? createFlatLens(cv)');
   // Both ways of drawing the head take their pose from the same place, so they cannot drift apart.
   for (const n of ['faceScene.ts', 'faceFlat.ts']) expect(read(n), n).toContain('poseOf(m, lx, ly)');
 });
@@ -324,4 +316,11 @@ it('has a place on the page for every link that jumps within it', () => {
   const to = [...src.matchAll(/["']#([a-z-]+)["']/g)].map((m) => m[1]).filter((id) => !/^[a-f]{3,6}$/.test(id)); // not the colours
   expect(to.length).toBeGreaterThan(5);
   for (const id of to) expect(src, id).toContain(`id="${id}"`);
+});
+
+it('shows the hero film as it was made: played by the browser, nothing drawn over it by hand, the still kept under it', () => {
+  const hero = fs.readFileSync('app/landing/Hero.tsx', 'utf8');
+  expect(hero).not.toMatch(/getContext|<canvas|filter/);
+  for (const s of ['wide', 'tall']) for (const e of ['webm', 'mp4', 'avif', 'webp']) expect(fs.existsSync(`public/landing/hero-${s}.${e}`), `${s}.${e}`).toBe(true);
+  expect(CSS).not.toMatch(/\[data-film\][^{]*img[^{]*\{[^}]*(visibility|opacity|display)/);
 });

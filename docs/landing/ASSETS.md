@@ -50,3 +50,7 @@ The people on the page are Black throughout, as the owner asked on 2026-12-26, b
 The number in a file name is the photo's number on Pexels (https://www.pexels.com/photo/<number>/). `m`: in the mirror, `w`: on the wall, `n`: when nothing was found. Pexels licence: free, commercial use, no credit needed. Used on this page only.
 
 2074911, 6450169, 6569952, 11544207, 13618970, 19387982, 19579986, 19643238, 20359964, 20419257, 20447732, 21674913, 27060723, 28792978, 29713178, 30049859, 31524909, 31733150, 31775411, 32005355, 32268384, 34060932, 34521459, 36405505, 37967337, 40036471, 41165884
+
+## The hero film (`hero-wide.*`, `hero-tall.*`)
+
+Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture, Create, Experience, Discover, Sell Moments, Relive, Explore; 1920 x 1080 and 1080 x 916). `.webm` is his files joined without encoding them again, three seconds of each. `.mp4` is for browsers without WebM, encoded once from his MP4 masters (similarity 0.99). `.avif` and `.webp` are his posters of Capture. The scenes look computer made and carry small drawn labels (LIVE Concert, Sample photo found, Gallery published). They replace the panels named "Hero panel" above.
