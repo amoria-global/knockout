@@ -2809,11 +2809,11 @@ const About = () => {
         {/* ━━━ MOCK CTA GROUP ━━━ */}
         <div className="par-group">
           <div className="par-deep" style={{ overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/mock.png)', backgroundSize: 'cover', backgroundPosition: 'right center' }} />
+            <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/opt/mock.webp)', backgroundSize: 'cover', backgroundPosition: 'right center' }} />
           </div>
           <div className="par-base about-section" style={{ padding: 'clamp(12px, 2vw, 16px)', background: 'linear-gradient(180deg, #FFF8F2 0%, #FCEFE3 100%)' }}>
             <div className="reveal" style={{ position: 'relative', width: '100%', minHeight: 'clamp(300px, 50vw, 600px)', overflow: 'hidden', borderRadius: 'clamp(14px, 2vw, 24px)' }}>
-              <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/mock.png)', backgroundSize: 'cover', backgroundPosition: 'right center' }} />
+              <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/opt/mock.webp)', backgroundSize: 'cover', backgroundPosition: 'right center' }} />
               {/* Brand-blue tint overlay so white text reads cleanly on any background image */}
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(115deg, rgba(5,32,71,0.85) 0%, rgba(8,58,133,0.6) 45%, rgba(8,58,133,0.15) 100%)' }} />
               <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: 'clamp(28px, 6vw, 80px) clamp(16px, 5vw, 60px)', display: 'flex', alignItems: 'center', minHeight: 'clamp(300px, 50vw, 600px)' }}>

@@ -1,5 +1,6 @@
 "use client";
 
+import LateFont, { BODONI } from './LateFont';
 import { useEffect, useRef, useState } from "react";
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
@@ -302,8 +303,8 @@ export default function PurchaseSuccessModal({
         </div>
       </div>
 
+      <LateFont href={BODONI} />
       <style jsx>{`
-        @import url('https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,500;0,600;0,700;1,500&display=swap');
         .pm-serif { font-family: 'Libre Bodoni', Georgia, 'Times New Roman', serif; }
         @keyframes pmspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>

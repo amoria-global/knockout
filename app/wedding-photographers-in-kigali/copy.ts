@@ -1,6 +1,8 @@
 import type { Note } from '../landing/copy';
 
 export interface TownCopy {
+  /** For the search result. */
+  meta: string; metaLine: (n: number, low: string, mid: string) => string; crumb: string;
   title: string; line: (n: number, low: string, mid: string) => string; lineBare: string; find: string; how: string;
   cost: string; costLine: string; costNote: string; steps: string[]; people: (n: number) => string;
   who: string; all: string; from: string; ask: string; more: (n: number) => string; none: string;
@@ -9,6 +11,9 @@ export interface TownCopy {
 }
 
 const en: TownCopy = {
+  meta: 'Wedding Photographers in Kigali: Prices and Real Work',
+  metaLine: (n, low, mid) => `Compare ${n} approved wedding photographers in Kigali by their own work. Starting prices from ${low}, half of them ${mid} or less.`,
+  crumb: 'Photographers',
   title: 'Wedding photographers in *Kigali*',
   line: (n, low, mid) => `${n} approved wedding photographers work in Kigali on Connekyt. Starting prices begin at ${low}, and half of all starting prices in RWF are ${mid} or less.`,
   lineBare: 'Compare approved wedding photographers in Kigali by their own work and prices, then book online.',
@@ -50,6 +55,9 @@ const en: TownCopy = {
 };
 
 const fr: TownCopy = {
+  meta: 'Photographes de mariage à Kigali : prix et travail réel',
+  metaLine: (n, low, mid) => `Comparez ${n} photographes de mariage approuvés à Kigali par leur propre travail. Prix de départ dès ${low}, la moitié à ${mid} ou moins.`,
+  crumb: 'Photographes',
   title: 'Photographes de mariage à *Kigali*',
   line: (n, low, mid) => `${n} photographes de mariage approuvés travaillent à Kigali sur Connekyt. Les prix de départ commencent à ${low}, et la moitié des prix de départ en RWF sont de ${mid} ou moins.`,
   lineBare: 'Comparez les photographes de mariage approuvés à Kigali par leur travail et leurs prix, puis réservez en ligne.',
@@ -91,6 +99,9 @@ const fr: TownCopy = {
 };
 
 const es: TownCopy = {
+  meta: 'Fotógrafos de bodas en Kigali: precios y trabajo real',
+  metaLine: (n, low, mid) => `Compara ${n} fotógrafos de bodas aprobados en Kigali por su propio trabajo. Precios iniciales desde ${low}, la mitad de ${mid} o menos.`,
+  crumb: 'Fotógrafos',
   title: 'Fotógrafos de bodas en *Kigali*',
   line: (n, low, mid) => `${n} fotógrafos de bodas aprobados trabajan en Kigali en Connekyt. Los precios iniciales empiezan en ${low}, y la mitad de los precios iniciales en RWF son de ${mid} o menos.`,
   lineBare: 'Compara fotógrafos de bodas aprobados en Kigali por su trabajo y sus precios, y reserva en línea.',

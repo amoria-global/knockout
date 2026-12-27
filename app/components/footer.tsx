@@ -6,6 +6,7 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/
 import { newsletterSubscribe } from '@/lib/APIs/public';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { CONTACT } from '@/lib/seo/facts';
+import { barePath } from '@/lib/i18n/paths';
 import { useSiteCopy } from './siteCopy';
 import PayCards from './PayCards';
 import { StoreBadges } from './StoreBadges';
@@ -29,7 +30,7 @@ export default function Footer() {
   const columns: { title: string; links: [string, string][] }[] = [
     { title: c.clients, links: [
       ['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore],
-      ...(HAS_HOW.has(pathname) ? [['#how-it-works', l.how] as [string, string]] : []), ['/user/hall-of-fame', l.hall],
+      ...(HAS_HOW.has(barePath(pathname)) ? [['#how-it-works', l.how] as [string, string]] : []), ['/user/hall-of-fame', l.hall],
     ] },
     { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join], ['/user/photographer-guide', l.guide]] },
     { title: c.company, links: [['/user/about', l.about], ['/user/contact_us', l.contact], ['https://www.amoriaglobal.com/', l.blog], ['/user/donations', l.donations]] },
@@ -68,7 +69,7 @@ export default function Footer() {
         </nav>
         <div className="ft-low">
           <p>© {new Date().getFullYear()} Amoria Connekyt. {c.rights}</p>
-          {HAS_HOW.has(pathname) ? <div className="ft-pay"><span>{c.pay}</span><PayCards /></div> : <p>{c.pay} <b>MTN MoMo</b>, <b>Airtel Money</b>, <b>{c.card}</b></p>}
+          {HAS_HOW.has(barePath(pathname)) ? <div className="ft-pay"><span>{c.pay}</span><PayCards /></div> : <p>{c.pay} <b>MTN MoMo</b>, <b>Airtel Money</b>, <b>{c.card}</b></p>}
           <p>{c.made}</p>
         </div>
       </div>

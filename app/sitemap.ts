@@ -4,6 +4,7 @@ import {
   eventUrl, photographerUrl, livestreamUrl, galleryUrl,
 } from '@/lib/seo/seo';
 import { onlyPublic } from '@/lib/seo/publicOnly';
+import { alternates, localPath } from '@/lib/i18n/paths';
 
 // No lastModified: the feed carries slugs only, and a generation time stamped on every URL teaches crawlers to ignore
 // the field. Add real updatedAt values here once the feed returns them.
@@ -13,11 +14,17 @@ import { onlyPublic } from '@/lib/seo/publicOnly';
 // first so the homepage anchors the index even when the DB feed is empty.
 export const revalidate = 1800;
 
+/** A page with three addresses is listed three times, and each time names the other two. */
+function inEachLanguage(path: string, how: Omit<MetadataRoute.Sitemap[number], 'url'>): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(Object.entries(alternates(path).languages).map(([l, p]) => [l, `${SITE_URL}${p}`]));
+  return (['en', 'fr', 'es'] as const).map((l) => ({ url: `${SITE_URL}${localPath(path, l)}`, ...how, alternates: { languages } }));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, changeFrequency: 'hourly', priority: 1 },
+    ...inEachLanguage('/', { changeFrequency: 'hourly', priority: 1 }),
     { url: `${SITE_URL}/user/photographers`, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${SITE_URL}/wedding-photographers-in-kigali`, changeFrequency: 'daily', priority: 0.8 },
+    ...inEachLanguage('/wedding-photographers-in-kigali', { changeFrequency: 'daily', priority: 0.8 }),
     { url: `${SITE_URL}/user/events`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}/user/find-my-photos`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/explore`, changeFrequency: 'daily', priority: 0.7 },

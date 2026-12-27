@@ -8,6 +8,7 @@ import { withWork, work, type Card } from './cards';
 import { COPY } from './copy';
 import { byPrice, looksLikeLogo } from './feature';
 import { PAYING, QUESTIONS } from './faq';
+import { homeMetadata } from './meta';
 import { buildFace, front } from './faceMesh';
 import FindYourself from './FindYourself';
 import Hero, { along } from './Hero';
@@ -233,7 +234,13 @@ it('shows the ways to pay as cards that still say their names', () => {
 it('is the public home page, open to search engines', () => {
   const page = fs.readFileSync('app/page.tsx', 'utf8');
   expect(page).toContain('<Landing');
-  expect(page).toContain('canonical: "/"');
+  expect(page).toContain('homeMetadata("en")');
+  for (const [l, at] of [['en', '/'], ['fr', '/fr'], ['es', '/es']] as const) {
+    const m = homeMetadata(l);
+    expect(m.alternates).toEqual({ canonical: at, languages: { en: '/', fr: '/fr', es: '/es', 'x-default': '/' } });
+    expect(m.robots).toBeUndefined();
+    expect(String(m.description).length, l).toBeLessThan(175);
+  }
   expect(page).not.toContain('index: false');
 });
 

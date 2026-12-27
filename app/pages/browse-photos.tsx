@@ -1,5 +1,6 @@
 "use client";
 
+import LateFont, { BODONI } from '../components/LateFont';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -385,8 +386,8 @@ export default function BrowsePhotosPage() {
         }}
       >
         {/* ═══ "The Print Room" — editorial storefront architecture ═══ */}
+        <LateFont href={BODONI} />
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,500;0,600;0,700;1,500&display=swap');
           .pr-serif { font-family: 'Libre Bodoni', Georgia, 'Times New Roman', serif; }
           .pr-hero {
             position: relative; overflow: hidden;

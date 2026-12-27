@@ -82,6 +82,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (said && said !== wanted.current) { show(said); localStorage.setItem('locale', said); writeCookieLocale(said); }
   }, [said, lastSaid]);
 
+  // Screen readers choose their voice by this. It used to stay English until somebody changed the language on that very page.
+  useEffect(() => { if (mounted) document.documentElement.lang = locale; }, [locale, mounted]);
+
   // Text still written in English in a component is looked up in the dictionary. English readers never need it, except to undo a change.
   useEffect(() => {
     if (locale === 'en' || dictionary) return;
@@ -94,9 +97,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     show(newLocale);
     localStorage.setItem('locale', newLocale);
     writeCookieLocale(newLocale);
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = newLocale;
-    }
     // The words have changed already. A page that has an address in each language changes address with it, so a copied link opens in the language it was read in.
     const bare = barePath(pathname ?? '/');
     if (hasOwnAddress(bare) && (said || newLocale !== 'en')) window.history.replaceState(null, '', localPath(bare, newLocale) + window.location.search + window.location.hash);

@@ -1,12 +1,15 @@
 'use client';
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { FAQ_JSONLD } from '@/lib/seo/facts';
+import { pathLocale } from '@/lib/i18n/paths';
+import { faqJsonLd } from '@/lib/seo/facts';
 import { pauseOffscreen } from '@/lib/motion/pauseOffscreen';
 import { scriptJson } from '@/lib/seo/safeHtml';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
 import Navbar from '../components/navbar';
 import type { LandingData } from './data';
+import { QUESTIONS } from './faq';
 import Hero from './Hero';
 import LiveAmbient from './LiveAmbient';
 import './landing.css';
@@ -31,10 +34,12 @@ const Footer = dynamic(() => import('../components/footer'));
 export default function Landing({ data }: { data: LandingData }) {
   useEffect(() => pauseOffscreen(document), []);
   useThemedPage();
+  // By the address, not by the visitor's choice: this is for search engines.
+  const language = pathLocale(usePathname()) ?? 'en';
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(FAQ_JSONLD) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(faqJsonLd(QUESTIONS[language].faq, language)) }} />
       <Navbar themed />
       <main className="ln">
         <LiveAmbient />

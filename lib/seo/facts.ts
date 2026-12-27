@@ -78,11 +78,13 @@ export const SITE_JSONLD = {
   ],
 };
 
-export const FAQ_JSONLD = {
+export const faqJsonLd = (faq: { q: string; a: string }[], language = 'en') => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-};
+  inLanguage: language,
+  mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
+export const FAQ_JSONLD = faqJsonLd(FAQ);
 
 /** The same facts as plain text, for AI tools that ask for /llms.txt. */
 export function llmsText(live?: { total: number; locations: string[]; categories: string[] } | null): string {
