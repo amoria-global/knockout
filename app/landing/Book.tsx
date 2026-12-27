@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { apiClient } from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/config';
 import type { CardPage } from '@/lib/APIs/public/get-photographers/route';
+import { localPath } from '@/lib/i18n/paths';
+import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
 import Notes from './Notes';
 import Title from './Title';
@@ -14,6 +16,7 @@ const profile = (id: string) => `/user/photographers/view-profile?id=${encodeURI
 /** Real photographers, shown by their own work in a round gallery. */
 export default function Book({ cards, categories, total }: { cards: Card[]; categories: string[]; total: number }) {
   const c = useCopy();
+  const { locale } = useLanguage();
   const [kind, setKind] = useState('');
   const [list, setList] = useState(cards);
   const [state, setState] = useState<'ok' | 'busy' | 'error'>(cards.length || !total ? 'ok' : 'error');
@@ -56,7 +59,7 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
           <Gallery key={list.map((p) => p.id).join()} list={list} profile={profile} />
         </div>
       )}
-      <Notes className="ln-in" list={c.book.notes} to={['/wedding-photographers-in-kigali', '/user/photographers', '/user/photographers']} />
+      <Notes className="ln-in" list={c.book.notes} to={[localPath('/wedding-photographers-in-kigali', locale), '/user/photographers', '/user/photographers']} />
       <div className="ln-in ln-book-end"><p>{c.book.before} <a href="#ask">{c.book.faq}</a></p><a className="ln-text" href={`/user/photographers${kind ? `?category=${encodeURIComponent(kind)}` : ''}`}>{c.book.more}</a></div>
     </section>
   );

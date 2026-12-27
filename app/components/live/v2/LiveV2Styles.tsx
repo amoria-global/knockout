@@ -1,4 +1,5 @@
 'use client';
+import LateFont from '../../LateFont';
 
 /**
  * The new livestream layout. Every rule is scoped under `.ls-v2`, a class the page only gets while the switch is on
@@ -6,7 +7,6 @@
  * live red #FF0033, so the web and the app read as one product.
  */
 export const LIVE_V2_CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 .ls-v2 {
   --v2-primary: #3E6FD8;
   --v2-primary-light: #5B8CFF;
@@ -334,5 +334,5 @@ div[style*="max-width: 440px"][style*="border-radius: 20px"] button[style*="widt
 `;
 
 export function LiveV2Styles() {
-  return <style>{LIVE_V2_CSS}</style>;
+  return <><LateFont href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" /><style>{LIVE_V2_CSS}</style></>;
 }

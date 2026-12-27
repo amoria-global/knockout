@@ -1,100 +1,14 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import { createContext, startTransition, use, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { IntlProvider } from 'next-intl';
+import { loadDictionary, loadMessages, messagesNow, type Dictionary } from '@/lib/i18n/loadLocale';
+import { barePath, hasOwnAddress, localPath, pathLocale } from '@/lib/i18n/paths';
 import { isServerPage } from '@/lib/seo/serverPages';
 import { defaultLocale, locales, type Locale } from '../../i18n';
-import domTranslationsData from '../../lib/domTranslations.json';
 
-// Import all message files
-import enMessages from '../../messages/en.json';
-import frMessages from '../../messages/fr.json';
-import esMessages from '../../messages/es.json';
-import rwMessages from '../../messages/rw.json';
-import swMessages from '../../messages/sw.json';
-
-const messages: Record<string, typeof enMessages> = {
-  en: enMessages,
-  fr: frMessages,
-  es: esMessages,
-  rw: rwMessages,
-  sw: swMessages,
-};
-
-const domTranslations: Record<string, [string, string, string, string]> = domTranslationsData as unknown as Record<string, [string, string, string, string]>;
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA', 'NOSCRIPT', 'SVG']);
-const LANG_IDX: Record<string, 0 | 1 | 2 | 3> = {
-  fr: 0,
-  es: 1,
-  rw: 2,
-  sw: 3,
-};
-
-// Build normalized and reverse dictionaries for resilient multi-way translation
-// The dictionary's own spelling of a phrase, found by its lower case form. Reading the whole dictionary once for every piece of text
-// on the page cost a phone a third of a second on every page.
-const keyByLower = new Map<string, string>();
-const normalizedDict = new Map<string, [string, string, string, string]>();
-const reverseDict = new Map<string, string>(); // any FR, ES, RW, SW string (lowercase trimmed) -> canonical EN
-
-for (const [enKey, trans] of Object.entries(domTranslations)) {
-  const lowerKey = enKey.toLowerCase();
-  if (!keyByLower.has(lowerKey)) keyByLower.set(lowerKey, enKey);
-  const normEn = enKey.trim().toLowerCase();
-  normalizedDict.set(normEn, trans);
-
-  // Map each translation back to canonical EN
-  for (const t of trans) {
-    if (t && typeof t === 'string') {
-      const normTrans = t.trim().toLowerCase();
-      // Lone letters (the French and Spanish "s" for seconds) must never be read back as English,
-      // or a plural "s" node turns into "sec" ("83 Photographersec found").
-      if (normTrans && normTrans.length > 2 && normTrans !== normEn) {
-        reverseDict.set(normTrans, enKey);
-      }
-    }
-  }
-}
-
-function getCanonical(raw: string): { canonical: string; leading: string; suffix: string; trailing: string; fromOtherLanguage?: boolean } | null {
-  if (!raw) return null;
-  const leading = raw.match(/^\s*/)?.[0] ?? "";
-  const trailing = raw.match(/\s*$/)?.[0] ?? "";
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-
-  const punctMatch = trimmed.match(/^([^:!?.]+)([:!?.]+)$/);
-  const baseTrimmed = punctMatch ? punctMatch[1].trim() : trimmed;
-  const suffix = punctMatch ? punctMatch[2] : "";
-
-  if (domTranslations[baseTrimmed]) {
-    return { canonical: baseTrimmed, leading, suffix, trailing };
-  }
-  const lower = baseTrimmed.toLowerCase();
-  const anyCase = keyByLower.get(lower);
-  if (anyCase !== undefined) return { canonical: anyCase, leading, suffix, trailing };
-  const rev = reverseDict.get(lower);
-  if (rev) {
-    return { canonical: rev, leading, suffix, trailing, fromOtherLanguage: true };
-  }
-  return null;
-}
-
-function translateText(raw: string, targetLang: Locale): string {
-  const info = getCanonical(raw);
-  if (!info) return raw;
-  const { canonical, leading, suffix, trailing, fromOtherLanguage } = info;
-  if (targetLang === "en") {
-    // English text stays exactly as the app wrote it ("DIAMOND" is not re-cased to the dictionary's
-    // "Diamond"); only text in another language is turned back into English.
-    return fromOtherLanguage ? `${leading}${canonical}${suffix}${trailing}` : raw;
-  }
-  const match = domTranslations[canonical] || normalizedDict.get(canonical.toLowerCase());
-  if (!match) return raw;
-  const translated = match[LANG_IDX[targetLang]];
-  return `${leading}${translated}${suffix}${trailing}`;
-}
 
 function readCookieLocale(): Locale | null {
   if (typeof document === 'undefined') return null;
@@ -120,14 +34,24 @@ type LanguageContextType = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(defaultLocale);
-  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+  /** /fr and /es say the language themselves, on the server too. */
+  const said = pathLocale(pathname);
+  const [locale, setLocaleState] = useState<Locale>(said ?? defaultLocale);
+  const [mounted, setMounted] = useState(false);
+  const [dictionary, setDictionary] = useState<Dictionary | null>(null);
+  /** The page changes language when the words have arrived. Whoever chose last wins. */
+  const wanted = useRef<Locale>(locale);
+  const show = (next: Locale) => {
+    wanted.current = next;
+    if (messagesNow(next)) { setLocaleState(next); return; }
+    loadMessages(next).then(() => { if (wanted.current === next) startTransition(() => setLocaleState(next)); }).catch(() => {});
+  };
 
   useEffect(() => {
     // 1. Check URL query param (?lang=es or ?locale=fr) for mobile/cross-app handoff
-    let resolved: Locale | null = null;
-    if (typeof window !== 'undefined') {
+    let resolved: Locale | null = said;
+    if (!resolved && typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const urlLang = (params.get('lang') || params.get('locale'))?.trim().toLowerCase() as Locale | undefined;
       if (urlLang && (locales as readonly string[]).includes(urlLang)) {
@@ -143,19 +67,39 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         resolved = readCookieLocale() || defaultLocale;
       }
     }
-    setLocaleState(resolved);
+    show(resolved);
     localStorage.setItem('locale', resolved);
     writeCookieLocale(resolved);
     setMounted(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Going from one language's address to another's.
+  const [lastSaid, setLastSaid] = useState(said);
+  useEffect(() => {
+    if (said === lastSaid) return;
+    setLastSaid(said);
+    if (said && said !== wanted.current) { show(said); localStorage.setItem('locale', said); writeCookieLocale(said); }
+  }, [said, lastSaid]);
+
+  // Screen readers choose their voice by this. It used to stay English until somebody changed the language on that very page.
+  useEffect(() => { if (mounted) document.documentElement.lang = locale; }, [locale, mounted]);
+
+  // Text still written in English in a component is looked up in the dictionary. English readers never need it, except to undo a change.
+  useEffect(() => {
+    if (locale === 'en' || dictionary) return;
+    let gone = false;
+    loadDictionary().then((d) => { if (!gone) setDictionary(d); }).catch(() => {});
+    return () => { gone = true; };
+  }, [locale, dictionary]);
+
   const setLocale = (newLocale: Locale) => {
-    setLocaleState(newLocale);
+    show(newLocale);
     localStorage.setItem('locale', newLocale);
     writeCookieLocale(newLocale);
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = newLocale;
-    }
+    // The words have changed already. A page that has an address in each language changes address with it, so a copied link opens in the language it was read in.
+    const bare = barePath(pathname ?? '/');
+    if (hasOwnAddress(bare) && (said || newLocale !== 'en')) window.history.replaceState(null, '', localPath(bare, newLocale) + window.location.search + window.location.hash);
   };
 
   const origTextMapRef = useRef<WeakMap<Text, string>>(new WeakMap());
@@ -169,7 +113,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   // Non-destructive DOM translator ensuring every unmigrated component or text is translated
   useEffect(() => {
-    if (typeof document === 'undefined' || !document.body || !mounted) return;
+    if (typeof document === 'undefined' || !document.body || !mounted || !dictionary) return;
+    const { getCanonical, translateText } = dictionary;
 
     const origTextMap = origTextMapRef.current;
     const origPlaceholderMap = origPlaceholderMapRef.current;
@@ -285,7 +230,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     });
 
     return () => observer.disconnect();
-  }, [locale, mounted]);
+  }, [locale, mounted, dictionary]);
 
   // The first drawing is always English, on the server and in the browser alike, and the visitor's language follows at once. A page
   // that is not ready for that waits, as every page used to: this returned nothing for the whole site, so its HTML was empty.
@@ -293,8 +238,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return null;
   }
 
-  // Use the locale's messages if available, otherwise fall back to default locale
-  const currentMessages = messages[locale] || messages[defaultLocale];
+  // Here already, except on the first drawing of a /fr or /es page: the server's HTML stays on screen until they are.
+  const currentMessages = messagesNow(locale) ?? use(loadMessages(locale));
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale }}>

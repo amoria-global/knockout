@@ -1,5 +1,6 @@
 'use client';
 
+import LateFont, { BODONI } from '../components/LateFont';
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Navbar from '../components/navbar';
@@ -1896,8 +1897,8 @@ const FindMyPhotos = () => {
   return (
     <div style={{ minHeight: '100vh', background: '#040d1f' }}>
       {/* ═══ "The Reel" - film / contact-sheet architecture ═══ */}
+      <LateFont href={BODONI} />
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,500;0,600;0,700;1,500&display=swap');
         .fr-serif { font-family: 'Libre Bodoni', Georgia, 'Times New Roman', serif; }
         .fr-gate {
           position: relative; overflow: hidden;

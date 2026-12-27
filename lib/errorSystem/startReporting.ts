@@ -1,5 +1,5 @@
 import { setErrorSink } from './report';
-import { isInitialized } from '@sentry/nextjs';
+import { sdkExpected, whenSdkFails } from './sdk';
 import { createSentrySink, installCrashReporting } from './sentrySink';
 
 let started = false;
@@ -27,6 +27,6 @@ export function startErrorReporting(dsn: string | undefined = process.env.NEXT_P
   setErrorSink(sink);
   // The SDK already listens for uncaught errors and rejections, with real stack frames. Listening twice would report each
   // one twice, so the plain sender only does it when the SDK is not running.
-  if (!isInitialized()) installCrashReporting(sink);
+  if (sdkExpected()) whenSdkFails(() => installCrashReporting(sink)); else installCrashReporting(sink);
   return true;
 }

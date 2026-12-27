@@ -13,6 +13,7 @@ import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { locales, type Locale } from '../../i18n';
 import { useAuth } from '../providers/AuthProvider';
 import { useLanguage } from '../providers/LanguageProvider';
+import { localPath } from '@/lib/i18n/paths';
 import LangFlag from './LangFlag';
 import LiveCapsule from './LiveCapsule';
 import { useSiteCopy } from './siteCopy';
@@ -186,7 +187,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
         style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: sheet ? 10000 : 50 }}
       >
         <div className="nv-bar">
-          <Link href="/" className="nv-logo" aria-label={c.home} onClick={close}>
+          <Link href={localPath('/', locale)} className="nv-logo" aria-label={c.home} onClick={close}>
             <img src="/logo-192.png" width={40} height={40} alt="" />
             <span>Connekyt</span>
           </Link>

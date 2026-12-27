@@ -1,5 +1,6 @@
 'use client';
 
+import LateFont, { BODONI } from './LateFont';
 import React, { useState, useEffect, useCallback } from 'react';
 import { API_ENDPOINTS } from '@/lib/api/config';
 import { resolveDonationRate } from '@/lib/payments/displayRates';
@@ -284,8 +285,8 @@ const DonationPromptModal: React.FC<DonationPromptModalProps> = ({
             </button>
           </div>
         </div>
+        <LateFont href={BODONI} />
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,500;0,600;0,700;1,500&display=swap');
           .dp-serif { font-family: 'Libre Bodoni', Georgia, 'Times New Roman', serif; }
         `}</style>
       </div>

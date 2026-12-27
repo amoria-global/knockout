@@ -1,3 +1,4 @@
+import { homeMetadata } from '@/app/landing/meta';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +30,7 @@ describe('site wide canonical', () => {
 
   it('is set on the homepage wrapper', () => {
     const home = fs.readFileSync(path.join(process.cwd(), 'app/page.tsx'), 'utf8');
-    expect(home).toMatch(/canonical:\s*"\/"/);
+    expect(home).toContain('homeMetadata("en")');
+    expect(homeMetadata('en').alternates?.canonical).toBe('/');
   });
 });
