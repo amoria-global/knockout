@@ -13,6 +13,7 @@ import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { locales, type Locale } from '../../i18n';
 import { useAuth } from '../providers/AuthProvider';
 import { useLanguage } from '../providers/LanguageProvider';
+import { loadMessages } from '@/lib/i18n/loadLocale';
 import { localPath } from '@/lib/i18n/paths';
 import LangFlag from './LangFlag';
 import LiveCapsule from './LiveCapsule';
@@ -69,6 +70,8 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
   }, []);
   const close = useCallback(() => { window.clearTimeout(timer.current); setMenu(null); setPop(null); }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Whoever looks at the languages may choose one: its words are fetched now, so that the page changes at the touch.
+  useEffect(() => { if (pop === 'lang' || sheet) (['fr', 'es'] as const).forEach((l) => void loadMessages(l).catch(() => {})); }, [pop, sheet]);
   // Somebody who opens the menu before the first quiet read does not wait for it.
   useEffect(() => { if ((menu === 'events' || sheet) && !events) void read(); }, [menu, sheet, events, read]);
 
