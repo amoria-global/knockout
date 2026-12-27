@@ -3,13 +3,10 @@ import type { CSSProperties } from 'react';
 import FreeAlbumUnlockCard from '../components/FreeAlbumUnlockCard';
 import Notes from '../landing/Notes';
 import Title from '../landing/Title';
-import { frame, WALL } from '../landing/wall';
 import type { FindCopy } from './copy';
 import Mirror, { lookOf } from './Mirror';
+import { COLUMNS } from './pictures';
 import type { Find } from './usePhotos';
-
-/** Photos from real events, in columns that drift past behind the mirror. */
-const COLUMNS = [0, 1, 2, 3].map((n) => WALL.filter((_, i) => i % 4 === n).slice(0, 6));
 
 /** The first screen: look into the mirror, or open an album with its code. */
 export default function Gate({ f, c }: { f: Find; c: FindCopy }) {
@@ -33,7 +30,7 @@ export default function Gate({ f, c }: { f: Find; c: FindCopy }) {
             <div className="fg-wall" aria-hidden="true">
               {COLUMNS.map((col, n) => (
                 <div key={n} style={{ '--n': n } as CSSProperties}>
-                  {[...col, ...col].map((w, i) => <span key={i} style={{ '--i': (i * 7 + n * 3) % 11 } as CSSProperties}><img src={frame(w.id)} alt="" width={330} height={440} loading="lazy" decoding="async" /></span>)}
+                  {[...col, ...col].map((src, i) => <span key={i} style={{ '--i': (i * 7 + n * 3) % 11 } as CSSProperties}><img src={src} alt="" width={300} height={400} loading="lazy" decoding="async" /></span>)}
                 </div>
               ))}
             </div>

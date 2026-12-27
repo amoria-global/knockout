@@ -4,6 +4,7 @@ import OtpInput from '../components/OtpInput';
 import { attemptsText, formatCountdown, lockText, OTP_LENGTH } from '@/lib/otp';
 import Title from '../landing/Title';
 import type { FindCopy } from './copy';
+import { CLAIM } from './pictures';
 import type { Find } from './usePhotos';
 
 /** A free album is opened with the email it was sent to, then with the code from that email. */
@@ -11,7 +12,7 @@ export default function Claim({ f, c }: { f: Find; c: FindCopy }) {
   const locked = f.freeLockSeconds > 0, held = locked || f.freeResendSeconds > 0;
   return (
     <section className="fc" aria-labelledby="fp-claim">
-      <div className="fc-pics" aria-hidden="true">{['p1', '0145', 'g1', 'b4', '0307'].map((id) => <img key={id} src={`/landing/w${id}.webp`} alt="" width={330} height={440} />)}</div>
+      <div className="fc-pics" aria-hidden="true">{CLAIM.map((src) => <img key={src} src={src} alt="" width={300} height={400} />)}</div>
       <div className="fc-card">
         <p className="fp-kind">{c.claim.free}</p>
         {f.freeAlbumFlow === 'email' ? (

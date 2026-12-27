@@ -2,14 +2,9 @@
 import { useEffect, useState, type CSSProperties, type DragEvent } from 'react';
 import { useCalm } from '../landing/hooks';
 import type { FindCopy } from './copy';
+import { GUESTS } from './pictures';
 import type { Find } from './usePhotos';
 
-/** Three guests who look into the mirror until you do, with the middle of their face, 0 to 1 of the picture. */
-const GUESTS: { src: string; x: number; y: number }[] = [
-  { src: '/landing/ev-birthday.webp', x: 0.55, y: 0.43 },
-  { src: '/landing/ev-choir.webp', x: 0.47, y: 0.18 },
-  { src: '/landing/ev-graduation.webp', x: 0.66, y: 0.36 },
-];
 const STAY = 3600;
 
 export type Look = 'idle' | 'camera' | 'ready' | 'scan';
@@ -39,7 +34,7 @@ export default function Mirror({ f, c }: { f: Find; c: FindCopy }) {
   return (
     <div className="mi">
       <div className="mi-glass" data-look={look} data-over={over || undefined} role="group" aria-label={c.mirror.label} onDragEnter={drag(true)} onDragOver={drag(true)} onDragLeave={drag(false)} onDrop={drop}
-        style={{ '--x': look === 'idle' ? g.x : 0.5, '--y': look === 'idle' ? g.y : 0.44 } as CSSProperties}>
+        style={{ '--x': look === 'idle' ? g.x : 0.5, '--y': look === 'idle' ? g.y : 0.44, '--half': `${look === 'idle' ? g.half * 100 : 33}%` } as CSSProperties}>
         {look === 'idle' && GUESTS.map((x, i) => <img key={x.src} className="mi-guest" data-on={i === guest || undefined} src={x.src} alt="" width={576} height={720} fetchPriority={i === 0 ? 'high' : undefined} loading={i === 0 ? undefined : 'lazy'} draggable={false} />)}
         {look === 'camera' && <video ref={f.videoRef} autoPlay playsInline muted />}
         {(look === 'ready' || look === 'scan') && <img className="mi-you" src={f.uploadedPreview ?? undefined} alt="" draggable={false} />}

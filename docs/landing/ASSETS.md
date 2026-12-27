@@ -44,3 +44,9 @@ The people on the page are Black throughout, as the owner asked on 2026-12-26, b
 4. A speaker at a Kigali conference, facing three quarters to the lens.
 5. A child's birthday, just before the candles go out.
 6. A church choir in full voice.
+
+## Find My Photos (`public/find-photos`)
+
+The number in a file name is the photo's number on Pexels (https://www.pexels.com/photo/<number>/). `m`: in the mirror, `w`: on the wall, `n`: when nothing was found. Pexels licence: free, commercial use, no credit needed. Used on this page only.
+
+2074911, 6450169, 6569952, 11544207, 13618970, 19387982, 19579986, 19643238, 20359964, 20419257, 20447732, 21674913, 27060723, 28792978, 29713178, 30049859, 31524909, 31733150, 31775411, 32005355, 32268384, 34060932, 34521459, 36405505, 37967337, 40036471, 41165884

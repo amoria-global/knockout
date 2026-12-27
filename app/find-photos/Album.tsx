@@ -2,6 +2,7 @@
 import { useMemo, type CSSProperties } from 'react';
 import Title from '../landing/Title';
 import type { FindCopy } from './copy';
+import { NOBODY } from './pictures';
 import { stampPreviewUrl, type Find, type PhotoItem } from './usePhotos';
 
 /** Money the way the album says it. */
@@ -56,7 +57,7 @@ export default function Album({ f, c }: { f: Find; c: FindCopy }) {
   if (n === 0) return (
     <section className="fa" data-none="" aria-labelledby="fp-title">
       <div className="fa-none">
-        <div aria-hidden="true">{['0036', 'c3', '0320'].map((id) => <img key={id} src={`/landing/w${id}.webp`} alt="" width={330} height={440} />)}</div>
+        <div aria-hidden="true">{NOBODY.map((src) => <img key={src} src={src} alt="" width={240} height={320} />)}</div>
         <h1 id="fp-title" role="status">{c.album.none}</h1>
         <p>{c.album.noneLine}</p>
         <div className="ln-acts">

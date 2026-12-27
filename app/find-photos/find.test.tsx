@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -7,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Album from './Album';
 import { FIND } from './copy';
 import Mirror from './Mirror';
+import { CLAIM, COLUMNS, GUESTS, NOBODY } from './pictures';
 import Tray from './Tray';
 import type { Find, PhotoItem } from './usePhotos';
 import { UnlockWindow } from './Windows';
@@ -26,6 +28,12 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); })
 const show = (el: React.ReactElement) => act(async () => { root.render(el); });
 
 describe('Find My Photos', () => {
+  it('has its own pictures: none from another page, and every one is there', () => {
+    const src = fs.readdirSync('app/find-photos').filter((n) => !n.includes('.test.')).map((n) => fs.readFileSync(`app/find-photos/${n}`, 'utf8')).join('');
+    expect(src).not.toMatch(/\/landing\/[\w$-]+\.(webp|jpg|avif)|landing\/wall/);
+    for (const p of [...GUESTS.map((g) => g.src), ...COLUMNS.flat(), ...CLAIM, ...NOBODY]) expect(fs.existsSync(`public${p}`), p).toBe(true);
+  });
+
   it('counts what will be downloaded and what will be paid apart, and sums only the unpaid', async () => {
     const all = [photo('a'), photo('b'), photo('mine', { isPurchased: true }), photo('gift', { price: 0 })];
     await show(<Tray f={find({ displayedPhotos: all, selectedPhotoIds: new Set(all.map((p) => p.id)) })} c={c} />);

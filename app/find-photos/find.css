@@ -45,8 +45,8 @@
 .mi-glass .mi-you { object-position: 50% 30%; animation: fp-dim .3s ease-out; }
 .mi-guest { opacity: 0; scale: .98; filter: blur(12px); transition: opacity .7s, filter .8s, scale 5s linear; }
 .mi-guest[data-on] { opacity: 1; scale: 1; filter: none; }
-.mi-focus { --half: 23%; position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--half) * 2); aspect-ratio: 1; translate: -50% -50%; transition: left .7s var(--out), top .7s var(--out), width .5s var(--out); }
-.mi-glass:not([data-look="idle"]) .mi-focus { --half: 33%; aspect-ratio: 4 / 5; }
+.mi-focus { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--half) * 2); aspect-ratio: 1; translate: -50% -50%; transition: left .7s var(--out), top .7s var(--out), width .5s var(--out); }
+.mi-glass:not([data-look="idle"]) .mi-focus { aspect-ratio: 4 / 5; }
 .mi-focus i { position: absolute; width: 30px; height: 30px; border: solid #fff; border-width: 3px 0 0 3px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
 .mi-focus i:nth-child(2) { right: 0; rotate: 90deg; } .mi-focus i:nth-child(3) { right: 0; bottom: 0; rotate: 180deg; } .mi-focus i:nth-child(4) { bottom: 0; rotate: 270deg; }
 .mi-glass:is([data-look="idle"], [data-look="ready"], [data-look="scan"]) .mi-focus i { border-color: #ff3fa8; }
@@ -142,7 +142,7 @@
 
 .fa-none { display: grid; justify-items: center; align-content: center; min-height: calc(100svh - 64px); padding: 30px 20px; text-align: center; }
 .fa-none > div { display: flex; margin-bottom: 26px; }
-.fa-none img { width: 128px; height: auto; margin: 0 -12px; filter: grayscale(1); opacity: .6; border: 5px solid var(--card); box-shadow: 0 12px 26px -14px #000; }
+.fa-none img { width: 128px; height: auto; margin: 0 -12px; filter: grayscale(1); opacity: .9; border: 5px solid var(--card); box-shadow: 0 12px 26px -14px #000; }
 .fa-none img:first-child { rotate: -7deg; } .fa-none img:last-child { rotate: 6deg; }
 .fa-none p { margin: 10px 0 22px; max-width: 30em; color: var(--soft); }
 .fa-none .ln-acts { justify-content: center; margin: 0; }
@@ -216,7 +216,9 @@
 }
 @media (max-width: 767px) {
   .fg-in { padding-top: 16px; } .fg-say > p { margin-top: 10px; font-size: 17px; line-height: 1.38; }
-  .fg-stage { padding-top: 22px; } .mi { width: min(76vw, 320px); } .fg .mi-glass { aspect-ratio: 1; } .mi-acts { width: calc(100vw - 40px); margin-left: calc((min(76vw, 320px) - 100vw + 40px) / 2); margin-top: 16px; min-height: 48px; }
+  .fg-stage { padding-top: 22px; } .mi { width: min(76vw, 320px); } .fg .mi-glass { aspect-ratio: 1; }
+  /* A square shows the middle four fifths of the picture, so the face is somewhere else in it. */
+  .fg [data-look="idle"] .mi-focus { top: calc((var(--y) - .1) * 125%); } .mi-acts { width: calc(100vw - 40px); margin-left: calc((min(76vw, 320px) - 100vw + 40px) / 2); margin-top: 16px; min-height: 48px; }
   .mi-acts[data-look="idle"] .ln-btn, .mi-acts[data-look="ready"] .ln-btn { flex: 1; padding-inline: 12px; font-size: 17px; }
   .dg-box .mi-acts { width: auto; margin-left: 0; }
   .fg-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; } .fg-wall > div { gap: 9px; } .fg-wall > div:nth-child(4) { display: none; }
