@@ -65,6 +65,14 @@ export default function Profile({ photographerId, initial = null, card = null, s
     }).catch(() => { if (on) setState('lost'); });
     return () => { on = false; };
   }, [id, initial, tries]);
+  // Old links to the booking page, from emails and the app, come here with ?book=1.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('book') !== '1') return;
+    setBooking({ pack: q.get('package') ?? undefined });
+    q.delete('book'); q.delete('package');
+    window.history.replaceState(null, '', window.location.pathname + (q.size ? `?${q}` : ''));
+  }, []);
   useEffect(() => { setKept(readKept().some((k) => k.id === id)); }, [id]);
 
   const shots = useMemo<Shot[]>(() => {

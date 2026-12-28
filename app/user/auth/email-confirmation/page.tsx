@@ -1,14 +1,4 @@
-import React from 'react';
-import EmailConfirmation from '../../../pages/auth/email-confirmation';
-import { staticPageMetadata } from "@/lib/seo/seo";
+import { redirect } from 'next/navigation';
 
-export const metadata = staticPageMetadata({
-  title: "Account Access",
-  description: "Sign in or manage access to your Amoria Connekyt account.",
-  path: "/user/auth/email-confirmation",
-  index: false,
-});
-
-export default function Page() {
-  return <EmailConfirmation />;
-}
+/** A drawing of an email with a made-up code stood here. Nothing led to it. */
+export default function Page() { redirect('/user/auth/login'); }

@@ -86,3 +86,11 @@ Taken on 2026-12-28 from the companies' own apps, only to show which network a b
 ## Booking windows (`public/booking`)
 
 All from Pexels (free, commercial use, no credit needed): `wedding` 29723870, `tradition` 39942368, `birthday` 5804907, `graduation` 27945948, `conference` 38111333, `concert` 17631013, `portrait` 19841126, `fashion` 20660457. The photographer in the direct booking is always their own picture.
+
+## Signing in (`public/sign`)
+
+All from Pexels (free, commercial use, no credit needed): `login` 693419, `photographer` 39714822, `client` 40537299, `coordinator` 15370206, `code` 30517378.
+
+## Flags (`public/flags`)
+
+MIT (see the LICENSE beside them), the thirteen added on 2026-12-28 from flagcdn.com (public domain); `bj`, `bf`, `cg`, `ga`, `sn` and `es` are drawn here in a simple form.

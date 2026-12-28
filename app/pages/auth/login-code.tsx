@@ -7,6 +7,9 @@ import { sendLoginCode, verifyLoginCode } from '@/lib/APIs/auth/workspace/route'
 import { useAuth } from '@/app/providers/AuthProvider';
 import { workspaceDestination } from '@/lib/utils/workspace-entry';
 import { buildTotpUrl } from '@/lib/utils/two-factor-url';
+import { useNight } from '@/app/booking/night';
+import { useSignCopy } from '@/app/sign/copy';
+import Frame, { Field } from '@/app/sign/Frame';
 
 /**
  * "Email me a code instead": a collaborator signs in with a six-digit code sent to their email rather than a password.
@@ -14,10 +17,9 @@ import { buildTotpUrl } from '@/lib/utils/two-factor-url';
  * second factor, if the login has one, still follows (the code page for it is the ordinary sign-in code page).
  */
 
-const NAVY = '#083A85';
-const PINK = '#F20C8F';
 
 export default function LoginCode(): React.JSX.Element {
+  const c = useSignCopy(), night = useNight();
   const router = useRouter();
   const { login: loginUser } = useAuth();
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -30,7 +32,7 @@ export default function LoginCode(): React.JSX.Element {
 
   useEffect(() => {
     if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    const t = setTimeout(() => setCooldown((n) => n - 1), 1000);
     return () => clearTimeout(t);
   }, [cooldown]);
 
@@ -94,55 +96,24 @@ export default function LoginCode(): React.JSX.Element {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-6">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl px-6 py-8 sm:px-9">
-        <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: PINK, textTransform: 'uppercase', marginBottom: 6 }}>Sign in</p>
-        <h1 style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', marginBottom: 8 }}>
-          {step === 'email' ? 'Sign in with an email code' : 'Enter your code'}
-        </h1>
-
-        {step === 'email' ? (
+    <Frame pic="code" say={c.sayCode}>
+      <h1>{step === 'email' ? c.teamTitle : c.codeTitle}</h1><p>{step === 'email' ? c.teamLine : c.teamSent(email)}</p>
+      {step === 'email' ? (
+        <>
           <form onSubmit={send} noValidate>
-            <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.5, marginBottom: 16 }}>
-              For invited team members. We will send a six-digit code to your email. It expires in 5 minutes.
-            </p>
-            <label htmlFor="lc-email" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#0f172a', marginBottom: 6 }}>Email</label>
-            <input
-              id="lc-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: '1px solid #cbd5e1', fontSize: 15, boxSizing: 'border-box' }}
-            />
-            {error && <p role="alert" style={{ fontSize: 13, color: '#b91c1c', marginTop: 12 }}>{error}</p>}
-            <button type="submit" disabled={busy || !email.trim()} style={buttonStyle(busy || !email.trim())}>
-              {busy ? 'Sending…' : 'Send code'}
-            </button>
-            <p style={{ fontSize: 13, color: '#64748b', textAlign: 'center', marginTop: 14 }}>
-              This is only for invited team members. If you forgot your password, reset it instead.
-            </p>
-            <Link href="/user/auth/forgotpswd" style={{ display: 'block', textAlign: 'center', marginTop: 8, fontSize: 14, color: NAVY, fontWeight: 600, textDecoration: 'none' }}>
-              Forgot your password?
-            </Link>
+            <Field id="lc-email" label={c.email}><input id="lc-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+            {error && <p className="si-bad" role="alert">{error}</p>}
+            <button type="submit" className="ln-btn ln-btn-pink" disabled={busy || !email.trim()}>{busy ? c.sending : c.sendCode}</button>
           </form>
-        ) : (
-          <div>
-            <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.5, marginBottom: 16 }}>
-              If <strong>{email}</strong> can sign in with a code, we sent one. Check your inbox.
-            </p>
-            <OtpInput value={code} onChange={setCode} onComplete={verify} error={error} busy={busy} shakeKey={shake} accent={NAVY} id="lc-code" />
-            <button type="button" onClick={() => send()} disabled={cooldown > 0 || busy} style={{ ...linkButton, opacity: cooldown > 0 ? 0.5 : 1 }}>
-              {cooldown > 0 ? `Send a new code in ${cooldown}s` : 'Send a new code'}
-            </button>
-          </div>
-        )}
-
-        <Link href="/user/auth/login" style={{ display: 'block', textAlign: 'center', marginTop: 18, fontSize: 14, color: NAVY, fontWeight: 600, textDecoration: 'none' }}>
-          Use my password instead
-        </Link>
-      </div>
-    </div>
+          <p className="si-end">{c.teamOnly} <Link href="/user/auth/forgotpswd">{c.forgot}</Link></p>
+        </>
+      ) : (
+        <div className="si-code">
+          <OtpInput value={code} onChange={setCode} onComplete={verify} error={error} busy={busy} shakeKey={shake} id="lc-code" label={c.code} accent={night ? '#9cc2ff' : '#083A85'} colors={night ? { border: '#435576', bg: '#162136', text: '#eef3fb', muted: '#b4c0d4' } : { border: '#bcc8d8', bg: '#fff', text: '#14181f', muted: '#414b5a' }} />
+          <button type="button" className="ln-text" onClick={() => send()} disabled={cooldown > 0 || busy}>{cooldown > 0 ? c.newIn(cooldown) : c.newCode}</button>
+        </div>
+      )}
+      <p className="si-end"><Link href="/user/auth/login">{c.usePass}</Link></p>
+    </Frame>
   );
 }
-
-function buttonStyle(disabled: boolean): React.CSSProperties {
-  return { width: '100%', marginTop: 18, padding: '13px 18px', borderRadius: 9999, border: 'none', background: disabled ? '#94a3b8' : NAVY, color: '#fff', fontWeight: 600, fontSize: 15, cursor: disabled ? 'not-allowed' : 'pointer' };
-}
-const linkButton: React.CSSProperties = { display: 'block', margin: '16px auto 0', background: 'none', border: 'none', color: NAVY, fontWeight: 600, fontSize: 14, cursor: 'pointer' };

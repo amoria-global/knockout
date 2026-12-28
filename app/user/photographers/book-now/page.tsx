@@ -1,16 +1,10 @@
-import React from 'react';
-import BookNowPage from '../../../pages/photographer/book-now';
-import { staticPageMetadata } from "@/lib/seo/seo";
+import { redirect } from 'next/navigation';
 
-export const metadata = staticPageMetadata({
-  title: "Book a Photographer",
-  description: "Book a photographer for your event.",
-  path: "/user/photographers/book-now",
-  index: false,
-});
-
-const Page = () => {
-    return <BookNowPage />;
+/**
+ * Booking used to have a page of its own. Old links (emails, the app, a login that was asked for on the way) now open the photographer
+ * with the booking window, where everything can be chosen and nobody has to log in first.
+ */
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const q = await searchParams, first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) ?? '', id = first(q.id), pack = first(q.packageId);
+  redirect(id ? `/user/photographers/view-profile?${new URLSearchParams({ id, book: '1', ...(pack ? { package: pack } : {}) })}` : '/user/photographers');
 }
-
-export default Page;

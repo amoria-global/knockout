@@ -138,9 +138,8 @@ export async function proxy(request: NextRequest) {
   const hasToken = !!authToken;
 
   // Protected routes that require authentication (allowlist approach)
-  const protectedPrefixes = [
-    '/user/photographers/book-now',
-  ];
+  // None at the moment: booking asks for a login inside its own window, after everything has been chosen.
+  const protectedPrefixes: string[] = [];
 
   const isProtectedRoute = protectedPrefixes.some(prefix =>
     pathname.startsWith(prefix)

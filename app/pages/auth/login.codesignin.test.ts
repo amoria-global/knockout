@@ -18,7 +18,8 @@ describe('login page', () => {
 
   it('offers it only where a team-member login has signed in, with a label that says who it is for', () => {
     expect(login).toMatch(/codeSignInOffered\s*&&/);
-    expect(login).toContain('Team member? Sign in with an email code');
+    expect(login).toMatch(/codeSignInOffered && <Link [^>]*href="\/user\/auth\/login-code">\{c\.teamCode\}/);
+    expect(read('../../sign/copy.ts')).toContain('Team member? Sign in with an email code');
   });
 });
 

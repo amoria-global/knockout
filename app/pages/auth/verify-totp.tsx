@@ -23,6 +23,9 @@ import { isCollaboratorType, workspaceDestination } from '@/lib/utils/workspace-
 import PostLoginModal from '@/app/components/PostLoginModal';
 import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { readPostAuthDestination, goToPostAuthDestination } from '@/lib/utils/post-auth-destination';
+import { useNight } from '@/app/booking/night';
+import { useSignCopy } from '@/app/sign/copy';
+import Frame from '@/app/sign/Frame';
 
 /** Whole seconds left until a deadline, re-rendering once a second while it runs. */
 function useCountdown(deadlineMs: number | null): number {
@@ -44,6 +47,7 @@ function useCountdown(deadlineMs: number | null): number {
  * timestamps, never the device clock alone, and no code is ever checked in the browser.
  */
 function VerifyTotpContent(): React.JSX.Element {
+  const c = useSignCopy(), night = useNight();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { success: showSuccess, error: showError, warning: showWarning, isOnline } = useToast();
@@ -221,154 +225,26 @@ function VerifyTotpContent(): React.JSX.Element {
   const blocked = loading || locked || !canVerify || code.length !== OTP_LENGTH;
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50 flex items-center justify-center px-3 py-3 sm:px-4 sm:py-4">
-      <div className="w-full max-w-md h-[90vh] max-h-[800px] bg-white rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl overflow-y-auto flex flex-col">
-        <div style={{width: '100%', maxWidth: '420px', padding: '40px 36px', margin: '0 auto'}}>
-          {/* Shield Icon */}
-          <div style={{display: 'flex', justifyContent: 'center', marginBottom: '20px'}}>
-            <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: '#083A85', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <i className="bi bi-shield-lock" style={{ fontSize: '28px', color: '#ffffff' }}></i>
-            </div>
-          </div>
-
-          {/* Title and Description */}
-          <h1 style={{ fontSize: '24px', fontWeight: '600', textAlign: 'center', color: '#000000', marginBottom: '8px', letterSpacing: '0.3px' }}>
-            Two-Factor Authentication
-          </h1>
-
-          <p style={{ fontSize: '15px', fontWeight: '500', color: '#000000', textAlign: 'center', marginBottom: '24px', lineHeight: '1.4', opacity: '0.7' }}>
-            {method === 'EMAIL'
-              ? `We sent a 6-digit code to ${maskedEmail ?? 'your email'}. Enter it to sign in.`
-              : 'Open your authenticator app and enter the 6-digit code to sign in.'}
-          </p>
-
-          {challenge.methods.length > 1 && (
-            <div role="tablist" aria-label="Sign-in method" style={{ display: 'flex', gap: '6px', marginBottom: '16px', background: '#f3f4f6', padding: '4px', borderRadius: '10px' }}>
-              {challenge.methods.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="tab"
-                  aria-selected={method === m}
-                  onClick={() => switchMethod(m)}
-                  disabled={loading}
-                  style={{ flex: 1, padding: '8px 10px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 600, background: method === m ? '#083A85' : 'transparent', color: method === m ? '#ffffff' : '#374151' }}
-                >
-                  {m === 'EMAIL' ? 'Email code' : 'Authenticator app'}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: '16px' }}>
-              <OtpInput
-                id="signin-code"
-                label="Verification Code"
-                value={code}
-                onChange={setCode}
-                onComplete={doVerify}
-                error={error}
-                hint={hint}
-                busy={loading}
-                success={done}
-                disabled={locked || !canVerify}
-                shakeKey={shakeKey}
-                colors={{ border: '#d1d5db', bg: '#ffffff', text: '#000000', muted: '#4b5563' }}
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={blocked}
-              style={{ width: '100%', padding: '12px', borderRadius: '10px', border: 'none', background: '#083A85', color: '#ffffff', fontWeight: 600, fontSize: '15px', marginBottom: '16px', opacity: blocked ? 0.6 : 1, cursor: blocked ? 'not-allowed' : 'pointer' }}
-            >
-              {loading ? 'Verifying...' : 'Verify'}
-            </button>
-
-            {method === 'EMAIL' && (
-              <div style={{ textAlign: 'center', marginBottom: '16px' }}>
-                <button
-                  type="button"
-                  onClick={sendEmail}
-                  disabled={resendSeconds > 0 || sending || locked}
-                  style={{ background: 'none', border: 'none', fontSize: '14px', fontWeight: 600, color: resendSeconds > 0 || locked ? '#6b7280' : '#083A85', cursor: resendSeconds > 0 || locked ? 'not-allowed' : 'pointer' }}
-                >
-                  {resendSeconds > 0 ? `Resend code in ${formatCountdown(resendSeconds)}` : 'Resend code'}
-                </button>
-              </div>
-            )}
-
-            {/* Info text */}
-            {method === 'TOTP' && (
-              <div style={{
-                backgroundColor: '#f0f5ff',
-                border: '1px solid #dbeafe',
-                borderRadius: '8px',
-                padding: '12px',
-                marginBottom: '16px',
-              }}>
-                <p style={{ fontSize: '12px', color: '#1e40af', margin: 0, lineHeight: '1.5' }}>
-                  Open Google Authenticator, Authy, or your preferred authenticator app to find your code. The code refreshes every 30 seconds.
-                </p>
-              </div>
-            )}
-
-            {/* Divider */}
-            <div style={{borderTop: '2px solid #9a9a9cff', marginBottom: '14px'}}></div>
-
-            {/* Bottom Links */}
-            <div style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: '14px', fontWeight: '500', color: '#000000', marginBottom: '6px', opacity: '0.7' }}>
-                Having trouble?
-              </p>
-              <Link href="/user/auth/login" style={{fontSize: '14px', color: '#083A85', textDecoration: 'none', fontWeight: '510'}}>
-                Back to login
-              </Link>
-            </div>
-          </form>
+    <Frame pic="code" say={c.sayCode}>
+      <h1>{c.twoTitle}</h1><p>{method === 'EMAIL' ? c.twoEmail(maskedEmail ?? c.yourEmail) : c.twoApp}</p>
+      {challenge.methods.length > 1 && (
+        <div role="tablist" aria-label={c.twoWays} className="ln-chips" style={{ marginTop: 20 }}>
+          {challenge.methods.map((m) => <button key={m} type="button" role="tab" className="ln-chip" aria-selected={method === m} onClick={() => switchMethod(m)} disabled={loading}>{m === 'EMAIL' ? c.byEmail : c.byApp}</button>)}
         </div>
-      </div>
-
-      <PostLoginModal
-        isOpen={showPostLoginModal}
-        userName={loggedInUserName}
-        customerType={loggedInUserType}
-        onKeepExploring={handleKeepExploring}
-        onGoToDashboard={handleGoToDashboard}
-      />
-    </div>
+      )}
+      <form onSubmit={handleSubmit}>
+        <OtpInput id="signin-code" label={c.code} value={code} onChange={setCode} onComplete={doVerify} error={error} hint={hint} busy={loading} success={done} disabled={locked || !canVerify} shakeKey={shakeKey} accent={night ? '#9cc2ff' : '#083A85'} colors={night ? { border: '#435576', bg: '#162136', text: '#eef3fb', muted: '#b4c0d4' } : { border: '#bcc8d8', bg: '#fff', text: '#14181f', muted: '#414b5a' }} />
+        <button type="submit" className="ln-btn ln-btn-pink" disabled={blocked}>{loading ? c.checking : c.check}</button>
+      </form>
+      {method === 'EMAIL' && <p className="si-end"><button type="button" className="ln-text" onClick={sendEmail} disabled={resendSeconds > 0 || sending || locked}>{resendSeconds > 0 ? c.resendIn(formatCountdown(resendSeconds)) : c.resend}</button></p>}
+      <p className="si-end"><Link href="/user/auth/login">{c.back}</Link></p>
+      <PostLoginModal isOpen={showPostLoginModal} userName={loggedInUserName} customerType={loggedInUserType} onKeepExploring={handleKeepExploring} onGoToDashboard={handleGoToDashboard} />
+    </Frame>
   );
 }
 
 export default function VerifyTotpPage(): React.JSX.Element {
   return (
-    <Suspense fallback={
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#f9fafb'
-      }}>
-        <div style={{
-          textAlign: 'center',
-          color: '#083A85'
-        }}>
-          <div style={{
-            fontSize: '48px',
-            marginBottom: '16px'
-          }}>
-            <i className="bi bi-shield-lock"></i>
-          </div>
-          <p style={{
-            fontSize: '16px',
-            fontWeight: '500'
-          }}>Loading...</p>
-        </div>
-      </div>
-    }>
-      <VerifyTotpContent />
-    </Suspense>
+    <Suspense fallback={<div className="ln" style={{ minHeight: '100svh' }} />}><VerifyTotpContent /></Suspense>
   );
 }
