@@ -11,7 +11,10 @@ import { recordTip, recordStreamingPayment } from '@/lib/APIs/payments/route';
 import { initiateXentriPayGift, pollXentriPayStatus, type XentriPayStatusResponse } from '@/lib/APIs/payments/xentripay';
 import GiftPay from '@/app/components/payments/GiftPay';
 import { isUnknownStartOutcome, type StartResponseLike } from '@/lib/APIs/payments/startOutcome';
-import GiftOverlay, { parseGiftChatRow, type LiveGiftEvent } from '@/app/components/gifting/GiftOverlay';
+import GiftShow, { GiftLine } from '@/app/components/gifting/GiftShow';
+import GiftBar, { GiftThanks } from '@/app/components/gifting/GiftBar';
+import { showLength } from '@/app/components/gifting/stage';
+import { codeOf, parseGiftChatRow, type LiveGiftEvent } from '@/app/components/gifting/gifts';
 import { usePaymentCountry } from '@/lib/payments/usePaymentCountry';
 import { usePaymentOptions } from '@/lib/payments/usePaymentOptions';
 import InternationalPhoneInput, { type PhoneValue } from '@/app/components/phone/InternationalPhoneInput';
@@ -46,7 +49,6 @@ import ViewerInfoModal from '../../components/ViewerInfoModal';
 import type { ViewerInfoData } from '../../components/ViewerInfoModal';
 import DeviceSwitchModal from '../../components/DeviceSwitchModal';
 import DonationPromptModal from '../../components/DonationPromptModal';
-import AppreciationModal from '../../components/AppreciationModal';
 import { type CurrencyCode } from '../../components/PaymentCurrencyPreview';
 import { initiateAnonymousStreamingPayment, checkAnonymousPaymentStatus } from '@/lib/APIs/payments/xentripay';
 import { contactUs } from '@/lib/APIs/public/contact-us/route';
@@ -127,6 +129,8 @@ interface Message {
   delivered: boolean;
   avatar: string;
   videoUrl?: string;
+  /** A confirmed gift: drawn as a card. */
+  gift?: LiveGiftEvent;
   apiMessageId?: string; // tracks the backend ID for deduplication
   // Raw ISO timestamp from the backend, used as a fallback when the
   // pre-formatted `time` field isn't present.
@@ -136,6 +140,9 @@ interface Message {
     sender: string;
   };
 }
+
+/** A row of the chat as the gift it carries, or null. */
+const giftOfRow = (m: Record<string, unknown>) => parseGiftChatRow({ id: m.id as string, chatType: m.chatType as string, viewerUsername: (m.viewerUsername || m.sender || '') as string, viewerAvatar: (m.viewerAvatar || '') as string, giftMeta: (m.giftMeta as string) || null });
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
@@ -1331,25 +1338,26 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           // first poll marks history as seen without animating so a page
           // reload mid-stream doesn't replay every past gift.
           const giftRows = chatMessages.filter(m => String(m.chatType || '') === 'GIFT');
-          const newGiftEvents: LiveGiftEvent[] = [];
+          const newGiftEvents: LiveGiftEvent[] = [], known: LiveGiftEvent[] = [];
           for (const g of giftRows) {
             const gid = String(g.id);
             if (seenGiftEventIds.current.has(gid)) continue;
             seenGiftEventIds.current.add(gid);
-            if (isInitialPoll) continue; // mark seen, skip animation
-            const ev = parseGiftChatRow({
-              id: gid,
-              chatType: 'GIFT',
-              viewerUsername: (g.viewerUsername || g.sender || '') as string,
-              message: (g.message || g.content || '') as string,
-              giftMeta: (g.giftMeta as string) || null,
-            });
-            if (ev) newGiftEvents.push(ev);
+            const ev = giftOfRow(g);
+            if (!ev || blockedUsers.has(ev.sender)) continue;
+            known.push(ev);
+            if (isInitialPoll) continue; // known, but not played again
+            // The one sent from here was already played the moment it was paid.
+            if (ownGift.current && ownGift.current.until > Date.now() && ownGift.current.code === codeOf(ev.code)) { ownGift.current = null; continue; }
+            newGiftEvents.push(ev);
           }
+          if (known.length > 0) setGivenGifts(prev => [...prev, ...known]);
+          // With a full first page there may be older gifts nobody has loaded: no order of givers is claimed then.
+          if (isInitialPoll && chatMessages.length >= 500) setGiftsWhole(false);
           if (newGiftEvents.length > 0) {
             // Cap retained events so an hours-long stream can't grow state
             // unboundedly; GiftOverlay consumes each id exactly once.
-            setLiveGiftEvents(prev => [...prev.slice(-40), ...newGiftEvents]);
+            setLiveGiftEvents(prev => [...prev.slice(-40), ...newGiftEvents.reverse()]);
           }
 
           // Defense in depth: the public/coordinator/event GET /chats
@@ -1398,6 +1406,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                   delivered: true,
                   avatar: (m.viewerAvatar || m.avatar || '') as string || DEFAULT_USER_AVATAR,
                   videoUrl: (m.videoUrl as string) || undefined,
+                  gift: giftOfRow(m) ?? undefined,
                   createdAt: rawCreatedAt || undefined,
                 };
               });
@@ -1936,16 +1945,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   // Drives the standalone DonationPromptModal that pops over the gift modal
   // when the user clicks "Send Gift". Replaces the old inline donation toggle.
   const [showGiftDonationOverlay, setShowGiftDonationOverlay] = useState(false);
-  // Drives the celebratory AppreciationModal shown after a gift OR a donation
-  // payment completes successfully. Type switches the visual theme.
-  const [appreciation, setAppreciation] = useState<{
-    open: boolean;
-    type: 'gift' | 'donation';
-    amount: number;
-    currency: string;
-    recipient?: string;
-    emblem?: string;
-  }>({ open: false, type: 'gift', amount: 0, currency: 'RWF' });
   // Payment details state (international phone component value)
   const [paymentPhoneVal, setPaymentPhoneVal] = useState<PhoneValue | null>(null);
   // API currencies & gift/donation loading state
@@ -1973,6 +1972,9 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   // Catalog gifts stay exact USD server-side no matter what is picked here.
   const [giftViewCurrency, setGiftViewCurrency] = useState<CurrencyCode>('USD');
   const GIFT_VIEW_CODES = React.useMemo(() => ['USD', 'RWF', 'EUR', 'KES', 'UGX', 'TZS'], []);
+  // The prices under the picture stand in the money of the event from the start.
+  const eventMoney = mainEvent?.streamFeeCurrencyAbbreviation;
+  useEffect(() => { if (mainEvent?.id) setGiftViewCurrency((GIFT_VIEW_CODES.includes(eventMoney || 'RWF') ? eventMoney || 'RWF' : 'USD') as CurrencyCode); }, [mainEvent?.id, eventMoney, GIFT_VIEW_CODES]);
   const giftView = React.useMemo(() => {
     if (giftViewCurrency === 'USD') return { code: 'USD' as CurrencyCode, symbol: '$', perUsd: 1 };
     const r = giftRates[giftViewCurrency];
@@ -1987,7 +1989,12 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     (usd: number) => (giftView.perUsd ? Math.round(usd * giftView.perUsd) : null),
     [giftView],
   );
-  // Confirmed gifts arriving through the chat poll → banner/takeover overlay
+  // Every gift that is known, for the givers under the picture; and the one just sent from here, so that it is not played twice.
+  const [givenGifts, setGivenGifts] = useState<LiveGiftEvent[]>([]);
+  const [giftsWhole, setGiftsWhole] = useState(true);
+  const ownGift = useRef<{ code: string; until: number } | null>(null);
+  const [giftThanks, setGiftThanks] = useState<{ gift: LiveGiftEvent; to?: string; donation?: string } | null>(null);
+  // Confirmed gifts arriving through the chat poll → banner and show
   const [liveGiftEvents, setLiveGiftEvents] = useState<LiveGiftEvent[]>([]);
   // Animation dedupe only — separate from seenApiMessageIds so the same row
   // still renders once as a chat line AND once as an animation.
@@ -2049,6 +2056,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   const isGiftableEvent = isEventGiftable(mainEvent);
 
   // Open gift modal for a specific event - donation section included by default
+  const closeGiftThanks = useCallback(() => setGiftThanks(null), []);
   const openGiftModal = (event: EventStream) => {
     // One that still waits for its answer is shown again as it is, never replaced.
     if (giftStep !== 'form') { setShowGiftModal(true); return; }
@@ -2287,36 +2295,18 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             // viewer's chosen display currency (which denominated the input).
             const sentGift = selectedGift ? selectedGift.amountUsd : (parseInt(giftAmount) || 0);
             const sentDonation = donAmt;
-            const sentCurrency = selectedGift ? 'USD' : giftViewCurrency;
             const sentRecipient = targetEvent.photographer || mainEvent?.photographer;
 
             setGiftStep('success');
-            // Close the gift modal quickly, then show the appreciation overlay
+            // The window goes, and the gift plays for the person who sent it at once; everybody else gets it with the next look at the chat.
             setTimeout(() => {
               resetGiftModal();
-              // Show GIFT appreciation first
-              setAppreciation({
-                open: true,
-                type: 'gift',
-                amount: sentGift,
-                currency: sentCurrency,
-                recipient: sentRecipient,
-                emblem: selectedGift?.emoji,
-              });
-              // If a donation was added, queue the donation appreciation right
-              // after the gift appreciation closes
-              if (sentDonation > 0) {
-                const flipDelayMs = 8200;
-                window.setTimeout(() => {
-                  setAppreciation({
-                    open: true,
-                    type: 'donation',
-                    amount: sentDonation,
-                    currency: sentCurrency,
-                  });
-                }, flipDelayMs);
-              }
-            }, 800);
+              const gift: LiveGiftEvent = { id: `own-${data.refid}`, sender: '', code: selectedGift?.code ?? null, name: selectedGift?.name ?? 'Gift', emoji: selectedGift?.emoji ?? '🎁', amountUsd: sentGift ? selectedGift?.amountUsd ?? null : null, big: !!selectedGift?.bigAnimation, message: giftMessage.trim() || undefined, mine: true };
+              ownGift.current = { code: codeOf(gift.code), until: Date.now() + 45000 };
+              setLiveGiftEvents(prev => [...prev.slice(-40), gift]);
+              // The thanks come when the gift has been seen.
+              window.setTimeout(() => setGiftThanks({ gift, to: sentRecipient || undefined, donation: sentDonation > 0 ? `${giftViewCurrency === 'USD' ? '$' : `${giftViewCurrency} `}${sentDonation.toLocaleString('en-US')}` : undefined }), showLength(gift.code) * 1000);
+            }, 900);
           },
           // Explicit gateway FAILED past the card grace window.
           onFailure: (_data: XentriPayStatusResponse) => {
@@ -7403,7 +7393,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
               {/* ── TikTok-style gift banners + big-gift takeover. Fed by
                   confirmed GIFT rows from the chat poll; pointer-events-none
                   so it never blocks the player controls. ── */}
-              <GiftOverlay events={liveGiftEvents} />
+              <GiftShow events={liveGiftEvents} />
 
               {/* ── video.js-styled Controls ── */}
               <div
@@ -8411,6 +8401,9 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                     onGift={() => openGiftModal(mainEvent)}
                     onLike={() => { void handleEmojiReaction('❤️'); }}
                   />
+                  {isGiftableEvent && events.length === 1 && (
+                    <GiftBar gifts={giftCatalog} given={givenGifts} whole={giftsWhole} to={mainEvent.photographer || undefined} currency={giftViewCurrency} local={giftUsdToView} onOpen={(g) => { if (g) { setSelectedGift(g); setGiftAmount(''); } openGiftModal(mainEvent); }} />
+                  )}
                   <LiveV2Chrome
                     eventId={mainEvent.id}
                     title={mainEvent.title}
@@ -8851,7 +8844,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                           Cancel
                         </button>
                       </div>
-                    ) : (
+                    ) : message.gift ? <GiftLine gift={message.gift} /> : (
                       <>
                         {message.videoUrl ? (
                           <div style={{ marginTop: '4px' }}>
@@ -9340,20 +9333,8 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           unrelated references (e.g. global modal-open detection in escape
           handlers) keep compiling, but the modal itself never renders. */}
 
-      {/* ═══════════════════════════════════════════════════════════════════
-          AppreciationModal - celebratory overlay shown after a gift OR a
-          donation payment completes. Same component, different theme based
-          on `type`. When a viewer gives BOTH (gift + donation in one flow),
-          we show the gift appreciation first, then the donation one. */}
-      <AppreciationModal
-        isOpen={appreciation.open}
-        type={appreciation.type}
-        amount={appreciation.amount}
-        currencyCode={appreciation.currency}
-        recipientName={appreciation.recipient}
-        emblem={appreciation.emblem}
-        onClose={() => setAppreciation((prev) => ({ ...prev, open: false }))}
-      />
+      {/* Thanks for a gift: small, so that the stream and the gift itself stay in sight. */}
+      {giftThanks && !showGiftModal && <GiftThanks gift={giftThanks.gift} to={giftThanks.to} donation={giftThanks.donation} onClose={closeGiftThanks} onMore={() => { setGiftThanks(null); openGiftModal(mainEvent); }} />}
 
       {/* Leave Stream Confirmation Modal */}
       {showLeaveConfirmModal && (

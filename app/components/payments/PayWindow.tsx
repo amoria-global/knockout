@@ -27,7 +27,7 @@ export default function PayWindow(p: {
   face: PayFace; night: boolean; title: string; subtitle?: string; /** The figure as the person reads it, and the lines under it. */ money: string; parts: { label: string; money: string }[]; listedNote: string | null; currency: string; /** Left out where the price can only be read in one currency. */ onCurrency?: (c: string) => void; held: boolean;
   country: string | null; /** Left out where the country is settled. */ onCountry?: (iso2: string) => void; picking?: boolean; setPicking?: (on: boolean) => void; momoMissing: boolean; methods: ChooserMethod[]; method: string | null; onMethod: (id: string) => void; onPhone: (v: PhoneValue | null) => void; phoneEnd: string;
   geo: { blocked: boolean; cardOnly: boolean; message?: string; country?: string }; where?: string; error: string | null; ready: boolean; loading: boolean; asksMore: boolean; onPay: () => void; onRetry: () => void; onClose: () => void; refid: string | null; cardUrl: string | null; children?: ReactNode;
-  /** A step before paying (the gift to choose), and the way back to it. */ ahead?: ReactNode; onBack?: () => void; /** What stands in the light during that step. */ emblem?: string; /** Other words for a stop or for the good end. */ say?: { title: string; line: string }; steps?: string[]; /** Something else to do while the answer is awaited; the window can then be put away. */ meanwhile?: { label: string; go: () => void }; /** The window is the whole page: there is nothing behind it to go back to. */ alone?: boolean;
+  /** The way back to a step before this window. */ onBack?: () => void; /** What stands in the light until a way to pay is chosen. */ emblem?: ReactNode; /** Other words for a stop or for the good end. */ say?: { title: string; line: string }; steps?: string[]; /** Something else to do while the answer is awaited; the window can then be put away. */ meanwhile?: { label: string; go: () => void }; /** The window is the whole page: there is nothing behind it to go back to. */ alone?: boolean;
 }) {
   const c = usePayCopy(), box = useRef<HTMLDivElement>(null), card = p.method === 'card', here = findCountry(p.country ?? ''), /** While the answer is awaited, and when the money has just arrived, the window goes by itself. */ still = p.alone || p.face === 'processing' || p.face === 'success', chosen = p.methods.find((m) => m.id === p.method);
   const [typed, setTyped] = useState(''), told = useRef(p.onPhone);
@@ -60,8 +60,7 @@ export default function PayWindow(p: {
   } else if (p.face === 'unknown') {
     // The money may have left the account. No way to pay again is offered here, on purpose (docs/PAYMENTS.md, rule 2).
     body = <div className="pay-say" role="alert"><h3 tabIndex={-1}>{c.unsureEnd}</h3><p>{c.unsureEndLine}</p><div className="pay-tip"><b>{c.first}</b><ol>{(p.steps ?? c.firstSteps).map((x) => <li key={x}>{x}</li>)}</ol></div>{p.refid && <p className="pay-soft">{c.ref} {p.refid}</p>}{!p.alone && <div className="pay-acts"><button type="button" className="ln-btn ln-btn-navy" onClick={p.onClose}>{c.look}</button></div>}</div>;
-  } else if (p.ahead) body = p.ahead;
-  else if (p.picking && p.onCountry) {
+  } else if (p.picking && p.onCountry) {
     body = <><button type="button" className="ln-text" onClick={() => p.setPicking?.(false)}>{c.back}</button><CountryPicker value={p.country} dark={p.night} onChange={(iso2) => { p.onCountry?.(iso2); p.setPicking?.(false); }} title={c.pickCountry} hint={c.countryHint} /></>;
   } else {
     body = (
@@ -92,9 +91,9 @@ export default function PayWindow(p: {
           <h2>{p.title}</h2>{p.subtitle && <p>{p.subtitle}</p>}
           <div className="pay-sum">{p.money && <Roll text={p.money} />}{p.face === 'method' && p.onCurrency && <label><span className="pay-only">{c.seeIn}</span><select data-money="" value={p.currency} onChange={(e) => p.onCurrency?.(e.target.value)}>{[...new Set([...SEE_IN, p.currency])].map((x) => <option key={x} value={x}>{x}</option>)}</select></label>}</div>
           {p.parts.length > 1 && <dl>{p.parts.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.money}</dd></div>)}</dl>}
-          <Stage face={p.face} method={chosen} methods={p.methods} number={typed} money={p.money} ask={c.ask} emblem={p.ahead ? p.emblem : undefined} />
+          <Stage face={p.face} method={chosen} methods={p.methods} number={typed} money={p.money} ask={c.ask} emblem={p.method || p.face !== 'method' ? undefined : p.emblem} />
         </aside>
-        <div ref={room} className="pay-room"><div className="pay-ask" key={p.picking ? 'pick' : p.ahead ? 'ahead' : p.face}>{body}</div></div>
+        <div ref={room} className="pay-room"><div className="pay-ask" key={p.picking ? 'pick' : p.face}>{body}</div></div>
         {!still && p.face !== 'region' && <button type="button" className="pay-x" onClick={p.onClose} aria-label={c.close}><Drawing d={CROSS} size={20} /></button>}
       </div>
       {p.children}
