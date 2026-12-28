@@ -14,7 +14,7 @@ import '../../components/sizes.css';
 import '../../styles/base.css';
 import './paymentMethods.css';
 
-const LOGO: Record<string, string> = { mtn: '/landing/pay-momo.webp', airtel: '/landing/pay-airtel.webp', mpesa: '/mpesa.svg', orange: '/orange.svg', tigo: '/tigo.svg', zamtel: '/zamtel.svg', halotel: '/halotel.svg', free: '/free.svg' };
+const LOGO: Record<string, string> = { mtn: '/landing/pay-momo.webp', airtel: '/landing/pay-airtel.webp', mpesa: '/mpesa.svg', orange: '/orange.svg', tigo: '/pay/mixx-tz.webp', zamtel: '/pay/zamtel.webp', halotel: '/pay/halopesa.webp', free: '/pay/mixx-sn.webp' };
 
 /**
  * What the checkout takes, and nothing else. The networks of a country come from the address the checkout itself asks

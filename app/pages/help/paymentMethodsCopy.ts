@@ -11,7 +11,7 @@ export const CHECKOUT: Record<string, { cur: string; nets: { name: string; icon:
   GA: { cur: 'XAF', nets: [{ name: 'Airtel Money', icon: 'airtel' }] },
   CI: { cur: 'XOF', nets: [{ name: 'MTN Mobile Money', icon: 'mtn' }, { name: 'Orange Money', icon: 'orange' }] },
   BJ: { cur: 'XOF', nets: [{ name: 'MTN Mobile Money', icon: 'mtn' }] },
-  SN: { cur: 'XOF', nets: [{ name: 'Orange Money', icon: 'orange' }, { name: 'Free Money', icon: 'free' }] },
+  SN: { cur: 'XOF', nets: [{ name: 'Orange Money', icon: 'orange' }, { name: 'Mixx by Yas (Free Money)', icon: 'free' }] },
   SL: { cur: 'SLE', nets: [{ name: 'Orange Money', icon: 'orange' }] },
 };
 
