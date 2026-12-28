@@ -17,7 +17,7 @@ export function placeOf(full?: string | null): string {
   const parts = (full ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   if (parts.length < 2) return parts[0] ?? '';
   const last = parts[parts.length - 1], town = parts.length > 2 ? parts[parts.length - 2] : last;
-  return /\d/.test(town) || parts[0].includes(town) ? [parts[0], last].join(', ') : `${parts[0]}, ${town}`;
+  return /\d/.test(town) || parts[0] === town ? [parts[0], last].join(', ') : `${parts[0]}, ${town}`;
 }
 export const kindOf = (e: PublicEvent) => e.eventCategory?.name?.trim() || '';
 

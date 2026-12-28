@@ -45,9 +45,9 @@ import { AccessChip, EventHeader, EventInfo, WatchOnTv, EventTabs, InviteOthers,
 import type { LiveTab, Wish } from '@/lib/live/types';
 import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
 import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
-import ViewerInfoModal from '../../components/ViewerInfoModal';
-import type { ViewerInfoData } from '../../components/ViewerInfoModal';
-import DeviceSwitchModal from '../../components/DeviceSwitchModal';
+import { SeatTaken, WhoWindow, type ViewerInfoData } from '../../events/RoomWindows';
+import Curtain, { curtainFor } from '../../events/Curtain';
+import { sized } from '../../user/photographers/crop';
 import DonationPromptModal from '../../components/DonationPromptModal';
 import { type CurrencyCode } from '../../components/PaymentCurrencyPreview';
 import { initiateAnonymousStreamingPayment, checkAnonymousPaymentStatus } from '@/lib/APIs/payments/xentripay';
@@ -118,6 +118,8 @@ interface EventStream {
   eventStartTime?: string;
   description?: string;
   location?: string;
+  photo?: string;
+  endTime?: string;
 }
 
 interface Message {
@@ -751,6 +753,8 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             eventStartTime: (ev.startTime as string) ?? undefined,
             description: (ev.description as string) || undefined,
             location: (ev.location as string) || undefined,
+            photo: (ev.eventPhoto as string) || undefined,
+            endTime: (ev.endTime as string) || undefined,
           }, ...prev.slice(1)]);
         }
       } catch {
@@ -870,9 +874,10 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             }
           })();
         } else if (fromPayment) {
-          // Came from payment but no viewerId - show modal to re-identify
+          // Came from payment but no viewerId - show modal to re-identify. In the new layout the curtain says what is needed and
+          // offers both ways, a pass or "I already have one", so no window falls over it.
           setViewerInfoError('');
-          setShowViewerInfoModal(true);
+          if (!isV2) setShowViewerInfoModal(true);
         }
       }
       // Otherwise, "Purchase Access" overlay will show
@@ -3779,6 +3784,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
 
   // Main component render
+  const curtain = mainEvent?.id ? curtainFor(mainEvent, { granted: streamAccessGranted, checking: accessCheckLoading, paidEvent: isEntryFeeStream(mainEvent), codeEvent: isInviteTokenStream(mainEvent), deviceError, overlay: streamOverlay }) : null;
   return (
     <>
       {/* ═══════════════════════════════════════════════════════════════════
@@ -6714,6 +6720,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     }} className={`main-container${isV2 ? ' ls-v2' : ''}`}>
 
         {isV2 ? <LiveV2Styles /> : null}
+        {isV2 && mainEvent?.photo ? <div className="rm-air" aria-hidden="true"><img src={sized(mainEvent.photo, 128)} alt="" /></div> : null}
 
         {/* Main Layout Wrapper: header, then the grid of live-page sections (docs/LIVE_EVENT_STRUCTURE.md) */}
         <div className="lv lv-page">
@@ -6849,8 +6856,17 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                 borderRadius: '16px',
               }}>
 
+              {isV2 && curtain && mainEvent?.id && mainEvent.title !== 'Loading...' && (
+                <Curtain
+                  kind={curtain} e={mainEvent} code={inviteTokenInput} onCode={(v) => { setInviteTokenInput(v); setInviteTokenError(''); }} onGo={() => { void handleInviteTokenSubmit(); }} busy={inviteTokenLoading} wrong={curtain === 'code' ? inviteTokenError : undefined}
+                  onHave={() => { setViewerInfoError(''); setShowViewerInfoModal(true); }}
+                  onHere={async () => { try { await handleDeviceSwitchConfirm(); setDeviceError(null); } catch { window.location.reload(); } }}
+                  onWish={() => setLvTab('wishes')} onRate={userHasRated ? undefined : () => { setRatingError(''); setShowRatingModal(true); }}
+                />
+              )}
+
               {/* Stream Access Gate */}
-              {!streamAccessGranted && (
+              {!isV2 && !streamAccessGranted && (
                 <div style={{
                   position: 'absolute',
                   inset: 0,
@@ -7014,7 +7030,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
               )}
 
               {/* Device Access Error Overlay */}
-              {deviceError && (
+              {!isV2 && deviceError && (
                 <div style={{
                   position: 'absolute',
                   inset: 0,
@@ -7179,7 +7195,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
               {/* Stream starting overlay - ONGOING but WHEP URL not yet available
                   Hide while access-status is still being checked (race condition guard) */}
-              {mainEvent.eventStatus === 'ONGOING' && !mainEvent.whepUrl && !accessCheckLoading && (
+              {!isV2 && mainEvent.eventStatus === 'ONGOING' && !mainEvent.whepUrl && !accessCheckLoading && (
                 <div style={{
                   position: 'absolute',
                   inset: 0,
@@ -7209,7 +7225,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
               )}
 
               {/* Stream paused overlay - photographer stopped, will resume */}
-              {streamOverlay === 'paused' && (
+              {!isV2 && streamOverlay === 'paused' && (
                 <div style={{
                   position: 'absolute',
                   inset: 0,
@@ -7232,7 +7248,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
               )}
 
               {/* Stream ended overlay */}
-              {streamOverlay === 'ended' && (
+              {!isV2 && streamOverlay === 'ended' && (
                 <div style={{
                   position: 'absolute',
                   inset: 0,
@@ -7255,7 +7271,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
               )}
 
               {/* Scheduled overlay - stream not yet started */}
-              {streamOverlay === 'scheduled' && !mainEvent.whepUrl && (
+              {!isV2 && streamOverlay === 'scheduled' && !mainEvent.whepUrl && (
                 <div style={{
                   position: 'absolute',
                   inset: 0,
@@ -8886,6 +8902,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                   {/* Three-dot menu button - compact for dense row layout */}
                   <div style={{ position: 'relative' }}>
                     <button
+                      aria-label={`More about the message of ${message.sender}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         setOpenMessageMenu(openMessageMenu === message.id ? null : message.id);
@@ -9932,7 +9949,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
       )}
 
       {/* Anonymous viewer registration modal */}
-      <ViewerInfoModal
+      <WhoWindow
         isOpen={showViewerInfoModal}
         onClose={() => setShowViewerInfoModal(false)}
         onSubmit={handleViewerInfoSubmit}
@@ -9941,7 +9958,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
       />
 
       {/* Device conflict / retry modal */}
-      <DeviceSwitchModal
+      <SeatTaken
         isOpen={showDeviceSwitchModal}
         onConfirm={handleDeviceSwitchConfirm}
         onCancel={() => setShowDeviceSwitchModal(false)}

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { EventsCopy } from './copy';
 import { until } from './facts';
+import './stage.css';
 
 /** Counts down to the start. It appears once the page runs, since the server cannot know the second. Read aloud once, not every second. */
 export default function Clock({ to, c, onZero }: { to: number; c: EventsCopy; onZero?: () => void }) {

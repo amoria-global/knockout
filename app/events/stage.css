@@ -3,7 +3,7 @@
  * --x and --y are the mouse, from -.5 to .5; the parts nearer to the reader move more.
  */
 @view-transition { navigation: auto; }
-.fr { --x: 0; --y: 0; --wall: min(66vw, 1040px, calc((100svh - 64px) * .98)); position: relative; isolation: isolate; height: clamp(620px, calc(100svh - 64px), 860px); overflow: clip; color: #fff; background: #04060d; }
+.fr { --x: 0; --y: 0; --wall: min(66vw, 1040px, calc((100svh - 64px) * .98)); position: relative; isolation: isolate; height: clamp(620px, min(calc(100svh - 64px), calc(var(--wall) * .5625 + 400px)), 860px); overflow: clip; color: #fff; background: #04060d; }
 .fr[data-small] { --wall: min(100%, 700px); height: clamp(400px, 44vw, 520px); border-radius: 18px; }
 
 /* The light of the picture fills the air, and the beams come down from the truss. */

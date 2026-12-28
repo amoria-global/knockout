@@ -5,6 +5,13 @@ import { useCalm, useSeen } from '../landing/hooks';
 import { sized } from '../user/photographers/crop';
 import './stage.css';
 
+// The wall is carried over to the next page. A page that does not take part refuses, which is no fault worth reporting. This stays for the
+// whole visit, because the style sheet that asks for the carrying over stays too.
+if (typeof window !== 'undefined') for (const on of ['pageswap', 'pagereveal']) window.addEventListener(on, (e) => {
+  const t = (e as Event & { viewTransition?: { ready: Promise<unknown>; finished: Promise<unknown> } | null }).viewTransition;
+  t?.ready.catch(() => {}); t?.finished.catch(() => {});
+});
+
 export interface Show { id: string; title: string; photo: string | null }
 
 /**
@@ -29,13 +36,6 @@ export default function Stage({ shows, at = 0, onAt, still = false, label, over,
     el.addEventListener('pointermove', move);
     return () => { cancelAnimationFrame(f); el.removeEventListener('pointermove', move); };
   }, [calm]);
-
-  // The wall is carried over to the next page. A page that does not take part refuses, which is no fault worth reporting.
-  useEffect(() => {
-    const quiet = (e: Event) => { const t = (e as Event & { viewTransition?: { ready: Promise<unknown>; finished: Promise<unknown> } | null }).viewTransition; t?.ready.catch(() => {}); t?.finished.catch(() => {}); };
-    window.addEventListener('pageswap', quiet); window.addEventListener('pagereveal', quiet);
-    return () => { window.removeEventListener('pageswap', quiet); window.removeEventListener('pagereveal', quiet); };
-  }, []);
 
   const wing = (by: -1 | 1) => {
     const s = side(by);
