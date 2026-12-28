@@ -13,10 +13,10 @@ export const CARD_ICON = '/cards.png';
 
 export function iconForOperator(iconKey: string): string {
   switch ((iconKey || '').toLowerCase()) {
-    case 'mtn': return '/mtn.png';
-    case 'airtel': return '/airtel.png';
-    case 'mpesa': return '/mpesa.svg';
-    case 'vodafone': return '/vodafone.svg';
+    case 'mtn': return '/pay/momo.webp';
+    case 'airtel': return '/pay/airtel.svg';
+    case 'mpesa': return '/pay/mpesa.svg';
+    case 'vodafone': return '/pay/vodafone.svg';
     case 'orange': return '/orange.svg';
     case 'free': return '/pay/mixx-sn.webp';
     case 'tigo': return '/pay/mixx-tz.webp';

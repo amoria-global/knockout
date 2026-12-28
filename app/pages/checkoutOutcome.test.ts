@@ -32,12 +32,12 @@ describe('complete-payment outcome', () => {
         expect(src).toMatch(/catch \(e\) \{\s*if \(!answered\) \{[\s\S]{0,200}?setStep\('unconfirmed'\)/);
     });
 
-    it('shows no Pay button on the unconfirmed step', () => {
-        const start = src.indexOf("{step === 'unconfirmed' && (");
-        const end = src.indexOf("{(step === 'form' || step === 'initiating')", start);
-        expect(start).toBeGreaterThan(-1);
-        expect(end).toBeGreaterThan(start);
-        expect(src.slice(start, end)).not.toMatch(/<button|startPay/);
+    it('uses the shared window, whose unclear end offers no way to pay again', () => {
+        expect(src).toMatch(/unconfirmed: 'unknown'/);
+        expect(src).toMatch(/isUnknownStartOutcome\([\s\S]{0,200}?setStep\('unconfirmed'\)/);
+        const all = code('../components/payments/PayWindow.tsx'), unclear = all.slice(all.indexOf("p.face === 'unknown'"), all.indexOf('else if (p.ahead)'));
+        expect(unclear.length).toBeGreaterThan(100);
+        expect(unclear).not.toMatch(/onPay|onRetry/);
     });
 });
 
@@ -45,19 +45,17 @@ describe('live-stream gift outcome', () => {
     const src = code('events/live-stream.tsx');
 
     it('sends a poll timeout or status error to unconfirmed', () => {
-        expect(src).toMatch(/onError: \(\) => setGiftStep\('unconfirmed'\)/);
+        expect(src).toMatch(/onError: \(\) => \{ setGiftStep\('unconfirmed'\)/);
     });
 
     it('treats a dropped connection while initiating as unconfirmed', () => {
         expect(src).toMatch(/lower\.includes\('timeout'\)\) \{\s*setGiftStep\('unconfirmed'\);\s*return;/);
     });
 
-    it('offers no Try Again on the unconfirmed step', () => {
-        const start = src.indexOf("{giftStep === 'unconfirmed' && (");
-        const end = src.indexOf("{giftStep === 'failed' && (", start);
-        expect(start).toBeGreaterThan(-1);
-        expect(end).toBeGreaterThan(start);
-        expect(src.slice(start, end)).not.toMatch(/Try Again|setGiftStep\('form'\)/);
+    it('uses the shared window for its unclear end, and shows it again when it was put away', () => {
+        expect(code('../components/payments/GiftPay.tsx')).toMatch(/unconfirmed: 'unknown'/);
+        expect(src).toMatch(/isUnknownStartOutcome\([\s\S]{0,200}?setGiftStep\('unconfirmed'\)/);
+        expect(src).toMatch(/setGiftStep\('unconfirmed'\); setShowGiftModal\(true\)/);
     });
 });
 
@@ -66,5 +64,13 @@ describe('no checkout calls a timeout a decline', () => {
         for (const f of ['complete-payment.tsx', 'events/live-stream.tsx']) {
             expect(code(f), f).not.toMatch(/declined or timed out/);
         }
+    });
+});
+
+describe('joining an event', () => {
+    it('never asks for payment details it does not send', () => {
+        const src = code('events/join-event.tsx');
+        expect(src).not.toMatch(/PaymentMethodChooser|InternationalPhoneInput/);
+        expect(src).toMatch(/events\/join-package/);
     });
 });

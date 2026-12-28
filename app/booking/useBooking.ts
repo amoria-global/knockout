@@ -25,6 +25,7 @@ import { getPublicPhotographerPackages, type PublicPackage } from '@/lib/APIs/pa
 import { sendCustomPackageRequest } from '@/lib/APIs/messages/custom-package-request/route';
 import { createEvent, type CreateEventResponse } from '@/lib/APIs/events/create-event/route';
 import { revokeUnpaidOutcome } from '@/lib/APIs/events/revoke-unpaid/route';
+import { afterPayment } from './afterPayment';
 import type { PhoneValue } from '../components/phone/InternationalPhoneInput';
 import { login } from '@/lib/APIs/auth/login/route';
 import { signup } from '@/lib/APIs/auth/signup/route';
@@ -969,24 +970,16 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     }
   };
 
-  const handlePaymentError = async (error: string) => {
+  const handlePaymentError = async (error: string, kind?: 'unknown') => {
+    // Nobody knows yet whether the money left. The payment window says what to do first and stays until it is closed by hand.
+    if (kind === 'unknown') return;
     setShowPaymentModal(false);
-    const outcome = await cleanUpUnpaid();
-    setSubmitError(
-      outcome === 'prompt-live'
-        ? 'We could not confirm your payment yet. If you approved it on your phone, your booking will complete. Check your email in a few minutes before trying again.'
-        : `Payment failed: ${error.replace(/\s*Please try again\.?$/, '').replace(/\.$/, '')}. Please try again.`,
-    );
+    setSubmitError(afterPayment(await cleanUpUnpaid(), error));
   };
 
   const handlePaymentClose = async () => {
     setShowPaymentModal(false);
-    const outcome = await cleanUpUnpaid();
-    setSubmitError(
-      outcome === 'prompt-live'
-        ? 'Your payment prompt may still be waiting on your phone. If you approve it, your booking will complete. Check your email in a few minutes before trying again.'
-        : 'Payment was not completed. Please try again.',
-    );
+    setSubmitError(afterPayment(await cleanUpUnpaid()));
   };
 
   // ─── AUTH HANDLERS ───

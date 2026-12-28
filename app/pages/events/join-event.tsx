@@ -1,15 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Navbar from '../../components/navbar';
-import ErrorPopup, { type PopupSeverity } from '../../components/ErrorPopup';
-import PaymentCurrencyPreview, { type CurrencyCode, useLiveRates } from '../../components/PaymentCurrencyPreview';
-import InternationalPhoneInput, { type PhoneValue } from '../../components/phone/InternationalPhoneInput';
 import { getPublicEvents, getPublicEventById, type PublicEvent } from '@/lib/APIs/public';
-import { joinEvent } from '@/lib/APIs/events/join-event/route';
 import { validateStreamToken } from '@/lib/APIs/streams/route';
-import { PaymentMethodChooser } from '@/app/components/payments/PaymentMethodChooser';
 
 // Event type used by this page's UI
 interface EventItem {
@@ -71,10 +66,9 @@ const placeholderEvent: EventItem = {
 };
 // eventsData removed - replaced by real API calls
 
-// Big event categories that require payment for live stream access
-const paidEventCategories = [
-  'Sports', 'Concert', 'Conference', 'Entertainment', 'Fashion', 'Corporate', 'Cultural'
-];
+const invite = (token: string | null) => (token ? `&inviteToken=${encodeURIComponent(token)}` : '');
+const passPage = (id: string, token: string | null) => `/user/events/join-package?id=${encodeURIComponent(id)}${invite(token)}`;
+const streamPage = (id: string, token: string | null) => `/user/events/live-stream?eventId=${encodeURIComponent(id)}${invite(token)}`;
 
 // Helper to parse price string to number (e.g., "15,000 RWF" -> 15000)
 const parsePrice = (priceStr: string): number => {
@@ -89,8 +83,8 @@ export default function JoinEvent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // True when arriving from join-package (id + package params in URL)
-  const hasDirectPayment = !!(searchParams.get('id') && searchParams.get('package'));
+  // True when arriving with an event and a package: the page only passes them on.
+  const [leaving, setLeaving] = useState(!!(searchParams.get('id') && searchParams.get('package')));
 
   // True when arriving from view-event for a free LIVE event (id present, no package param)
   const freeEventId = (!searchParams.get('package') && searchParams.get('id')) ? searchParams.get('id') : null;
@@ -105,78 +99,6 @@ export default function JoinEvent() {
   // Real events from API
   const [eventsData, setEventsData] = useState<EventItem[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
-
-  // Payment state for big LIVE events
-  const [detectedEvent, setDetectedEvent] = useState<{ id: string; title: string; category: string; fee: number; currency: string; location: string; image: string; status: string } | null>(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string | null>(null);
-  const [paymentPhoneVal, setPaymentPhoneVal] = useState<PhoneValue | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
-
-  // Package state from URL params
-  const [packageType, setPackageType] = useState<string | null>(null);
-  const [numberOfPeople, setNumberOfPeople] = useState(1);
-  const [paymentError, setPaymentError] = useState('');
-
-  // Designed error popup state (replaces inline error banners)
-  const [errorPopup, setErrorPopup] = useState<{
-    open: boolean;
-    severity: PopupSeverity;
-    title?: string;
-    message: string;
-    hint?: string;
-    primaryAction?: { label: string; onClick: () => void; icon?: string };
-    secondaryAction?: { label: string; onClick: () => void; icon?: string };
-  }>({ open: false, severity: 'error', message: '' });
-  const closeErrorPopup = useCallback(() => setErrorPopup(p => ({ ...p, open: false })), []);
-  const showErrorPopup = useCallback((cfg: Omit<typeof errorPopup, 'open'>) => {
-    setErrorPopup({ ...cfg, open: true });
-  }, []);
-
-  // Display currency for every amount shown on this page. Defaults to USD;
-  // controlled by the PaymentCurrencyPreview panel's selector below.
-  // Picking a new currency re-renders both the "entry fee" headline and
-  // the "per person" split in that currency. Live rates are fetched and
-  // module-cached.
-  const [displayCurrency, setDisplayCurrency] = useState<CurrencyCode>('USD');
-  const { format: formatLive } = useLiveRates();
-  const eventCurrency = (detectedEvent?.currency || 'RWF') as CurrencyCode;
-  const fmtFee = (amount: number) => formatLive(amount, eventCurrency, displayCurrency);
-
-  // Payment methods
-  const paymentMethods = [
-    { id: 'mtn', name: 'MTN Mobile Money', image: '/mtn.png' },
-    { id: 'airtel', name: 'Airtel Money', image: '/airtel.png' },
-    { id: 'card', name: 'VISA & Master Card', image: '/cards.png' }
-  ];
-
-  // Immediately show payment form using URL params passed from join-package (no API wait)
-  useEffect(() => {
-    const eventId = searchParams.get('id');
-    const pkgType = searchParams.get('package');
-    const feeParam = searchParams.get('fee');
-    const titleParam = searchParams.get('title');
-    const categoryParam = searchParams.get('category');
-    const locationParam = searchParams.get('location');
-    const peopleCount = searchParams.get('people');
-
-    if (pkgType) setPackageType(pkgType);
-    if (peopleCount) setNumberOfPeople(parseInt(peopleCount, 10) || 1);
-
-    if (eventId && feeParam && titleParam && parseFloat(feeParam) > 0) {
-      setDetectedEvent({
-        id: eventId,
-        title: decodeURIComponent(titleParam),
-        category: decodeURIComponent(categoryParam || ''),
-        fee: parseFloat(feeParam),
-        currency: decodeURIComponent(searchParams.get('currency') || 'RWF'),
-        location: decodeURIComponent(locationParam || ''),
-        image: '',
-        status: 'ongoing',
-      });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // runs once on mount - URL params are stable
 
   // Detect screen size for responsive adjustments
   useEffect(() => {
@@ -222,168 +144,20 @@ export default function JoinEvent() {
     fetchEvents();
   }, []);
 
-  // Auto-detect event from URL params and set detectedEvent if it's a paid big LIVE event
+  // Somebody who comes with an event and a package goes straight on: to the stream when it is free, and when it costs something to the
+  // page that sells the pass, with the payment window every other payment uses. This page used to show a payment form of its own that
+  // asked for a number and a network and then sent neither, so nobody could pay on it.
   useEffect(() => {
-    const eventId = searchParams.get('id');
-    const pkgType = searchParams.get('package');
-    const peopleCount = searchParams.get('people');
-
-    // Set package info from URL params
-    if (pkgType) {
-      setPackageType(pkgType);
-    }
-    if (peopleCount) {
-      setNumberOfPeople(parseInt(peopleCount, 10) || 1);
-    }
-
-    if (eventId && eventsData.length > 0) {
-      const event = eventsData.find(e => e.id === eventId || e.id === eventId);
-
-      if (event) {
-        let fee = parsePrice(event.price);
-
-        // Apply 10% discount for group package
-        if (pkgType === 'group' && peopleCount) {
-          const numPeople = parseInt(peopleCount, 10) || 1;
-          const discountedFeePerPerson = fee * 0.9; // 10% off
-          fee = discountedFeePerPerson * numPeople;
-        }
-
-        const eventData = {
-          id: event.id,
-          title: event.title,
-          category: event.category,
-          fee: fee,
-          currency: event.currency,
-          location: event.location,
-          image: event.image,
-          status: event.status
-        };
-
-        // Show payment form if:
-        // 1. User came from join-package page (has package param) with a valid fee, OR
-        // 2. It's a LIVE event with a paid category
-        const hasPackageFromJoinPackage = pkgType && (pkgType === 'individual' || pkgType === 'group');
-        const isLivePaidEvent = event.status === 'ongoing' && paidEventCategories.includes(event.category) && fee > 0;
-
-        if ((hasPackageFromJoinPackage && fee > 0) || isLivePaidEvent) {
-          // Show inline payment form
-          setDetectedEvent(eventData);
-        } else if (hasPackageFromJoinPackage) {
-          // Free event from join-package - skip payment, go directly to live stream
-          router.push(`/user/events/live-stream?eventId=${eventId}`);
-        }
-        // For upcoming, free, or non-paid category events without package param - show original content
-      }
-    }
-  }, [searchParams, eventsData]);
-
-  // Check if event requires payment
-  const isPaidEvent = (event: { category: string; fee: number }) => {
-    return paidEventCategories.some(cat =>
-      event.category.toLowerCase().includes(cat.toLowerCase())
-    ) && event.fee > 0;
-  };
-
-  // Validate payment details
-  const isPaymentValid = () => {
-    if (!selectedPaymentMethod) return false;
-
-    switch (selectedPaymentMethod) {
-      case 'mtn':
-      case 'airtel':
-        return !!paymentPhoneVal?.isValid;
-      case 'card':
-        return true;
-      default:
-        return false;
-    }
-  };
-
-  // Reset payment form
-  const resetPaymentForm = () => {
-    setDetectedEvent(null);
-    setSelectedPaymentMethod(null);
-    setPaymentPhoneVal(null);
-    setIsProcessing(false);
-    setPaymentSuccess(false);
-    setPaymentError('');
-  };
-
-  // Handle payment submission
-  const handlePayment = async () => {
-    if (!isPaymentValid()) {
-      alert('Please fill in all required payment details');
-      return;
-    }
-
-    setIsProcessing(true);
-    setPaymentError('');
-
-    try {
-      const response = await joinEvent({
-        eventId: String(detectedEvent?.id || ''),
-        packageType: packageType || 'individual',
-        numberOfPeople,
-      });
-
-      setIsProcessing(false);
-
-      if (response.success) {
-        setPaymentSuccess(true);
-        setTimeout(() => {
-          resetPaymentForm();
-          const inviteToken = searchParams.get('inviteToken');
-          const eid = detectedEvent?.id || '';
-          if (inviteToken && eid) {
-            const paymentId = (response.data as { data?: { id?: string } } | undefined)?.data?.id || '';
-            router.push(`/user/events/live-stream?eventId=${encodeURIComponent(eid)}&inviteToken=${encodeURIComponent(inviteToken)}${paymentId ? `&paymentId=${encodeURIComponent(paymentId)}` : ''}`);
-          } else {
-            router.push(`/user/events/live-stream?eventId=${eid}`);
-          }
-        }, 2000);
-      } else if (response.statusCode === 402) {
-        const fee = response.data?.data?.streamFee;
-        const symbol = response.data?.data?.streamFeeCurrencySymbol || response.data?.data?.streamFeeCurrencyAbbreviation || '';
-        const msg = fee
-          ? `Stream access requires a fee of ${fee.toLocaleString()} ${symbol}. Please contact the event organizer.`
-          : (response.data?.message || response.error || 'Additional payment required for stream access.');
-        setPaymentError(msg);
-        showErrorPopup({
-          severity: 'warning',
-          title: 'Additional payment required',
-          message: msg,
-          primaryAction: { label: 'Got it', icon: 'bi-check2', onClick: closeErrorPopup },
-        });
-      } else {
-        const msg = response.error || 'Payment failed. Please try again.';
-        setPaymentError(msg);
-        showErrorPopup({
-          severity: 'error',
-          title: 'Payment failed',
-          message: msg,
-          hint: 'Your card or mobile money was not charged. You can try again with the same or a different method.',
-          primaryAction: {
-            label: 'Try again',
-            icon: 'bi-arrow-clockwise',
-            onClick: () => { closeErrorPopup(); handlePayment(); },
-          },
-        });
-      }
-    } catch {
-      setIsProcessing(false);
-      showErrorPopup({
-        severity: 'error',
-        title: 'Payment failed',
-        message: 'Something went wrong while processing your payment. Please check your connection and try again.',
-        primaryAction: {
-          label: 'Try again',
-          icon: 'bi-arrow-clockwise',
-          onClick: () => { closeErrorPopup(); handlePayment(); },
-        },
-      });
-    }
-  };
+    const id = searchParams.get('id');
+    if (!id || !searchParams.get('package')) return;
+    let gone = false;
+    getPublicEventById(id).then((res) => {
+      if (gone) return;
+      if (!res.success || !res.data) { setLeaving(false); return; }
+      router.replace((res.data.price ?? 0) > 0 ? passPage(id, searchParams.get('inviteToken')) : streamPage(id, searchParams.get('inviteToken')));
+    }).catch(() => { if (!gone) setLeaving(false); });
+    return () => { gone = true; };
+  }, [searchParams, router]);
 
   const handleTokenJoin = async () => {
     if (!streamToken.trim() || !freeEventId) return;
@@ -417,25 +191,7 @@ export default function JoinEvent() {
 
       if (event) {
         const fee = parsePrice(event.price);
-        const eventData = {
-          id: event.id,
-          title: event.title,
-          category: event.category,
-          fee: fee,
-          currency: event.currency,
-          location: event.location,
-          image: event.image,
-          status: event.status
-        };
-
-        // Check if it's a LIVE event with a paid category
-        if (event.status === 'ongoing' && paidEventCategories.includes(event.category) && fee > 0) {
-          // Show inline payment form for paid ongoing LIVE events
-          setDetectedEvent(eventData);
-        } else {
-          // Free event, non-LIVE, or non-paid category - proceed directly
-          router.push(`/user/events/live-stream?eventId=${event.id}`);
-        }
+        router.push(event.status.toUpperCase() === 'ONGOING' && fee > 0 ? passPage(event.id, null) : streamPage(event.id, null));
       } else {
         // Event not found - proceed directly
         router.push('/user/events/live-stream');
@@ -490,393 +246,13 @@ export default function JoinEvent() {
           style={{
             flex: 1,
             display: 'flex',
-            alignItems: detectedEvent ? 'flex-start' : 'center',
+            alignItems: 'center',
             justifyContent: 'center',
-            padding: detectedEvent
-              ? (isMobile ? '16px' : '24px 16px')
-              : (isMobile ? '24px 16px' : '48px 16px'),
-            overflowY: detectedEvent ? 'auto' : 'visible',
+            padding: isMobile ? '24px 16px' : '48px 16px',
           }}
         >
-          {/* Conditional rendering: Payment form for big LIVE events, original content otherwise */}
-          {detectedEvent ? (
-            /* INLINE PAYMENT FORM for big LIVE events */
-            <div
-              style={{
-                width: '100%',
-                maxWidth: '100%',
-                position: 'relative',
-                padding: isMobile ? '0' : '0 2cm',
-              }}
-            >
-              {/* Success Overlay */}
-              {paymentSuccess && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.9)',
-                    borderRadius: '24px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 10,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '80px',
-                      height: '80px',
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginBottom: '20px',
-                      animation: 'pulse 1s ease-in-out infinite',
-                    }}
-                  >
-                    <i className="bi bi-check-lg" style={{ fontSize: '40px', color: '#fff' }}></i>
-                  </div>
-                  <h3 style={{ color: '#fff', fontSize: '24px', fontWeight: '700', marginBottom: '8px' }}>
-                    Payment Successful!
-                  </h3>
-                  <p style={{ color: '#9ca3af', fontSize: '15px' }}>
-                    Redirecting to live stream...
-                  </p>
-                </div>
-              )}
-
-              {/* Processing Overlay */}
-              {isProcessing && !paymentSuccess && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.85)',
-                    borderRadius: '24px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 10,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '60px',
-                      height: '60px',
-                      border: '4px solid rgba(99, 102, 241, 0.3)',
-                      borderTopColor: '#6366f1',
-                      borderRadius: '50%',
-                      animation: 'spin 1s linear infinite',
-                      marginBottom: '20px',
-                    }}
-                  ></div>
-                  <p style={{ color: '#fff', fontSize: '16px', fontWeight: '600' }}>
-                    Processing Payment...
-                  </p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', marginTop: '8px' }}>
-                    Waiting for the gateway to confirm your payment - this can take up to a minute.
-                  </p>
-                </div>
-              )}
-
-              {/* Payment Card Container */}
-              <div
-                style={{
-                  background: 'linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
-                  borderRadius: '24px',
-                  boxShadow: '0 25px 80px rgba(0, 0, 0, 0.5), 0 0 40px rgba(16, 185, 129, 0.15)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  overflow: 'hidden',
-                }}
-              >
-                {/* Header with Event Preview */}
-                <div
-                  style={{
-                    background: 'linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%)',
-                    padding: '12px 20px',
-                    position: 'relative',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {/* Premium badge and title row */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '6px', flexWrap: 'wrap' }}>
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      background: 'linear-gradient(135deg, #C084FC 0%, #A855F7 50%, #7C3AED 100%)',
-                      padding: '4px 10px',
-                      borderRadius: '14px',
-                      boxShadow: '0 2px 8px rgba(168, 85, 247, 0.4)',
-                    }}>
-                      <i className="bi bi-star-fill" style={{ color: '#fbbf24', fontSize: '14px' }}></i>
-                      <span style={{ color: '#fff', fontSize: '11px', fontWeight: '600' }}>PREMIUM EVENT</span>
-                    </div>
-                    <h2 style={{
-                      color: '#fff',
-                      fontSize: '18px',
-                      fontWeight: '700',
-                      margin: 0,
-                      lineHeight: '1.2',
-                    }}>
-                      {detectedEvent.title}
-                    </h2>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <i className="bi bi-broadcast" style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px' }}></i>
-                      <span style={{ color: 'rgba(255, 255, 255, 0.9)', fontSize: '14px' }}>{detectedEvent.category}</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <i className="bi bi-geo-alt" style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px' }}></i>
-                      <span style={{ color: 'rgba(255, 255, 255, 0.9)', fontSize: '14px' }}>{detectedEvent.location}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Fee Display */}
-                <div style={{
-                  padding: '10px 20px',
-                  background: 'linear-gradient(135deg, rgba(5, 150, 105, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%)',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-                }}>
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  }}>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                        <p style={{ color: '#9ca3af', fontSize: '14px', margin: 0 }}>
-                          {packageType === 'group' ? `Group Stream (${numberOfPeople} people, including you)` : 'Live Stream Access Fee'}
-                        </p>
-                        {packageType === 'group' && (
-                          <span
-                            className="discount-badge-bounce"
-                            style={{
-                              background: 'linear-gradient(135deg, #FDE047 0%, #FBBF24 50%, #F59E0B 100%)',
-                              color: '#1f2937',
-                              fontSize: '15px',
-                              fontWeight: '800',
-                              padding: '6px 12px',
-                              borderRadius: '8px',
-                              boxShadow: '0 4px 12px rgba(251, 191, 36, 0.4)',
-                              display: 'inline-block',
-                            }}>
-                            10% OFF
-                          </span>
-                        )}
-                      </div>
-                      <p style={{ color: '#fff', fontSize: '30px', fontWeight: '700', margin: 0 }}>
-                        {fmtFee(detectedEvent.fee)}
-                      </p>
-                      {packageType === 'group' && (
-                        <p style={{ color: '#10b981', fontSize: '14px', margin: '2px 0 0 0' }}>
-                          {fmtFee(Math.round(detectedEvent.fee / numberOfPeople))} per person (discounted)
-                        </p>
-                      )}
-                      {/* Currency preview - same selector that controls the
-                          fee headline + per-person split just above, plus
-                          the Pay button label further below. Flipping the
-                          selector re-renders every amount on this page in
-                          the chosen currency at live rates. */}
-                      <div style={{ marginTop: '12px' }}>
-                        <PaymentCurrencyPreview
-                          fromCurrency={eventCurrency}
-                          darkMode
-                          defaultCurrency={displayCurrency}
-                          onCurrencyChange={setDisplayCurrency}
-                          amounts={packageType === 'group'
-                            ? [
-                                { label: 'Group total', amount: detectedEvent.fee },
-                                { label: 'Per person', amount: Math.round(detectedEvent.fee / numberOfPeople) },
-                              ]
-                            : [{ label: 'Entry fee', amount: detectedEvent.fee }]}
-                        />
-                      </div>
-                    </div>
-                    <div style={{
-                      width: '42px',
-                      height: '42px',
-                      borderRadius: '12px',
-                      background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                      <i className={packageType === 'group' ? 'bi bi-people-fill' : 'bi bi-ticket-perforated-fill'} style={{ color: '#fff', fontSize: '18px' }}></i>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Payment Form */}
-                <div style={{ padding: '14px 20px' }}>
-                  {/* Payment Methods */}
-                  <div style={{ marginBottom: '14px' }}>
-                    <label style={{
-                      display: 'block',
-                      fontSize: '15px',
-                      fontWeight: '600',
-                      color: '#fff',
-                      marginBottom: '8px',
-                    }}>
-                      Select Payment Method
-                    </label>
-                    <PaymentMethodChooser
-                      tone="dark"
-                      accent="#10b981"
-                      selectedId={selectedPaymentMethod}
-                      onSelect={setSelectedPaymentMethod}
-                      methods={paymentMethods}
-                    />
-                  </div>
-
-                  {/* Payment Details - Mobile Money */}
-                  {(selectedPaymentMethod === 'mtn' || selectedPaymentMethod === 'airtel') && (
-                    <div style={{ marginBottom: '14px' }}>
-                      <label style={{
-                        display: 'block',
-                        fontSize: '13px',
-                        fontWeight: '600',
-                        color: '#fff',
-                        marginBottom: '6px',
-                      }}>
-                        <i className="bi bi-phone" style={{ marginRight: '6px', color: '#10b981' }}></i>
-                        Phone Number
-                      </label>
-                      <InternationalPhoneInput
-                        dark
-                        onChange={setPaymentPhoneVal}
-                        disabled={isProcessing}
-                        ariaLabel="Mobile money phone number"
-                      />
-                    </div>
-                  )}
-
-                  {/* Card payments are handled via XentriPay redirect - no card fields needed */}
-                  {selectedPaymentMethod === 'card' && (
-                    <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', marginBottom: '14px' }}>
-                      You will be redirected to a secure payment page to enter your card details.
-                    </p>
-                  )}
-
-                  {/* Pay Button */}
-                  <button
-                    onClick={handlePayment}
-                    disabled={!isPaymentValid() || isProcessing}
-                    style={{
-                      width: '100%',
-                      padding: '14px',
-                      fontSize: '15px',
-                      fontWeight: '700',
-                      color: '#fff',
-                      background: isPaymentValid()
-                        ? 'linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%)'
-                        : 'rgba(255, 255, 255, 0.1)',
-                      border: 'none',
-                      borderRadius: '12px',
-                      cursor: isPaymentValid() ? 'pointer' : 'not-allowed',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '10px',
-                      transition: 'all 0.3s ease',
-                      boxShadow: isPaymentValid() ? '0 8px 30px rgba(16, 185, 129, 0.4)' : 'none',
-                      marginBottom: '10px',
-                    }}
-                  >
-                    <i className="bi bi-lock-fill" style={{ fontSize: '16px' }}></i>
-                    Pay {fmtFee(detectedEvent.fee)} {packageType === 'group' ? `for ${numberOfPeople} People` : '& Join'}
-                  </button>
-
-                  {/* Already paid? - equal-weight verify-access CTA. Routes the user
-                      back to view-event with ?verify=true so the verify modal opens
-                      automatically. Visible on every page in the path to live-stream. */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const eventIdQ = searchParams.get('id') || detectedEvent?.id || '';
-                      router.push(`/user/events/view-event?id=${encodeURIComponent(eventIdQ)}&verify=true`);
-                    }}
-                    style={{
-                      width: '100%',
-                      padding: '13px',
-                      fontSize: '14px',
-                      fontWeight: 700,
-                      color: '#ECFDF5',
-                      background: 'linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(8,58,133,0.18) 50%, rgba(184,58,182,0.12) 100%)',
-                      border: '1px solid rgba(110,231,183,0.45)',
-                      borderRadius: '12px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '10px',
-                      transition: 'all 0.3s ease',
-                      boxShadow: '0 8px 24px -10px rgba(16,185,129,0.40)',
-                      marginBottom: '12px',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.borderColor = 'rgba(110,231,183,0.85)';
-                      e.currentTarget.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.20) 0%, rgba(8,58,133,0.28) 50%, rgba(184,58,182,0.20) 100%)';
-                      e.currentTarget.style.boxShadow = '0 14px 32px -10px rgba(16,185,129,0.55)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.borderColor = 'rgba(110,231,183,0.45)';
-                      e.currentTarget.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(8,58,133,0.18) 50%, rgba(184,58,182,0.12) 100%)';
-                      e.currentTarget.style.boxShadow = '0 8px 24px -10px rgba(16,185,129,0.40)';
-                    }}
-                  >
-                    <i className="bi bi-shield-fill-check" style={{ fontSize: '15px', color: '#6EE7B7', filter: 'drop-shadow(0 0 6px rgba(110,231,183,0.55))' }}></i>
-                    Already paid? Verify access
-                  </button>
-
-                  {/* Payment error */}
-                  {paymentError && (
-                    <div style={{
-                      marginBottom: '10px',
-                      padding: '12px 16px',
-                      backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                      border: '1px solid rgba(239, 68, 68, 0.4)',
-                      borderRadius: '10px',
-                      color: '#fca5a5',
-                      fontSize: '13px',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '8px',
-                    }}>
-                      <i className="bi bi-exclamation-triangle-fill" style={{ color: '#ef4444', fontSize: '15px', marginTop: '1px', flexShrink: 0 }}></i>
-                      {paymentError}
-                    </div>
-                  )}
-
-                  {/* Security note */}
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px',
-                    padding: '10px',
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    borderRadius: '8px',
-                  }}>
-                    <i className="bi bi-shield-check" style={{ color: '#10b981', fontSize: '14px' }}></i>
-                    <span style={{ color: '#9ca3af', fontSize: '13px' }}>
-                      Your payment is secured with 256-bit encryption
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : hasDirectPayment ? (
-            /* LOADING STATE: arrived from join-package, waiting for event + payment data */
+          {leaving ? (
+            /* On the way to the stream, or to the page that sells the pass */
             <div style={{
               display: 'flex',
               flexDirection: 'column',
@@ -894,7 +270,7 @@ export default function JoinEvent() {
                 animation: 'spin 0.8s linear infinite',
               }} />
               <p style={{ color: '#9ca3af', fontSize: '16px', margin: 0 }}>
-                Loading payment details...
+                One moment...
               </p>
             </div>
           ) : (
@@ -1102,17 +478,6 @@ export default function JoinEvent() {
         }
       `}</style>
 
-      {/* Designed error popup */}
-      <ErrorPopup
-        open={errorPopup.open}
-        onClose={closeErrorPopup}
-        severity={errorPopup.severity}
-        title={errorPopup.title}
-        message={errorPopup.message}
-        hint={errorPopup.hint}
-        primaryAction={errorPopup.primaryAction}
-        secondaryAction={errorPopup.secondaryAction}
-      />
     </div>
   );
 }

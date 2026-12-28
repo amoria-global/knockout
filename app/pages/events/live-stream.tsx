@@ -1,6 +1,5 @@
 "use client";
 
-import MoneyInput from '../../components/MoneyInput';
 import { minimumAmountMessage } from '@/lib/payments/minimumMessage';
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
@@ -10,12 +9,13 @@ import { WHEPClient } from '@/lib/streaming/WHEPClient';
 import { getCurrencies, getGiftCatalog, type Currency as APICurrency, type GiftCatalogItem } from '@/lib/APIs/public';
 import { recordTip, recordStreamingPayment } from '@/lib/APIs/payments/route';
 import { initiateXentriPayGift, pollXentriPayStatus, type XentriPayStatusResponse } from '@/lib/APIs/payments/xentripay';
-import GiftGrid from '@/app/components/gifting/GiftGrid';
+import GiftPay from '@/app/components/payments/GiftPay';
+import { isUnknownStartOutcome, type StartResponseLike } from '@/lib/APIs/payments/startOutcome';
 import GiftOverlay, { parseGiftChatRow, type LiveGiftEvent } from '@/app/components/gifting/GiftOverlay';
 import { usePaymentCountry } from '@/lib/payments/usePaymentCountry';
 import { usePaymentOptions } from '@/lib/payments/usePaymentOptions';
 import InternationalPhoneInput, { type PhoneValue } from '@/app/components/phone/InternationalPhoneInput';
-import { iconForOperator, handleLogoError } from '@/lib/payments/operatorIcons';
+import { iconForOperator } from '@/lib/payments/operatorIcons';
 import { getPublicEventById } from '@/lib/APIs/public/get-events/route';
 import { useAuth } from '../../providers/AuthProvider';
 import { login } from '@/lib/APIs/auth/login/route';
@@ -47,7 +47,7 @@ import type { ViewerInfoData } from '../../components/ViewerInfoModal';
 import DeviceSwitchModal from '../../components/DeviceSwitchModal';
 import DonationPromptModal from '../../components/DonationPromptModal';
 import AppreciationModal from '../../components/AppreciationModal';
-import PaymentCurrencyPreview, { type CurrencyCode } from '../../components/PaymentCurrencyPreview';
+import { type CurrencyCode } from '../../components/PaymentCurrencyPreview';
 import { initiateAnonymousStreamingPayment, checkAnonymousPaymentStatus } from '@/lib/APIs/payments/xentripay';
 import { contactUs } from '@/lib/APIs/public/contact-us/route';
 import { apiClient } from '@/lib/api/client';
@@ -1932,9 +1932,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string | null>(null);
   const [giftAmount, setGiftAmount] = useState("");
   const [giftMessage, setGiftMessage] = useState("");
-  // Donation prompt modal state
-  const [showDonationPrompt, setShowDonationPrompt] = useState(false);
-  const [includeDonation, setIncludeDonation] = useState(false);
   const [donationAmount, setDonationAmount] = useState("");
   // Drives the standalone DonationPromptModal that pops over the gift modal
   // when the user clicks "Send Gift". Replaces the old inline donation toggle.
@@ -1947,6 +1944,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     amount: number;
     currency: string;
     recipient?: string;
+    emblem?: string;
   }>({ open: false, type: 'gift', amount: 0, currency: 'RWF' });
   // Payment details state (international phone component value)
   const [paymentPhoneVal, setPaymentPhoneVal] = useState<PhoneValue | null>(null);
@@ -2052,8 +2050,9 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
   // Open gift modal for a specific event - donation section included by default
   const openGiftModal = (event: EventStream) => {
+    // One that still waits for its answer is shown again as it is, never replaced.
+    if (giftStep !== 'form') { setShowGiftModal(true); return; }
     setGiftTargetEvent(event);
-    setIncludeDonation(true);
     setDonationAmount("");
     // Default the display currency to the event's stream currency when the
     // switcher supports it, otherwise USD (the catalog's base).
@@ -2080,45 +2079,19 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [giftCatalog, mainEvent?.id]);
 
-  // Handle donation prompt responses
-  const handleDonationPromptYes = () => {
-    setShowDonationPrompt(false);
-    setIncludeDonation(true);
-    setShowGiftModal(true);
-  };
-
-  const handleDonationPromptNo = () => {
-    setShowDonationPrompt(false);
-    setIncludeDonation(false);
-    setDonationAmount("");
-    setShowGiftModal(true);
-  };
-
-  // Multi-country payment methods. Mirrors the same dynamic-options
-  // pattern XentriPayModal uses: usePaymentCountry → IP-detect ISO-2,
-  // usePaymentOptions → fetch operator list for that country. Falls
-  // back to the RW set while the hooks resolve so the gift modal never
-  // flashes empty for the common path.
-  const { country: giftCountry } = usePaymentCountry();
-  const { options: giftPaymentOptions } = usePaymentOptions(giftCountry);
+  // The networks of the viewer's country, exactly as in XentriPayModal: an unknown country offers the card and the choice of a country,
+  // never Rwanda's networks by default.
+  const { country: giftCountry, setCountry: setGiftCountry, loading: giftCountryLoading } = usePaymentCountry();
+  const { options: giftPaymentOptions, supported: giftCountrySupported, loading: giftOptionsLoading } = usePaymentOptions(giftCountry);
   const paymentMethods = React.useMemo(() => {
-    if (!giftPaymentOptions) {
-      return [
-        { id: 'mtn', name: 'MTN Mobile Money', image: '/mtn.png' },
-        { id: 'airtel', name: 'Airtel Money', image: '/airtel.png' },
-        { id: 'card', name: 'VISA & Master Card', image: '/cards.png' },
-      ];
-    }
-    const tiles = giftPaymentOptions.operators.map(op => ({
-      id: op.id.toLowerCase(),
-      name: op.name,
-      image: iconForOperator(op.iconKey),
-    }));
-    if (giftPaymentOptions.supportsCard) {
-      tiles.push({ id: 'card', name: 'VISA & Master Card', image: '/cards.png' });
-    }
-    return tiles;
+    const card = { id: 'card', name: 'VISA & Master Card', image: '/cards.png' };
+    if (!giftPaymentOptions) return [card];
+    const tiles = giftPaymentOptions.operators.map(op => ({ id: op.id.toLowerCase(), name: op.name, image: iconForOperator(op.iconKey) }));
+    return giftPaymentOptions.supportsCard ? [...tiles, card] : tiles;
   }, [giftPaymentOptions]);
+  useEffect(() => {
+    setSelectedPaymentMethod((cur) => (cur && !paymentMethods.some((m) => m.id === cur) ? null : cur));
+  }, [paymentMethods]);
 
   // Helper to reset all gift modal state (also clears donation from merged flow)
   const resetGiftModal = () => {
@@ -2129,7 +2102,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     setSelectedGift(null);
     setGiftMessage("");
     setPaymentPhoneVal(null);
-    setIncludeDonation(false);
     setDonationAmount("");
     setGiftStep('form');
     setGiftPaymentUrl(null);
@@ -2145,17 +2117,9 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   // free-form amount — without this, the send button stayed disabled
   // even with a gift tile selected.
   const isPaymentDetailsValid = () => {
-    if (!selectedPaymentMethod || (!selectedGift && !giftAmount)) return false;
-
-    switch (selectedPaymentMethod) {
-      case 'mtn':
-      case 'airtel':
-        return !!paymentPhoneVal?.isValid;
-      case 'card':
-        return true;
-      default:
-        return false;
-    }
+    if (!selectedPaymentMethod || (!selectedGift && !(parseInt(giftAmount) > 0))) return false;
+    // Every network asks for a number, not only the two of Rwanda.
+    return selectedPaymentMethod === 'card' || !!paymentPhoneVal?.isValid;
   };
 
   // Handle sending gift - call API directly, no XentriPayModal
@@ -2273,10 +2237,15 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           response = { success: json.action === 1, data: json.data, error: json.message };
         } else {
           const json = await giftRes.json().catch(() => ({}));
-          response = { success: false, error: json.message || 'Failed to initiate gift payment' };
+          response = { success: false, statusCode: giftRes.status, data: json, error: json.message || 'Failed to initiate gift payment' };
         }
       }
 
+      if (isUnknownStartOutcome(response as StartResponseLike | undefined)) {
+        if (cardPaymentWindow && !cardPaymentWindow.closed) cardPaymentWindow.close();
+        setGiftStep('unconfirmed');
+        return;
+      }
       if (!response?.success || !response?.data) {
         throw new Error(response?.error || 'Failed to initiate payment');
       }
@@ -2332,6 +2301,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                 amount: sentGift,
                 currency: sentCurrency,
                 recipient: sentRecipient,
+                emblem: selectedGift?.emoji,
               });
               // If a donation was added, queue the donation appreciation right
               // after the gift appreciation closes
@@ -2351,10 +2321,11 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           // Explicit gateway FAILED past the card grace window.
           onFailure: (_data: XentriPayStatusResponse) => {
             setGiftStep('failed');
-            setGiftError('The provider reported this payment as failed. You were not charged.');
+            setGiftError('The provider reported this payment as failed.');
+            setShowGiftModal(true);
           },
           // Timeout or status error: the charge may have landed.
-          onError: () => setGiftStep('unconfirmed'),
+          onError: () => { setGiftStep('unconfirmed'); setShowGiftModal(true); },
         },
         2000,
         150,
@@ -4508,396 +4479,18 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           z-index: 1;
         }
 
-        /* ═══════════════════════════════════════════════════════════════════════
-           SEND GIFT MODAL - distinctly festive "gifting" aesthetic, NOT a
-           generic payment modal. Champagne-gold palette, amber title, gold
-           amount stripe, animated gift-ribbon corner, soft sparkle pattern.
-           Payment methods stay brand-blue (those ARE the actual payment) so
-           the gift feels celebratory while the transaction stays trustworthy.
-           ═══════════════════════════════════════════════════════════════════════ */
-        .gift-modal {
-          background:
-            radial-gradient(circle at 90% 10%, rgba(52, 211, 153, 0.10) 0%, rgba(52, 211, 153, 0) 40%),
-            radial-gradient(circle at 10% 95%, rgba(110, 231, 183, 0.08) 0%, rgba(110, 231, 183, 0) 40%),
-            #ecfdf5 !important;
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-          border: 1px solid rgba(16, 185, 129, 0.22) !important;
-          border-radius: 22px !important;
-          box-shadow:
-            0 40px 100px -20px rgba(16, 185, 129, 0.30),
-            0 18px 40px -12px rgba(4, 120, 87, 0.18),
-            0 1px 0 rgba(255, 255, 255, 0.95) inset !important;
-          position: relative !important;
-          max-width: 440px !important;
-          padding: 0 !important;
-          overflow: hidden !important;
-          isolation: isolate;
-        }
-        /* Top emerald-green accent ribbon - celebration, not transaction */
-        .gift-modal::before {
-          content: '';
-          position: absolute;
-          top: 0; left: 0; right: 0;
-          height: 4px;
-          background: linear-gradient(90deg, rgba(16, 185, 129, 0) 0%, #10b981 18%, #34d399 40%, #6ee7b7 60%, #34d399 80%, rgba(16, 185, 129, 0) 100%);
-          opacity: 0.98;
-          pointer-events: none;
-          z-index: 1;
-        }
-        /* Soft emerald glow in the top-right corner */
-        .gift-modal::after {
-          content: '';
-          position: absolute;
-          top: -90px;
-          right: -90px;
-          width: 240px;
-          height: 240px;
-          border-radius: 50%;
-          background: radial-gradient(circle at center, rgba(16, 185, 129, 0.18) 0%, rgba(52, 211, 153, 0.10) 40%, transparent 70%);
-          pointer-events: none;
-          z-index: 0;
-        }
-        /* Inner content layer - handles padding + scroll, sits above the
-           decorative ::before / ::after pseudo-elements via z-index. */
-        .gift-modal > * {
-          position: relative;
-          z-index: 2;
-        }
-        /* Padding - matches XentriPayModal exactly */
-        .gift-modal {
-          padding-top: clamp(26px, 4.5vw, 38px) !important;
-          padding-left: clamp(22px, 4vw, 34px) !important;
-          padding-right: clamp(22px, 4vw, 34px) !important;
-          padding-bottom: clamp(22px, 4vw, 34px) !important;
-        }
 
-        /* Decorative diagonal "GIFT" ribbon in the top-left corner - green */
-        .gift-ribbon-corner {
-          position: absolute;
-          top: 18px;
-          left: -38px;
-          width: 140px;
-          padding: 4px 0;
-          background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #047857 100%);
-          color: #ffffff;
-          font-family: 'Pragati Narrow', sans-serif;
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 0.18em;
-          text-align: center;
-          transform: rotate(-35deg);
-          transform-origin: center;
-          pointer-events: none;
-          z-index: 4;
-          box-shadow: 0 4px 10px -2px rgba(4, 120, 87, 0.55);
-          text-shadow: 0 1px 2px rgba(6, 78, 59, 0.40);
-        }
-        .gift-ribbon-text {
-          display: inline-block;
-        }
-        .gift-ribbon-text::before { content: '✦ '; opacity: 0.85; }
-        .gift-ribbon-text::after  { content: ' ✦'; opacity: 0.85; }
 
-        /* Subtle emerald sparkle accents floating around the modal corners */
-        .gift-modal-sparkle {
-          position: absolute;
-          color: #10b981;
-          font-size: 14px;
-          pointer-events: none;
-          z-index: 1;
-          opacity: 0.45;
-          animation: gift-sparkle-twinkle 3.2s ease-in-out infinite;
-        }
-        .gift-modal-sparkle--1 {
-          top: 76px;
-          right: 28px;
-          font-size: 16px;
-          animation-delay: 0s;
-        }
-        .gift-modal-sparkle--2 {
-          top: 140px;
-          right: 46px;
-          font-size: 11px;
-          animation-delay: 1.1s;
-        }
-        .gift-modal-sparkle--3 {
-          top: 44px;
-          right: 70px;
-          font-size: 12px;
-          animation-delay: 2.0s;
-          color: #34d399;
-        }
         @keyframes gift-sparkle-twinkle {
           0%, 100% { opacity: 0.20; transform: scale(0.85) rotate(0deg); }
           50%      { opacity: 0.85; transform: scale(1.15) rotate(180deg); }
         }
         @media (prefers-reduced-motion: reduce) {
-          .gift-modal-sparkle { animation: none !important; opacity: 0.40; }
         }
 
-        /* Eyebrow pill - emerald-mint for "gifting" mood */
-        .gift-modal-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 5px 11px 5px 9px;
-          background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-          border: 1px solid rgba(4, 120, 87, 0.30);
-          border-radius: 999px;
-          margin-bottom: 10px;
-          font-size: 10.5px;
-          font-weight: 800;
-          color: #065f46;
-          letter-spacing: 0.10em;
-          text-transform: uppercase;
-          font-family: 'Pragati Narrow', sans-serif;
-          box-shadow: 0 2px 6px -2px rgba(16, 185, 129, 0.40);
-        }
-        .gift-modal-eyebrow svg { color: #047857 !important; stroke: #047857 !important; }
 
-        /* Title - deep forest green, celebratory */
-        .gift-modal-title {
-          margin: 0 0 4px;
-          font-size: clamp(20px, 4.5vw, 24px);
-          font-weight: 800;
-          color: #065f46;
-          line-height: 1.20;
-          letter-spacing: -0.01em;
-          font-family: 'Pragati Narrow', sans-serif;
-          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-        }
-        /* Subtitle - soft slate */
-        .gift-modal-sub {
-          margin: 0 0 16px;
-          font-size: 13.5px;
-          color: #64748b;
-          line-height: 1.55;
-        }
-        .gift-modal-sub strong {
-          color: #065f46;
-          font-weight: 700;
-        }
 
-        /* Amount Panel - emerald-tinted card with green stripe */
-        .gift-modal-amount-panel {
-          position: relative;
-          background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 60%, #d1fae5 100%);
-          border: 1px solid rgba(16, 185, 129, 0.28);
-          border-radius: 16px;
-          padding: 14px 16px;
-          margin-bottom: 18px;
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.95),
-            0 1px 2px rgba(4, 120, 87, 0.06);
-        }
-        .gift-modal-amount-stripe {
-          position: absolute;
-          top: 10px;
-          bottom: 10px;
-          left: 0;
-          width: 3px;
-          border-radius: 0 3px 3px 0;
-          background: linear-gradient(180deg, #10b981 0%, #047857 100%);
-          box-shadow: 0 0 8px rgba(16, 185, 129, 0.50);
-        }
-        .gift-modal-amount-label {
-          display: block;
-          font-size: 10.5px;
-          font-weight: 800;
-          color: #065f46;
-          letter-spacing: 0.10em;
-          text-transform: uppercase;
-          font-family: 'Pragati Narrow', sans-serif;
-          margin-bottom: 8px;
-        }
-        /* Gift amount input - white interior with emerald border */
-        .gift-modal-amount-input {
-          width: 100%;
-          padding: 13px 16px;
-          background-color: #ffffff;
-          border: 1.5px solid rgba(16, 185, 129, 0.32);
-          border-radius: 12px;
-          color: #0f172a;
-          font-size: 15px;
-          font-weight: 600;
-          outline: none;
-          transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
-          box-sizing: border-box;
-          font-family: 'Pragati Narrow', sans-serif;
-        }
-        .gift-modal-amount-input:focus {
-          border-color: #047857;
-          background-color: #ffffff;
-          box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
-        }
-        .gift-modal-amount-input::placeholder {
-          color: #cbd5e1;
-          font-weight: 500;
-        }
-        .gift-modal-tiers {
-          display: flex;
-          gap: 6px;
-          flex-wrap: wrap;
-          margin-top: 10px;
-        }
-        .gift-modal-tiers .gift-tier-btn {
-          flex: 1 1 calc(25% - 6px);
-          min-width: 60px;
-          padding: 9px 10px;
-          font-size: 12px;
-          font-weight: 700;
-          font-family: 'Pragati Narrow', sans-serif;
-          background: #ffffff;
-          color: #475569;
-          border: 1.5px solid rgba(16, 185, 129, 0.28);
-          border-radius: 10px;
-          cursor: pointer;
-          transition: all 180ms ease;
-        }
-        .gift-modal-tiers .gift-tier-btn:hover {
-          border-color: rgba(4, 120, 87, 0.55);
-          color: #065f46;
-        }
-        .gift-modal-tiers .gift-tier-btn.is-selected {
-          background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #047857 100%);
-          border-color: #047857;
-          color: #ffffff;
-          box-shadow: 0 6px 14px -4px rgba(16, 185, 129, 0.55);
-        }
 
-        /* ─── Payment method tiles - emerald-accented selected state */
-        .gift-modal-payment-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 10px;
-          margin-bottom: 18px;
-        }
-        .gift-modal-payment-tile {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 8px;
-          padding: 16px 8px 14px;
-          background: #ffffff;
-          border: 1.5px solid rgba(16, 185, 129, 0.22);
-          border-radius: 14px;
-          cursor: pointer;
-          transition:
-            transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
-            border-color 180ms ease,
-            box-shadow 200ms ease,
-            background 200ms ease;
-          position: relative;
-          width: 100%;
-          font-family: 'Pragati Narrow', sans-serif;
-          box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(4, 120, 87, 0.04);
-        }
-        .gift-modal-payment-tile:hover {
-          border-color: rgba(4, 120, 87, 0.45);
-          transform: translateY(-2px);
-          box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.25), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-        }
-        .gift-modal-payment-tile.is-selected {
-          background: linear-gradient(160deg, #ecfdf5 0%, #ffffff 100%);
-          border: 2px solid #047857;
-          box-shadow:
-            0 8px 22px -8px rgba(16, 185, 129, 0.40),
-            0 1px 0 rgba(255, 255, 255, 0.9) inset;
-        }
-        .gift-modal-payment-tile-logo {
-          width: 44px;
-          height: 44px;
-          border-radius: 12px;
-          overflow: hidden;
-          flex-shrink: 0;
-          background: #ffffff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border: 1px solid rgba(16, 185, 129, 0.18);
-          box-shadow: 0 1px 2px rgba(4, 120, 87, 0.08);
-        }
-        .gift-modal-payment-tile-logo img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-        .gift-modal-payment-tile-label {
-          font-size: 11px;
-          font-weight: 600;
-          text-align: center;
-          line-height: 1.25;
-          color: #475569;
-          letter-spacing: 0.01em;
-        }
-        .gift-modal-payment-tile.is-selected .gift-modal-payment-tile-label {
-          color: #065f46;
-          font-weight: 800;
-        }
-        .gift-modal-payment-tile-check {
-          position: absolute;
-          top: 8px;
-          right: 8px;
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #047857 100%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45);
-          border: 1.5px solid #ffffff;
-          color: #ffffff;
-        }
-        /* Tighten the donation toggle area - compact pill, not a big card */
-        .gift-modal-donation {
-          margin-bottom: 16px !important;
-          padding: 12px 14px !important;
-          background: rgba(8, 58, 133, 0.04) !important;
-          border: 1px solid rgba(8, 58, 133, 0.10) !important;
-          border-radius: 12px !important;
-          transition: all 200ms ease !important;
-        }
-        .gift-modal-donation.is-active {
-          background: rgba(8, 58, 133, 0.06) !important;
-          border-color: rgba(31, 107, 255, 0.30) !important;
-        }
-        /* Convert the donation section's amber/orange highlights to brand blue
-           so the modal reads as a single coherent palette (was a clash). */
-        .gift-modal-donation label {
-          color: #083A85 !important;
-        }
-        .gift-modal-donation .gift-modal-donation-icon {
-          color: #1f6bff !important;
-        }
-        .gift-modal-donation .gift-modal-donation-toggle {
-          background: #083A85 !important;
-          border-color: #083A85 !important;
-          color: #ffffff !important;
-        }
-        .gift-modal-donation .gift-modal-donation-toggle.is-off {
-          background: transparent !important;
-          border-color: rgba(8, 58, 133, 0.25) !important;
-          color: #6b7280 !important;
-        }
-        .gift-modal-donation input[type="number"] {
-          border-color: rgba(8, 58, 133, 0.20) !important;
-          background-color: #ffffff !important;
-        }
-        .gift-modal-donation input[type="number"]:focus {
-          border-color: #083A85 !important;
-        }
-        .gift-modal-donation .gift-tier-btn {
-          background: #ffffff !important;
-          border-color: rgba(8, 58, 133, 0.18) !important;
-          color: #475569 !important;
-        }
-        .gift-modal-donation .gift-tier-btn.is-selected {
-          background: #083A85 !important;
-          border-color: #083A85 !important;
-          color: #ffffff !important;
-        }
 
         /* Settings popover */
         .settings-menu {
@@ -7006,10 +6599,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           max-height: 90vh !important;
           overflow-y: auto !important;
         }
-        .gift-modal {
-          max-height: 90vh !important;
-          overflow-y: auto !important;
-        }
         .rating-modal {
           max-height: 90vh !important;
           overflow-y: auto !important;
@@ -7027,94 +6616,10 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             border-radius: 14px !important;
           }
 
-          /* Gift modal - own mobile sizing (tighter than the generic rule).
-             The decorative ribbon + sparkles are downsized/hidden, the
-             payment grid stays 3-col but gets tighter padding, and the
-             eyebrow gets out of the close button's way. */
-          .gift-modal {
-            width: calc(100vw - 24px) !important;
-            max-width: 420px !important;
-            margin: 12px !important;
-            border-radius: 16px !important;
-            padding-top: clamp(22px, 6vw, 28px) !important;
-            padding-left: 16px !important;
-            padding-right: 16px !important;
-            padding-bottom: 18px !important;
-          }
-          /* Ribbon corner - smaller, repositioned so it doesn't crowd the
-             eyebrow text on narrow screens */
-          .gift-ribbon-corner {
-            top: 14px;
-            left: -42px;
-            width: 120px;
-            font-size: 9px;
-            padding: 3px 0;
-          }
-          /* Sparkles - hidden on mobile to avoid overlapping the close
-             button + eyebrow on tight viewports */
-          .gift-modal-sparkle { display: none !important; }
-          /* Eyebrow + title + sub - slightly tighter */
-          .gift-modal-eyebrow {
-            font-size: 9.5px !important;
-            padding: 4px 9px 4px 7px !important;
-            margin-bottom: 8px !important;
-          }
-          .gift-modal-title {
-            font-size: clamp(17px, 5vw, 20px) !important;
-          }
-          .gift-modal-sub {
-            font-size: 12.5px !important;
-            margin-bottom: 14px !important;
-          }
-          /* Amount panel - tighter padding */
-          .gift-modal-amount-panel {
-            padding: 12px 14px !important;
-            margin-bottom: 14px !important;
-          }
-          .gift-modal-amount-input {
-            padding: 11px 14px !important;
-            font-size: 14px !important;
-          }
-          /* Tier buttons - tighter gap, smaller padding */
-          .gift-modal-tiers {
-            gap: 5px !important;
-            margin-top: 8px !important;
-          }
-          .gift-modal-tiers .gift-tier-btn {
-            padding: 8px 6px !important;
-            font-size: 11px !important;
-            min-width: 50px !important;
-          }
-          /* Payment grid - tighter on mobile */
-          .gift-modal-payment-grid {
-            gap: 6px !important;
-            margin-bottom: 14px !important;
-          }
-          .gift-modal-payment-tile {
-            padding: 12px 4px 10px !important;
-            border-radius: 12px !important;
-          }
-          .gift-modal-payment-tile-logo {
-            width: 38px !important;
-            height: 38px !important;
-            border-radius: 10px !important;
-          }
-          .gift-modal-payment-tile-label {
-            font-size: 9.5px !important;
-          }
-          .gift-modal-payment-tile-check {
-            width: 16px !important;
-            height: 16px !important;
-            top: 6px !important;
-            right: 6px !important;
-          }
 
           .modal-content h2,
           .add-event-modal h2,
           .rating-modal h2,
-          .gift-modal h2 {
-            font-size: clamp(16px, 5vw, 20px) !important;
-          }
 
           .modal-content input,
           .modal-content textarea,
@@ -7122,10 +6627,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           .add-event-modal textarea,
           .rating-modal input,
           .rating-modal textarea,
-          .gift-modal input,
-          .gift-modal textarea {
-            font-size: 16px !important; /* Prevents iOS zoom on focus */
-          }
 
           .participants-modal {
             width: calc(100vw - 24px) !important;
@@ -7146,20 +6647,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
         /* Tiny phones - additional gift modal compaction (≤380px wide) */
         @media (max-width: 380px) {
-          .gift-modal {
-            padding-left: 14px !important;
-            padding-right: 14px !important;
-          }
-          .gift-modal-payment-grid { gap: 5px !important; }
-          .gift-modal-payment-tile { padding: 10px 3px 8px !important; }
-          .gift-modal-payment-tile-logo { width: 34px !important; height: 34px !important; }
-          .gift-modal-payment-tile-label { font-size: 9px !important; }
-          .gift-modal-tiers .gift-tier-btn {
-            padding: 7px 4px !important;
-            font-size: 10.5px !important;
-            min-width: 44px !important;
-          }
-          .gift-ribbon-corner { display: none; }
         }
 
         /* Safe area insets for modals on notched devices */
@@ -7167,18 +6654,12 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           .add-event-modal,
           .rating-modal,
           .participants-modal,
-          .gift-modal {
-            padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
-          }
 
           @media (max-width: 768px) {
             .modal-content,
             .add-event-modal,
             .rating-modal,
             .participants-modal,
-            .gift-modal {
-              margin-bottom: env(safe-area-inset-bottom) !important;
-            }
 
             .settings-menu {
               bottom: calc(clamp(50px, 12vw, 60px) + env(safe-area-inset-bottom)) !important;
@@ -9860,36 +9341,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           handlers) keep compiling, but the modal itself never renders. */}
 
       {/* ═══════════════════════════════════════════════════════════════════
-          Standalone DonationPromptModal - pops over the gift modal AFTER
-          the user clicks "Send Gift". Handles both the skip path (no
-          donation) and the add path (donation amount), then triggers
-          handleSendGift to actually process the gift payment. */}
-      <DonationPromptModal
-        dark
-        isOpen={showGiftDonationOverlay}
-        currencyCode={giftViewCurrency}
-        paymentAmount={(() => {
-          // Donations are denominated in the viewer's chosen display
-          // currency (the same currencyId the send request carries).
-          // Catalog gifts are USD-priced, so convert for display; falls
-          // back to the raw USD number if no usable rate.
-          if (!selectedGift) return parseInt(giftAmount) || 0;
-          return giftUsdToView(selectedGift.amountUsd) ?? selectedGift.amountUsd;
-        })()}
-        onSkip={() => {
-          setShowGiftDonationOverlay(false);
-          setDonationAmount('');
-          // Pass 0 explicitly so we don't depend on async state flush
-          handleSendGift(0);
-        }}
-        onDonate={(amt) => {
-          setShowGiftDonationOverlay(false);
-          setDonationAmount(String(amt));
-          handleSendGift(amt);
-        }}
-      />
-
-      {/* ═══════════════════════════════════════════════════════════════════
           AppreciationModal - celebratory overlay shown after a gift OR a
           donation payment completes. Same component, different theme based
           on `type`. When a viewer gives BOTH (gift + donation in one flow),
@@ -9900,6 +9351,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         amount={appreciation.amount}
         currencyCode={appreciation.currency}
         recipientName={appreciation.recipient}
+        emblem={appreciation.emblem}
         onClose={() => setAppreciation((prev) => ({ ...prev, open: false }))}
       />
 
@@ -10266,740 +9718,31 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         </div>
       )}
 
-      {/* Donation Prompt Modal */}
-      {showDonationPrompt && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2000,
-            backdropFilter: 'blur(4px)',
-          }}
-          onClick={() => setShowDonationPrompt(false)}
-        >
-          <div
-            style={{
-              backgroundColor: '#fff',
-              borderRadius: '16px',
-              padding: 'clamp(24px, 5vw, 32px)',
-              width: 'clamp(300px, 90vw, 420px)',
-              textAlign: 'center',
-              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{
-              width: '70px',
-              height: '70px',
-              backgroundColor: '#fef3c7',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 20px',
-            }}>
-              <i className="bi bi-heart-fill" style={{ fontSize: '32px', color: '#ef4444' }}></i>
-            </div>
-            <h3 style={{
-              fontSize: 'clamp(18px, 4vw, 22px)',
-              fontWeight: '700',
-              color: '#1f2937',
-              marginBottom: '12px',
-            }}>
-              Would you like to make a donation?
-            </h3>
-            <p style={{
-              fontSize: 'clamp(13px, 3vw, 15px)',
-              color: '#6b7280',
-              lineHeight: '1.6',
-              marginBottom: '28px',
-            }}>
-              Your contribution helps support families in need, medical bills, school requirements, and food for children.
-            </p>
-            <div style={{
-              display: 'flex',
-              gap: '12px',
-              justifyContent: 'center',
-            }}>
-              <button
-                onClick={handleDonationPromptNo}
-                style={{
-                  padding: '12px 28px',
-                  fontSize: '15px',
-                  fontWeight: '600',
-                  color: '#374151',
-                  backgroundColor: '#f3f4f6',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '10px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#e5e7eb';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#f3f4f6';
-                }}
-              >
-                No, thanks
-              </button>
-              <button
-                onClick={handleDonationPromptYes}
-                style={{
-                  padding: '12px 28px',
-                  fontSize: '15px',
-                  fontWeight: '600',
-                  color: '#fff',
-                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                  border: 'none',
-                  borderRadius: '10px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  boxShadow: '0 4px 14px rgba(245, 158, 11, 0.4)',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(245, 158, 11, 0.5)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 4px 14px rgba(245, 158, 11, 0.4)';
-                }}
-              >
-                Yes, donate
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Gift Modal */}
+      {/* A gift for the host: the same payment window as everywhere else (GiftPay draws, handleSendGift above decides). */}
       {showGiftModal && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(8,58,133,0.4)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2000,
-            backdropFilter: 'blur(8px)',
-            padding: '16px',
-            overflowY: 'auto'
-          }}
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              resetGiftModal();
-            }
-          }}
+        <GiftPay
+          to={giftTargetEvent?.photographer || mainEvent.photographer || undefined} step={giftStep}
+          gifts={giftCatalog} loading={giftCatalogLoading} lost={!!giftCatalogError} onAgain={loadGiftCatalog}
+          gift={selectedGift} onGift={(g) => { setSelectedGift(g); setGiftAmount(''); }}
+          amount={giftAmount} onAmount={(v) => { setGiftAmount(v); if (v) setSelectedGift(null); }} words={giftMessage} onWords={setGiftMessage}
+          currency={giftViewCurrency} onCurrency={(v) => setGiftViewCurrency(v as CurrencyCode)} local={giftUsdToView} donation={parseInt(donationAmount) || 0}
+          country={giftCountry} onCountry={setGiftCountry} momoMissing={!giftOptionsLoading && !giftCountryLoading && !giftCountrySupported}
+          methods={paymentMethods} method={selectedPaymentMethod} onMethod={setSelectedPaymentMethod} onPhone={setPaymentPhoneVal} phoneEnd={paymentPhoneVal?.digits?.slice(-3) ?? ''}
+          error={giftError} ready={isPaymentDetailsValid()} loadingPay={giftLoading} cardUrl={giftPaymentUrl}
+          onPay={() => { /* The question who they are opens under this window, so it steps aside; what was chosen is kept. */ if (!canInteract) { setShowGiftModal(false); requireInteraction(() => {}); return; } setDonationAmount(''); setShowGiftDonationOverlay(true); }}
+          onRetry={() => { setGiftStep('form'); setGiftError(null); setDonationAmount(''); }} onClose={resetGiftModal} onHide={() => setShowGiftModal(false)}
         >
-          <div className="gift-modal" style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '20px',
-            padding: 'clamp(16px, 4vw, 24px)',
-            paddingTop: 'clamp(36px, 7vw, 44px)',
-            maxWidth: '380px',
-            width: '100%',
-            maxHeight: '90vh',
-            overflowY: 'auto',
-            boxShadow: '0 32px 80px rgba(0,0,0,0.2)',
-            border: '1px solid rgba(8,58,133,0.06)',
-            position: 'relative',
-            margin: 'auto',
-            pointerEvents: 'auto'
-          }} onMouseDown={(e) => e.stopPropagation()}>
-            {/* Close button */}
-            <button
-              onClick={() => resetGiftModal()}
-              style={{
-                position: 'absolute',
-                top: 'clamp(12px, 3vw, 16px)',
-                right: 'clamp(12px, 3vw, 16px)',
-                background: 'rgba(8,58,133,0.04)',
-                border: 'none',
-                color: '#6b7280',
-                cursor: 'pointer',
-                fontSize: 'clamp(18px, 4vw, 20px)',
-                padding: '8px',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                minWidth: '44px',
-                minHeight: '44px',
-                borderRadius: '50%'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = '#374151';
-                e.currentTarget.style.backgroundColor = 'rgba(8,58,133,0.08)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = '#6b7280';
-                e.currentTarget.style.backgroundColor = 'rgba(8,58,133,0.04)';
-              }}
-            >
-              <i className="bi bi-x-lg"></i>
-            </button>
-
-            {/* ── Decorative gift ribbon corner - distinguishes this from
-                  payment modals at first glance. Diagonal "GIFT" banner in
-                  the top-left with sparkle accents floating on the page. */}
-            <span className="gift-ribbon-corner" aria-hidden="true">
-              <span className="gift-ribbon-text">GIFT</span>
-            </span>
-            <span className="gift-modal-sparkle gift-modal-sparkle--1" aria-hidden="true">✦</span>
-            <span className="gift-modal-sparkle gift-modal-sparkle--2" aria-hidden="true">✦</span>
-            <span className="gift-modal-sparkle gift-modal-sparkle--3" aria-hidden="true">✧</span>
-
-            {/* ── STEP: Form ── */}
-            {giftStep === 'form' && (<>
-            {/* Eyebrow pill - gift-themed gold badge */}
-            <div className="gift-modal-eyebrow">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="20 12 20 22 4 22 4 12" />
-                <rect x="2" y="7" width="20" height="5" />
-                <line x1="12" y1="22" x2="12" y2="7" />
-                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
-                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
-              </svg>
-              SEND A GIFT
-            </div>
-            <h2 className="gift-modal-title">
-              Show your appreciation
-            </h2>
-            <p className="gift-modal-sub">
-              Send a gift to <strong>{giftTargetEvent?.photographer || mainEvent.photographer}</strong>
-            </p>
-
-            {/* Currency switcher — same affordance as the other payment
-                modals (PaymentCurrencyPreview pill). Converts every displayed
-                amount in this modal; catalog gifts remain exact USD
-                server-side regardless of the pick. position+zIndex lift the
-                open dropdown above the gift panel below it, which is
-                position:relative and otherwise paints over the menu. */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px', position: 'relative', zIndex: 60 }}>
-              <PaymentCurrencyPreview
-                title="View in"
-                fromCurrency={selectedGift ? 'USD' : giftViewCurrency}
-                defaultCurrency={giftViewCurrency}
-                onCurrencyChange={setGiftViewCurrency}
-                amounts={selectedGift
-                  ? [{ label: `${selectedGift.emoji} ${selectedGift.name}`, amount: selectedGift.amountUsd }]
-                  : (parseInt(giftAmount) > 0 ? [{ label: 'Gift', amount: parseInt(giftAmount) }] : [])}
-              />
-            </div>
-
-            {/* Donation Section - REMOVED from inline. Donation is now
-                surfaced via the standalone DonationPromptModal that pops up
-                AFTER the user clicks "Send Gift" (see overlay below). The
-                false-gate keeps the JSX block harmless if any legacy code
-                still references its variables. */}
-            {false && (
-            <div className={`gift-modal-donation ${includeDonation ? 'is-active' : ''}`} style={{
-              marginBottom: '16px',
-              padding: '12px 14px',
-              borderRadius: '12px',
-              transition: 'all 0.2s',
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '8px',
-                marginBottom: includeDonation ? '10px' : 0,
-              }}>
-                <label style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                }} onClick={() => { setIncludeDonation(!includeDonation); if (includeDonation) setDonationAmount(''); }}>
-                  <i className="bi bi-heart-fill gift-modal-donation-icon"></i>
-                  Support a Cause
-                </label>
-                <button
-                  onClick={() => { setIncludeDonation(!includeDonation); if (includeDonation) setDonationAmount(''); }}
-                  className={`gift-modal-donation-toggle ${!includeDonation ? 'is-off' : ''}`}
-                  style={{
-                    padding: '3px 12px',
-                    borderRadius: '12px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    border: '1px solid',
-                    transition: 'all 0.2s',
-                  }}
-                >
-                  {includeDonation ? 'Added' : 'Add'}
-                </button>
-              </div>
-            {includeDonation && (
-              <>
-                <label style={{
-                  display: 'block',
-                  fontSize: '12px',
-                  fontWeight: '600',
-                  marginBottom: '8px'
-                }}>
-                  Amount ({mainEvent?.streamFeeCurrencyAbbreviation || 'RWF'})
-                </label>
-                <input
-                  type="number"
-                  value={donationAmount}
-                  onChange={(e) => setDonationAmount(e.target.value)}
-                  placeholder="Enter donation amount"
-                  style={{
-                    width: '100%',
-                    padding: '10px 14px',
-                    border: '1px solid',
-                    borderRadius: '10px',
-                    color: '#0f172a',
-                    fontSize: '14px',
-                    outline: 'none',
-                    transition: 'border-color 0.2s',
-                    boxSizing: 'border-box'
-                  }}
-                />
-                <div style={{
-                  display: 'flex',
-                  gap: '6px',
-                  flexWrap: 'wrap',
-                  marginTop: '8px',
-                }}>
-                  {['10000', '20000', '50000', '100000'].map((amt) => (
-                    <button
-                      key={amt}
-                      onClick={() => setDonationAmount(amt)}
-                      className={`gift-tier-btn ${donationAmount === amt ? 'is-selected' : ''}`}
-                      style={{
-                        flex: '1 1 calc(25% - 6px)',
-                        minWidth: '60px',
-                        padding: '7px 10px',
-                        fontSize: '12px',
-                        fontWeight: '600',
-                        border: '1px solid',
-                        borderRadius: '8px',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease',
-                      }}
-                    >
-                      {parseInt(amt).toLocaleString()}
-                    </button>
-                  ))}
-                </div>
-                <p style={{ fontSize: '11px', color: '#94a3b8', marginTop: '8px', marginBottom: 0, lineHeight: 1.4 }}>
-                  Supports families, medical bills, and school needs.
-                </p>
-              </>
-            )}
-            </div>
-            )}{/* end of disabled inline donation section */}
-
-            {/* TikTok-style gift picker: catalog gifts with exact USD prices.
-                Selecting a tile is the primary path; a collapsible custom
-                amount keeps the legacy free-form gift working. */}
-            <div className="gift-modal-amount-panel" style={{ background: '#10131c', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <span className="gift-modal-amount-stripe" aria-hidden="true" />
-              <label className="gift-modal-amount-label" style={{ color: 'rgba(255,255,255,0.85)' }}>
-                Choose a gift
-              </label>
-              <GiftGrid
-                gifts={giftCatalog}
-                loading={giftCatalogLoading}
-                error={giftCatalogError}
-                selectedCode={selectedGift?.code ?? null}
-                onSelect={(g) => {
-                  setSelectedGift(prev => (prev?.code === g.code ? null : g));
-                  setGiftAmount('');
-                }}
-                displayCurrency={giftView.code !== 'USD' && giftView.perUsd
-                  ? { abbreviation: giftView.code, symbol: giftView.symbol, perUsd: giftView.perUsd }
-                  : null}
-                onRetry={loadGiftCatalog}
-              />
-              <details style={{ marginTop: '12px' }}>
-                <summary style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', cursor: 'pointer' }}>
-                  Or enter a custom amount ({giftViewCurrency})
-                </summary>
-                <div style={{ marginTop: '8px' }}>
-                  <MoneyInput
-                    label="Custom amount"
-                    hideLabel
-                    tone="dark"
-                    value={giftAmount}
-                    onChange={(v) => {
-                      setGiftAmount(v);
-                      if (v) setSelectedGift(null);
-                    }}
-                    currencyId={giftViewCurrency}
-                    onCurrencyChange={(code) => setGiftViewCurrency(code as CurrencyCode)}
-                    currencies={GIFT_VIEW_CODES.map((code) => ({ value: code, code, name: code }))}
-                    placeholder="Enter amount"
-                    showLimits={false}
-                    showQuickPick={false}
-                    keepAmountOnCurrencyChange={false}
-                    wholeNumbersOnly
-                  />
-                </div>
-              </details>
-            </div>
-
-            {/* Payment Method Selection - 3-column grid mirrors XentriPayModal */}
-            <div style={{ marginBottom: '14px' }}>
-              <label className="gift-modal-amount-label" style={{ marginBottom: '8px' }}>
-                Select Payment Method
-              </label>
-              <PaymentMethodChooser
-                tone="light"
-                accent="#083A85"
-                selectedId={selectedPaymentMethod}
-                onSelect={setSelectedPaymentMethod}
-                methods={paymentMethods}
-              />
-            </div>
-
-            {/* Payment Details Input - MTN/Airtel Mobile Money */}
-            {/* Amount reminder - shown for all methods when neither a catalog
-                gift is selected nor a custom amount entered */}
-            {selectedPaymentMethod && !selectedGift && (!giftAmount || parseInt(giftAmount) <= 0) && (
-              <div style={{ padding: '12px 16px', marginBottom: '20px', backgroundColor: 'rgba(8,58,133,0.06)', border: '1.5px solid rgba(8,58,133,0.2)', borderRadius: '12px' }}>
-                <p style={{ fontSize: '13px', color: '#083A85', margin: 0 }}>
-                  <i className="bi bi-info-circle-fill" style={{ marginRight: 8 }}></i>
-                  Please select or enter a gift amount above to continue.
-                </p>
-              </div>
-            )}
-
-            {(selectedPaymentMethod === 'mtn' || selectedPaymentMethod === 'airtel') && (
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{
-                  display: 'block',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  color: '#374151',
-                  marginBottom: '8px'
-                }}>Your Phone Number *</label>
-                <InternationalPhoneInput
-                  defaultIso2={giftCountry}
-                  onChange={setPaymentPhoneVal}
-                  disabled={giftLoading}
-                  ariaLabel="Mobile money phone number"
-                />
-                <p style={{
-                  fontSize: '11px',
-                  color: '#6b7280',
-                  marginTop: '6px',
-                  marginBottom: 0
-                }}>You will receive a payment confirmation SMS on this number</p>
-              </div>
-            )}
-
-            {/* Card redirect info */}
-            {selectedPaymentMethod === 'card' && (selectedGift || (giftAmount && parseInt(giftAmount) > 0)) && (
-              <div style={{ padding: '12px 16px', marginBottom: '20px', backgroundColor: 'rgba(8,58,133,0.06)', border: '1.5px solid rgba(8,58,133,0.2)', borderRadius: '12px' }}>
-                <p style={{ fontSize: '13px', color: '#083A85', margin: 0 }}>
-                  <i className="bi bi-info-circle-fill" style={{ marginRight: 8 }}></i>
-                  Click &quot;Proceed to Pay&quot; below to open the secure card payment page.
-                </p>
-              </div>
-            )}
-
-            {/* Gift Message */}
-            <div style={{ marginBottom: '24px' }}>
-              <label style={{
-                display: 'block',
-                fontSize: '13px',
-                fontWeight: '600',
-                color: '#374151',
-                marginBottom: '8px'
-              }}>Add a Message (Optional)</label>
-              <textarea
-                value={giftMessage}
-                onChange={(e) => setGiftMessage(e.target.value)}
-                placeholder="Write a congratulatory message..."
-                rows={3}
-                style={{
-                  width: '100%',
-                  padding: '12px 16px',
-                  backgroundColor: '#f9fafb',
-                  border: '1.5px solid rgba(8,58,133,0.15)',
-                  borderRadius: '12px',
-                  color: '#0f172a',
-                  fontSize: '14px',
-                  outline: 'none',
-                  transition: 'all 0.2s',
-                  resize: 'none',
-                  boxSizing: 'border-box',
-                  fontFamily: 'inherit'
-                }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#083A85'; e.currentTarget.style.backgroundColor = '#fff'; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(8,58,133,0.15)'; e.currentTarget.style.backgroundColor = '#f9fafb'; }}
-              />
-            </div>
-
-            {/* Gift error message */}
-            {giftError && (
-              <div style={{
-                padding: '10px 14px',
-                marginBottom: '12px',
-                backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                border: '1px solid rgba(239,68,68,0.25)',
-                borderRadius: '10px',
-                color: '#dc2626',
-                fontSize: '13px',
-              }}>
-                {giftError}
-              </div>
-            )}
-
-            {/* Sub-total breakdown when donation is included */}
-            {donationAmount && parseInt(donationAmount) > 0 && (selectedGift || (giftAmount && parseInt(giftAmount) > 0)) && (
-              <div style={{
-                marginBottom: '20px',
-                padding: '16px',
-                backgroundColor: '#f9fafb',
-                borderRadius: '12px',
-                border: '1.5px solid rgba(8,58,133,0.1)',
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px' }}>
-                  <span style={{ color: '#6b7280' }}>Gift</span>
-                  <span style={{ color: '#0f172a', fontWeight: '500' }}>
-                    {selectedGift
-                      ? (() => {
-                          const local = giftUsdToView(selectedGift.amountUsd);
-                          const hint = giftView.code !== 'USD' && local != null
-                            ? ` ≈ ${giftView.symbol}${local.toLocaleString()}`
-                            : '';
-                          return `${selectedGift.emoji} ${selectedGift.name} · $${selectedGift.amountUsd}${hint}`;
-                        })()
-                      : `${giftViewCurrency} ${parseInt(giftAmount).toLocaleString()}`}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '14px' }}>
-                  <span style={{ color: '#6b7280' }}>Donation</span>
-                  <span style={{ color: '#d97706', fontWeight: '500' }}>{giftViewCurrency} {parseInt(donationAmount).toLocaleString()}</span>
-                </div>
-                <div style={{ borderTop: '1.5px solid rgba(8,58,133,0.1)', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', fontSize: '15px' }}>
-                  <span style={{ color: '#0f172a', fontWeight: '700' }}>Total</span>
-                  <span style={{ color: '#083A85', fontWeight: '700' }}>
-                    {(() => {
-                      const donation = parseInt(donationAmount) || 0;
-                      if (!selectedGift) {
-                        return `${giftViewCurrency} ${((parseInt(giftAmount) || 0) + donation).toLocaleString()}`;
-                      }
-                      const local = giftUsdToView(selectedGift.amountUsd);
-                      return giftView.code !== 'USD' && local != null
-                        ? `≈ ${giftView.symbol}${(local + donation).toLocaleString()}`
-                        : `$${selectedGift.amountUsd} + ${giftViewCurrency} ${donation.toLocaleString()}`;
-                    })()}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Send Gift Button - opens the standalone DonationPromptModal
-                first so the viewer can optionally add a donation. The modal
-                calls back into handleSendGift with the chosen donation
-                amount (0 if skipped). */}
-            <button
-              onClick={() => {
-                if (!canInteract) { requireInteraction(() => {}); return; }
-                if (!selectedGift && (!giftAmount || parseInt(giftAmount) <= 0)) {
-                  alert('Please choose a gift');
-                  return;
-                }
-                // Reset any previous donation selection then open the prompt
-                setDonationAmount('');
-                setShowGiftDonationOverlay(true);
-              }}
-              disabled={!isPaymentDetailsValid() || giftLoading}
-              style={{
-                width: '100%',
-                padding: '14px 24px',
-                background: (!isPaymentDetailsValid() || giftLoading)
-                  ? '#e5e7eb'
-                  : '#083A85',
-                border: (!isPaymentDetailsValid() || giftLoading) ? 'none' : '1px solid #3b82f6',
-                borderRadius: '12px',
-                color: (!isPaymentDetailsValid() || giftLoading) ? '#9ca3af' : '#fff',
-                fontSize: '15px',
-                fontWeight: '700',
-                cursor: (!isPaymentDetailsValid() || giftLoading) ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                transition: 'all 0.3s ease',
-                boxShadow: 'none'
-              }}
-              onMouseEnter={(e) => {
-                if (isPaymentDetailsValid() && !giftLoading) {
-                  e.currentTarget.style.backgroundColor = '#062d6b';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (isPaymentDetailsValid() && !giftLoading) {
-                  e.currentTarget.style.backgroundColor = '#083A85';
-                }
-              }}
-            >
-              <i className={selectedPaymentMethod === 'card' ? 'bi bi-credit-card-fill' : 'bi bi-gift-fill'} style={{ fontSize: '18px' }}></i>
-              {giftLoading ? 'Processing...' : (() => {
-                // Catalog gifts are priced in USD (exact, server-side) with
-                // an ≈hint in the chosen view currency; free-form gifts are
-                // denominated directly in the view currency.
-                if (selectedGift) {
-                  const verb = selectedPaymentMethod === 'card' ? 'Proceed to Pay' : `Send ${selectedGift.name}`;
-                  const local = giftUsdToView(selectedGift.amountUsd);
-                  const hint = giftView.code !== 'USD' && local != null
-                    ? ` ≈ ${giftView.symbol}${local.toLocaleString()}`
-                    : '';
-                  return `${verb} (${selectedGift.emoji} $${selectedGift.amountUsd}${hint})`;
-                }
-                const gift = parseInt(giftAmount) || 0;
-                const donation = parseInt(donationAmount) || 0;
-                const total = gift + donation;
-                if (selectedPaymentMethod === 'card') {
-                  return total > 0 ? `Proceed to Pay (${giftViewCurrency} ${total.toLocaleString()})` : 'Proceed to Pay';
-                }
-                return total > 0 ? `Send Gift (${giftViewCurrency} ${total.toLocaleString()})` : 'Send Gift';
-              })()}
-            </button>
-            </>)}
-
-            {/* ── STEP: Processing ── */}
-            {giftStep === 'processing' && (
-              <div style={{ textAlign: 'center', padding: '30px 0' }}>
-                <div style={{
-                  width: '70px',
-                  height: '70px',
-                  margin: '0 auto 20px',
-                  border: '4px solid #e5e7eb',
-                  borderTopColor: '#083A85',
-                  borderRadius: '50%',
-                  animation: 'spin 1s linear infinite',
-                }} />
-                <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#083A85', marginBottom: '10px' }}>
-                  {selectedPaymentMethod === 'card' ? 'Complete Payment' : 'Payment Initiated'}
-                </h3>
-                {selectedPaymentMethod === 'card' ? (
-                  <>
-                    <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '14px', lineHeight: '1.5' }}>
-                      A secure payment page has been opened in a new tab. Please complete the payment there.
-                    </p>
-                    {giftPaymentUrl && (
-                      <a href={giftPaymentUrl} target="_blank" rel="noopener noreferrer" style={{
-                        display: 'inline-block', padding: '10px 20px', backgroundColor: '#083A85',
-                        color: '#fff', borderRadius: '10px', textDecoration: 'none', fontSize: '14px', fontWeight: 500, marginBottom: '14px',
-                      }}>Open Payment Page</a>
-                    )}
-                  </>
-                ) : (
-                  <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '14px', lineHeight: '1.5' }}>
-                    A payment prompt has been sent to your phone. Please check and confirm.
-                  </p>
-                )}
-                <p style={{ fontSize: '12px', color: '#9ca3af' }}>Waiting for the gateway to confirm your payment - this can take up to a minute.</p>
-                <button onClick={resetGiftModal} style={{
-                  marginTop: '16px', padding: '10px 24px', backgroundColor: 'transparent',
-                  border: '1px solid #e5e7eb', borderRadius: '10px', color: '#6b7280', fontSize: '14px', cursor: 'pointer',
-                }}>Cancel</button>
-                <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-              </div>
-            )}
-
-            {/* ── STEP: Success ── */}
-            {giftStep === 'success' && (
-              <div style={{ textAlign: 'center', padding: '30px 0' }}>
-                <div style={{
-                  width: '70px', height: '70px', margin: '0 auto 20px',
-                  backgroundColor: 'rgba(34,197,94,0.1)', borderRadius: '50%',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="3">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </div>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#16A34A', marginBottom: '8px' }}>Payment Successful!</h3>
-                <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
-                  Your gift has been sent successfully.
-                </p>
-              </div>
-            )}
-
-            {/* ── STEP: Unconfirmed (charge may have landed, no retry) ── */}
-            {giftStep === 'unconfirmed' && (
-              <div style={{ textAlign: 'center', padding: '30px 0' }}>
-                <div style={{
-                  width: '70px', height: '70px', margin: '0 auto 20px',
-                  backgroundColor: 'rgba(245,158,11,0.12)', border: '2px solid rgba(245,158,11,0.55)', borderRadius: '50%',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <span aria-hidden="true" style={{ color: '#f59e0b', fontSize: '28px', fontWeight: 800 }}>?</span>
-                </div>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#b45309', marginBottom: '8px' }}>Still unconfirmed</h3>
-                <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '14px', lineHeight: 1.6 }}>
-                  We couldn&apos;t confirm this gift in time. If you approved it, the money may already have left your account, so please don&apos;t send it again yet.
-                </p>
-                <div style={{ textAlign: 'left', margin: '0 auto 20px', maxWidth: '320px', padding: '12px 14px', borderRadius: '12px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', color: '#78350f', fontSize: '13px', lineHeight: 1.6 }}>
-                  1. Check your phone for the payment receipt SMS.<br />
-                  2. Give it a few minutes. Mobile money often confirms late.<br />
-                  If neither happens, contact support before trying again.
-                </div>
-                <button onClick={resetGiftModal} style={{
-                  padding: '12px 24px', backgroundColor: '#f3f4f6', border: 'none',
-                  borderRadius: '12px', color: '#374151', fontSize: '15px', fontWeight: 600, cursor: 'pointer',
-                }}>Close</button>
-              </div>
-            )}
-
-            {/* ── STEP: Failed ── */}
-            {giftStep === 'failed' && (
-              <div style={{ textAlign: 'center', padding: '30px 0' }}>
-                <div style={{
-                  width: '70px', height: '70px', margin: '0 auto 20px',
-                  backgroundColor: 'rgba(239,68,68,0.08)', borderRadius: '50%',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="3">
-                    <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </div>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#EF4444', marginBottom: '8px' }}>Payment Failed</h3>
-                <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '20px' }}>
-                  {giftError || 'The payment could not be completed. Please try again.'}
-                </p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-                  <button onClick={() => { setGiftStep('form'); setGiftError(null); }} style={{
-                    padding: '12px 24px', background: '#083A85',
-                    border: 'none', borderRadius: '12px', color: '#fff', fontSize: '15px', fontWeight: 600, cursor: 'pointer',
-                  }}>Try Again</button>
-                  <button onClick={resetGiftModal} style={{
-                    padding: '12px 24px', backgroundColor: '#f3f4f6', border: 'none',
-                    borderRadius: '12px', color: '#6b7280', fontSize: '15px', fontWeight: 500, cursor: 'pointer',
-                  }}>Close</button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+          <DonationPromptModal
+            dark isOpen={showGiftDonationOverlay} currencyCode={giftViewCurrency}
+            paymentAmount={selectedGift ? giftUsdToView(selectedGift.amountUsd) ?? selectedGift.amountUsd : parseInt(giftAmount) || 0}
+            onSkip={() => { setShowGiftDonationOverlay(false); setDonationAmount(''); handleSendGift(0); }}
+            onDonate={(amt) => { setShowGiftDonationOverlay(false); setDonationAmount(String(amt)); handleSendGift(amt); }}
+          />
+        </GiftPay>
       )}
 
       {/* Mobile Floating Buttons - Portal to document.body to escape parent transforms/overflow */}
-      {!isV2 && !isChatOpen && typeof document !== 'undefined' && createPortal(
+      {!isV2 && !isChatOpen && !showGiftModal && typeof document !== 'undefined' && createPortal(
         <>
           <button
             onClick={() => canInteract ? setShowVideoMessageRecorder(true) : requireInteraction(() => {})}

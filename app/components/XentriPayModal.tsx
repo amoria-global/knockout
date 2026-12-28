@@ -35,7 +35,8 @@ export interface XentriPayModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (refid: string) => void;
-  onError?: (error: string) => void;
+  /** `unknown`: the money may have left. Leave this window open then, it says what to do first. */
+  onError?: (error: string, kind?: 'unknown') => void;
   // Fires when initiate-album-purchase returns 409 for photos the buyer already owns
   onAlreadyPurchased?: (photoIds: string[]) => void;
   amount: number;
@@ -630,7 +631,7 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
         if (isUnknownStartOutcome(response)) {
           if (cardPaymentWindow && !cardPaymentWindow.closed) cardPaymentWindow.close();
           fail('unknown', 'We could not confirm that this payment started.');
-          onError?.('We could not confirm that this payment started.');
+          onError?.('We could not confirm that this payment started.', 'unknown');
           return;
         }
         throw new Error(response.error || 'Failed to initiate payment');
@@ -673,7 +674,7 @@ const XentriPayModal: React.FC<XentriPayModalProps> = ({
         // connection dropped, so a prompt may already be on the buyer's
         // phone. That is an unknown outcome (docs/PAYMENTS.md rule 3).
         fail('unknown', 'The connection dropped while starting this payment.');
-        onError?.('The connection dropped while starting this payment.');
+        onError?.('The connection dropped while starting this payment.', 'unknown');
         return;
       } else if (raw) {
         // Surface the backend/XentriPay reply verbatim so the user can act

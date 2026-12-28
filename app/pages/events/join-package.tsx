@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { getPublicEventById, type PublicEvent, getCurrencies, type Currency as APICurrency } from '@/lib/APIs/public';
 import { getEffectivePrice, type EffectivePrice } from '@/lib/geoPricing';
 import XentriPayModal from '../../components/XentriPayModal';
+import GroupPass from '@/app/components/payments/GroupPass';
 import { generateGroupAccess, redeemGroupCode } from '@/lib/APIs/streams/route';
 import { useAuth } from '../../providers/AuthProvider';
 import { login as apiLogin } from '@/lib/APIs/auth/login/route';
@@ -1887,218 +1888,18 @@ function JoinPackageContent(): React.JSX.Element {
           && (selectedEvent as Record<string, unknown> | null)?.streamStatus !== 'ended'}
       />
 
-      {/* Discount Badge - overlays payment modal when group package selected */}
-      {showPaymentModal && selectedPackage === 'group' && (
-        <div
-          className="discount-bounce"
-          style={{
-            position: 'fixed',
-            top: '18%',
-            right: 'calc(50% - 220px)',
-            zIndex: 2001,
-            background: 'linear-gradient(135deg, #60a5fa 0%, #93c5fd 50%, #083A85 100%)',
-            color: '#1f2937',
-            padding: '8px 20px',
-            borderRadius: '8px',
-            fontSize: '15px',
-            fontWeight: '800',
-            letterSpacing: '0.5px',
-            boxShadow: '0 4px 16px rgba(245, 158, 11, 0.5)',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {discountPercentage}% OFF
-        </div>
-      )}
-
-      {/* Group Share Code Modal */}
-      {showGroupCodeModal && groupShareCode && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px', background: 'rgba(0,0,0,0.82)', backdropFilter: 'blur(6px)', overflowY: 'auto' }}>
-          <div style={{ width: '100%', maxWidth: 480, background: 'linear-gradient(145deg, #052047 0%, #083A85 100%)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 20, padding: '32px 28px', boxShadow: '0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(8,58,133,0.15)', position: 'relative', margin: 'auto' }}>
-            {/* Close button */}
-            <button onClick={() => setShowGroupCodeModal(false)} style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: '50%', background: 'rgba(255,255,255,0.07)', border: 'none', color: '#9ca3af', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <i className="bi bi-x-lg"></i>
-            </button>
-
-            {/* Header */}
-            <div style={{ textAlign: 'center', marginBottom: 24 }}>
-              <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'linear-gradient(135deg, #60a5fa, #083A85)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' }}>
-                <i className="bi bi-people-fill" style={{ fontSize: 26, color: '#1f2937' }}></i>
-              </div>
-              <h2 style={{ color: '#fff', fontSize: 22, fontWeight: 700, margin: '0 0 4px' }}>
-                Group Access Code
-              </h2>
-              <p style={{ color: '#9ca3af', fontSize: 13, margin: '0 0 12px' }}>
-                Invite your group to access the stream
-              </p>
-              {/* Skip - context-aware: only routes to live-stream when the
-                  event is live. Otherwise sends back to view-event with
-                  ?reserved=1 (success banners + spot-reserved confirmation). */}
-              <button
-                onClick={() => {
-                  setShowGroupCodeModal(false);
-                  const isLiveNow = (selectedEvent?.eventStatus || '').toUpperCase() === 'ONGOING'
-                    && (selectedEvent as Record<string, unknown> | null)?.streamStatus !== 'ended';
-                  if (isLiveNow && selectedEvent?.id) {
-                    router.push(`/user/events/live-stream?eventId=${selectedEvent.id}&inviteToken=${encodeURIComponent(groupShareCode)}`);
-                  } else if (selectedEvent?.id) {
-                    router.push(`/user/events/view-event?id=${selectedEvent.id}&reserved=1&group=1`);
-                  }
-                }}
-                style={{ padding: '6px 16px', borderRadius: 20, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: '#9ca3af', fontSize: 12, cursor: 'pointer', transition: 'all 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)'; }}
-                onMouseLeave={e => { e.currentTarget.style.color = '#9ca3af'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; }}
-              >
-                Skip, Watch Now <i className="bi bi-arrow-right" style={{ marginLeft: 4 }}></i>
-              </button>
-            </div>
-
-            {/* Share Code */}
-            <div style={{ background: 'rgba(8,58,133,0.1)', border: '2px solid rgba(8,58,133,0.3)', borderRadius: 14, padding: '20px', textAlign: 'center', marginBottom: 20 }}>
-              <p style={{ color: '#93c5fd', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 2, margin: '0 0 8px' }}>Your Invite Code</p>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-                <span style={{ fontSize: 32, fontWeight: 900, letterSpacing: 6, color: '#fff', fontFamily: 'monospace' }}>{groupShareCode}</span>
-                <button
-                  onClick={() => { navigator.clipboard.writeText(groupShareCode); }}
-                  style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#93c5fd', fontSize: 16 }}
-                  title="Copy code"
-                >
-                  <i className="bi bi-clipboard"></i>
-                </button>
-              </div>
-            </div>
-
-            {/* Info grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-              <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: '14px 16px' }}>
-                <p style={{ color: '#6b7280', fontSize: 11, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: 1 }}>Viewers Allowed</p>
-                <p style={{ color: '#fff', fontSize: 20, fontWeight: 800, margin: 0 }}>{groupPeopleCount} <span style={{ fontSize: 13, color: '#9ca3af', fontWeight: 500 }}>people</span></p>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: '14px 16px' }}>
-                <p style={{ color: '#6b7280', fontSize: 11, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: 1 }}>Expires In</p>
-                <p style={{ color: '#93c5fd', fontSize: 20, fontWeight: 800, margin: 0 }}>24 <span style={{ fontSize: 13, color: '#9ca3af', fontWeight: 500 }}>hours</span></p>
-              </div>
-            </div>
-
-            {/* Payment info */}
-            <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: '14px 16px', marginBottom: 20 }}>
-              <p style={{ color: '#6b7280', fontSize: 11, margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: 1 }}>Payment Summary</p>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                <span style={{ color: '#9ca3af', fontSize: 13 }}>Event</span>
-                <span style={{ color: '#fff', fontSize: 13, fontWeight: 600 }}>{selectedEvent?.title || 'Live Stream'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                <span style={{ color: '#9ca3af', fontSize: 13 }}>Package</span>
-                <span style={{ color: '#93c5fd', fontSize: 13, fontWeight: 600 }}>Group ({groupPeopleCount} people)</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                <span style={{ color: '#9ca3af', fontSize: 13 }}>Total Paid</span>
-                <span style={{ color: '#0a4da3', fontSize: 13, fontWeight: 700 }}>{getPaymentFee().toLocaleString()} {selectedEvent?.streamFeeCurrencyAbbreviation || 'RWF'}</span>
-              </div>
-              {groupPaymentRef && (
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#9ca3af', fontSize: 13 }}>Ref</span>
-                  <span style={{ color: '#6b7280', fontSize: 12, fontFamily: 'monospace' }}>{groupPaymentRef}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Expiry notice */}
-            {groupCodeExpiry && (
-              <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 8, padding: '10px 14px', marginBottom: 20, display: 'flex', gap: 8, alignItems: 'center' }}>
-                <i className="bi bi-clock-history" style={{ color: '#ef4444', fontSize: 14, flexShrink: 0 }}></i>
-                <span style={{ color: '#fca5a5', fontSize: 12 }}>
-                  This code expires on {new Date(groupCodeExpiry).toLocaleString()}. Share it before it expires.
-                </span>
-              </div>
-            )}
-
-            {/* Invite Viewers Section */}
-            <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: '16px', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <p style={{ color: '#d1d5db', fontSize: 13, fontWeight: 600, margin: 0 }}>
-                  <i className="bi bi-person-plus-fill" style={{ marginRight: 6, color: '#93c5fd' }}></i>
-                  Invite Viewers
-                </p>
-                <span style={{ fontSize: 11, color: remainingInvites > 0 ? '#0a4da3' : '#ef4444', fontWeight: 600 }}>
-                  {remainingInvites > 0 ? `${remainingInvites} slot${remainingInvites !== 1 ? 's' : ''} left` : 'No slots left'}
-                </span>
-              </div>
-
-              {/* Email input + send */}
-              {remainingInvites > 0 && (
-                <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-                  <input
-                    type="email"
-                    placeholder="Enter viewer's email"
-                    value={inviteEmail}
-                    onChange={e => { setInviteEmail(e.target.value); setInviteError(''); }}
-                    onKeyDown={e => e.key === 'Enter' && handleSendInvite()}
-                    style={{ flex: 1, padding: '10px 14px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.08)', color: '#fff', fontSize: 13, outline: 'none' }}
-                    onFocus={e => { e.currentTarget.style.borderColor = '#93c5fd'; }}
-                    onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; }}
-                  />
-                  <button
-                    onClick={handleSendInvite}
-                    disabled={inviteLoading || !inviteEmail.trim()}
-                    style={{ padding: '10px 18px', borderRadius: 10, border: 'none', background: inviteEmail.trim() ? '#083A85' : 'rgba(255,255,255,0.08)', color: inviteEmail.trim() ? '#1f2937' : 'rgba(255,255,255,0.3)', fontSize: 13, fontWeight: 700, cursor: inviteEmail.trim() ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}
-                  >
-                    {inviteLoading ? '...' : 'Send'}
-                  </button>
-                </div>
-              )}
-
-              {inviteError && <p style={{ color: '#ef4444', fontSize: 12, margin: '0 0 8px' }}>{inviteError}</p>}
-              {inviteSuccess && <p style={{ color: '#0a4da3', fontSize: 12, margin: '0 0 8px' }}><i className="bi bi-check-circle-fill" style={{ marginRight: 4 }}></i>{inviteSuccess}</p>}
-
-              {/* Invited emails list */}
-              {invitedEmails.length > 0 && (
-                <div style={{ maxHeight: 120, overflowY: 'auto' }}>
-                  {invitedEmails.map((email, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: i < invitedEmails.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
-                      <i className="bi bi-envelope-check-fill" style={{ color: '#0a4da3', fontSize: 12 }}></i>
-                      <span style={{ color: '#9ca3af', fontSize: 12, flex: 1 }}>{email}</span>
-                      <span style={{ color: '#6b7280', fontSize: 10 }}>Invited</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <p style={{ color: '#6b7280', fontSize: 11, textAlign: 'center', margin: '0 0 16px' }}>
-              You can invite viewers now or come back later to add more.
-            </p>
-
-            {/* Action button - context-aware: "Watch now" routes to the
-                live-stream player ONLY when the event is live; on upcoming
-                events the button instead becomes "Done - back to event"
-                and routes to view-event with the success flag. */}
-            <div style={{ display: 'flex', gap: 10 }}>
-              {(() => {
-                const isLiveNow = (selectedEvent?.eventStatus || '').toUpperCase() === 'ONGOING'
-                  && (selectedEvent as Record<string, unknown> | null)?.streamStatus !== 'ended';
-                return (
-                  <button
-                    onClick={() => {
-                      setShowGroupCodeModal(false);
-                      if (!selectedEvent?.id) return;
-                      if (isLiveNow) {
-                        router.push(`/user/events/live-stream?eventId=${selectedEvent.id}&inviteToken=${encodeURIComponent(groupShareCode)}`);
-                      } else {
-                        router.push(`/user/events/view-event?id=${selectedEvent.id}&reserved=1&group=1`);
-                      }
-                    }}
-                    style={{ flex: 1, padding: '12px', background: 'linear-gradient(135deg, #083A85, #0a4da3)', border: 'none', borderRadius: 10, color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
-                  >
-                    <i className={isLiveNow ? 'bi bi-play-circle' : 'bi bi-check-circle-fill'}></i>
-                    {isLiveNow ? 'Watch Now' : 'Done, back to event'}
-                  </button>
-                );
-              })()}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* A group has paid: its code to share. */}
+      {showGroupCodeModal && groupShareCode && (() => {
+        const live = (selectedEvent?.eventStatus || '').toUpperCase() === 'ONGOING' && (selectedEvent as Record<string, unknown> | null)?.streamStatus !== 'ended';
+        return (
+          <GroupPass
+            event={selectedEvent?.title || 'Live stream'} code={groupShareCode} people={groupPeopleCount} paid={`${selectedEvent?.streamFeeCurrencyAbbreviation || 'RWF'} ${getPaymentFee().toLocaleString('en-US')}`} until={groupCodeExpiry} refid={groupPaymentRef}
+            left={remainingInvites} email={inviteEmail} onEmail={(v) => { setInviteEmail(v); setInviteError(''); }} busy={inviteLoading} error={inviteError} note={inviteSuccess} invited={invitedEmails} onInvite={handleSendInvite}
+            live={live} onClose={() => setShowGroupCodeModal(false)}
+            onGo={() => { setShowGroupCodeModal(false); if (selectedEvent?.id) router.push(live ? `/user/events/live-stream?eventId=${selectedEvent.id}&inviteToken=${encodeURIComponent(groupShareCode)}` : `/user/events/view-event?id=${selectedEvent.id}&reserved=1&group=1`); }}
+          />
+        );
+      })()}
 
       {/* Viewer Auth Modal */}
       {showAuthModal && (

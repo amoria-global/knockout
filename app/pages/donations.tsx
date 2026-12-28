@@ -1,6 +1,5 @@
 "use client";
 
-import MoneyInput from '../components/MoneyInput';
 import CurrencyFlag from '../components/CurrencyFlag';
 import { Suspense, useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
@@ -8,7 +7,8 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import Navbar from "../components/navbar";
 import ErrorPopup, { type PopupSeverity } from "../components/ErrorPopup";
 import Footer from "../components/footer";
-import PaymentCurrencyPreview, { type CurrencyCode } from "../components/PaymentCurrencyPreview";
+import AppreciationModal from '../components/AppreciationModal';
+import GiveMoney from '../components/payments/GiveMoney';
 import { getCurrencies, createPublicDonation, getDonationTiers, getCurrencyRates, type Currency as APICurrency, type ExchangeRate } from '@/lib/APIs/public';
 import XentriPayModal from '../components/XentriPayModal';
 import RotatingGlobe from '../components/RotatingGlobe';
@@ -256,35 +256,6 @@ const DonationCard = ({
 );
 
 // Donation Amount Button
-const AmountButton = ({
-  label,
-  isSelected,
-  onClick,
-}: {
-  label: string;
-  isSelected: boolean;
-  onClick: () => void;
-}) => (
-  <button
-    onClick={onClick}
-    style={{
-      padding: '15px 20px',
-      fontSize: '16px',
-      fontWeight: 600,
-      borderRadius: '12px',
-      border: isSelected ? '2px solid #083A85' : '2px solid #e2e8f0',
-      backgroundColor: isSelected ? '#083A85' : '#fff',
-      color: isSelected ? '#fff' : '#1a1a2e',
-      cursor: 'pointer',
-      transition: 'all 0.3s ease',
-      minWidth: '100px',
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
-  >
-    {label}
-  </button>
-);
 
 
 const DonationsContent = () => {
@@ -353,8 +324,6 @@ const DonationsContent = () => {
   const [showBanner, setShowBanner] = useState(true);
   const [showDonationModal, setShowDonationModal] = useState(false);
 
-  // Payment modal state
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [donorFirstName, setDonorFirstName] = useState('');
   const [donorLastName, setDonorLastName] = useState('');
   const [donorEmail, setDonorEmail] = useState('');
@@ -378,13 +347,6 @@ const DonationsContent = () => {
   // XentriPay modal state
   const [showXentriPayModal, setShowXentriPayModal] = useState(false);
   const [pendingDonationId, setPendingDonationId] = useState<string | null>(null);
-  const [donationFrequency, setDonationFrequency] = useState<'one-time' | 'monthly'>('one-time');
-
-  // Reset payment modal state
-  const resetPaymentModal = () => {
-    setShowPaymentModal(false);
-    setDonationError(null);
-  };
 
   // Handle donation - record donation then open XentriPay for payment
   const handleDonation = async () => {
@@ -435,7 +397,6 @@ const DonationsContent = () => {
 
       // Capture donationId from response, then open XentriPay for actual payment
       setPendingDonationId(response.data.id);
-      setShowPaymentModal(false);
       setShowXentriPayModal(true);
     } catch (err) {
       const raw = err instanceof Error ? err.message : '';
@@ -462,11 +423,10 @@ const DonationsContent = () => {
   const handleXentriPaySuccess = () => {
     setShowXentriPayModal(false);
     setDonationSuccess(true);
-    setTimeout(() => {
-      setDonationSuccess(false);
-    }, 3000);
   };
 
+  // As every payment window writes it: the currency first.
+  const sayMoney = (n: number) => (currency === 'USD' ? '$' : `${currency} `) + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
   // Get display amounts based on selected currency
   const displayAmounts = tierAmounts.map(amount => convertFromRWF(amount, currency));
 
@@ -486,18 +446,6 @@ const DonationsContent = () => {
     }
     return true;
   };
-
-  // Lock body scroll when payment modal is open
-  useEffect(() => {
-    if (showPaymentModal) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [showPaymentModal]);
 
   // Fetch donation tiers (amounts + base currency)
   useEffect(() => {
@@ -1503,155 +1451,14 @@ const DonationsContent = () => {
         </div>
       </section>
 
-      {/* Donation Form Modal */}
+      {/* What to give; then the payment window */}
       {showDonationModal && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 9999,
-          backgroundColor: 'rgba(0,0,0,0.6)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '20px',
-        }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowDonationModal(false); }}
-        >
-        <div style={{
-          backgroundColor: '#fff',
-          borderRadius: '20px',
-          maxWidth: '520px',
-          width: '100%',
-          maxHeight: '90vh',
-          overflow: 'auto',
-          position: 'relative',
-          boxShadow: '0 25px 60px rgba(0,0,0,0.25)',
-        }}>
-          {/* Modal header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 28px 0' }}>
-            <div>
-              <h2 style={{ fontSize: '22px', fontWeight: 700, margin: 0, lineHeight: 1.2 }}>
-                <span style={{ color: '#1a1a2e' }}>{tl("Make Your")}{' '}</span>
-                <span style={{ background: 'linear-gradient(90deg, #8B5CF6 0%, #FF6B6B 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{tl("Donation")}</span>
-              </h2>
-              <p style={{ fontSize: '13px', color: '#64748b', margin: '4px 0 0' }}>
-                {tl("Contributing to")} <strong style={{ color: '#083A85' }}>{categories[activeCategory]?.title}</strong>
-              </p>
-            </div>
-            <button onClick={() => setShowDonationModal(false)} style={{ width: '34px', height: '34px', borderRadius: '50%', border: 'none', background: '#f3f4f6', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '16px', flexShrink: 0 }}>
-              <i className="bi bi-x-lg" />
-            </button>
-          </div>
-
-          <div style={{ padding: '18px 28px 24px' }}>
-            {/* Category selector */}
-            <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
-              {categories.map((cat, i) => (
-                <button key={i} onClick={() => setActiveCategory(i)}
-                  style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '10px 6px', borderRadius: '10px', border: activeCategory === i ? '1.5px solid #083A85' : '1.5px solid #e2e8f0', backgroundColor: activeCategory === i ? 'rgba(8,58,133,0.06)' : '#fff', cursor: 'pointer', transition: 'all 0.2s' }}>
-                  <i className={cat.icon} style={{ fontSize: '16px', color: activeCategory === i ? '#083A85' : '#94a3b8' }} />
-                  <span style={{ fontSize: '11px', fontWeight: 600, color: activeCategory === i ? '#083A85' : '#64748b', textAlign: 'center', lineHeight: 1.2 }}>{cat.title}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Amount + Currency row */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#1a1a2e', margin: 0 }}>{tl("Select Amount")}</h3>
-            </div>
-
-            {/* Amount grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '12px' }}>
-              {tierAmounts.map((amountRWF, index) => (
-                <AmountButton key={amountRWF} label={formatCurrency(displayAmounts[index], currency)}
-                  isSelected={selectedAmount === amountRWF && !customAmount}
-                  onClick={() => { setSelectedAmount(amountRWF); setCustomAmount(''); }} />
-              ))}
-            </div>
-
-            {/* Custom amount: one field, the currency inside it. The suggested amounts above follow the currency. */}
-            <div style={{ marginBottom: '12px' }}>
-              <MoneyInput
-                label={tl("Custom amount")}
-                value={customAmount}
-                onChange={(v) => { setCustomAmount(v); setSelectedAmount(0); }}
-                currencyId={currency}
-                onCurrencyChange={(code) => { setCurrency(code as typeof currency); setCustomAmount(''); }}
-                currencies={currencyToggleList.map((code) => ({ value: code, code, name: getCurrencyConfig(code).name }))}
-                placeholder={tl("Custom amount")}
-                showLimits={false}
-                showQuickPick={false}
-                keepAmountOnCurrencyChange={false}
-                displayCurrency={apiBaseCurrency}
-              />
-            </div>
-
-            {/* Live-rate cross-currency preview. The panel's selector
-                drives the main page `currency` state too, so picking a
-                currency here flips every amount on the donation page
-                (tier buttons, custom-input prefix, final displayed
-                donation) in one move. `currency` ∈ supported landing
-                currencies maps 1:1 to the panel's CurrencyCode. */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
-              <PaymentCurrencyPreview
-                fromCurrency={currency as CurrencyCode}
-                defaultCurrency={currency as CurrencyCode}
-                onCurrencyChange={(code) => { setCurrency(code as typeof currency); setCustomAmount(''); }}
-                amounts={[{
-                  label: tl("Donation amount"),
-                  amount: customAmount
-                    ? (parseFloat(customAmount) || 0)
-                    : convertFromRWF(selectedAmount, currency),
-                }]}
-              />
-            </div>
-
-            {/* Frequency */}
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
-              {(['one-time', 'monthly'] as const).map((freq) => (
-                <button key={freq} onClick={() => setDonationFrequency(freq)}
-                  style={{ flex: 1, padding: '9px', borderRadius: '8px', border: donationFrequency === freq ? '1.5px solid #083A85' : '1.5px solid #e2e8f0', backgroundColor: donationFrequency === freq ? '#083A85' : '#fff', color: donationFrequency === freq ? '#fff' : '#64748b', fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>
-                  {freq === 'one-time' ? tl("One-time") : tl("Monthly")}
-                </button>
-              ))}
-            </div>
-
-            {/* Divider */}
-            <div style={{ borderTop: '1px solid #e2e8f0', margin: '0 0 14px' }} />
-
-            {/* Donor info */}
-            <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#1a1a2e', margin: '0 0 10px' }}>{tl("Your Information")}</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <input type="text" placeholder={isAnonymous ? tl('First Name') : `${tl('First Name')} *`} value={donorFirstName} onChange={(e) => setDonorFirstName(e.target.value)}
-                  style={{ flex: 1, padding: '11px 12px', borderRadius: '10px', border: `1.5px solid ${!isAnonymous && !donorFirstName.trim() ? '#f0a0a0' : '#e2e8f0'}`, fontSize: '14px', outline: 'none' }} />
-                <input type="text" placeholder={isAnonymous ? tl('Last Name') : `${tl('Last Name')} *`} value={donorLastName} onChange={(e) => setDonorLastName(e.target.value)}
-                  style={{ flex: 1, padding: '11px 12px', borderRadius: '10px', border: `1.5px solid ${!isAnonymous && !donorLastName.trim() ? '#f0a0a0' : '#e2e8f0'}`, fontSize: '14px', outline: 'none' }} />
-              </div>
-              <input type="email" placeholder={isAnonymous ? tl('Email Address') : `${tl('Email Address')} *`} value={donorEmail} onChange={(e) => setDonorEmail(e.target.value)}
-                style={{ padding: '11px 12px', borderRadius: '10px', border: `1.5px solid ${!isAnonymous && !donorEmail.trim() ? '#f0a0a0' : '#e2e8f0'}`, fontSize: '14px', outline: 'none' }} />
-              <textarea placeholder={tl("Message (optional)")} rows={2} value={donorMessage} onChange={(e) => setDonorMessage(e.target.value)}
-                style={{ padding: '11px 12px', borderRadius: '10px', border: '1.5px solid #e2e8f0', fontSize: '14px', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748b', cursor: 'pointer' }}>
-                <input type="checkbox" checked={isAnonymous} onChange={(e) => setIsAnonymous(e.target.checked)} style={{ width: '16px', height: '16px' }} />
-                {tl("Donate anonymously")}
-              </label>
-            </div>
-
-            {/* Submit */}
-            <button className="donate-btn" onClick={() => { if (isDonationFormValid()) { setShowDonationModal(false); handleDonation(); } }} disabled={!isDonationFormValid()}
-              style={{ width: '100%', marginTop: '16px', background: isDonationFormValid() ? 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)' : '#b0b0b0', color: '#fff', padding: '14px', borderRadius: '12px', border: 'none', fontSize: '15px', fontWeight: 600, cursor: isDonationFormValid() ? 'pointer' : 'not-allowed', transition: 'all 0.3s', boxShadow: isDonationFormValid() ? '0 4px 14px rgba(8,58,133,0.3)' : 'none', opacity: isDonationFormValid() ? 1 : 0.7 }}
-              onMouseEnter={(e) => { if (isDonationFormValid()) { e.currentTarget.style.background = 'linear-gradient(90deg, #052559 0%, #083A85 100%)'; e.currentTarget.style.transform = 'translateY(-1px)'; } }}
-              onMouseLeave={(e) => { if (isDonationFormValid()) { e.currentTarget.style.background = 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)'; e.currentTarget.style.transform = 'translateY(0)'; } }}>
-              {tl("Donate")} {formatCurrency(getDisplayAmount(), currency)} {tl("Now")}
-            </button>
-
-            {/* Trust badges */}
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#64748b', fontSize: '11px' }}><i className="bi bi-lock-fill" style={{ fontSize: '12px' }} />{tl("Secure")}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#64748b', fontSize: '11px' }}><i className="bi bi-shield-check" style={{ fontSize: '12px' }} />{tl("Tax Deductible")}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#64748b', fontSize: '11px' }}><i className="bi bi-check-circle-fill" style={{ fontSize: '12px' }} />{tl("Verified")}</div>
-            </div>
-          </div>
-        </div>
-        </div>
+        <GiveMoney
+          causes={categories} cause={activeCategory} onCause={setActiveCategory} tiers={tierAmounts.map((v, i) => ({ value: v, label: sayMoney(displayAmounts[i]) }))} tier={customAmount ? null : selectedAmount} onTier={(v) => { setSelectedAmount(v); setCustomAmount(''); }}
+          own={customAmount} onOwn={(v) => { setCustomAmount(v); setSelectedAmount(0); }} money={sayMoney(getDisplayAmount())} currency={currency} currencies={currencyToggleList} onCurrency={(v) => { setCurrency(v as typeof currency); setCustomAmount(''); }}
+          first={donorFirstName} last={donorLastName} email={donorEmail} words={donorMessage} anon={isAnonymous} onFirst={setDonorFirstName} onLast={setDonorLastName} onEmail={setDonorEmail} onWords={setDonorMessage} onAnon={setIsAnonymous}
+          ready={isDonationFormValid()} onGo={() => { setShowDonationModal(false); handleDonation(); }} onClose={() => setShowDonationModal(false)}
+        />
       )}
 
       {/* Call to Action Section */}
@@ -1717,166 +1524,6 @@ const DonationsContent = () => {
 
       <Footer />
 
-      {/* Payment Modal */}
-      {showPaymentModal && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2000,
-            backdropFilter: 'blur(4px)',
-            padding: '16px',
-            overflowY: 'auto'
-          }}
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              resetPaymentModal();
-            }
-          }}
-        >
-          <div
-            className="payment-modal"
-            style={{
-              backgroundColor: '#fff',
-              borderRadius: '24px',
-              padding: 'clamp(24px, 5vw, 40px)',
-              paddingTop: 'clamp(50px, 8vw, 60px)',
-              maxWidth: '500px',
-              width: '100%',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-              position: 'relative',
-              margin: 'auto',
-            }}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            {/* Close button */}
-            <button
-              onClick={() => resetPaymentModal()}
-              style={{
-                position: 'absolute',
-                top: 'clamp(12px, 3vw, 20px)',
-                right: 'clamp(12px, 3vw, 20px)',
-                background: '#f3f4f6',
-                border: 'none',
-                color: '#64748b',
-                cursor: 'pointer',
-                fontSize: '18px',
-                padding: '10px',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#e2e8f0';
-                e.currentTarget.style.transform = 'translateY(-2px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#f3f4f6';
-                e.currentTarget.style.transform = 'translateY(0)';
-              }}
-            >
-              <i className="bi bi-x-lg" style={{ fontSize: '16px' }} />
-            </button>
-
-            {/* Modal Header */}
-            <div style={{ marginBottom: '24px' }}>
-              <h2 style={{
-                fontSize: 'clamp(20px, 5vw, 26px)',
-                fontWeight: 700,
-                color: '#083A85',
-                marginBottom: '8px',
-                marginTop: 0,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-              }}>
-                <i className="bi bi-heart-fill" style={{ fontSize: '24px', color: '#083A85' }} />
-                {tl("Complete Your Donation")}
-              </h2>
-              <p style={{
-                fontSize: '14px',
-                color: '#64748b',
-                margin: 0,
-              }}>
-                {tl("You're donating")} <strong style={{ color: '#083A85' }}>{formatCurrency(getDisplayAmount(), currency)}</strong> {tl("to")} <strong>{categories[activeCategory].title}</strong>
-              </p>
-            </div>
-
-            {/* Error message */}
-            {donationError && (
-              <div style={{
-                padding: '12px 16px',
-                marginBottom: '16px',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #EF4444',
-                borderRadius: '12px',
-                color: '#EF4444',
-                fontSize: '14px',
-              }}>
-                {donationError}
-              </div>
-            )}
-
-            {/* Proceed to Payment Button */}
-            <button
-              onClick={handleDonation}
-              disabled={donationLoading || getDisplayAmount() <= 0}
-              style={{
-                width: '100%',
-                padding: '16px 24px',
-                background: (donationLoading || getDisplayAmount() <= 0)
-                  ? '#e2e8f0'
-                  : 'linear-gradient(135deg, #083A85 0%, #0a4da3 100%)',
-                border: 'none',
-                borderRadius: '14px',
-                color: (donationLoading || getDisplayAmount() <= 0) ? '#9ca3af' : '#fff',
-                fontSize: '16px',
-                fontWeight: 600,
-                cursor: (donationLoading || getDisplayAmount() <= 0) ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                transition: 'all 0.3s ease',
-                boxShadow: (donationLoading || getDisplayAmount() <= 0) ? 'none' : '0 4px 15px rgba(8, 58, 133, 0.3)',
-              }}
-              onMouseEnter={(e) => { if (!donationLoading && getDisplayAmount() > 0) e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <i className="bi bi-heart-fill" style={{ fontSize: '16px' }} />
-              {donationLoading ? tl('Processing...') : `${tl('Proceed to Payment')} ${formatCurrency(getDisplayAmount(), currency)}`}
-            </button>
-
-            {/* Security Note */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              marginTop: '16px',
-              color: '#9ca3af',
-              fontSize: '13px',
-            }}>
-              <i className="bi bi-lock-fill" style={{ fontSize: '12px' }} />
-              {tl("Your payment is secure and encrypted")}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* XentriPay Payment Modal */}
       <XentriPayModal
         isOpen={showXentriPayModal}
@@ -1891,29 +1538,7 @@ const DonationsContent = () => {
         subtitle={`Donating ${formatCurrency(getDisplayAmount(), currency)} to ${categories[activeCategory].title}`}
       />
 
-      {/* Success Toast */}
-      {donationSuccess && (
-        <div style={{
-          position: 'fixed',
-          bottom: '30px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          padding: '16px 28px',
-          backgroundColor: '#059669',
-          color: '#fff',
-          borderRadius: '14px',
-          fontSize: '15px',
-          fontWeight: 600,
-          zIndex: 3000,
-          boxShadow: '0 8px 24px rgba(5, 150, 105, 0.3)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-        }}>
-          <i className="bi bi-check-circle-fill" style={{ fontSize: '18px' }} />
-          {tl("Donation successful! Thank you for your generosity.")}
-        </div>
-      )}
+      <AppreciationModal isOpen={donationSuccess} type="donation" amount={getDisplayAmount()} currencyCode={currency} autoCloseMs={0} night={false} onClose={() => setDonationSuccess(false)} />
 
       {/* Designed error popup */}
       <ErrorPopup

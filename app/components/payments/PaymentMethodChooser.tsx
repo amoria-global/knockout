@@ -1,12 +1,8 @@
 'use client';
 import React from 'react';
+import { PayCard } from '../PayCards';
 import { usePayCopy } from './payCopy';
 import './pay.css';
-
-/** Logo for the "Mobile Money" choice. */
-export const MOMO_ICON = '/momo.jpeg';
-/** Logo for the "Cards" choice. */
-export const CARDS_ICON = '/cards.png';
 
 export interface ChooserMethod {
   /** Selection id, untouched: "card" or the lowercased operator id ("mtn", "airtel", "mpesa", ...). */
@@ -32,9 +28,11 @@ export const PaymentMethodChooser: React.FC<{
     return (
       <label key={m.id} className="ckp-way" data-off={off || undefined}>
         <input type="radio" name="pay-with" checked={selectedId === m.id} disabled={off} onChange={() => onSelect(m.id)} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={m.id === 'card' ? CARDS_ICON : m.image} alt="" onError={generic} data-card={m.id === 'card' || undefined} />
-        <span><b>{name}</b>{(m.disabled || note) && <small>{m.disabled ? m.disabledNote ?? c.off : note}</small>}</span>
+        {m.id === 'card'
+          ? <span className="ckp-cards" aria-hidden="true"><i><PayCard way="visa" /></i><i><PayCard way="mastercard" /></i></span>
+          // eslint-disable-next-line @next/next/no-img-element
+          : <span className="ckp-logo" aria-hidden="true"><img src={m.image} alt="" onError={generic} /></span>}
+        <span className="ckp-say"><b>{name}</b>{(m.disabled || note) && <small>{m.disabled ? m.disabledNote ?? c.off : note}</small>}</span>
       </label>
     );
   };
