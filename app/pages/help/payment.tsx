@@ -261,16 +261,16 @@ const PaymentHelp: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                   {[
                     {
-                      icon: 'bi-credit-card',
-                      title: 'Credit/Debit Cards',
-                      desc: 'We accept Visa, Mastercard, American Express, and Discover',
-                      fee: 'No extra fees'
+                      icon: 'bi bi-phone',
+                      title: 'Mobile Money',
+                      desc: 'MTN, Airtel, M-Pesa, Orange and other networks, depending on your country',
+                      fee: 'In 13 countries'
                     },
                     {
-                      icon: 'bi-paypal',
-                      title: 'PayPal',
-                      desc: 'Fast and secure payments using your PayPal account',
-                      fee: 'Standard PayPal rates apply'
+                      icon: 'bi bi-credit-card',
+                      title: 'Visa and Mastercard',
+                      desc: 'Entered on the page of the payment company, not on ours',
+                      fee: 'In every country'
                     }
                   ].map((method, idx) => (
                     <div key={idx} style={{

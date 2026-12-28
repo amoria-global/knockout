@@ -1,0 +1,23 @@
+/* Payment methods. Colours, headings, chips and questions come from app/styles/base.css. */
+.hp h1 { font-size: var(--ck-h1); line-height: 1.04; } .hp section { padding: var(--gap) 0; }
+.hp-line { max-width: 34em; margin-top: 12px; font-size: 19px; color: var(--soft); text-wrap: pretty; }
+.hp .hp-top { padding: 0; background: var(--pale); }
+.hp-top .ln-in { display: grid; grid-template-columns: minmax(0, 1fr) min(40%, 470px); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.hp-top .ln-in > div { padding: 36px 0 44px; }
+.hp-top figure { align-self: stretch; margin: 0; } .hp-top figure img { width: 100%; height: 100%; min-height: 420px; max-height: 560px; object-fit: cover; object-position: 40% 20%; }
+.hp-cards { display: flex; gap: 12px; margin-top: 28px; } .hp-cards svg { display: block; width: 100px; height: auto; border-radius: 8.4%/13.4%; box-shadow: 0 16px 26px -14px rgba(3, 12, 34, .75); transition: transform .3s var(--out); } .hp-cards li:hover svg { transform: translateY(-6px); }
+.hp-where .ln-chips { margin-top: 22px; }
+.hp-nets { margin: 22px 0 16px; padding: 22px 24px 24px; background: var(--card); border-radius: var(--ck-card); box-shadow: 0 0 0 1px var(--rule), 0 24px 44px -34px rgba(5, 32, 71, .7); }
+.hp-nets > p { font-size: 18px; color: var(--soft); } .hp-nets > p b { font-size: 24px; color: var(--ink); }
+.hp-nets ul { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 16px; } .hp-nets li { display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 18px; }
+.hp-nets li img { width: 56px; height: 44px; object-fit: contain; } .hp-nets li > i { display: grid; place-items: center; width: 44px; height: 44px; font-size: 22px; font-style: normal; font-weight: 700; color: #fff; background: #083A85; border-radius: 10px; }
+.hp-plus span { display: flex; gap: 6px; } .hp-plus svg { width: 52px; height: auto; border-radius: 5px; }
+.hp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px clamp(28px, 6vw, 90px); margin-top: 24px; } .hp-two h3 { margin-bottom: 6px; font-size: 24px; }
+.hp-two ol { counter-reset: s; } .hp-two li { counter-increment: s; display: grid; grid-template-columns: 46px 1fr; align-items: center; min-height: 72px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 18px; line-height: 1.4; } .hp-two li::before { content: counter(s); font-size: 34px; font-weight: 700; line-height: 1; color: var(--navy); }
+.hp .hp-stuck { background: var(--pale); } .hp-stuck .ln-faq { max-width: 860px; margin-top: 18px; } .hp-stuck .ln-after a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 767px) {
+  .hp-top .ln-in { grid-template-columns: minmax(0, 1fr); gap: 0; padding-inline: 0; } .hp-top .ln-in > div { padding: 20px var(--side) 28px; }
+  .hp-top figure { order: -1; } .hp-top figure img { min-height: 0; height: 250px; object-position: 40% 24%; }
+  .hp-line { font-size: 17px; } .hp-cards { gap: 9px; margin-top: 20px; } .hp-cards li { flex: 1; } .hp-cards svg { width: 100%; }
+  .hp-nets { padding: 18px; } .hp-nets ul { flex-direction: column; gap: 8px; } .hp-two { grid-template-columns: minmax(0, 1fr); }
+}
