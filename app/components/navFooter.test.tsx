@@ -8,10 +8,10 @@ import { SITE_COPY } from './siteCopy';
 import { eventKinds, nextEvents } from './useNavData';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-let path = '/user/events';
+let path = '/user/events', search = '';
 let auth: { user: unknown; isAuthenticated: boolean; logout: () => void } = { user: null, isAuthenticated: false, logout: vi.fn() };
 const subscribe = vi.fn(async () => ({ success: true }));
-vi.mock('next/navigation', () => ({ usePathname: () => path, useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ usePathname: () => path, useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams(search) }));
 vi.mock('next-intl', () => ({ useTranslations: () => Object.assign((k: string) => k, { has: () => false }) }));
 vi.mock('../providers/LanguageProvider', () => ({ useLanguage: () => ({ locale: 'en', setLocale: vi.fn() }) }));
 vi.mock('../providers/AuthProvider', () => ({ useAuth: () => auth }));
@@ -23,11 +23,12 @@ vi.mock('@/lib/APIs/public', () => ({
 }));
 vi.mock('@/lib/APIs/public/get-events/route', () => ({ getPublicEvents: vi.fn(async () => ({ success: false })) }));
 import Footer from './footer';
+import Going from './Going';
 import Navbar from './navbar';
 
 let host: HTMLDivElement, root: Root;
 beforeEach(() => {
-  path = '/user/events'; auth = { user: null, isAuthenticated: false, logout: vi.fn() };
+  path = '/user/events'; search = ''; auth = { user: null, isAuthenticated: false, logout: vi.fn() };
   window.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
 });
@@ -60,6 +61,32 @@ describe('navbar', () => {
     expect(document.body.style.overflow).toBe('hidden');
     act(() => burger.click());
     expect(document.body.style.overflow).toBe('');
+  });
+
+  it('closes the phone menu at the touch of a link, also of one to the page they are on, and says where they are going', async () => {
+    await act(async () => root.render(<><Navbar /><Going /></>));
+    const burger = host.querySelector<HTMLButtonElement>('.nv-burger')!, tap = (sel: string) => act(() => { host.querySelector<HTMLElement>(sel)!.click(); });
+    // The page itself does not go anywhere in a test.
+    host.addEventListener('click', (e) => e.preventDefault());
+    act(() => burger.click());
+    tap('.nv-sheet .nv-sheet-find');
+    expect(burger.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('.gg-name')!.textContent).toBe('Opening Find My Photos');
+    path = '/user/find-my-photos';
+    await act(async () => root.render(<><Navbar /><Going /></>));
+    expect(host.querySelector('.gg')).toBeNull();
+    // A kind of the page they are on changes only what stands behind the "?".
+    act(() => burger.click());
+    tap('.nv-sheet a[href="/user/photographers?category=wedding"]');
+    expect(burger.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('.gg')).not.toBeNull();
+    search = 'category=wedding';
+    await act(async () => root.render(<><Navbar /><Going /></>));
+    expect(host.querySelector('.gg')).toBeNull();
+    // Outside the menu only the line runs.
+    tap('.nv-links a[href="/explore"]');
+    expect(host.querySelector('.gg-line')).not.toBeNull();
+    expect(host.querySelector('.gg-next')).toBeNull();
   });
 
   it('offers a viewer no dashboard, and everybody else one', async () => {

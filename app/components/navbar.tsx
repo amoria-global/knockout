@@ -82,7 +82,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [dark, pathname]);
 
-  // Going to another page closes everything. A tap that goes nowhere, such as the start of a scroll, closes nothing.
+  // Going to another page closes everything.
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) { setLastPath(pathname); setMenu(null); setPop(null); setSheet(false); }
 
@@ -265,7 +265,10 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
           )}
         </div>
 
-        <div id="nv-sheet" ref={sheetRef} className="nv-sheet" data-open={sheet || undefined} inert={!sheet}>
+        <div id="nv-sheet" ref={sheetRef} className="nv-sheet" data-open={sheet || undefined} inert={!sheet}
+          // A link closes the phone menu at the touch, not when the page has come: on a slow line that is seconds, and a link to the page
+          // one is on never brings another. Going.tsx says where they are going meanwhile.
+          onClick={(e) => { const a = (e.target as Element).closest('a'); if (a && a.target !== '_blank' && !e.metaKey && !e.ctrlKey && !e.shiftKey) setSheet(false); }}>
           <div className="nv-sheet-scroll">
             <Link href="/user/find-my-photos" className="nv-sheet-find"><b>{c.find}</b><span>{c.findNote}</span></Link>
             <Fold name={c.photographers} label={c.open(c.photographers)} href="/user/photographers" all={c.photographersAll} list={works} />

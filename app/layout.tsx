@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import BackToTop from "./components/BackToTop";
+import Going from "./components/Going";
 import StyledJsxRegistry from "./providers/StyledJsxRegistry";
 import { LanguageProvider } from "./providers/LanguageProvider";
 import { AuthProvider } from "./providers/AuthProvider";
@@ -88,6 +89,9 @@ export default function RootLayout({
               <ToastProvider>
                 <ErrorBoundary>
                   {children}
+                  <Suspense fallback={null}>
+                    <Going />
+                  </Suspense>
                   <BackToTop />
                   <BannerNotification />
                   <OfflineBanner />
