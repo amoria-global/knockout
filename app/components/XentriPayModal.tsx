@@ -24,6 +24,7 @@ import { usePaymentOptions } from '@/lib/payments/usePaymentOptions';
 import { CountryPicker } from './payments/CountryPicker';
 import { PaymentMethodChooser } from './payments/PaymentMethodChooser';
 import { findCountry } from '@/lib/payments/supportedCountries';
+import { iconForOperator } from '@/lib/payments/operatorIcons';
 import { isUnknownStartOutcome } from '@/lib/APIs/payments/startOutcome';
 import InternationalPhoneInput, { type PhoneValue } from './phone/InternationalPhoneInput';
 
@@ -112,29 +113,6 @@ type PaymentMethodTile = {
 // operators the backend returns for the buyer's country, so while the country is
 // unknown, still loading or unsupported nothing falls back to Rwanda's MTN/Airtel.
 const CARD_METHOD: PaymentMethodTile = { id: 'card', name: 'VISA & Master Card', image: '/cards.png', provider: 'CARD' };
-
-function iconForOperator(iconKey: string): string {
-  // Map PawaPay operator iconKey to /public images we ship. Unknown
-  // operators fall through to a generic mobile-money icon so the UI
-  // doesn't 404 on a missing image.
-  switch (iconKey) {
-    case 'mtn': return '/mtn.png';
-    case 'airtel': return '/airtel.png';
-    case 'mpesa': return '/mpesa.svg';
-    case 'vodafone': return '/vodafone.svg';
-    case 'airteltigo': return '/airteltigo.png';
-    case 'orange': return '/orange.svg';
-    case 'moov': return '/moov.png';
-    case 'wave': return '/wave.png';
-    case 'free': return '/free.png';
-    case 'tigo': return '/tigo.svg';
-    case 'zamtel': return '/zamtel.png';
-    case 'halotel': return '/halotel.png';
-    case 'tnm': return '/tnm.png';
-    case 'movitel': return '/movitel.png';
-    default: return '/mobile-money.svg';
-  }
-}
 
 // ==================== Component ====================
 
