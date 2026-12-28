@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import ClipVideo from "./ClipVideo";
+import Icon from "./Icon";
 import { canAutoplay, clockPair, slots } from "./clipPlayback";
 import type { ExploreItem } from "./exploreApi";
 
@@ -49,7 +50,7 @@ export default function MovingPreview({ item, label, active = false, whenVisible
   return (
     <>
       <ClipVideo src={src} poster={item.thumbnailUrl} muted loop autoPlay label={label} onTime={setNow} />
-      <span className="xp-eq" aria-hidden><i className="bi bi-soundwave" /> {clockPair(Math.min(now, seconds), seconds)}</span>
+      <span className="xp-eq" aria-hidden><Icon name="sound" size={16} /> {clockPair(Math.min(now, seconds), seconds)}</span>
       <i className="xp-prog" style={{ width: `${Math.min(100, (now / seconds) * 100)}%` }} aria-hidden />
     </>
   );

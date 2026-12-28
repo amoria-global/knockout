@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import ClipVideo from "./ClipVideo";
+import Icon from "./Icon";
 import { clockPair, previewShare } from "./clipPlayback";
 import { clock, type ExploreItem, type UnlockedItem } from "./exploreApi";
 
@@ -55,22 +56,22 @@ export default function ClipPlayer({ item, title, t, owned, buyLabel, inCart, sh
         <ClipVideo key={`${item.id}:${owned?.id || "p"}:${run}`} ref={ref} src={src} poster={item.previewUrl} muted={muted} autoPlay label={title}
           onTime={onTime} onEnded={() => setEnded(true)} onPlayState={setPlaying} />
         <span className="xp-pill">{owned ? t("fullClipYours") : t("previewFirst", { s: preview, full: clock(full) })}</span>
-        {!owned && !ended && <span className="xp-wmark" aria-hidden>CONNEKYT PREVIEW</span>}
+        {!owned && !ended && <span className="xp-wmark" aria-hidden>{item.creator.name}</span>}
         {ended && !owned && (
           <div className="xp-endcard xp-endclip" role="status">
-            <i className="bi bi-lock" aria-hidden />
+            <Icon name="lock" size={18} />
             <h3>{t("previewEnded")}</h3>
             <p>{t("watchedOf", { a: clock(preview), b: clock(full) })}</p>
-            {showBuy && <button className="xp-btn xp-primary" onClick={onBuy}>{buyLabel}</button>}
-            {showBuy && <button className="xp-btn" onClick={onCart}><i className={`bi ${inCart ? "bi-bag-check" : "bi-bag-plus"}`} aria-hidden /> {inCart ? t("removeFromCart") : t("addToCart")}</button>}
+            {showBuy && <button className="ln-btn ln-btn-pink" onClick={onBuy}>{buyLabel}</button>}
+            {showBuy && <button className="ln-btn ln-btn-line" onClick={onCart}><Icon name={inCart ? "check" : "bag"} size={18} /> {inCart ? t("removeFromCart") : t("addToCart")}</button>}
             <div className="xp-or"><span>{t("alreadyBoughtQ")}</span></div>
-            <button className="xp-btn" onClick={onUnlock}><i className="bi bi-key" aria-hidden /> {t("unlockFull")}</button>
-            <button className="xp-link" onClick={replay}><i className="bi bi-arrow-repeat" aria-hidden /> {t("replayPreview")}</button>
+            <button className="ln-btn ln-btn-line" onClick={onUnlock}><Icon name="key" size={18} /> {t("unlockFull")}</button>
+            <button className="ln-text" onClick={replay}><Icon name="undo" size={18} /> {t("replayPreview")}</button>
           </div>
         )}
       </div>
       <div className="xp-ctl">
-        <button className="xp-round" onClick={toggle} aria-label={playing ? t("pause") : t("play")}><i className={`bi ${playing ? "bi-pause-fill" : "bi-play-fill"}`} aria-hidden /></button>
+        <button className="xp-round" onClick={toggle} aria-label={playing ? t("pause") : t("play")}><Icon name={playing ? "pause" : "play"} solid={!playing} /></button>
         <div className="xp-tl" style={{ ["--share" as string]: `${share * 100}%` }}>
           <div className="xp-tlbar" aria-hidden>
             <i className="xp-tlplayed" style={{ width: `${Math.min(100, (now / length) * 100 * (owned ? 1 : share))}%` }} />
@@ -78,9 +79,9 @@ export default function ClipPlayer({ item, title, t, owned, buyLabel, inCart, sh
           </div>
           <input type="range" min={0} max={length} step={0.1} value={Math.min(now, length)} aria-label={t("seek")}
             aria-valuetext={owned ? clockPair(now, full) : clockPair(now, preview)} onChange={e => seek(Number(e.target.value))} />
-          {!owned && share < 1 && <span className="xp-lockmark" aria-hidden><i className="bi bi-lock-fill" /> {clock(preview)}</span>}
+          {!owned && share < 1 && <span className="xp-lockmark" aria-hidden><Icon name="lock" size={16} /> {clock(preview)}</span>}
         </div>
-        <button className="xp-round" onClick={() => setMuted(m => !m)} aria-pressed={!muted} aria-label={muted ? t("unmute") : t("mute")}><i className={`bi ${muted ? "bi-volume-mute" : "bi-volume-up"}`} aria-hidden /></button>
+        <button className="xp-round" onClick={() => setMuted(m => !m)} aria-pressed={!muted} aria-label={muted ? t("unmute") : t("mute")}><Icon name={muted ? "muted" : "sound"} /></button>
       </div>
       <p className="xp-meta xp-cliptxt">
         {owned ? clockPair(now, full) : `${clockPair(now, preview)} ${t("previewWord")}`}

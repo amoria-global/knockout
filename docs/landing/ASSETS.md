@@ -54,3 +54,7 @@ The number in a file name is the photo's number on Pexels (https://www.pexels.co
 ## The hero film (`hero-wide.*`, `hero-tall.*`)
 
 Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture, Create, Experience, Discover, Sell Moments, Relive, Explore; 1920 x 1080 and 1080 x 916). `.webm` is his files joined without encoding them again, three seconds of each. The exception is Explore: his night recording was not sharp, so that scene is downtown Kigali with the City Tower, filmed at dusk by drone in 4K (Pexels video 35145696, Rw Creative; Pexels licence: free, commercial use, no credit needed), seconds 3.8 to 9.8 at double speed, graded to night. No light was added; only the lights in the picture were raised. `.mp4` is for browsers without WebM, encoded once from his MP4 masters (similarity 0.99). `.avif` and `.webp` are his posters of Capture. The scenes look computer made and carry small drawn labels (LIVE Concert, Sample photo found, Gallery published). They replace the panels named "Hero panel" above.
+
+## Explore (`public/explore`)
+
+`room.webp`: a living room, Pexels 6800942 (Pexels licence: free, commercial use, no credit needed). The empty canvas on its wall was painted out and the wall made longer, so that a photo from the shop can hang there. Everything else on the page is what creators sell. Used on this page only.

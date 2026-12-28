@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import ExploreClient from "../ExploreClient";
 import { BACKEND_BASE, feedUrl, type ExploreItem, type Facets } from "../exploreApi";
+import { niceName } from "../exploreTitles";
 
 /** /explore/<id> is the same page with that item's viewer open. Closing it goes back to /explore. */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
-  return { title: "Explore · Connekyt", alternates: { canonical: `/explore/${encodeURIComponent(id)}` } };
+  const { id } = await params, alternates = { canonical: `/explore/${encodeURIComponent(id)}` };
+  try {
+    const res = await fetch(`${BACKEND_BASE}/api/public/explore/items/${encodeURIComponent(id)}?currency=USD`, { next: { revalidate: 300 } });
+    const body = await res.json(), it = body?.data as ExploreItem;
+    if (!res.ok || body?.action !== 1 || !it?.title) throw new Error("not there");
+    const by = niceName(it.creator.name), title = `${it.title.trim()} by ${by}`;
+    const description = `${it.mediaType === "VIDEO" ? "A clip" : "A photo"} by ${by}, for sale on Connekyt Explore. See the preview and get the original by email.`;
+    // The preview carries the photographer's mark; the original is never named here.
+    return { title, description, alternates, openGraph: { title, description, type: "website", ...(it.previewUrl ? { images: [{ url: it.previewUrl, alt: title }] } : {}) } };
+  } catch { return { title: "Explore · Connekyt", alternates }; }
 }
 
 async function firstPage(): Promise<{ items: ExploreItem[]; nextCursor: string | null } | null> {

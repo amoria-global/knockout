@@ -59,5 +59,6 @@ it('never shows the working notes of a booking', () => {
 
 it('keeps the label on a clip from moving the Explore buttons of the same name', async () => {
   const css = (await import('node:fs')).readFileSync('app/explore/explore.css', 'utf8');
+  // The label is only placed inside the clip player.
   expect(css).not.toMatch(/^\.xp-pill \{[^}]*position: absolute/m);
 });
