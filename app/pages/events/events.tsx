@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, useId, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AmoriaKNavbar from '../../components/navbar';
+import Footer from '@/app/components/footer';
 import { useTranslations } from 'next-intl';
 import {
   getLocationFromStorage,
@@ -2575,6 +2576,7 @@ const EventsWithSuspense: React.FC<{ initial?: PaginatedEvents | null }> = ({ in
     </div>
   }>
     <Events initial={initial} />
+    <Footer />
   </Suspense>
 );
 

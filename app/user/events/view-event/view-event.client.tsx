@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import AmoriaKNavbar from '../../../components/navbar';
+import Footer from '@/app/components/footer';
 import { setAppTarget } from '@/lib/appInstall/target';
 
 import ErrorPopup, { type PopupSeverity } from '../../../components/ErrorPopup';
@@ -1935,9 +1936,6 @@ function ViewEventContent({ eventIdProp, initial = null, onChecked }: { eventIdP
                 </div>
               </div>
 
-              <footer className="ve-foot">
-                <p>© {new Date().getFullYear()} Connekyt · Stream what matters.</p>
-              </footer>
             </main>
 
             {/* Mobile bottom dock */}
@@ -3426,6 +3424,7 @@ export default function ViewEventPage({ eventId, initial }: { eventId?: string; 
       <div aria-busy={!checked} style={{ display: 'contents', pointerEvents: checked ? undefined : 'none' }}>
         <ViewEventContent eventIdProp={eventId} initial={initial} onChecked={() => setChecked(true)} />
       </div>
+      <Footer />
     </Suspense>
   );
 }
