@@ -16,7 +16,7 @@ export { useNight };
  */
 export default function Window({ label, side, band, step, steps, title, line, back, onClose, busy = false, hidden = false, error, onErrorSeen, foot, turn, c, children }: {
   label: string; side: ReactNode; /** The side in one line, for a phone. */ band: ReactNode; step?: number; steps?: string[]; title: ReactNode; line?: ReactNode; back?: () => void; onClose: () => void;
-  /** Something is being sent: the window stays until the answer is there. */ busy?: boolean; /** Another window stands in front. */ hidden?: boolean; error?: string; onErrorSeen?: () => void; foot?: ReactNode; /** Changes with the question, so that it begins at its top. */ turn: string; c: BookCopy; children: ReactNode;
+  /** Something is being sent: the window stays until the answer is there. */ busy?: boolean; /** Another window stands in front. */ hidden?: boolean; error?: string; onErrorSeen?: () => void; foot?: ReactNode; /** Changes with the question, so that it begins at its top. */ turn: string; c: Pick<BookCopy, 'back' | 'close' | 'stepOf' | 'say'>; children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), latest = useRef({ onClose, busy, hidden });
   useEffect(() => { latest.current = { onClose, busy, hidden }; });
@@ -50,7 +50,7 @@ export default function Window({ label, side, band, step, steps, title, line, ba
             <div className="bk-band">{band}</div>
             {step && steps && <p className="bk-at" aria-label={c.stepOf(step, steps.length, steps[step - 1])}><b>{steps[step - 1]}</b> <span>{step} / {steps.length}</span></p>}
             <button type="button" className="bk-round" onClick={onClose} disabled={busy} aria-label={c.close}><Icon name="close" size={18} /></button>
-            {step && steps && <i className="bk-way" style={{ transform: `scaleX(${step / steps.length})` }} aria-hidden="true" />}
+            {step && steps && <i className="bk-way" style={{ transform: `scaleX(${step / steps.length})` }} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={step} aria-valuetext={c.stepOf(step, steps.length, steps[step - 1])} />}
           </header>
           {/* What was wrong goes away as soon as somebody puts it right. */}
           <div ref={room} className="bk-room" onChange={() => { if (error) onErrorSeen?.(); }} onClickCapture={() => { if (error) onErrorSeen?.(); }}><div className="bk-ask" key={turn}><h2 tabIndex={-1}>{title}</h2>{line && <p className="bk-line">{line}</p>}{children}</div></div>

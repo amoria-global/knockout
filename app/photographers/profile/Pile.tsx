@@ -17,17 +17,17 @@ export default function Pile({ prints, onOpen, c }: { prints: { src: string; tit
     return () => { clearInterval(t); if (back) { clearTimeout(back); setOff(false); } };
   }, [n, calm, held]);
   return (
-    <div className="pr-pile" onPointerEnter={(e) => { over.current = e.pointerType === 'mouse'; }} onPointerLeave={() => { over.current = false; }}>
+    <div className="pho-pile" onPointerEnter={(e) => { over.current = e.pointerType === 'mouse'; }} onPointerLeave={() => { over.current = false; }}>
       {prints.map((p, i) => {
         const at = (i - top + n) % n;
         return (
-          <button key={p.src} type="button" className="pr-print ck-keep-radius" style={{ zIndex: n - at }} data-at={Math.min(at, 3)} data-off={(off && at === 0) || undefined} tabIndex={at ? -1 : 0} aria-hidden={at > 0} aria-label={c.look(p.title)} onClick={() => onOpen(i)}>
+          <button key={p.src} type="button" className="pho-print ck-keep-radius" style={{ zIndex: n - at }} data-at={Math.min(at, 3)} data-off={(off && at === 0) || undefined} tabIndex={at ? -1 : 0} aria-hidden={at > 0} aria-label={c.look(p.title)} onClick={() => onOpen(i)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.src} alt="" draggable={false} loading={i < 3 ? 'eager' : 'lazy'} />
           </button>
         );
       })}
-      {n > 1 && !calm && <button type="button" className="pr-hold" aria-label={held ? c.go : c.stop} onClick={() => setHeld(!held)}><Icon name={held ? 'play' : 'pause'} size={18} /></button>}
+      {n > 1 && !calm && <button type="button" className="pho-hold" aria-label={held ? c.go : c.stop} onClick={() => setHeld(!held)}><Icon name={held ? 'play' : 'pause'} size={18} /></button>}
     </div>
   );
 }

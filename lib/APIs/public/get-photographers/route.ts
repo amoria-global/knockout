@@ -3,6 +3,7 @@
  * Fetches list of photographers from the backend with pagination and filtering
  */
 
+import { capitals } from '@/lib/text/capitals';
 import { apiClient } from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/config';
 import type { ApiResponse } from '@/lib/api/types';
@@ -308,9 +309,9 @@ export function getSpecialtyName(s: string | { id: string; name: string }): stri
 export function getReviewerName(reviewer?: Review['reviewer']): string {
   if (!reviewer) return 'Anonymous';
   if (reviewer.firstName || reviewer.lastName) {
-    return `${reviewer.firstName || ''} ${reviewer.lastName || ''}`.trim();
+    return capitals(`${reviewer.firstName || ''} ${reviewer.lastName || ''}`.trim());
   }
-  return reviewer.name || 'Anonymous';
+  return capitals(reviewer.name || 'Anonymous');
 }
 
 /**
@@ -354,7 +355,7 @@ export function fromCard(c: PhotographerCard): Photographer {
     rating: c.rating ?? 0,
     reviewCount: c.reviewCount ?? 0,
     completedEvents: c.completedEvents ?? 0,
-    city: c.city,
+    city: c.city && capitals(c.city),
     specialties: c.specialties ?? [],
     packages: c.eventPrice || c.studioPrice || c.startingPrice == null
       ? [...price(c.eventPrice, 'OUTDOOR'), ...price(c.studioPrice, 'STUDIO')]

@@ -7,6 +7,7 @@ import { displayName } from '@/lib/utils/publicName';
 import type { CurrencyCode } from '../components/PaymentCurrencyPreview';
 import { WISH_INVITES_FIELD_ID } from '@/lib/wishes/wishInvites';
 import { niceName } from '../explore/exploreTitles';
+import { metalOf } from '../styles/metal';
 import Icon from '../explore/Icon';
 import { cutTo, faceOf, groundOf, sized } from '../user/photographers/crop';
 import { inPen } from '../user/photographers/roster';
@@ -15,6 +16,7 @@ import Window, { Ask, Choices, Count, dashboardOf, Part, Place, SignIn, useNight
 import { findDateConflict, useBooking, type BookingLogic } from './useBooking';
 import '../components/sizes.css';
 import '../styles/base.css';
+import '../styles/metal.css';
 import './booking.css';
 
 const XentriPayModal = dynamic(() => import('../components/XentriPayModal'), { ssr: false });
@@ -47,7 +49,7 @@ function Package({ p, on, first, s, c }: { p: PublicPackage; on: boolean; first:
   const parts = [...(p.features ?? [])].sort((a, b) => a.displayOrder - b.displayOrder), facts = [c.hours(p.durationHours), p.includedPhotos ? c.photos(p.includedPhotos) : '', p.includedVideos ? c.videos(p.includedVideos) : '', p.deliveryDays ? c.ready(p.deliveryDays) : ''].filter(Boolean);
   const extras = [{ each: p.extraPhotoPrice, label: c.extraPhotos, n: s.extraPhotos, set: s.setExtraPhotos }, { each: p.extraVideoPrice, label: c.extraVideos, n: s.extraVideos, set: s.setExtraVideos }].filter((x) => x.each);
   return (
-    <div className="bk-pack" data-on={on || undefined}>
+    <div className="bk-pack" data-on={on || undefined} data-metal={metalOf(p.packageName)}>
       <div className="bk-pack-in" {...radioProps({ checked: on, onSelect: () => s.handleSelectPackage(p.id), first })}>
         <p className="bk-pack-top"><b>{p.packageName}</b>{p.hasLiveStream && <i>{c.live}</i>}<strong>{price(p.price, p.currencyAbbreviation)}</strong></p>
         <p>{facts.join(' · ')}</p>
@@ -210,7 +212,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
       <Window {...window_} turn="event" step={step} steps={steps} title={c.tellEvent} line={c.tellEventLine(who)}
         foot={<><p><small>{c.now}</small><b>{s.selectedPkg ? price(s.computeMilestones(s.milestoneOption).milestones[0].amount, cur) : ''}</b></p><button type="button" className="ln-btn ln-btn-pink" disabled={state.isSubmitting} onClick={s.handleCompleteBooking}>{state.isSubmitting ? c.booking : c.finish}</button></>}>
         {locked && <p className="bk-fixed"><Icon name="check" size={20} /><span><b>{c.day(locked)}</b></span><button type="button" className="ln-text" onClick={() => state.selectedPhotographerId && s.dispatch({ type: 'SHOW_AVAILABILITY_GATE', id: state.selectedPhotographerId })}>{c.change}</button></p>}
-        <Ask label={c.evName}><input type="text" value={s.evtTitle} onChange={(e) => s.setEvtTitle(e.target.value)} placeholder={c.evNameHint} /></Ask>
+        <Ask label={c.evName}><input type="text" data-cap="sentence" value={s.evtTitle} onChange={(e) => s.setEvtTitle(e.target.value)} placeholder={c.evNameHint} /></Ask>
         <div className="bk-two"><Ask label={c.starts}><input type="time" value={s.evtStartTime} onChange={(e) => s.setEvtStartTime(e.target.value)} /></Ask><Ask label={<>{c.ends} <i>{c.optional}</i></>}><input type="time" value={s.evtEndTime} onChange={(e) => s.setEvtEndTime(e.target.value)} /></Ask></div>
         {!state.quickBrief && <Ask label={c.where}><input type="text" value={s.evtLocation} onChange={(e) => s.setEvtLocation(e.target.value)} placeholder="Kigali" /></Ask>}
         <Ask label={<>{c.venue} <i>{c.optional}</i></>}><Place value={s.evtVenueName} onChange={s.setEvtVenueName} onPick={(p) => s.setEvtVenueName(p.fullText)} found={s.venueLocSuggestions} looking={s.loadingVenueLocGoogle} open={s.venueLocFocused} setOpen={s.setVenueLocFocused} placeholder={c.placeHint} c={c} /></Ask>

@@ -1,4 +1,5 @@
 'use client';
+import { capitals } from '@/lib/text/capitals';
 import Dialog from './Dialog';
 import { useSignCopy } from '../sign/copy';
 import './sizes.css';
@@ -11,7 +12,7 @@ export default function PostLoginModal({ isOpen, userName, onKeepExploring, onGo
   return (
     <div className="ln">
       <Dialog labelledBy="post-login-title" onClose={onKeepExploring} closeLabel={c.stay}>
-        <h2 id="post-login-title">{c.hello(userName)}</h2><p>{c.helloLine}</p>
+        <h2 id="post-login-title">{c.hello(capitals(userName))}</h2><p>{c.helloLine}</p>
         <div className="dg-acts"><button type="button" className="ln-btn ln-btn-line" onClick={onKeepExploring}>{c.stay}</button><button type="button" className="ln-btn ln-btn-pink" onClick={onGoToDashboard}>{c.toDash}</button></div>
       </Dialog>
     </div>

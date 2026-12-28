@@ -1,3 +1,4 @@
+import Capitals from './components/Capitals';
 import { Suspense } from "react";
 import { scriptJson } from "@/lib/seo/safeHtml";
 import type { Metadata, Viewport } from "next";
@@ -85,6 +86,7 @@ export default function RootLayout({
         />
         <StyledJsxRegistry>
         <LanguageProvider>
+          <Capitals />
             <AuthProvider>
               <ToastProvider>
                 <ErrorBoundary>

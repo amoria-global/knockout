@@ -1,3 +1,4 @@
+import { capitals } from '@/lib/text/capitals';
 import type { ExploreItem } from "./exploreApi";
 
 /** "Kigali Convention Centre (KCC)" reads "KCC" on a card; an album with no short form keeps its name. */
@@ -52,10 +53,10 @@ export function originalSpec(it: ExploreItem): { dims: string; mp: string; forma
   return { dims: `${o.width} × ${o.height} px`, mp: `${mp} MP`, format: o.format };
 }
 
-/** A creator name stored in capitals ("SKY EDITION VISUAL ARTS") reads as "Sky Edition Visual Arts"; a name with any lower case letter is left alone. */
+/** A creator name stored in capitals ("SKY EDITION VISUAL ARTS") reads as "Sky Edition Visual Arts"; in any other name only the first letters become capitals. */
 export function niceName(name: string): string {
   const t = (name || "").trim();
-  if (!t || t !== t.toUpperCase() || t === t.toLowerCase()) return t;
+  if (!t || t !== t.toUpperCase() || t === t.toLowerCase()) return capitals(t);
   return t.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
 }
 

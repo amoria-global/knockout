@@ -10,7 +10,7 @@ const TURN = 3800;
 
 /**
  * Our photographers side by side, their heads level, in black and white. One stands at the front, in colour, with a name, a town and their
- * own photos. They take turns until somebody chooses. The last place in the line is free: it is for the next photographer.
+ * own photos: the finder closes in on the face, a soft flash, and the prints come out. They take turns until somebody chooses. The last place in the line is free: it is for the next photographer.
  * All sizes are worked out in directory.css from what crop.ts knows about each face, so nothing jumps when the page wakes up.
  */
 export default function Lineup({ people, href, c }: { people: Person[]; href: (id: string) => string; c: PeopleCopy }) {
@@ -43,9 +43,10 @@ export default function Lineup({ people, href, c }: { people: Person[]; href: (i
           return (
             <li key={p.id} data-on={on || undefined} style={{ '--x': f.x, '--y': f.y, '--fh': f.h, '--r': f.r, '--tall': f.tall, '--i': i } as CSSProperties}>
               <button type="button" className="ck-keep-radius" aria-label={c.front(p.name)} aria-expanded={on} onClick={() => bring(i)}><img src={sized(p.face, 828)} alt="" draggable={false} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" /></button>
+              <i className="pl-af" aria-hidden="true" />{!on && <span className="pl-peek" aria-hidden="true">{p.name}</span>}
               <div className="pl-say" inert={!on}>
                 <a className="pl-name" href={href(p.id)}><b>{p.name}</b><span>{[p.city, p.kinds.map((k) => c.kindName(k)).join(', ')].filter(Boolean).join(' · ')}</span></a>
-                {p.work.length > 0 && <span className="pl-work" role="img" aria-label={c.works(p.name)}>{p.work.map((w) => <img key={w} src={sized(w, 128)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />)}</span>}
+                {p.work.length > 0 && <span className="pl-work" role="img" aria-label={c.works(p.name)}>{p.work.map((w, k) => <img key={w} src={sized(w, 128)} style={{ '--k': k } as CSSProperties} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />)}</span>}
                 <a className="ln-btn ln-btn-2 ln-btn-pink" href={href(p.id)}>{c.see}</a>
               </div>
             </li>

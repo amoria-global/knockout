@@ -869,7 +869,8 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
       <PostLoginModal isOpen={showPostLoginModal} userName={loggedInUserName} onKeepExploring={handleKeepExploring} onGoToDashboard={handleGoToDashboard} />
 
       {/* Photographer onboarding wizard - after signup, before OTP */}
-      <PhotographerOnboarding
+      {/* Only while it is open: a closed one kept writing its own suggestions into the draft that the other one reads. */}
+      {showPhotographerOnboarding && <PhotographerOnboarding
         isOpen={showPhotographerOnboarding}
         onClose={() => {
           // Dismiss without finalising - nothing has been written to the
@@ -884,16 +885,17 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
         }}
         firstName={firstName}
         lastName={lastName}
+        publicName={username}
         phone={phoneDigits}
         serverSync
         ensureSession={ensurePhotographerSession}
-      />
+      />}
 
       {/* Post-login profile-completion wizard - same component, but the
           account already exists so onFinalize only persists the profile.
           Blocking: closing it just leaves the user on the login page (no
           dashboard, no OTP) until they finish. */}
-      {completionCtx && (
+      {completionCtx && showCompletionWizard && (
         <PhotographerOnboarding
           isOpen={showCompletionWizard}
           onClose={() => {

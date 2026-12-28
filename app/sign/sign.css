@@ -1,8 +1,8 @@
 /* Signing in and joining. One picture, one line by hand, one thing to do. */
-.si { min-height: 100svh; } .si main { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); min-height: calc(100svh - 72px); } .si main[data-wide] { grid-template-columns: 1fr; }
-.si aside { position: sticky; top: 72px; height: calc(100svh - 72px); overflow: hidden; background: #0d1422; } .si aside img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; animation: si-in .8s ease-out; }
-.si aside::after { content: ''; position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, rgba(4, 8, 18, .78)); }
-.si aside p { position: absolute; z-index: 1; left: clamp(22px, 3.4vw, 52px); right: 20px; bottom: clamp(22px, 3.4vw, 46px); padding: .1em 0 .16em .06em; font-family: 'Alex Brush', cursive; font-size: clamp(50px, 6vw, 92px); line-height: .92; color: #fff; text-wrap: balance; animation: si-write 1.2s .15s linear backwards; }
+.si { min-height: 100svh; } .si > main { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); min-height: calc(100svh - 72px); } .si > main[data-wide] { grid-template-columns: 1fr; }
+.si > main > aside { position: sticky; top: 72px; height: calc(100svh - 72px); overflow: hidden; background: #0d1422; } .si > main > aside img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; animation: si-in .8s ease-out; }
+.si > main > aside::after { content: ''; position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, rgba(4, 8, 18, .78)); }
+.si > main > aside p { position: absolute; z-index: 1; left: clamp(22px, 3.4vw, 52px); right: 20px; bottom: clamp(22px, 3.4vw, 46px); padding: .1em 0 .16em .06em; font-family: 'Alex Brush', cursive; font-size: clamp(50px, 6vw, 92px); line-height: .92; color: #fff; text-wrap: balance; animation: si-write 1.2s .15s linear backwards; }
 .si-do { display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 520px; margin: 0 auto; padding: 40px var(--side) 56px; animation: si-up .45s var(--out); } [data-wide] .si-do { max-width: 1160px; }
 .ln .si-do h1 { font-size: clamp(36px, 3.6vw, 50px); font-weight: 700; line-height: 1.05; } .si-do h1 + p { margin-top: 8px; font-size: 18px; color: var(--soft); }
 .si-do form { display: grid; gap: 17px; margin-top: 26px; } .si-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -34,7 +34,7 @@
 @keyframes si-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
 
 @media (max-width: 900px) {
-  .si main { display: block; } .si aside { position: relative; top: 0; height: clamp(170px, 30svh, 260px); } .si aside img { object-position: 50% 12%; } .si aside img[data-pic="login"] { object-position: 50% 42%; } .si aside img[data-pic="Client"] { object-position: 50% 32%; } .si aside img[data-pic="Coordinator"] { object-position: 50% 66%; } .si aside img[data-pic="code"] { object-position: 50% 26%; } .si aside p { font-size: clamp(42px, 12vw, 64px); bottom: 10px; } .si-do { padding: 24px 20px 44px; } .si-do form { margin-top: 20px; }
+  .si > main { display: block; } .si > main > aside { position: relative; top: 0; height: clamp(170px, 30svh, 260px); } .si > main > aside img { object-position: 50% 12%; } .si > main > aside img[data-pic="login"] { object-position: 50% 42%; } .si > main > aside img[data-pic="Client"] { object-position: 50% 32%; } .si > main > aside img[data-pic="Coordinator"] { object-position: 50% 66%; } .si > main > aside img[data-pic="code"] { object-position: 50% 26%; } .si > main > aside p { font-size: clamp(42px, 12vw, 64px); bottom: 10px; } .si-do { padding: 24px 20px 44px; } .si-do form { margin-top: 20px; }
   .si-who { grid-template-columns: 1fr; gap: 12px; margin-top: 20px; } .ln.si .si-who button { height: clamp(170px, 24svh, 230px); } .si-who button > span { padding: 60px 18px 16px; font-size: 17px; } .si-who b { font-size: 25px; } .si-who img { object-position: 50% 14%; } .si-who button:nth-child(2) img { object-position: 50% 34%; } .si-who button:nth-child(3) img { object-position: 50% 58%; }
 }
 @media (prefers-reduced-motion: reduce) { .si *, .si *::after { animation: none !important; transition: none !important; } }

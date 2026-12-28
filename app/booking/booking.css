@@ -84,7 +84,11 @@
 .bk-wait { display: block; height: 104px; border-radius: 14px; background: linear-gradient(100deg, var(--hollow) 40%, var(--pale) 50%, var(--hollow) 60%) 0 / 220% 100%; animation: bk-wait 1.2s linear infinite; }
 
 /* Packages */
-.bk-packs { display: grid; gap: 12px; } .bk-pack { border: 1px solid var(--edge); border-radius: 14px; transition: border-color .15s, box-shadow .15s; } .bk-pack:hover { border-color: var(--navy); } .bk-pack[data-on] { border-color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.bk-packs { display: grid; gap: 12px; }
+/* The edge of the card is its metal; a light runs along it when the card is taken. */
+.bk-pack { position: relative; overflow: hidden; padding-left: 14px; } .bk-pack::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 14px; background: var(--metal); background-size: 100% 300%; transition: width .35s var(--out); pointer-events: none; } .bk-pack:is(:hover, [data-on])::before { width: 20px; } .bk-pack[data-on]::before { animation: bk-gleam 2.6s linear infinite alternate; }
+@keyframes bk-gleam { to { background-position: 0 100%; } }
+.bk-pack { border: 1px solid var(--edge); border-radius: 14px; transition: border-color .15s, box-shadow .15s; } .bk-pack:hover { border-color: var(--navy); } .bk-pack[data-on] { border-color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
 .bk-pack-in { padding: 15px 18px; border-radius: 14px; cursor: pointer; } .bk-pack-in > p { color: var(--soft); } .bk-pack-in > .bk-pack-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--ink); } .bk-pack-top b { font-size: 20px; } .bk-pack-top strong { margin-left: auto; font-size: 20px; } .bk-pack-top i { font-style: normal; font-size: 15px; font-weight: 700; color: var(--pink-ink); }
 .bk-pack ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; margin-top: 9px; font-size: 16px; } .bk-pack li { display: flex; gap: 8px; } .bk-pack li svg { flex: none; margin-top: 4px; color: var(--navy); } .bk-pack li[data-no] { color: var(--soft); } .bk-pack li[data-no] svg { color: var(--mute); }
 .bk-extras { display: grid; gap: 4px; } .bk-extras > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .bk-extras small { display: block; font-size: 15px; color: var(--soft); } .bk-pack .bk-extras { margin: 0 18px; padding: 10px 0 12px; border-top: 1px solid var(--rule); }
