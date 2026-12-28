@@ -70,3 +70,7 @@ Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture,
 ## The map behind the questions
 
 `public/landing/world-dots.webp`: drawn from `world.json` (1600 x 760), used as a mask so that it takes the colour of the theme.
+
+## Payment methods help page (`public/help`)
+
+`paying.webp`: Pexels 12886983 (Pexels licence: free, commercial use, no credit needed).
