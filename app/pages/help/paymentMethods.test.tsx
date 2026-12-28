@@ -30,5 +30,5 @@ it('promises no way to pay that the checkout does not have, on either help page'
     expect(c.line).toContain('13');
     expect(c.help).toHaveLength(PAY_COPY.en.help.length);
   }
-  expect(fs.readFileSync('app/pages/help/payment.tsx', 'utf8')).not.toMatch(/american express|and discover|paypal account/i);
+  expect(fs.readFileSync('app/pages/help/payment.tsx', 'utf8')).not.toMatch(/american express|paypal|insurance|100% protection|check by mail|wire transfer|1099|pci/i);
 });
