@@ -85,8 +85,8 @@ describe('the photographers', () => {
     await show();
     const cards = () => host.querySelectorAll('.pc').length, button = () => [...host.querySelectorAll('.pg-more button')].map((b) => b.textContent)[0];
     for (const n of [24, 36, 48, 60]) { expect(button()).toBeUndefined(); await act(async () => come()); expect(cards()).toBe(n); }
-    expect(button()).toBe('Meet 34 more people');
-    await press('Meet 34 more people');
+    expect(button()).toBe('Meet more people');
+    await press('Meet more people');
     expect(cards()).toBe(94);
     expect(button()).toBeUndefined();
     vi.unstubAllGlobals();

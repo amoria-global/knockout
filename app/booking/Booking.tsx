@@ -159,7 +159,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
   } else if (state.currentSlide === 1) {
     const list = s.filteredPhotographers;
     view = (
-      <Window {...window_} turn="who" step={step} steps={steps} title={s.photographersLoading ? c.looking : s.peopleLost ? c.lost : list.length ? c.free(list.length) : c.nobody} line={s.photographersLoading ? undefined : s.peopleLost ? c.lostLine : list.length ? c.freeLine(c.day(date)) : c.nobodyLine}>
+      <Window {...window_} turn="who" step={step} steps={steps} title={s.photographersLoading ? c.looking : s.peopleLost ? c.lost : list.length ? c.free : c.nobody} line={s.photographersLoading ? undefined : s.peopleLost ? c.lostLine : list.length ? c.freeLine(c.day(date)) : c.nobodyLine}>
         {s.photographersLoading ? <div className="bk-people" aria-busy="true">{Array.from({ length: 4 }, (_, i) => <i key={i} className="bk-wait" />)}</div>
           : s.peopleLost ? <button type="button" className="ln-btn ln-btn-navy" onClick={s.handleBriefNext}>{c.again}</button> : !list.length ? <button type="button" className="ln-btn ln-btn-navy" onClick={() => s.dispatch({ type: 'SET_SLIDE', slide: 0 })}>{c.changeBrief}</button> : (
             <ul className="bk-people">

@@ -13,7 +13,7 @@ const PATH = '/wedding-photographers-in-kigali';
 export async function kigaliMetadata(locale: ActiveLocale): Promise<Metadata> {
   const d = await fetchKigali(), c = TOWN[locale];
   return {
-    ...staticPageMetadata({ title: c.meta, description: d?.low ? c.metaLine(d.total, rwf(d.low), rwf(d.middle)) : c.lineBare, path: localPath(PATH, locale) }),
+    ...staticPageMetadata({ title: c.meta, description: d?.low ? c.metaLine(rwf(d.low), rwf(d.middle)) : c.lineBare, path: localPath(PATH, locale) }),
     alternates: alternates(PATH, locale),
   };
 }
@@ -28,7 +28,7 @@ export default async function KigaliPage({ locale }: { locale: ActiveLocale }) {
     '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: [item(c.crumb, '/user/photographers', 0), item(name, localPath(PATH, locale), 1)] },
       ...(d ? [{ '@type': 'ItemList', name, numberOfItems: d.people.length, itemListElement: d.people.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: abs(p.href) })) }] : []),
-      { '@type': 'FAQPage', inLanguage: locale, mainEntity: c.questions(d?.total ?? 0, d?.low ? rwf(d.low) : '', d?.middle ? rwf(d.middle) : '').map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'FAQPage', inLanguage: locale, mainEntity: c.questions(d?.low ? rwf(d.low) : '', d?.middle ? rwf(d.middle) : '').map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   };
   return (
