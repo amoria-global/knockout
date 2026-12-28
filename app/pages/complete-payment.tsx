@@ -66,8 +66,8 @@ interface MethodTile {
 }
 
 const PAYMENT_METHODS: MethodTile[] = [
-  { id: 'mtn', name: 'MTN Mobile Money', image: '/mtn.png', provider: 'MTN' },
-  { id: 'airtel', name: 'Airtel Money', image: '/airtel.png', provider: 'AIRTEL' },
+  { id: 'mtn', name: 'MTN Mobile Money', image: '/pay/momo.webp', provider: 'MTN' },
+  { id: 'airtel', name: 'Airtel Money', image: '/pay/airtel.svg', provider: 'AIRTEL' },
   { id: 'card', name: 'VISA & Master Card', image: '/cards.png', provider: 'CARD' },
 ];
 

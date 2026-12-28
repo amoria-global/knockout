@@ -2104,8 +2104,8 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   const paymentMethods = React.useMemo(() => {
     if (!giftPaymentOptions) {
       return [
-        { id: 'mtn', name: 'MTN Mobile Money', image: '/mtn.png' },
-        { id: 'airtel', name: 'Airtel Money', image: '/airtel.png' },
+        { id: 'mtn', name: 'MTN Mobile Money', image: '/pay/momo.webp' },
+        { id: 'airtel', name: 'Airtel Money', image: '/pay/airtel.svg' },
         { id: 'card', name: 'VISA & Master Card', image: '/cards.png' },
       ];
     }
