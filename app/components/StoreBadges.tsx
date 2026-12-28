@@ -14,7 +14,7 @@ import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/qr/eventQr';
  */
 export type StoreBadgeSize = 'sm' | 'md' | 'lg';
 
-function PlayGlyph({ size }: { size: number }) {
+export function PlayGlyph({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <polygon points="3.4,1.6 13.6,12 3.4,22.4" fill="#00B8F0" />
