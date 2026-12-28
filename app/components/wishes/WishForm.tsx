@@ -140,7 +140,7 @@ export function WishForm({ eventId, variant = 'card', onIdentity }: { eventId: s
       }}
       disabled={wishLoading}
       className="wm-btn wm-btn--video"
-      aria-label="Record a 90 second video wish"
+      aria-label={page ? 'Record a 90-second video wish' : 'Video · 90 sec, record a video wish'}
     >
       <i className="bi bi-camera-video" aria-hidden="true" />
       {page ? 'Record a 90-second video wish' : 'Video · 90 sec'}

@@ -30,9 +30,16 @@ export default function Stage({ shows, at = 0, onAt, still = false, label, over,
     return () => { cancelAnimationFrame(f); el.removeEventListener('pointermove', move); };
   }, [calm]);
 
+  // The wall is carried over to the next page. A page that does not take part refuses, which is no fault worth reporting.
+  useEffect(() => {
+    const quiet = (e: Event) => { const t = (e as Event & { viewTransition?: { ready: Promise<unknown>; finished: Promise<unknown> } | null }).viewTransition; t?.ready.catch(() => {}); t?.finished.catch(() => {}); };
+    window.addEventListener('pageswap', quiet); window.addEventListener('pagereveal', quiet);
+    return () => { window.removeEventListener('pageswap', quiet); window.removeEventListener('pagereveal', quiet); };
+  }, []);
+
   const wing = (by: -1 | 1) => {
     const s = side(by);
-    if (!s || !onAt) return <span className="fr-wing" data-side={by} aria-hidden="true" />;
+    if (!s || !onAt) return <span className="fr-wing" data-side={by} aria-hidden="true">{now?.photo && <img src={sized(now.photo, 640)} alt="" />}</span>;
     return <button type="button" className="fr-wing ck-keep-radius" data-side={by} aria-label={label?.(s.title)} onClick={() => onAt((at + by + n) % n)}>{s.photo && <img src={sized(s.photo, 640)} alt="" />}<i><Icon name={by < 0 ? 'left' : 'right'} size={30} /></i></button>;
   };
   return (

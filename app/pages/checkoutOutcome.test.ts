@@ -68,9 +68,9 @@ describe('no checkout calls a timeout a decline', () => {
 });
 
 describe('joining an event', () => {
-    it('never asks for payment details it does not send', () => {
-        const src = code('events/join-event.tsx');
-        expect(src).not.toMatch(/PaymentMethodChooser|InternationalPhoneInput/);
+    it('never asks for payment details: a pass is sold on its own page', () => {
+        const src = readFileSync('app/events/Door.tsx', 'utf8');
+        expect(src).not.toMatch(/XentriPayModal|InternationalPhoneInput/);
         expect(src).toMatch(/events\/join-package/);
     });
 });

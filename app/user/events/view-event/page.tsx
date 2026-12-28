@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { PublicEvent } from '@/lib/APIs/public';
 import { scriptJson } from "@/lib/seo/safeHtml";
 import { isListedEvent } from '@/lib/seo/publicOnly';
 import ViewEventClient from './view-event.client';
@@ -92,7 +93,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
           dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }}
         />
       )}
-      <ViewEventClient />
+      <ViewEventClient initial={ev as PublicEvent | null} />
     </>
   );
 }
