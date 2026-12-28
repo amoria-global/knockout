@@ -1,8 +1,8 @@
 "use client";
 
-import LateFont, { BODONI } from './LateFont';
+import Frame from './payments/Frame';
+import { usePayCopy } from './payments/payCopy';
 import { useEffect, useRef, useState } from "react";
-import 'bootstrap-icons/font/bootstrap-icons.css';
 
 /**
  * Minimal row shape the modal needs to render a thumbnail and trigger
@@ -29,13 +29,15 @@ const TIMEOUT_MS = 10 * 60 * 1000;
  * idempotent - one mail per refid).
  */
 export default function PurchaseSuccessModal({
-  refid, items, email, onClose,
+  refid, items, email, onClose, night = true,
 }: {
   refid: string;
   items: PurchasedItem[];
   email: string;
   onClose: () => void;
+  night?: boolean;
 }) {
+  const c = usePayCopy(), t = c.after, [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<'PENDING' | 'COMPLETED' | 'FAILED'>('PENDING');
   const [unlockCode, setUnlockCode] = useState<string | undefined>(undefined);
   const [timedOut, setTimedOut] = useState(false);
@@ -153,161 +155,40 @@ export default function PurchaseSuccessModal({
     else setSelected(new Set(items.map(i => i.imageId)));
   };
 
+  const good = status === 'COMPLETED', bad = status === 'FAILED', pile = items.slice(0, 3).filter((i) => i.fileUrl);
+  const copy = () => { if (unlockCode) navigator.clipboard?.writeText(unlockCode).then(() => setCopied(true)).catch(() => {}); };
   return (
-    <div onClick={onClose} style={{
-      position: 'fixed', inset: 0, background: 'rgba(2,6,16,0.75)',
-      backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: 14,
-    }}>
-      <div onClick={e => e.stopPropagation()} style={{
-        background: 'linear-gradient(160deg, #0a2148 0%, #071634 100%)',
-        border: '1px solid rgba(255,255,255,0.12)',
-        borderRadius: 22, width: '100%', maxWidth: 880,
-        maxHeight: '92vh', display: 'flex', flexDirection: 'column',
-        boxShadow: '0 40px 100px rgba(0,0,0,0.6)', overflow: 'hidden', position: 'relative',
-      }}>
-        <span aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: 'linear-gradient(90deg, #083A85, #F20C8F 60%, #03969C)', opacity: 0.9 }} />
-        <div style={{ padding: '20px 24px 14px', borderBottom: '1px solid rgba(255,255,255,0.09)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{
-            width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: status === 'COMPLETED' ? 'rgba(16,185,129,0.14)' : status === 'FAILED' ? 'rgba(239,68,68,0.12)' : 'rgba(3,150,156,0.14)',
-            border: `1px solid ${status === 'COMPLETED' ? 'rgba(16,185,129,0.5)' : status === 'FAILED' ? 'rgba(239,68,68,0.5)' : 'rgba(3,150,156,0.4)'}`,
-          }}>
-            {status === 'COMPLETED' ? (
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            ) : status === 'FAILED' ? (
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            ) : (
-              <span style={{ width: 18, height: 18, borderRadius: '50%', border: '2.5px solid rgba(3,150,156,0.3)', borderTopColor: '#03969c', animation: 'pmspin 0.8s linear infinite' }} />
-            )}
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <h3 className="pm-serif" style={{ margin: 0, fontSize: 20, fontWeight: 600, color: '#fff' }}>
-              {status === 'COMPLETED' ? 'Your photos are ready.' :
-               status === 'FAILED' ? "Payment didn't go through." :
-               'Waiting for confirmation…'}
-            </h3>
-            <p style={{ margin: '3px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.55)' }}>
-              {status === 'COMPLETED'
-                ? <>ZIP emailed to <strong style={{ color: '#fff' }}>{email}</strong> · also auto-downloading here</>
-                : status === 'PENDING'
-                  ? <>You don&apos;t need to keep this open, everything also goes to <strong style={{ color: '#fff' }}>{email}</strong>.</>
-                  : <>You weren&apos;t charged. Close this and try again from your cart.</>}
-            </p>
-          </div>
-          <button onClick={onClose} aria-label="Close" style={{
-            marginLeft: 'auto', width: 32, height: 32, borderRadius: '50%',
-            background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.14)',
-            cursor: 'pointer', fontSize: 17, color: 'rgba(255,255,255,0.6)', flexShrink: 0,
-          }}>×</button>
-        </div>
-
-        <div style={{ padding: '14px 24px 20px', overflowY: 'auto' }}>
-          {status === 'PENDING' && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '34px 0' }}>
-              <div style={{ width: 36, height: 36, borderRadius: '50%', border: '3px solid rgba(255,255,255,0.1)', borderTopColor: '#F20C8F', animation: 'pmspin 0.8s linear infinite' }} />
-              <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: 12.5, fontWeight: 600 }}>Watching for the gateway&apos;s confirmation…</span>
-            </div>
-          )}
-
-          {status === 'COMPLETED' && (
+    <Frame night={night} tone={good ? 'good' : bad ? 'bad' : 'house'} party={good} mark={good} title={t.photos} subtitle={good ? email : undefined} onClose={onClose}
+      // eslint-disable-next-line @next/next/no-img-element
+      scene={pile.length ? <div className="pay-pile" data-n={pile.length}>{pile.map((i) => <img key={i.imageId} src={withRefid(i.fileUrl)} alt="" />)}</div> : <span data-x="📸" />}>
+      {!good ? (
+        <div className="pay-say" role={bad ? 'alert' : 'status'}><h3 tabIndex={-1}>{bad ? t.no : t.wait}</h3><p>{bad ? t.noLine : timedOut ? t.slow(email) : t.waitLine(email)}</p>{!bad && !timedOut && <i className="pay-wait" aria-hidden="true" />}<div className="pay-acts"><button type="button" className="ln-btn ln-btn-line" onClick={onClose}>{c.close}</button></div></div>
+      ) : (
+        <div>
+          <h3 tabIndex={-1}>{t.ready}</h3><p className="pay-soft" role="status">{t.readyLine(email)}</p>
+          {items.length > 0 && (
             <>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700, color: 'rgba(255,255,255,0.75)', cursor: 'pointer' }}>
-                  <input type="checkbox" checked={allChecked} onChange={toggleAll} style={{ accentColor: '#F20C8F' }} />
-                  All ({items.length})
-                </label>
-                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>· {selected.size} selected</span>
-                <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button onClick={downloadSelected} disabled={selected.size === 0}
-                    style={{
-                      padding: '8px 14px', borderRadius: 10, border: 0,
-                      background: selected.size === 0 ? 'rgba(255,255,255,0.08)' : '#F20C8F',
-                      color: selected.size === 0 ? 'rgba(255,255,255,0.35)' : '#fff',
-                      fontWeight: 800, fontSize: 12.5, cursor: selected.size === 0 ? 'not-allowed' : 'pointer',
-                    }}>
-                    <i className="bi bi-download" style={{ marginRight: 6 }} /> Download selected
-                  </button>
-                  {zipUrl && <a href={zipUrl}
-                    download={`connekyt-photos-${refid}.zip`}
-                    style={{
-                      padding: '8px 14px', borderRadius: 10,
-                      background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.16)',
-                      color: '#fff', textDecoration: 'none',
-                      fontWeight: 700, fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 6,
-                    }}>
-                    <i className="bi bi-file-zip" /> ZIP again
-                  </a>}
-                  {clipLinks.map(c => (
-                    <a key={c.id} href={c.downloadUrl} style={{ padding: "8px 14px", borderRadius: 10, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.16)", color: "#fff", textDecoration: "none", fontWeight: 700, fontSize: 12.5, display: "inline-flex", alignItems: "center", gap: 6 }}>
-                      <i className="bi bi-camera-video" /> {c.title || "Clip"}
-                    </a>
-                  ))}
-                </span>
+              <p className="pay-picked"><label><input type="checkbox" checked={allChecked} onChange={toggleAll} />{t.all}</label><span aria-live="polite">{t.chosen(selected.size, items.length)}</span></p>
+              <div className="pay-bought">
+                {items.map((it, n) => (
+                  <div key={it.imageId} data-on={selected.has(it.imageId) || undefined}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={withRefid(it.fileUrl)} alt="" loading="lazy" />
+                    <input type="checkbox" checked={selected.has(it.imageId)} onChange={() => toggleSel(it.imageId)} aria-label={t.one(n + 1)} />
+                    {ownUrls[it.imageId] && <button type="button" onClick={() => downloadOne(it)} aria-label={t.takeOne(n + 1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" /></svg></button>}
+                  </div>
+                ))}
               </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10 }}>
-                {items.map(it => {
-                  const isSel = selected.has(it.imageId);
-                  return (
-                    <div key={it.imageId} style={{
-                      position: 'relative', aspectRatio: '1', background: '#0b1930',
-                      border: isSel ? '2px solid #F20C8F' : '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: 12, overflow: 'hidden',
-                    }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={withRefid(it.fileUrl)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                      <input type="checkbox" checked={isSel} onChange={() => toggleSel(it.imageId)}
-                        style={{ position: 'absolute', top: 7, left: 7, width: 16, height: 16, accentColor: '#F20C8F', cursor: 'pointer' }} />
-                      <button onClick={() => downloadOne(it)} title="Download this photo"
-                        style={{
-                          position: 'absolute', bottom: 7, right: 7,
-                          width: 30, height: 30, borderRadius: 8,
-                          background: 'rgba(0,0,0,0.65)', color: '#fff',
-                          border: '1px solid rgba(255,255,255,0.2)',
-                          cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        }}>
-                        <i className="bi bi-download" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {unlockCode && (
-                <div style={{
-                  marginTop: 14, padding: '10px 14px', borderRadius: 12,
-                  background: 'rgba(255,255,255,0.04)', border: '1px dashed rgba(255,255,255,0.18)',
-                  fontSize: 12, color: 'rgba(255,255,255,0.55)',
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-                }}>
-                  <span>Unlock code, save it to re-download from any device:</span>
-                  <code style={{ color: '#7be0e5', fontWeight: 800, letterSpacing: '0.08em' }}>{unlockCode}</code>
-                </div>
-              )}
             </>
           )}
-
-          {status === 'FAILED' && (
-            <div style={{ padding: '30px 0', textAlign: 'center', color: '#fca5a5', fontWeight: 600, fontSize: 13.5 }}>
-              Payment failed. You weren&apos;t charged, close this and try again from your cart.
-            </div>
-          )}
-
-          {timedOut && status !== 'COMPLETED' && (
-            <div style={{ marginTop: 12, padding: '11px 14px', borderRadius: 12, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', color: 'rgba(255,255,255,0.75)', fontSize: 12.5, lineHeight: 1.55 }}>
-              Confirmation is taking longer than usual. We&apos;ll still email everything to <strong style={{ color: '#fcd34d' }}>{email}</strong> once it clears, you can close this safely.
-            </div>
-          )}
+          <div className="pay-acts">
+            {items.length > 0 && <button type="button" className="ln-btn ln-btn-pink" onClick={downloadSelected} disabled={selected.size === 0 || Object.keys(ownUrls).length === 0}>{t.take}</button>}
+            {zipUrl && <a className="ln-btn ln-btn-line" href={zipUrl} download={`connekyt-photos-${refid}.zip`}>{t.zip}</a>}
+            {clipLinks.map((x) => <a key={x.id} className="ln-btn ln-btn-line" href={x.downloadUrl}>{x.title || t.clip}</a>)}
+          </div>
+          {unlockCode && <p className="pay-code"><span>{t.code}</span><code>{unlockCode}</code><button type="button" className="ln-text" onClick={copy}>{copied ? t.copied : t.copy}</button></p>}
         </div>
-      </div>
-
-      <LateFont href={BODONI} />
-      <style jsx>{`
-        .pm-serif { font-family: 'Libre Bodoni', Georgia, 'Times New Roman', serif; }
-        @keyframes pmspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-      `}</style>
-    </div>
+      )}
+    </Frame>
   );
 }

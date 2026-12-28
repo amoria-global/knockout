@@ -244,7 +244,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
           subtitle={t("payingFor", { n: s.payItems.reduce((a, g) => a + g.photoIds.length, 0) })}
         /></div>
       )}
-      {s.refid && <PurchaseSuccessModal refid={s.refid} email={s.email} items={s.bought.map(b => ({ imageId: b.id, fileUrl: b.thumbnailUrl || "" }))} onClose={() => { s.setRefid(null); s.setBought([]); }} />}
+      {s.refid && <PurchaseSuccessModal night={night} refid={s.refid} email={s.email} items={s.bought.map(b => ({ imageId: b.id, fileUrl: b.thumbnailUrl || "" }))} onClose={() => { s.setRefid(null); s.setBought([]); }} />}
     </>
   );
 }

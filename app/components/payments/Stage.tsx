@@ -36,8 +36,8 @@ const MARK: Partial<Record<PayFace, string>> = { success: 'm5 12.5 4.5 4.5L19 7.
  * What the person pays with, standing in the room: a phone or their bank cards. Only a picture of what is chosen and of what is happening;
  * nothing on it can be pressed, and it never shows a place for a PIN, because nobody should learn to type one on a web page.
  */
-export default function Stage({ face, method, methods, number, money, ask }: { face: PayFace; method?: ChooserMethod; methods: ChooserMethod[]; /** The number as it is being typed. */ number: string; money: string; ask: string }) {
-  const card = method?.id === 'card', apps = methods.filter((m) => m.id !== 'card').slice(0, 4), show = !method ? (apps.length ? 'both' : 'card') : card ? 'card' : 'phone', mark = MARK[face];
+export default function Stage({ face, method, methods, number, money, ask, emblem }: { face: PayFace; method?: ChooserMethod; methods: ChooserMethod[]; /** The number as it is being typed. */ number: string; money: string; ask: string; /** The gift that is being chosen: it stands here alone. */ emblem?: string }) {
+  const card = method?.id === 'card', apps = methods.filter((m) => m.id !== 'card').slice(0, 4), show = emblem ? 'gift' : !method ? (apps.length ? 'both' : 'card') : card ? 'card' : 'phone', mark = MARK[face];
   const scene = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scene.current, room = el?.closest<HTMLElement>('.pay');
@@ -72,6 +72,7 @@ export default function Stage({ face, method, methods, number, money, ask }: { f
         <div className="pay-plastic" data-kind="mastercard"><i className="pay-chip" /><svg viewBox="0 0 76 48"><circle cx="24" cy="24" r="22" fill="#EB001B" /><circle cx="52" cy="24" r="22" fill="#F79E1B" /><path d="M38 7.03a22 22 0 0 1 0 33.94a22 22 0 0 1 0-33.94z" fill="#FF5F00" /></svg></div>
         <div className="pay-plastic" data-kind="visa"><i className="pay-chip" /><span data-x="••••  ••••  ••••  ••••" /><SiVisa size={78} color="#fff" /></div>
       </div></div>
+      <div className="pay-obj pay-present"><div className="pay-float">{emblem && <span key={emblem} data-x={emblem} />}</div></div>
       {mark && <span className="pay-mark" data-kind={face}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d={mark} pathLength={1} /></svg></span>}
     </div>
   );
