@@ -17,7 +17,7 @@ import {
 import { useToast } from '@/lib/notifications/ToastProvider';
 import dynamic from 'next/dynamic';
 
-const BookingWizard = dynamic(() => import('../../components/BookingWizard'), { ssr: false });
+const Booking = dynamic(() => import('../../booking/Booking'), { ssr: false });
 
 const BRAND = '#083A85';
 const BRAND_DARK = '#062a63';
@@ -1100,10 +1100,11 @@ function ViewProfileContent({ photographerIdProp, initial = null }: { photograph
         </div>
       )}
 
-      <BookingWizard
+      <Booking
         isOpen={showWizard}
         onClose={() => setShowWizard(false)}
         preselectedPhotographerId={photographerId || undefined}
+        known={photographerData?.name ? { name: photographerData.name, face: photographerData.profileImage, here: true } : undefined}
       />
 
       <style>{`

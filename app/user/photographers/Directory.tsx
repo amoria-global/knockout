@@ -24,8 +24,8 @@ import '../../styles/base.css';
 import './directory.css';
 
 const Footer = dynamic(() => import('../../components/footer'));
-const BookingWizard = dynamic(() => import('../../components/BookingWizard'), { ssr: false });
-const HybridOfferWizardModal = dynamic(() => import('../../components/HybridOfferWizardModal'), { ssr: false });
+const Booking = dynamic(() => import('../../booking/Booking'), { ssr: false });
+const Offer = dynamic(() => import('../../booking/Offer'), { ssr: false });
 const DirectBookingMapView = dynamic(() => import('../../components/DirectBookingMapView'), { ssr: false });
 
 /** At events, in a studio, or both, by the packages they offer. */
@@ -39,7 +39,7 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
   const { c, locale } = usePeopleCopy();
   const d = useDirectory(all, day, initial, facts), { ask } = d;
   const [mine, setMine] = useState(false), [filters, setFilters] = useState<Ask | null>(null), [finding, setFinding] = useState(false);
-  const [booking, setBooking] = useState<{ id?: string } | null>(null), [post, setPost] = useState<'select' | 'session' | null>(null);
+  const [booking, setBooking] = useState<{ id?: string; name?: string; face?: string | null } | null>(null), [post, setPost] = useState<'select' | 'session' | null>(null);
   const calm = useCalm(), [still, setStill] = useState(false), grid = useRef<HTMLDivElement>(null), end = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLElement>(null), field = useRef<HTMLInputElement>(null);
   const href = (id: string) => (slugs[id] ? `/photographers/${slugs[id]}` : `/user/photographers/view-profile?id=${encodeURIComponent(id)}`);
@@ -140,7 +140,7 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
             )}
 
             {map ? (
-              <div className="pm-map"><DirectBookingMapView key={`${ask.category}|${ask.q}|${ask.on}`} initialSpecialty={ask.category || 'all'} initialSearch={ask.q} initialDate={ask.on} words={c.mapWords} onBookPhotographer={(id) => setBooking({ id })} /></div>
+              <div className="pm-map"><DirectBookingMapView key={`${ask.category}|${ask.q}|${ask.on}`} initialSpecialty={ask.category || 'all'} initialSearch={ask.q} initialDate={ask.on} words={c.mapWords} onBookPhotographer={(id) => { const p = all.find((x) => x.id === id); setBooking({ id, name: p?.name, face: p?.avatar }); }} /></div>
             ) : d.failed && !mine ? (
               <div className="pg-none" role="alert"><h3>{c.broken}</h3><p>{c.brokenLine}</p><button type="button" className="ln-btn ln-btn-pink" onClick={d.again}>{c.retry}</button></div>
             ) : !cards.length && (mine || !d.busy) ? (
@@ -152,7 +152,7 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
                   {!cards.length && Array.from({ length: 8 }, (_, i) => <div key={i} className="pc-wait" aria-hidden="true" />)}
                   {cards.flatMap((p, i) => {
                     const card = <Card key={p.id} p={p} c={c} eager={i < 4} kept={d.kept.some((k) => k.id === p.id)} free={!mine && ask.on ? c.free(dayName(ask.on, locale)) : undefined}
-                      onKeep={() => d.keep({ id: p.id, name: p.name, face: p.face, city: p.city, kinds: p.kinds, href: p.href })} onBook={() => setBooking({ id: p.id })} />;
+                      onKeep={() => d.keep({ id: p.id, name: p.name, face: p.face, city: p.city, kinds: p.kinds, href: p.href })} onBook={() => setBooking({ id: p.id, name: p.name, face: p.face })} />;
                     return !mine && (i === INVITE_AFTER - 1 || (i === cards.length - 1 && cards.length < INVITE_AFTER)) ? [card, invite] : [card];
                   })}
                 </div>
@@ -178,8 +178,8 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
         )}
       </main>
       <Footer />
-      {booking && <BookingWizard isOpen onClose={() => setBooking(null)} preselectedPhotographerId={booking.id} />}
-      {post && <HybridOfferWizardModal isOpen initialStep={post} onClose={() => setPost(null)} onChooseBrowse={() => { setPost(null); setBooking({}); }} />}
+      {booking && <Booking isOpen onClose={() => setBooking(null)} preselectedPhotographerId={booking.id} known={booking.name ? { name: booking.name, face: booking.face } : undefined} />}
+      {post && <Offer isOpen initialStep={post} onClose={() => setPost(null)} onChooseBrowse={() => { setPost(null); setBooking({}); }} />}
     </>
   );
 }

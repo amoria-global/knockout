@@ -340,7 +340,7 @@ export { DECIMALS as CURRENCY_DECIMALS, SYMBOL as CURRENCY_SYMBOL, FLAG as CURRE
  * the modal (headers, summaries, buttons, inputs) can re-render in the
  * user's chosen display currency without duplicating the rate-fetch.
  *
- * Used by XentriPayModal / BookingWizard / join-event to flip every amount
+ * Used by XentriPayModal / the booking window / join-event to flip every amount
  * on the modal - not just the preview panel - when the user picks a new
  * currency in the panel's selector. The modal holds the display currency
  * state and passes it back into the panel via defaultCurrency + receives

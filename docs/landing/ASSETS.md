@@ -82,3 +82,7 @@ Taken on 2026-12-28 from the companies' own apps, only to show which network a b
 ## Photographers (`public/photographers`)
 
 `host.webp`: Pexels 39394053 (Pexels licence: free, commercial use, no credit needed), on the invitation to post an event. All other people on the page are our own photographers with the pictures they uploaded. `app/user/photographers/faces.json` says where the face is in each of those; `scripts/photographer-faces.py` makes it again.
+
+## Booking windows (`public/booking`)
+
+All from Pexels (free, commercial use, no credit needed): `wedding` 29723870, `tradition` 39942368, `birthday` 5804907, `graduation` 27945948, `conference` 38111333, `concert` 17631013, `portrait` 19841126, `fashion` 20660457. The photographer in the direct booking is always their own picture.
