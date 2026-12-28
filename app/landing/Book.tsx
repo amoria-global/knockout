@@ -37,7 +37,7 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
     <section id="how-it-works" className="ln-book" aria-labelledby="ln-book-title">
       <div className="ln-in ln-book-top">
         <Title id="ln-book-title" text={c.book.title} />
-        <p>{c.book.line(total)}</p>
+        <p>{c.book.line}</p>
         <div className="ln-chips" role="group" aria-label={c.book.filter}>
           {['', ...categories].map((k) => (
             <button key={k || 'all'} type="button" className="ln-chip" aria-pressed={kind === k} onClick={() => void filter(k)}>

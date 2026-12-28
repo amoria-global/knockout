@@ -206,7 +206,7 @@ export default function Offer({ isOpen, onClose, initialStep = 'session', onChoo
 
   const told = s.result?.invited ?? 0, events = dashboardOf(s.user?.customerType), id = encodeURIComponent(s.result?.eventId ?? '');
   return (
-    <Window {...base} turn="done" title={told > 0 ? c.told(told) : c.offerSaved} line={told > 0 ? c.toldLine : c.offerSavedLine}
+    <Window {...base} turn="done" title={told > 0 ? c.told : c.offerSaved} line={told > 0 ? c.toldLine : c.offerSavedLine}
       foot={<><button type="button" className="ln-text" onClick={() => { window.location.href = `${events}?candidates=${id}`; }}>{c.allEvents}</button><button type="button" className="ln-btn ln-btn-pink" onClick={() => { window.location.href = `${events}/${id}?candidates=1`; }}>{c.follow}</button></>}>
       <ol className="bk-next">{c.afterPost.map((x) => <li key={x}>{x}</li>)}</ol>
     </Window>

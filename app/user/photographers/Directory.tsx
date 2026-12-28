@@ -43,7 +43,6 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
   const calm = useCalm(), [still, setStill] = useState(false), grid = useRef<HTMLDivElement>(null), end = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLElement>(null), field = useRef<HTMLInputElement>(null);
   const href = (id: string) => (slugs[id] ? `/photographers/${slugs[id]}` : `/user/photographers/view-profile?id=${encodeURIComponent(id)}`);
-  const total = d.options?.total ?? initial?.totalElements ?? 0;
 
   // ?post=1 opens the event form, ?mode=select the choice between the two ways to book. Links in emails and in the app lead here.
   useEffect(() => {
@@ -91,19 +90,19 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
       <Navbar themed />
       <main className="ln pp" data-no-translate="">
         <section className="ph" aria-labelledby="pp-title">
-          <div className="ln-in ph-top"><Title as="h1" id="pp-title" text={c.title} />{total > 0 && <p>{c.line(total)}</p>}</div>
+          <div className="ln-in ph-top"><Title as="h1" id="pp-title" text={c.title} /><p>{c.line}</p></div>
           {people.length > 3 && <Lineup people={people} href={href} c={c} />}
           <div className="ln-in">
             <div className="ph-ask">
               <Sentence category={ask.category} city={ask.city} on={ask.on} kinds={d.options?.categories ?? []} cities={d.options?.locations ?? []} locale={locale} c={c} onChange={choose} />
-              <button type="button" className="ln-btn ln-btn-pink" onClick={() => { setMine(false); toList(); }}>{d.busy && !d.people.length ? c.looking : d.total ? c.show(d.total) : c.nobody}</button>
+              <button type="button" className="ln-btn ln-btn-pink" onClick={() => { setMine(false); toList(); }}>{d.busy && !d.people.length ? c.looking : d.total ? c.show : c.nobody}</button>
             </div>
           </div>
         </section>
 
         {passing.length > 12 && (
           <section className="pq" aria-labelledby="pp-all">
-            <div className="ln-in pq-top"><Title id="pp-all" text={c.all(passing.length)} /><p>{c.allLine}</p></div>
+            <div className="ln-in pq-top"><Title id="pp-all" text={c.all} /><p>{c.allLine}</p></div>
             <Parade people={passing} still={still} c={c} />
           </section>
         )}
@@ -111,7 +110,7 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
         <section ref={list} className="pg" aria-labelledby="pp-list">
           <div className="pb">
             <div className="pp-wide pb-in">
-              <h2 id="pp-list" role="status">{mine ? c.saved : d.busy && !d.people.length ? c.looking : c.found(d.total)}</h2>
+              <h2 id="pp-list" role="status">{mine ? c.saved : d.busy && !d.people.length ? c.looking : d.total ? c.found : c.none}</h2>
               <div className="pb-acts">
                 <div className="pb-find" data-open={finding || !!d.typed || undefined} role="search">
                   <button type="button" aria-label={c.search} onClick={() => setFinding(true)}><Icon name="search" /></button>
@@ -145,7 +144,7 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
               <div className="pg-none" role="alert"><h3>{c.broken}</h3><p>{c.brokenLine}</p><button type="button" className="ln-btn ln-btn-pink" onClick={d.again}>{c.retry}</button></div>
             ) : !cards.length && (mine || !d.busy) ? (
               <div className="pg-none"><h3>{mine ? c.noneSaved : c.none}</h3><p>{mine ? c.noneSavedLine : c.noneLine}</p>
-                <div className="ln-acts">{mine ? <button type="button" className="ln-btn ln-btn-navy" onClick={() => setMine(false)}>{c.show(d.total || total)}</button> : <><button type="button" className="ln-btn ln-btn-navy" onClick={d.clear}>{c.clear}</button><button type="button" className="ln-btn ln-btn-2 ln-btn-line" onClick={() => setPost('session')}>{c.postGo}</button></>}</div></div>
+                <div className="ln-acts">{mine ? <button type="button" className="ln-btn ln-btn-navy" onClick={() => setMine(false)}>{c.show}</button> : <><button type="button" className="ln-btn ln-btn-navy" onClick={d.clear}>{c.clear}</button><button type="button" className="ln-btn ln-btn-2 ln-btn-line" onClick={() => setPost('session')}>{c.postGo}</button></>}</div></div>
             ) : (
               <>
                 <div ref={grid} className="pg-grid" data-busy={d.busy || undefined} aria-busy={d.busy}>
@@ -157,7 +156,7 @@ export default function Directory({ all, day, initial, facts, people, slugs }: {
                   })}
                 </div>
                 <div ref={end} />
-                {!mine && d.left > 0 && !freely && <p className="pg-more"><button type="button" className="ln-btn ln-btn-line" onClick={d.next}>{c.more(d.left)}</button></p>}
+                {!mine && d.left > 0 && !freely && <p className="pg-more"><button type="button" className="ln-btn ln-btn-line" onClick={d.next}>{c.more}</button></p>}
               </>
             )}
           </div>

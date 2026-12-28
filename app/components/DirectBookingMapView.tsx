@@ -41,7 +41,7 @@ export function initialsAvatar(name: string): string {
 }
 /** Its own words, so that the page around it can bring them in the visitor's language. */
 export const MAP_WORDS = {
-  looking: 'Looking around you...', near: (n: number) => (n === 1 ? '1 photographer near' : `${n} photographers near`), radius: 'How far', here: 'Back to where you are', close: 'Close',
+  looking: 'Looking around you...', near: 'Photographers near', radius: 'How far', here: 'Back to where you are', close: 'Close',
   you: 'You are here', from: (price: string) => `from ${price}`, ask: 'Price on request', book: 'Book', profile: 'See profile',
 };
 export type MapWords = typeof MAP_WORDS;
@@ -288,7 +288,7 @@ export default function DirectBookingMapView({
     <div className={`mv ${className}`}>
       <div ref={mapContainerRef} className="mv-map" />
       <div className="mv-top">
-        <p role="status">{loading && !mapData ? w.looking : <><b>{w.near(near)}</b> {mapData?.clientLocation?.city || 'Kigali'}</>}</p>
+        <p role="status">{loading && !mapData ? w.looking : <><b>{w.near}</b> {mapData?.clientLocation?.city || 'Kigali'}</>}</p>
         <div role="group" aria-label={w.radius}>{RADIUS_OPTIONS.map((r) => <button key={r} type="button" aria-pressed={radiusKm === r} onClick={() => setRadiusKm(r)}>{r} km</button>)}</div>
         <button type="button" className="mv-here" aria-label={w.here} title={w.here} onClick={handleRecenter}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg></button>
       </div>

@@ -92,7 +92,7 @@ export function llmsText(live?: { total: number; locations: string[]; categories
   return [
     `# ${SITE_NAME}`, '', `> ${SUMMARY}`, '',
     '## What it does', ...FEATURES.map((f) => `- ${f.title}: ${f.text}`), '',
-    ...(live?.total ? ['## Right now', `- ${live.total} approved photographers and videographers`, `- Towns: ${live.locations.join(', ')}`, `- Kinds of work: ${live.categories.join(', ')}`, ''] : []),
+    ...(live?.total ? ['## Right now', `- Towns: ${live.locations.join(', ')}`, `- Kinds of work: ${live.categories.join(', ')}`, ''] : []),
     '## Pages',
     link('Photographers', '/user/photographers', 'compare and book'),
     link('Events', '/user/events', 'live now, coming up and recently ended'),

@@ -280,7 +280,7 @@ export default function Where({ towns }: { towns: Town[] }) {
         <button type="button" className="wm-node wm-kigali" data-lon={KIGALI.lon} data-lat={KIGALI.lat} hidden aria-label={c.where.rwanda} onClick={rwanda}><span>Kigali</span></button>
         {known.map((t) => (
           <button key={t.name} type="button" className="wm-node wm-t" data-kind="town" data-name={t.name} data-side={SIDE[t.name]} data-lon={TOWNS[t.name][0]} data-lat={TOWNS[t.name][1]} data-on={town === t.name || undefined} hidden
-            aria-label={`${t.name}, ${c.where.count(t.count)}`} onClick={() => visit(t.name)}><span>{t.name} <b>{t.count}</b></span></button>
+            onClick={() => visit(t.name)}><span>{t.name}</span></button>
         ))}
         <div className="wm-tools">
           <button type="button" aria-label={c.where.closer} aria-disabled={ends.in} onClick={() => step(1)}>+</button>
@@ -299,7 +299,7 @@ export default function Where({ towns }: { towns: Town[] }) {
         </div>
         {inside && here && (
           <div className="wm-town" aria-live="polite">
-            <p><b>{here.name}</b>{c.where.count(here.count)}</p>
+            <p><b>{here.name}</b></p>
             <ul key={here.name} data-few={here.people.length < 2 || undefined}>
               {here.people.slice(0, 4).map((p, i) => (
                 <li key={p.id} style={{ '--i': i } as React.CSSProperties}><a href={`/user/photographers/view-profile?id=${encodeURIComponent(p.id)}`}>

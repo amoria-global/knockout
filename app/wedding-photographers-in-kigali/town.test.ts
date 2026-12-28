@@ -31,10 +31,9 @@ describe('the Kigali wedding page', () => {
       const c = TOWN[l];
       expect(c.steps, l).toHaveLength(STEPS.length + 1);
       expect(c.parts).toHaveLength(4);
-      expect(c.questions(78, rwf(20000), rwf(100000))).toHaveLength(TOWN.en.questions(0, '', '').length);
-      const said = JSON.stringify([c, c.line(1, 'a', 'b'), c.questions(0, '', ''), c.questions(9, 'a', 'b')]);
+      expect(c.questions(rwf(20000), rwf(100000))).toHaveLength(TOWN.en.questions('', '').length);
+      const said = JSON.stringify([c, c.line('a', 'b'), c.questions('', ''), c.questions('a', 'b')]);
       expect(said).not.toMatch(/[–—]|undefined|NaN/);
-      expect(c.questions(0, '', '').some((x) => /(^|\D)0\D/.test(x.a))).toBe(false);
     }
   });
 });

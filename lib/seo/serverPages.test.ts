@@ -24,7 +24,7 @@ describe('what search engines and AI tools are told', () => {
     const text = llmsText({ total: 93, locations: ['Kigali'], categories: ['Wedding'] });
     for (const f of FEATURES) expect(text).toContain(f.text);
     for (const q of FAQ) expect(text).toContain(q.a);
-    expect(text).toContain('93 approved photographers');
+    expect(text).not.toMatch(/93/); // how many people are on the platform is not told anywhere
   });
   it('leaves the counts out when they could not be read, instead of guessing', () => {
     expect(llmsText(null)).not.toContain('Right now');

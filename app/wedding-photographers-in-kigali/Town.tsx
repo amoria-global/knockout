@@ -41,7 +41,7 @@ export default function Town({ data }: { data: Kigali | null }) {
           <div className="ln-in tw-top-in">
             <div>
               <Title as="h1" id="tw-title" text={c.title} />
-              <p>{data && low ? c.line(data.total, low, mid) : c.lineBare}</p>
+              <p>{data && low ? c.line(low, mid) : c.lineBare}</p>
               <div className="ln-acts">
                 <a className="ln-btn ln-btn-pink" href="/user/photographers?category=wedding">{c.find}</a>
                 {people.length > 0 && <a className="ln-btn ln-btn-2 ln-btn-line" href="#cost">{c.how}</a>}
@@ -64,7 +64,7 @@ export default function Town({ data }: { data: Kigali | null }) {
                 {at.map((list, i) => (
                   <button key={c.steps[i]} type="button" className="ck-keep-radius" aria-pressed={step === i} onClick={() => { setStep(step === i ? null : i); setAll(false); }}>
                     <span className="tw-pile" aria-hidden="true">{list.map((p) => <i key={p.id}><Image src={p.photo} alt="" width={48} height={48} /></i>)}</span>
-                    <b>{c.steps[i]}</b><small>{c.people(list.length)}</small>
+                    <b>{c.steps[i]}</b>
                   </button>
                 ))}
               </div>
@@ -80,13 +80,13 @@ export default function Town({ data }: { data: Kigali | null }) {
                 <Title id="tw-who-title" text={c.who} />
                 {step !== null && <button type="button" className="ln-chip" onClick={() => setStep(null)}>{c.all}</button>}
               </div>
-              <p role="status">{chosen.length ? `${step === null ? '' : `${c.steps[step]}: `}${c.people(chosen.length)}` : c.none}</p>
+              <p role="status">{chosen.length ? (step === null ? c.all : c.steps[step]) : c.none}</p>
               <ul className="tw-grid">
                 {shown.map((p) => (
                   <li key={p.id}><a href={p.href}><span><Image src={p.photo} alt="" fill sizes="(max-width: 767px) 46vw, 290px" /></span><b>{p.name}</b><small>{price(p)}</small></a></li>
                 ))}
               </ul>
-              {chosen.length > shown.length && <button type="button" className="ln-btn ln-btn-2 ln-btn-line" onClick={() => setAll(true)}>{c.more(chosen.length)}</button>}
+              {chosen.length > shown.length && <button type="button" className="ln-btn ln-btn-2 ln-btn-line" onClick={() => setAll(true)}>{c.more}</button>}
             </div>
           </section>
         )}
@@ -100,7 +100,7 @@ export default function Town({ data }: { data: Kigali | null }) {
         <section className="tw-ask" aria-labelledby="tw-ask-title">
           <div className="ln-in">
             <Title id="tw-ask-title" text={c.faq} />
-            <div className="ln-faq">{c.questions(data?.total ?? 0, low, mid).map(({ q, a }) => <details key={q} name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+            <div className="ln-faq">{c.questions(low, mid).map(({ q, a }) => <details key={q} name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
           </div>
         </section>
       </main>
