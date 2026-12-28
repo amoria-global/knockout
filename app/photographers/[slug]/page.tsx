@@ -3,7 +3,8 @@ import { scriptJson } from "@/lib/seo/safeHtml";
 import { Suspense } from 'react';
 import type { Photographer } from '@/lib/APIs/public';
 import { notFound, redirect } from 'next/navigation';
-import ViewProfilePage, { ProfilePendingScreen } from '../../pages/photographer/view-profile';
+import Profile, { ProfilePendingScreen } from '../profile/Profile';
+import { around } from '../profile/around';
 import {
   resolveSlug, fetchPhotographerForSeo, photographerUnavailableReason,
   absUrl, photographerUrl, SITE_URL, SITE_NAME,
@@ -78,7 +79,8 @@ export default async function Page({ params }: { params: Params }) {
   if (r.pending) return <ProfilePendingScreen />;
   if (r.redirect) redirect(photographerUrl(r.redirect));
 
-  const p = await fetchPhotographerForSeo(r.id);
+  const person = fetchPhotographerForSeo(r.id);
+  const [p, near] = await Promise.all([person, around(r.id, person as Promise<Photographer | null>)]);
 
   const jsonLd = p ? photographerJsonLd(p, photographerUrl(r.slug), SITE_URL, absUrl(p.profilePicture)) : null;
 
@@ -91,7 +93,7 @@ export default async function Page({ params }: { params: Params }) {
         />
       )}
       <Suspense fallback={null}>
-        <ViewProfilePage photographerId={r.id} initial={p as Photographer | null} />
+        <Profile photographerId={r.id} {...near} />
       </Suspense>
     </>
   );

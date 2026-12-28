@@ -1,4 +1,5 @@
 'use client';
+import { readKept, writeKept, type Kept } from './kept';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fromCard, getPhotographerFilterOptions, getPhotographers, type CardPage, type PhotographerCard, type GetPhotographersRequest, type Photographer, type PhotographerFilterOptions } from '@/lib/APIs/public/get-photographers/route';
 import { inTurn } from './turn';
@@ -39,9 +40,6 @@ export function writeAsk(a: Ask): string {
   return s ? `?${s}` : '';
 }
 
-/** A photographer somebody kept, with what it takes to show the card again. */
-export interface Kept { id: string; name: string; face: string | null; city: string; kinds: string[]; href: string }
-const KEPT = 'connekyt:photographers:saved:v1';
 
 /** The directory: what was asked, who answers to it, and who was saved. Filters and order are applied by the server to everybody. */
 export function useDirectory(all: PhotographerCard[], day: number, initial: CardPage | null, facts: PhotographerFilterOptions | null) {
@@ -62,7 +60,7 @@ export function useDirectory(all: PhotographerCard[], day: number, initial: Card
     const first = readAsk(window.location.search);
     setAsk(first);
     setTyped(first.q);
-    try { const v = JSON.parse(localStorage.getItem(KEPT) || '[]'); if (Array.isArray(v)) setKept(v.filter((x) => x?.id)); } catch { /* private mode */ }
+    setKept(readKept());
     setReady(true);
     const back = () => { const a = readAsk(window.location.search); setAsk(a); setTyped(a.q); };
     window.addEventListener('popstate', back);
@@ -107,7 +105,7 @@ export function useDirectory(all: PhotographerCard[], day: number, initial: Card
 
   const keep = useCallback((k: Kept) => setKept((was) => {
     const next = was.some((x) => x.id === k.id) ? was.filter((x) => x.id !== k.id) : [k, ...was];
-    try { localStorage.setItem(KEPT, JSON.stringify(next.slice(0, 100))); } catch { /* private mode: kept for this visit */ }
+    writeKept(next);
     return next;
   }), []);
   const count = useMemo(() => (['category', 'city', 'on', 'budget', 'rating', 'q'] as const).filter((k) => ask[k] !== NOTHING[k]).length, [ask]);

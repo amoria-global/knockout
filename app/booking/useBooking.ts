@@ -178,7 +178,7 @@ function describeConflict(b: BookedDate): string {
   return `The photographer is fully booked on ${b.date}.`;
 }
 
-export function useBooking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId }: { isOpen: boolean; onClose: () => void; preselectedPhotographerId?: string; preselectedPackageId?: string }) {
+export function useBooking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, day }: { isOpen: boolean; onClose: () => void; preselectedPhotographerId?: string; preselectedPackageId?: string; day?: string }) {
   const { isAuthenticated, login: authLogin, user } = useAuth();
   const [state, dispatch] = useReducer(wizardReducer, initialState);
   const draftSavedRef = useRef(false);
@@ -317,13 +317,14 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
   // Seed gate date from Quick Brief date (non-preselected flow) whenever the gate opens.
   useEffect(() => {
     if (state.showAvailabilityGate) {
-      setGateDate(briefDate || '');
-      if (briefDate) {
-        const [yr, mo] = briefDate.split('-').map(Number);
+      const from = briefDate || day || '';
+      setGateDate(from);
+      if (from) {
+        const [yr, mo] = from.split('-').map(Number);
         if (!isNaN(yr) && !isNaN(mo)) setGateCalendarMonth({ year: yr, month: mo - 1 });
       }
     }
-  }, [state.showAvailabilityGate, briefDate]);
+  }, [state.showAvailabilityGate, briefDate, day]);
 
   const gateDateConflict = findDateConflict(gateDate, selectedPhotoBookedDates);
   const gateDateIsPast = (() => {

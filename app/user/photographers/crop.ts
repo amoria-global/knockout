@@ -10,7 +10,7 @@ export function faceOf(url?: string | null): Face | null {
   return s?.length === 6 ? { x: +s[0], y: +s[1], h: +s[2], w: +s[3], tall: +s[4], r: +s[3] / +s[4], light: +s[5] } : null;
 }
 /** The picture no larger than it is shown: photographers upload files of several megabytes, and a preview is as large as a thumbnail. */
-export const sized = (url: string, w: 128 | 256 | 640 | 828) => (/^https:\/\/backend\.connekyt\.com\/.+\.(jpe?g|png|webp)$/i.test(url) ? `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75` : url);
+export const sized = (url: string, w: 128 | 256 | 640 | 828 | 1200 | 1920) => (/^https:\/\/backend\.connekyt\.com\/.+\.(jpe?g|png|webp)$/i.test(url) ? `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75` : url);
 /** The colour a logo stands on, or null when the picture is a photograph. */
 export const groundOf = (url?: string | null): string | null => { const s = seen(url); return s?.length === 3 ? String(s[2]) : null; };
 

@@ -81,8 +81,8 @@ function Own({ s, c }: { s: BookingLogic; c: BookCopy }) {
  * Booking a photographer directly: the day, the package, how to pay, the event. The photographer stands beside it all the way, and what has
  * been chosen is written next to them. The rules are in useBooking.ts.
  */
-export default function Booking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, known }: { isOpen: boolean; onClose: () => void; preselectedPhotographerId?: string; preselectedPackageId?: string; /** What the page that opens the window already shows of the photographer, so that nobody waits for it again. */ known?: { name: string; face?: string | null; /** The page shows this very file, so the browser has it already. */ here?: boolean } }) {
-  const { c, locale } = useBookCopy(), night = useNight(), s = useBooking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId }), { state } = s;
+export default function Booking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, day, known }: { isOpen: boolean; onClose: () => void; preselectedPhotographerId?: string; preselectedPackageId?: string; /** A day somebody has picked already. */ day?: string; /** What the page that opens the window already shows of the photographer, so that nobody waits for it again. */ known?: { name: string; face?: string | null; /** The page shows this very file, so the browser has it already. */ here?: boolean } }) {
+  const { c, locale } = useBookCopy(), night = useNight(), s = useBooking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, day }), { state } = s;
   const [tag, setTag] = useState('');
   // The plan is first shown in the currency it is paid in.
   const cur = s.packageCurrency;
@@ -114,7 +114,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
       <div>{who ? <p className="bk-pen">{who}</p> : <p className="bk-big">{c.sideBrief}</p>}<dl>{facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd key={v}>{v}</dd></div>)}</dl></div>
     </div>
   );
-  const band = who ? <>{face && <img src={first?.here ? face : sized(face, 128)} alt="" />}<span><b>{who}</b>{dated ? c.dayShort(dated) : ''}{s.selectedPkg ? ` · ${price(s.effectiveTotal, cur)}` : ''}</span></> : <span><b>{c.book}</b></span>;
+  const band = who ? <>{face && <img src={first?.here ? face : sized(face, 128)} alt="" />}<span><b>{who}</b>{[dated && c.dayShort(dated), s.selectedPkg && price(s.effectiveTotal, cur)].filter(Boolean).join(' · ')}</span></> : <span><b>{c.book}</b></span>;
   const back = done ? undefined : sign ? () => s.dispatch({ type: 'SHOW_AUTH', value: false })
     : state.showAvailabilityGate ? (state.quickBrief ? () => { s.dispatch({ type: 'CONFIRM_AVAILABILITY' }); s.dispatch({ type: 'SET_SLIDE', slide: 1 }); } : undefined)
       : state.currentSlide === 2 && state.selectedPhotographerId ? () => s.dispatch({ type: 'SHOW_AVAILABILITY_GATE', id: state.selectedPhotographerId! })
