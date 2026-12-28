@@ -12,6 +12,7 @@ import PayCards from './PayCards';
 import { StoreBadges } from './StoreBadges';
 import './sizes.css';
 import './footer.css';
+import './nightBar.css';
 
 const SOCIAL = [
   { icon: FaInstagram, href: 'https://www.instagram.com/connekyt/', label: 'Instagram' },

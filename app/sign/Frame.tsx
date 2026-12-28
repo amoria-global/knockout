@@ -18,7 +18,7 @@ export default function Frame({ pic, say, wide, children }: { pic: Pic; say: str
   return (
     <div className="ln si">
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      <Navbar />
+      <Navbar themed />
       <main data-wide={wide || undefined}>
         {!wide && (
           <aside aria-hidden="true">
