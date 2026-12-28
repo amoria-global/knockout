@@ -58,3 +58,7 @@ Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture,
 ## Explore (`public/explore`)
 
 `room.webp`: a living room, Pexels 6800942 (Pexels licence: free, commercial use, no credit needed). The empty canvas on its wall was painted out and the wall made longer, so that a photo from the shop can hang there. Everything else on the page is what creators sell. Used on this page only.
+
+## The app window on phones (`public/install`)
+
+`find.webp` Pexels 28462500, `live.webp` Pexels 9002829, `ready.webp` Pexels 30339693 (Pexels licence: free, commercial use, no credit needed). Cut to 1080 x 1108 with the face in the upper half; the brackets in `InstallSheet.tsx` stand at the face in `find.webp`.

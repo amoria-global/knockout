@@ -1,0 +1,17 @@
+/* On the way to the next page. The bar with the logo (z-index 50) stays above the announcement; the line runs above everything. */
+.gg-line { position: fixed; z-index: 10003; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #F20C8F, #FF6363); transform-origin: 0 50%; pointer-events: none; animation: gg-run 14s cubic-bezier(.08, .7, .2, 1) .12s both; }
+.gg:has(.gg-next) .gg-line { top: 64px; }
+.gg-next { position: fixed; z-index: 49; inset: 0; padding: 104px 20px 0; overflow: hidden; color: #14181f; background: #fff; font-family: 'Pragati Narrow', sans-serif; animation: gg-in .16s ease-out; }
+.gg-name span { display: block; font-size: 18px; color: #414b5a; }
+.gg-name b { display: block; margin-top: 2px; font-size: clamp(38px, 11vw, 56px); line-height: 1.04; overflow-wrap: anywhere; animation: gg-name .5s cubic-bezier(.2, .8, .2, 1) both; }
+.gg-slow { min-height: 26px; margin: 12px 0 18px; font-size: 17px; line-height: 1.4; color: #414b5a; }
+.gg-next div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gg-next div i { height: 210px; background: linear-gradient(100deg, #ebeff5 40%, #f7f9fc 50%, #ebeff5 60%) 0 0 / 300% 100%; animation: gg-wait 1.5s linear infinite; }
+.gg-next div i:nth-child(2) { height: 150px; } .gg-next div i:nth-child(4) { margin-top: -60px; height: 270px; }
+[data-ck-theme="dark"] .gg-next { color: #eef3fb; background: #0b111d; } [data-ck-theme="dark"] :is(.gg-name span, .gg-slow) { color: #b4c0d4; }
+[data-ck-theme="dark"] .gg-next div i { background-image: linear-gradient(100deg, #162136 40%, #1f2d49 50%, #162136 60%); }
+@keyframes gg-run { from { transform: scaleX(0); } 8% { transform: scaleX(.35); } to { transform: scaleX(.94); } }
+@keyframes gg-in { from { opacity: 0; } }
+@keyframes gg-name { from { opacity: 0; transform: translateY(14px); } }
+@keyframes gg-wait { to { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) { .gg-next, .gg-name b, .gg-next div i { animation: none; } }
