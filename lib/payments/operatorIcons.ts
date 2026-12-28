@@ -4,7 +4,7 @@
  *
  * Shared by XentriPayModal and PaymentMethodPicker so the operator
  * tiles render the same real logos (MoMo, Airtel, M-Pesa, …) instead
- * of a phone emoji. Zamtel, Halotel and Free are tiles with the name, not their logos: we have no files from them. Operators we don't yet ship a brand asset for fall
+ * of a phone emoji. The files in public/pay are the icons of the companies' own apps; docs/landing/ASSETS.md says which. Operators we don't yet ship a brand asset for fall
  * back to a clean generic mobile-money icon (never a 404).
  */
 
@@ -18,14 +18,17 @@ export function iconForOperator(iconKey: string): string {
     case 'mpesa': return '/mpesa.svg';
     case 'vodafone': return '/vodafone.svg';
     case 'orange': return '/orange.svg';
-    case 'free': return '/free.svg';
-    case 'tigo': return '/tigo.svg';
-    case 'zamtel': return '/zamtel.svg';
-    case 'halotel': return '/halotel.svg';
+    case 'free': return '/pay/mixx-sn.webp';
+    case 'tigo': return '/pay/mixx-tz.webp';
+    case 'zamtel': return '/pay/zamtel.webp';
+    case 'halotel': return '/pay/halopesa.webp';
     case 'card': return CARD_ICON;
     default: return GENERIC_OPERATOR_ICON;
   }
 }
+
+/** Free Money in Senegal has been Mixx by Yas since the end of 2024. Until the server says so, both names stand, as Tanzania has them. */
+export const nameForOperator = (name: string): string => (name === 'Free Money' ? 'Mixx by Yas (Free Money)' : name);
 
 /**
  * <img onError> handler — swaps a missing operator logo for the generic

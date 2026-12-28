@@ -74,3 +74,7 @@ Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture,
 ## Payment methods help page (`public/help`)
 
 `paying.webp`: Pexels 12886983 (Pexels licence: free, commercial use, no credit needed).
+
+## Mobile Money networks (`public/pay`)
+
+Taken on 2026-12-28 from the companies' own apps, only to show which network a buyer can pay with; the marks belong to them. `zamtel.webp`: My Zamtel (App Store Zambia). `halopesa.webp`: HaloPesa (Google Play; the App Store one wears a Christmas hat). `mixx-tz.webp`: Mixx Tanzania, formerly Tigo Pesa. `mixx-sn.webp`: Mixx Sénégal, formerly Free Money.

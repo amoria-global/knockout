@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/config';
+import { nameForOperator } from './operatorIcons';
 import type { PaymentOptions } from './types';
 
 /**
@@ -51,8 +52,9 @@ export function usePaymentOptions(country: string | null) {
         const res = await apiClient.get<PaymentOptions>(API_ENDPOINTS.PAYMENTS.PAYMENT_OPTIONS(country));
         if (cancelled) return;
         if (res.success && res.data?.operators) {
-          memCache.set(country, res.data);
-          setOptions(res.data);
+          const data = { ...res.data, operators: res.data.operators.map((o) => ({ ...o, name: nameForOperator(o.name) })) };
+          memCache.set(country, data);
+          setOptions(data);
           setSupported(true);
         } else {
           // Backend signals country has no operators registered.
