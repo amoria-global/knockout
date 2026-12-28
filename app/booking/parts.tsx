@@ -15,8 +15,8 @@ export { useNight };
  * poster of the event. On the other, one question at a time. A phone shows the picture as a band above the question. The button that
  * goes on is always in the same place.
  */
-export default function Window({ label, side, band, step, steps, title, line, back, onClose, busy = false, hidden = false, error, onErrorSeen, foot, turn, c, children }: {
-  label: string; side: ReactNode; /** The side in one line, for a phone. */ band: ReactNode; step?: number; steps?: string[]; title: ReactNode; line?: ReactNode; back?: () => void; onClose: () => void;
+export default function Window({ label, side, band, step, steps, onStep, title, line, back, onClose, busy = false, hidden = false, error, onErrorSeen, foot, turn, c, children }: {
+  label: string; side: ReactNode; /** The side in one line, for a phone. */ band: ReactNode; step?: number; steps?: string[]; /** Back to a step that is done, by its number. */ onStep?: (n: number) => void; title: ReactNode; line?: ReactNode; back?: () => void; onClose: () => void;
   /** Something is being sent: the window stays until the answer is there. */ busy?: boolean; /** Another window stands in front. */ hidden?: boolean; error?: string; onErrorSeen?: () => void; foot?: ReactNode; /** Changes with the question, so that it begins at its top. */ turn: string; c: Pick<BookCopy, 'back' | 'close' | 'stepOf' | 'say'>; children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), latest = useRef({ onClose, busy, hidden });
@@ -49,6 +49,7 @@ export default function Window({ label, side, band, step, steps, title, line, ba
           <header>
             {back ? <button type="button" className="bk-round" onClick={back} disabled={busy} aria-label={c.back}><Icon name="left" size={20} /></button> : <span className="bk-round" />}
             <div className="bk-band">{band}</div>
+            {step && steps && <ol className="bk-trail">{steps.map((x, i) => <li key={x} data-done={i + 1 < step || undefined} aria-current={i + 1 === step ? 'step' : undefined}>{i + 1 < step && onStep ? <button type="button" onClick={() => onStep(i + 1)} disabled={busy}><Icon name="check" size={14} />{x}</button> : <span>{x}</span>}</li>)}</ol>}
             {step && steps && <p className="bk-at" aria-label={c.stepOf(step, steps.length, steps[step - 1])}><b>{steps[step - 1]}</b> <span>{step} / {steps.length}</span></p>}
             <button type="button" className="bk-round" onClick={onClose} disabled={busy} aria-label={c.close}><Icon name="close" size={18} /></button>
             {step && steps && <i className="bk-way" style={{ transform: `scaleX(${step / steps.length})` }} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={step} aria-valuetext={c.stepOf(step, steps.length, steps[step - 1])} />}
@@ -79,8 +80,10 @@ export function Choices<T extends string | number>({ name, value, options, onPic
 }
 
 /** A question with its field. */
-export function Ask({ label, note, wide, children }: { label: ReactNode; note?: ReactNode; wide?: boolean; children: ReactNode }) {
-  return <label className="bk-field" data-wide={wide || undefined}><b>{label}</b>{children}{note && <small>{note}</small>}</label>;
+export function Ask({ label, note, wide, bad, children }: { label: ReactNode; note?: ReactNode; wide?: boolean; /** This is what is missing: it is brought into sight and marked. */ bad?: boolean; children: ReactNode }) {
+  const box = useRef<HTMLLabelElement>(null);
+  useEffect(() => { if (!bad) return; box.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); box.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus({ preventScroll: true }); }, [bad]);
+  return <label ref={box} className="bk-field" data-wide={wide || undefined} data-bad={bad || undefined}><b>{label}</b>{children}{note && <small>{note}</small>}</label>;
 }
 /** The same for a group that is not one field. */
 export function Part({ label, note, children }: { label: ReactNode; note?: ReactNode; children: ReactNode }) {
