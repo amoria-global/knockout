@@ -561,10 +561,25 @@
 .wm-chips button:hover { color: var(--navy); background: var(--card); border-color: var(--navy); }
 .wm-chips button[aria-pressed="true"] { color: #fff; background: var(--fill); border-color: var(--fill); }
 
+/* A jump within the page stops under the bar, not behind it. */
+.ln > section[id], .ln > div > section[id] { scroll-margin-top: 64px; }
+
 /* 11. Questions and the app */
-.ln-ask { background: var(--page); padding: var(--gap) 0; }
-.ln-ask-in { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(36px, 7vw, 100px); align-items: start; }
-.ln-sum { margin: 10px 0 18px; max-width: 44em; color: var(--soft); }
+.ln-ask { --lamp: rgba(8, 58, 133, .07); --land: #b9cdea; --glass: rgba(255, 255, 255, .93); --rim: #d6e0ee; position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 62% 460px at 50% 330px, var(--lamp), transparent), var(--page); padding: var(--gap) 0; }
+.ln-ask-map { position: absolute; z-index: -1; left: 50%; top: 0; width: max(100%, 1200px); aspect-ratio: 1600 / 760; translate: -50% 0; }
+.ln-ask-map > i { position: absolute; inset: 0; background: var(--land); -webkit-mask: url(/landing/world-dots.webp) 0 0 / 100% 100%; mask: url(/landing/world-dots.webp) 0 0 / 100% 100%; }
+.ln-ask-map svg { position: absolute; inset: 0; width: 100%; height: 100%; } .ln-ask-map path { fill: none; stroke: var(--navy); stroke-width: 1.4; opacity: .28; }
+.ln-ask-map .ln-way { stroke: var(--pink); stroke-width: 2.6; stroke-linecap: round; opacity: 1; stroke-dasharray: 7 200; stroke-dashoffset: 8; animation: ln-way 5.6s calc(var(--i) * .8s) linear infinite; }
+.ln-ask-map circle { fill: var(--navy); } .ln-ask-map g:nth-child(odd) circle, .ln-ask-map .ln-way-home { fill: var(--pink); }
+@keyframes ln-way { 0% { stroke-dashoffset: 8; } 45%, 100% { stroke-dashoffset: -101; } }
+.ln-kick { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 18px; font-weight: 700; color: var(--navy); } .ln-kick::before { content: ''; width: 34px; height: 3px; background: linear-gradient(90deg, #F20C8F, #2a63c4); }
+/* Answered in the open. */
+.ln-asked { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin-top: 24px; }
+.ln-asked li { padding: 20px 24px 22px; background: var(--glass); border-radius: var(--ck-card); box-shadow: 0 0 0 1px var(--rim), 0 20px 40px -32px rgba(5, 32, 71, .6); transition: box-shadow .2s; }
+.ln-asked h3 { font-size: 22px; } .ln-asked p { margin-top: 6px; font-size: 18px; line-height: 1.42; color: var(--soft); text-wrap: pretty; } .ln-asked li > :last-child:not(p) { zoom: .58; margin-top: 10px; }
+.ln .ln-ask-go { justify-content: space-between; margin-top: 16px; font-size: 18px; } .ln-ask-go a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; } .ln-ask-go i { font-style: normal; transition: transform .2s var(--out); } .ln-ask-go a:hover i { transform: translateX(5px); }
+.ln-ask-in { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(36px, 7vw, 100px); align-items: start; margin-top: 34px; }
+.ln-ask-in > div > h3 { margin-bottom: 12px; font-size: 26px; }
 .ln-app > p { margin: 6px 0 14px; color: var(--soft); }
 .ln-qr { display: grid; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.25; }
 .ln-qr > div { border-radius: 0 !important; box-shadow: none !important; }
@@ -775,6 +790,9 @@
   .wm-chips button { flex: none; }
   .wm-node::before { left: -22px; top: -22px; width: 44px; height: 44px; }
 
+  .ln-asked { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 18px; } .ln-asked li { padding: 16px 18px 18px; } .ln-asked h3 { font-size: 20px; } .ln-asked p { font-size: 17px; }
+  .ln .ln-ask-go { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 10px; }
+  .ln-ask-map { width: 980px; top: 40px; }
   .ln-ask-in { gap: 28px; }
   .ln-faq details p { padding-right: 0; }
   .ln-faq summary { min-height: 46px; font-size: 17px; }
@@ -818,6 +836,7 @@
 /* Less motion: nothing sweeps, turns, writes or winds. Focus still moves when the visitor moves it, and every state is a still picture. */
 @media (prefers-reduced-motion: reduce) {
   .dv-wire { display: none; }
+  .ln-ask-map .ln-way { display: none; }
   .ln-dash { filter: none; }
   .fs { transform: none; }
   .gl-focus, .gl-name, .gl-glow img, .nx-ticket, .wm-town li { animation: none; }

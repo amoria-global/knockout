@@ -66,3 +66,7 @@ Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture,
 ## The cards of the hero (`public/landing/reel`)
 
 `wide-N.webp`, `tall-N.webp`: the first picture of scene N of the hero films (N x 3 s + 0.04 s). The card grows into the film at the cut, so these must be made again whenever a film changes.
+
+## The map behind the questions
+
+`public/landing/world-dots.webp`: drawn from `world.json` (1600 x 760), used as a mask so that it takes the colour of the theme.

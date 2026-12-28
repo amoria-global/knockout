@@ -7,7 +7,7 @@ import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
 import { withWork, work, type Card } from './cards';
 import { COPY } from './copy';
 import { byPrice, looksLikeLogo } from './feature';
-import { PAYING, QUESTIONS } from './faq';
+import { OPEN, PAYING, QUESTIONS } from './faq';
 import { homeMetadata } from './meta';
 import { buildFace, front } from './faceMesh';
 import FindYourself from './FindYourself';
@@ -177,6 +177,15 @@ it('answers the same questions in every language', () => {
     expect(QUESTIONS[l].faq.length).toBe(n);
     QUESTIONS[l].faq.forEach((x, i) => { expect(x.q).not.toBe(QUESTIONS.en.faq[i].q); expect(x.q + x.a).not.toMatch(/[\u2013\u2014]/); });
   }
+});
+
+it('answers the six questions the owner chose in the open, in his words and his order', () => {
+  const said = OPEN.map((i) => [QUESTIONS.en.faq[i].q, QUESTIONS.en.faq[i].a]);
+  expect(said.map(([q]) => q)).toEqual(['How do I choose a creative?', 'When does the creative get paid?', 'What happens to my selfie?', 'How can I pay?', 'Can I use a photo in an advertisement?', 'Can I join a private stream?']);
+  const his = ['Look for an event like yours in their portfolio. Confirm who will attend, what you’ll receive and when it will arrive.', 'For milestone bookings, funds are released as agreed stages are completed. Review the schedule before you confirm.',
+    'Find My Photos compares your selfie with photos from the event you choose. We delete the selfie when we return your results.', 'Choose from the Mobile Money and card options shown at checkout. Check the currency and total before you confirm.',
+    'A personal download doesn’t cover advertising. Ask the creator for a license that covers your campaign.', 'Open the invitation from your host. If the broadcast requires a ticket, confirm your access before it starts.'];
+  his.forEach((x, n) => expect(said[n][1]).toContain(x));
 });
 
 it('gives every colour token of the page a night value', () => {
