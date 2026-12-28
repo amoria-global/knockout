@@ -6,6 +6,7 @@ import { InviteOthers } from '../InviteOthers';
 import { WatchOnTv } from '../WatchOnTv';
 import { downloadQr, qrDataUrl } from '@/lib/live/qr';
 import { getPublicEventById } from '@/lib/APIs/public/get-events/route';
+import { useRoomCopy } from '@/app/events/roomCopy';
 
 type View = null | 'more' | 'qr' | 'invite';
 
@@ -26,6 +27,10 @@ export function LiveV2Chrome({
   userHasRated,
   onBack,
   onRate,
+  cinema = false,
+  onCinema,
+  effects = true,
+  onEffects,
 }: {
   eventId: string;
   title: string;
@@ -36,7 +41,14 @@ export function LiveV2Chrome({
   userHasRated: boolean;
   onBack: () => void;
   onRate: () => void;
+  /** The lights are down: the picture takes the whole window and the chat floats over it. */
+  cinema?: boolean;
+  onCinema?: () => void;
+  /** The living light, the flying reactions and the wishes over the picture. */
+  effects?: boolean;
+  onEffects?: () => void;
 }) {
+  const c = useRoomCopy();
   const [view, setView] = useState<View>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -141,7 +153,7 @@ export function LiveV2Chrome({
   return (
     <>
       {barHost ? createPortal(
-      <div className="ls-v2-bar">
+      <div className="ls-v2-bar" onClick={(e) => e.stopPropagation()}>
         <div className="ls-v2-bar-l">
           <button type="button" className="ls-v2-btn" onClick={onBack} aria-label="Back">
             <i className="bi bi-chevron-left" aria-hidden="true" />
@@ -170,6 +182,11 @@ export function LiveV2Chrome({
                 <i className="bi bi-cast" aria-hidden="true" />
               </a>
             )
+          ) : null}
+          {onCinema ? (
+            <button type="button" className="ls-v2-btn" onClick={onCinema} aria-pressed={cinema} aria-label={cinema ? c.lights : c.cinema} title={cinema ? c.lights : c.cinema}>
+              <i className={`bi ${cinema ? 'bi-lightbulb' : 'bi-film'}`} aria-hidden="true" />
+            </button>
           ) : null}
           <button type="button" className="ls-v2-btn" onClick={() => setView('more')} aria-label="More" aria-haspopup="dialog">
             <i className="bi bi-three-dots" aria-hidden="true" />
@@ -206,6 +223,12 @@ export function LiveV2Chrome({
             <button type="button" className="ls-v2-row" onClick={() => setView('invite')}>
               <span className="ls-v2-ico"><i className="bi bi-person-plus" /></span>
               <span>Invite viewers<small>Allowed by the host</small></span>
+            </button>
+          ) : null}
+          {onEffects ? (
+            <button type="button" className="ls-v2-row" onClick={onEffects} aria-pressed={effects}>
+              <span className="ls-v2-ico"><i className="bi bi-stars" /></span>
+              <span>{c.effects}<small>{effects ? c.effectsOn : c.effectsOff}</small></span>
             </button>
           ) : null}
           {canPip ? (

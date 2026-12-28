@@ -19,7 +19,9 @@ export interface RoomFacts { id: string; title?: string; photo?: string; eventSt
 export function curtainFor(e: RoomFacts, s: { granted: boolean; checking: boolean; paidEvent: boolean; codeEvent: boolean; deviceError: string | null; overlay: string | null }): CurtainKind | null {
   const state = stateOf({ ...e, startTime: e.eventStartTime, hasLiveStream: true } as unknown as PublicEvent);
   if (state === 'CANCELLED') return 'off';
-  if (state === 'ENDED' || s.overlay === 'ended') return 'ended';
+  // A host who pauses after the hour that was planned is not through: the row says "published" then, and only the word "completed" ends it.
+  const rest = s.overlay === 'paused' && (e.eventStatus || '').toUpperCase() === 'PUBLISHED';
+  if ((state === 'ENDED' && !rest) || s.overlay === 'ended') return 'ended';
   if (s.deviceError) return /^Reconnecting/.test(s.deviceError) ? 'line' : 'taken';
   if (!s.granted) return s.checking ? 'checking' : s.paidEvent ? (e.hasPurchasedAccess ? 'waiting' : 'pass') : s.codeEvent ? 'code' : 'checking';
   if (s.overlay === 'paused') return 'paused';

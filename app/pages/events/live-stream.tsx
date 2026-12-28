@@ -47,7 +47,7 @@ import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
 import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
 import { SeatTaken, WhoWindow, type ViewerInfoData } from '../../events/RoomWindows';
 import Curtain, { curtainFor } from '../../events/Curtain';
-import { sized } from '../../user/photographers/crop';
+import { FrontRow, LivingLight, useEffects, useTap, Velvet } from '../../events/RoomLife';
 import DonationPromptModal from '../../components/DonationPromptModal';
 import { type CurrencyCode } from '../../components/PaymentCurrencyPreview';
 import { initiateAnonymousStreamingPayment, checkAnonymousPaymentStatus } from '@/lib/APIs/payments/xentripay';
@@ -239,6 +239,9 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   const router = useRouter();
   const { isAuthenticated, login: authLogin, user } = useAuth();
   const isV2 = useLiveV2();
+  const effects = useEffects();
+  const [cinema, setCinema] = useState(false);
+  const [kiss, setKiss] = useState<{ x: number; y: number; n: number } | null>(null);
   // Slug livestream route passes the resolved event id as a prop; the
   // legacy /live-stream?eventId= entry point still works via URL params.
   const initialId = eventIdProp || searchParams.get('eventId') || searchParams.get('id') || getInitialEventId();
@@ -1006,7 +1009,8 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             } else if (newStatus === 'ONGOING') {
               setStreamOverlay('live'); // Stream is live (or resumed)
             } else if (newStatus === 'PUBLISHED') {
-              setStreamOverlay('scheduled');
+              // The next answer during a break says "published" again. It is still a break: whoever saw the show live waits for it to go on.
+              setStreamOverlay((o) => (o === 'paused' ? o : 'scheduled'));
             }
 
             // CRITICAL: Never overwrite a valid whepUrl with null.
@@ -1312,7 +1316,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           // of them — otherwise reloading mid-stream would replay the
           // entire reaction history as a fresh storm of float-ups.
           const reactionRows = chatMessages.filter(m => (m.chatType as string) === 'REACTION');
-          const newReactions: Array<{ id: number; emoji: string; timestamp: number }> = [];
+          const newReactions: Array<{ id: number; emoji: string; timestamp: number; who?: string }> = [];
           for (const r of reactionRows) {
             const id = String(r.id);
             if (seenApiMessageIds.current.has(id)) continue;
@@ -1324,6 +1328,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
               id: Date.now() + Math.random() + newReactions.length,
               emoji,
               timestamp: Date.now(),
+              who: (r.viewerUsername || r.sender || undefined) as string | undefined,
             });
           }
           newReactions.forEach((reaction, idx) => {
@@ -2660,7 +2665,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     setOpenMessageMenu(null);
     // Focus on the message input
     setTimeout(() => {
-      const input = document.querySelector('input[placeholder*="Send a message"]') as HTMLInputElement;
+      const input = document.querySelector('.ls-chat-input-row input[type="text"]') as HTMLInputElement;
       if (input) input.focus();
     }, 100);
   };
@@ -3784,6 +3789,15 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
 
   // Main component render
+  // Two touches send love, one plays and pauses. Escape turns the lights on again.
+  const tap = useTap(() => { if (!isSwapping) togglePlay(mainEvent.id); }, (x, y) => { setKiss((k) => ({ x, y, n: (k?.n ?? 0) + 1 })); void handleEmojiReaction('❤️'); });
+  useEffect(() => {
+    if (!cinema) return;
+    const out = (e: KeyboardEvent) => { if (e.key === 'Escape') setCinema(false); };
+    document.addEventListener('keydown', out);
+    document.documentElement.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', out); document.documentElement.style.overflow = ''; };
+  }, [cinema]);
   const curtain = mainEvent?.id ? curtainFor(mainEvent, { granted: streamAccessGranted, checking: accessCheckLoading, paidEvent: isEntryFeeStream(mainEvent), codeEvent: isInviteTokenStream(mainEvent), deviceError, overlay: streamOverlay }) : null;
   return (
     <>
@@ -6717,10 +6731,10 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
       fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
       color: '#efeff1',
       overflow: 'hidden'
-    }} className={`main-container${isV2 ? ' ls-v2' : ''}`}>
+    }} className={`main-container${isV2 ? ' ls-v2' : ''}${isV2 && cinema ? ' rm-cinema' : ''}`}>
 
         {isV2 ? <LiveV2Styles /> : null}
-        {isV2 && mainEvent?.photo ? <div className="rm-air" aria-hidden="true"><img src={sized(mainEvent.photo, 128)} alt="" /></div> : null}
+        {isV2 ? <LivingLight photo={mainEvent?.photo} on={effects.on && !curtain} /> : null}
 
         {/* Main Layout Wrapper: header, then the grid of live-page sections (docs/LIVE_EVENT_STRUCTURE.md) */}
         <div className="lv lv-page">
@@ -6835,7 +6849,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             <div
               ref={videoContainerRef}
               id="main-video-player"
-              onClick={() => !isSwapping && togglePlay(mainEvent.id)}
+              onClick={isV2 ? tap : () => !isSwapping && togglePlay(mainEvent.id)}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
               onTouchStart={handleTouch}
@@ -6856,6 +6870,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                 borderRadius: '16px',
               }}>
 
+              {isV2 && <Velvet shut={!!curtain || !mainEvent?.id} on={effects.on} />}
               {isV2 && curtain && mainEvent?.id && mainEvent.title !== 'Loading...' && (
                 <Curtain
                   kind={curtain} e={mainEvent} code={inviteTokenInput} onCode={(v) => { setInviteTokenInput(v); setInviteTokenError(''); }} onGo={() => { void handleInviteTokenSubmit(); }} busy={inviteTokenLoading} wrong={curtain === 'code' ? inviteTokenError : undefined}
@@ -7384,7 +7399,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                   also gets compact emojis that don't dominate the
                   stage. Sender (fromMe) renders larger for tap feedback,
                   received reactions render small + translucent. */}
-              {activeReactions.map((reaction) => (
+              {!isV2 && activeReactions.map((reaction) => (
                 <div
                   key={reaction.id}
                   style={{
@@ -8408,6 +8423,12 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                   page's own handlers (gift, reaction, back, rating) and hold no stream, payment, gift or wish logic. */}
               {isV2 && mainEvent && mainEvent.title && mainEvent.title !== 'Loading...' && (
                 <>
+                  {!chatOnly && (streamAccessGranted || curtain === 'ended') && (
+                    <FrontRow
+                      messages={mainEvent.messages} reactions={activeReactions} me={lvAccount?.name || anonymousViewerName} on={effects.on} quiet={!!curtain} kiss={kiss} wishes={lvWishes.wishes}
+                      onLove={() => { void handleEmojiReaction('❤️'); }} onReply={(m) => { setLvTab('live'); handleReplyToMessage(m.id, m.sender, m.text); }}
+                    />
+                  )}
                   <LiveV2HostRow
                     eventId={mainEvent.id}
                     title={mainEvent.title}
@@ -8429,6 +8450,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                     invitesOn={!!mainEvent.id && invitesOn(lvWishes.allowInvites ?? mainEvent.allowWishInvites)}
                     userHasRated={userHasRated}
                     onBack={confirmLeaveStream}
+                    cinema={cinema} onCinema={() => { setLvTab('live'); setCinema(!cinema); }} effects={effects.chosen} onEffects={effects.toggle}
                     onRate={() => { setRatingError(""); setShowRatingModal(true); }}
                   />
                 </>

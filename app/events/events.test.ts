@@ -7,6 +7,7 @@ import { wayOf } from './Door';
 import { EVENT } from './eventCopy';
 import { ALL, clockIn, dayIn, fits, inOrder, inWhen, placeOf, priceOf, stateOf, until } from './facts';
 import { PASS } from './passCopy';
+import { heatOf, seatsFor } from './RoomLife';
 import { ROOM } from './roomCopy';
 
 const now = Date.UTC(2026, 11, 29, 10), ev = (o: Partial<PublicEvent>) => ({ id: 'x', title: 'X', eventStatus: 'PUBLISHED', eventDate: '2027-02-20', ...o }) as PublicEvent;
@@ -66,8 +67,12 @@ describe('the curtain before the player', () => {
     expect(curtainFor({ ...e, whepUrl: undefined }, s)).toBe('starting');
     expect(curtainFor({ ...e, eventStatus: 'PUBLISHED', eventDate: '2999-01-01', eventStartTime: '10:00', whepUrl: undefined }, s)).toBe('soon');
     expect(curtainFor(e, { ...s, overlay: 'paused' })).toBe('paused');
+    expect(curtainFor({ ...e, eventStatus: 'PUBLISHED', eventDate: '2026-01-01', eventStartTime: '10:00', endTime: '11:00' }, { ...s, overlay: 'paused' })).toBe('paused'); // longer than planned
     expect(curtainFor(e, { ...s, overlay: 'ended' })).toBe('ended');
     expect(curtainFor({ ...e, eventStatus: 'CANCELLED' }, s)).toBe('off');
+  });
+  it('stays a break however long it lasts', () => {
+    expect(readFileSync('app/pages/events/live-stream.tsx', 'utf8')).toMatch(/newStatus === 'PUBLISHED'\) \{[^}]*o === 'paused' \? o : 'scheduled'/);
   });
   it('lets nobody see "starting" who is not in, and never sells to somebody who has paid', () => {
     const out = { ...s, granted: false };
@@ -77,6 +82,21 @@ describe('the curtain before the player', () => {
     expect(curtainFor(e, { ...out, paidEvent: false, codeEvent: true })).toBe('code');
     expect(curtainFor(e, { ...s, deviceError: 'Reconnecting…' })).toBe('line');
     expect(curtainFor(e, { ...s, deviceError: 'Already watching' })).toBe('taken');
+  });
+});
+
+describe('the front row', () => {
+  const say = (sender: string, t: number) => ({ id: `${sender}${t}`, sender, text: 'hi', createdAt: new Date(1e12 + t * 1000).toISOString() });
+  it('seats you in the middle and the latest speakers beside you, each once, and makes nobody up', () => {
+    const row = seatsFor([say('Kevin', 5), say('Divine', 1), say('Kevin', 2), say('Grace', 9), say('Sonia', 3), say('A viewer', 10), say('Unknown', 11)], 'Sonia', 7);
+    expect(row.map((s) => s?.name ?? null)).toEqual([null, 'Divine', 'Grace', 'Sonia', 'Kevin', null, null]);
+    expect(row[3]).toMatchObject({ me: true });
+    expect(seatsFor([], 'You', 5).filter(Boolean)).toHaveLength(1);
+    expect(seatsFor(Array.from({ length: 40 }, (_, i) => say(`P${i}`, i)), 'Me', 9)).toHaveLength(9);
+  });
+  it('is warm only while people really react', () => {
+    const now = 1e6, many = (n: number, ago = 1000) => Array(n).fill(now - ago);
+    expect([heatOf([], now), heatOf(many(4), now), heatOf(many(10), now), heatOf(many(18), now), heatOf(many(50, 9000), now)]).toEqual([0, 1, 2, 3, 0]);
   });
 });
 
