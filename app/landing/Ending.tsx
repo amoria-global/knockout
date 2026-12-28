@@ -1,35 +1,60 @@
 'use client';
-import { GET_APP_PAGE_URL } from '@/lib/qr/eventQr';
+import type { CSSProperties } from 'react';
+import { GET_APP_PAGE_URL, PLAY_STORE_URL } from '@/lib/qr/eventQr';
 import { CONTACT } from '@/lib/seo/facts';
 import QrCodeSvg from '../components/QrCodeSvg';
 import { useLanguage } from '../providers/LanguageProvider';
 import PayCards from '../components/PayCards';
 import { useCopy } from './copy';
 import { Countdown, FilmGate, useProjector } from './FilmLeader';
-import { PAYING, QUESTIONS } from './faq';
+import { OPEN, PAYING, QUESTIONS } from './faq';
 import Title from './Title';
 import { frame } from './wall';
 
-/** Questions and the app. The words are in faq.ts. */
+/** Lines from Kigali over the dots of world-dots.webp (1600 x 760), which was drawn from world.json. */
+const WAYS = [
+  { d: 'M910 481Q848 291 785 211', x: 785, y: 211 },
+  { d: 'M910 481Q680 223 449 263', x: 449, y: 263 },
+  { d: 'M910 481Q965 361 1020 342', x: 1020, y: 342 },
+  { d: 'M910 481Q902 519 895 605', x: 895, y: 605 },
+  { d: 'M910 481Q846 404 783 438', x: 783, y: 438 },
+  { d: 'M910 481Q732 417 554 592', x: 554, y: 592 },
+  { d: 'M910 481Q1090 253 1270 267', x: 1270, y: 267 },
+];
+
+/** Questions and the app. Six are answered in the open, the way the owner laid them out; the words are in faq.ts. */
 export function Ask() {
   const c = useCopy();
   const { locale } = useLanguage();
-  const { sum, faq } = QUESTIONS[locale as keyof typeof QUESTIONS] ?? QUESTIONS.en;
+  const { faq } = QUESTIONS[locale as keyof typeof QUESTIONS] ?? QUESTIONS.en;
   return (
     <section id="ask" className="ln-ask" aria-labelledby="ln-ask-title">
-      <div className="ln-in ln-ask-in" data-no-translate="">
-        <div>
-          <Title id="ln-ask-title" text={c.ask.title} />
-          <p className="ln-sum">{sum}</p>
-          <div className="ln-faq">{faq.map(({ q, a }, i) => <details key={i} name="faq"><summary>{q}</summary>{i === PAYING ? <div className="ln-faq-pay"><PayCards look="hand" /><p>{a.slice(a.indexOf('. ') + 2)}</p></div> : <p>{a}</p>}</details>)}</div>
-          <p className="ln-after"><a href="/user/privacy-policy">{c.ask.privacy}</a></p>
+      <div className="ln-ask-map" aria-hidden="true">
+        <i />
+        <svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid slice">
+          {WAYS.map((w, i) => <g key={i} style={{ '--i': i } as CSSProperties}><path d={w.d} pathLength={100} /><path d={w.d} pathLength={100} className="ln-way" /><circle cx={w.x} cy={w.y} r={5} /></g>)}
+          <circle cx={910} cy={481} r={8} className="ln-way-home" />
+        </svg>
+      </div>
+      <div className="ln-in" data-no-translate="">
+        <p className="ln-kick">{c.ask.kicker}</p>
+        <Title id="ln-ask-title" text={c.ask.title} />
+        <ul className="ln-asked">
+          {OPEN.map((i) => <li key={i}><h3>{faq[i].q}</h3>{i === PAYING ? <><p>{faq[i].a.slice(faq[i].a.indexOf('. ') + 2)}</p><PayCards look="hand" /></> : <p>{faq[i].a}</p>}</li>)}
+        </ul>
+        <p className="ln-after ln-ask-go"><a href="/user/privacy-policy">{c.ask.privacy} <i aria-hidden="true">→</i></a><a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">{c.ask.payGo} <i aria-hidden="true">→</i></a></p>
+        <div className="ln-ask-in">
+          <div>
+            <h3>{c.ask.more}</h3>
+            <div className="ln-faq">{faq.map(({ q, a }, i) => !OPEN.includes(i) && <details key={i} name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+          </div>
+          <aside className="ln-app">
+            <h3>{c.ask.app}</h3>
+            <p>{c.ask.appLine}</p>
+            <div className="ln-qr"><QrCodeSvg value={GET_APP_PAGE_URL} size={168} /><span>{c.ask.scan}</span></div>
+            <p className="ln-help"><b>{c.ask.help}</b> <a href={`tel:${CONTACT.phone.replace(/ /g, '')}`}>{CONTACT.phone}</a></p>
+          </aside>
         </div>
-        <aside className="ln-app">
-          <h3>{c.ask.app}</h3>
-          <p>{c.ask.appLine}</p>
-          <div className="ln-qr"><QrCodeSvg value={GET_APP_PAGE_URL} size={168} /><span>{c.ask.scan}</span></div>
-          <p className="ln-help"><b>{c.ask.help}</b> <a href={`tel:${CONTACT.phone.replace(/ /g, '')}`}>{CONTACT.phone}</a></p>
-        </aside>
       </div>
     </section>
   );
