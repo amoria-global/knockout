@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useWizardCopy } from '@/app/sign/wizardCopy';
+import { metalOf } from '@/app/styles/metal';
+import { capitalStart } from '@/lib/text/capitals';
+import Icon from '../explore/Icon';
 import {
   ACCEPTED_PRICE_LIST_TYPES,
-  assumedNote,
   checkPriceListFiles,
   fitPackagesToTiers,
   readingStage,
@@ -14,21 +17,6 @@ import {
   withoutAssumed,
 } from '@/lib/photographer/ai-package-import';
 
-const PINK = '#F20C8F';
-const NAVY = '#083A85';
-const TEXT_PRIMARY = '#111827';
-const TEXT_SECONDARY = '#374151';
-const TEXT_MUTED = '#6b7280';
-const BORDER = '#e5e7eb';
-const SURFACE = '#f9fafb';
-const ERROR = '#b91c1c';
-const WARN = '#92400E';
-const WARN_BG = '#FEF3C7';
-
-const SESSIONS = [['STUDIO', 'Indoor (Studio)'], ['OUTDOOR', 'Outdoor (Events)']] as const;
-// Short labels so the three steps stay on one line each on a phone.
-const STEPS = [[1, '1. Upload'], [2, '2. Organize'], [3, '3. Review']] as const;
-
 interface PriceListImportProps {
   /** Kept by the wizard, so the Outdoor and Indoor steps share one upload. */
   state: PriceListImportState;
@@ -38,12 +26,7 @@ interface PriceListImportProps {
   /** Fills the wizard's tiers with the organized packages. */
 }
 
-const priceText = (d: PriceListDraft) => {
-  const n = typeof d.price === 'number' ? d.price : Number(String(d.price ?? '').replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) && n > 0 ? `${Math.round(n).toLocaleString()} ${d.currencyCode || ''}`.trim() : 'Price needed';
-};
-
-const draftTitle = (d: PriceListDraft) => (d.originalTitle || d.packageName || 'Untitled package').trim();
+const draftTitle = (d: PriceListDraft) => capitalStart((d.originalTitle || d.packageName || 'Untitled package').trim());
 
 /**
  * The profile's "Upload & Create Packages" flow for the signup wizard: upload a menu PDF, Word document
@@ -51,7 +34,7 @@ const draftTitle = (d: PriceListDraft) => (d.originalTitle || d.packageName || '
  * Gold and Diamond (then Premium, Basic...) named packages. On signup this is the only way to add packages.
  */
 const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange, ensureSession }) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const c = useWizardCopy(), inputRef = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const [waited, setWaited] = useState(0);
@@ -102,227 +85,57 @@ const PriceListImport: React.FC<PriceListImportProps> = ({ state, onStateChange,
   const savedCount = (['outdoor', 'studio'] as const)
     .reduce((n, k) => n + Object.keys(fitted[k].tiers).length + fitted[k].extras.length, 0);
 
-  const pill = (active: boolean): React.CSSProperties => ({
-    padding: '8px 14px', borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
-    border: `1.5px solid ${active ? PINK : BORDER}`,
-    background: active ? PINK : '#fff', color: active ? '#fff' : TEXT_PRIMARY,
-  });
-  const primaryBtn = (disabled: boolean): React.CSSProperties => ({
-    padding: '12px 18px', borderRadius: 12, border: 'none', fontSize: 13.5, fontWeight: 800, color: '#fff',
-    background: disabled ? '#d1d5db' : `linear-gradient(135deg, ${NAVY} 0%, ${PINK} 130%)`,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-  });
-
-  const money = (n: number) => `${n.toLocaleString()}${fitted.currencyCode ? ` ${fitted.currencyCode}` : ''}`;
-
-  /** One session's packages in the dashboard's order: Diamond, Gold, Silver, then Premium, Basic, Tier 6... */
-  /** Only what the document has: no tier is required, so missing ones are simply not listed. */
-  const reviewSession = (label: string, session: PackageImportResult['outdoor']) => {
-    const rows: { name: string; title?: string; value: string; tone: 'ok' | 'muted' }[] = [];
-    (['Diamond', 'Gold', 'Silver'] as const).forEach(t => {
-      const v = session.tiers[t];
-      if (v) rows.push({ name: t, title: session.titles[t], value: money(v.price), tone: 'ok' });
-    });
-    session.extras.forEach(e => rows.push({ name: e.name, title: e.title, value: money(e.price), tone: 'ok' }));
-    session.leftOut.forEach(t => rows.push({ name: 'No price', title: t, value: 'Not saved', tone: 'muted' }));
-    if (rows.length === 0) return null;
-    const color = { ok: NAVY, muted: TEXT_MUTED };
-    return (
-      <div style={{ padding: 14, borderRadius: 14, border: `1px solid ${BORDER}`, background: '#fff' }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: TEXT_PRIMARY, marginBottom: 8 }}>{label}</div>
-        {rows.map((r, i) => (
-          <div key={`${r.name}-${i}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, fontSize: 12.5, padding: '6px 0', borderTop: `1px solid ${SURFACE}` }}>
-            <span style={{ minWidth: 0 }}>
-              <span style={{ fontWeight: 800, color: TEXT_SECONDARY }}>{r.name}</span>
-              {r.title && <span style={{ color: TEXT_MUTED, marginLeft: 6, wordBreak: 'break-word' }}>{r.title}</span>}
-            </span>
-            <span style={{ fontWeight: 800, color: color[r.tone], whiteSpace: 'nowrap' }}>{r.value}</span>
-          </div>
-        ))}
-      </div>
-    );
+  const money = (n: number) => `${fitted.currencyCode ? `${fitted.currencyCode} ` : ''}${n.toLocaleString('en-US')}`;
+  const where = (value: 'OUTDOOR' | 'STUDIO' | undefined, pick: (v: 'OUTDOOR' | 'STUDIO') => void, label: string) => <div className="ln-chips" role="group" aria-label={label}>{(['OUTDOOR', 'STUDIO'] as const).map((v) => <button key={v} type="button" className="ln-chip" aria-pressed={value === v} onClick={() => pick(v)}>{c.places[v]}</button>)}</div>;
+  /** Only what the document has, the most expensive first: no tier is required, so missing ones are simply not listed. */
+  const review = (label: string, session: PackageImportResult['outdoor']) => {
+    const rows = [...(['Diamond', 'Gold', 'Silver'] as const).flatMap((t) => (session.tiers[t] ? [{ name: t as string, title: session.titles[t], value: money(session.tiers[t]!.price) }] : [])), ...session.extras.map((e) => ({ name: e.name, title: e.title, value: money(e.price) })), ...session.leftOut.map((t) => ({ name: '', title: t, value: c.leftOut }))];
+    return rows.length ? <section className="wz-review"><h3>{label}</h3><ul>{rows.map((r, i) => <li key={i} data-metal={r.name ? metalOf(r.name) : undefined}>{r.name && <i aria-hidden="true" />}<span><b>{r.name || capitalStart(r.title ?? '')}</b>{r.name && capitalStart(r.title ?? '')}</span><strong>{r.value}</strong></li>)}</ul></section> : null;
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-        {STEPS.map(([num, label]) => {
-          const active = step === num;
-          const done = step > num;
-          return (
-            <div key={num} role={done ? 'button' : undefined} tabIndex={done ? 0 : undefined}
-              onClick={done ? () => { setError(''); set({ step: num }); } : undefined}
-              onKeyDown={done ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set({ step: num }); } } : undefined}
-              style={{ cursor: done ? 'pointer' : 'default',
-              padding: '8px 6px', borderRadius: 10, textAlign: 'center', fontSize: 11.5, fontWeight: 800,
-              border: `1.5px solid ${active || done ? PINK : BORDER}`,
-              background: active ? 'rgba(242,12,143,0.08)' : '#fff',
-              color: active || done ? PINK : TEXT_MUTED,
-            }}>{label}</div>
-          );
-        })}
-      </div>
-
-      {error && (
-        <div role="alert" style={{ fontSize: 12.5, color: ERROR, fontWeight: 600, lineHeight: 1.45 }}>{error}</div>
-      )}
+    <div className="wz-list">
+      <ol className="wz-tabs">{c.listTabs.map((t, i) => { const n = (i + 1) as 1 | 2 | 3; return <li key={t} aria-current={step === n ? 'step' : undefined} data-done={step > n || undefined}>{step > n ? <button type="button" onClick={() => { setError(''); set({ step: n }); }}>{t}</button> : <span>{t}</span>}</li>; })}</ol>
+      {error && <p className="wz-bad" role="alert">{c.say(error)}</p>}
 
       {step === 1 && (
-        <div style={{ padding: 16, borderRadius: 16, border: `1px solid ${BORDER}`, background: SURFACE, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: PINK, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 7 }}>Packages with no Indoor / Outdoor label</div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {SESSIONS.map(([st, label]) => (
-                <button key={st} type="button" onClick={() => set({ defaultSession: st })} style={pill(defaultSession === st)}>{label}</button>
-              ))}
-            </div>
-            <div style={{ fontSize: 11.5, color: TEXT_MUTED, marginTop: 6 }}>
-              We read Indoor and Outdoor from your document. A package it doesn&apos;t label goes here; you can move it in the next step.
-            </div>
-          </div>
-
-          <div>
-            <input
-              ref={inputRef}
-              type="file"
-              accept={ACCEPTED_PRICE_LIST_TYPES}
-              multiple
-              style={{ display: 'none' }}
-              onChange={e => { addFiles(e.target.files); e.target.value = ''; }}
-            />
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => inputRef.current?.click()}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
-              style={{
-                padding: '22px 16px', borderRadius: 14, border: `2px dashed ${PINK}`, background: '#fff',
-                color: PINK, fontWeight: 800, fontSize: 13.5, cursor: 'pointer',
-                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center',
-              }}
-            >
-              <i className="bi bi-cloud-arrow-up" style={{ fontSize: 26 }} aria-hidden />
-              <span>Choose Menu PDF or Package Photos</span>
-              <span style={{ fontSize: 11.5, fontWeight: 600, color: TEXT_MUTED }}>PDF, Word document or photos, up to 5 files</span>
-            </div>
-            {files.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                {files.map((f, idx) => (
-                  <span key={`${f.name}-${idx}`} style={{
-                    padding: '5px 10px', borderRadius: 999, background: '#fff', border: `1px solid ${BORDER}`,
-                    fontSize: 11.5, fontWeight: 700, color: TEXT_PRIMARY, display: 'inline-flex', alignItems: 'center', gap: 6,
-                    maxWidth: '100%', wordBreak: 'break-all',
-                  }}>
-                    {f.name}
-                    <button type="button" aria-label={`Remove ${f.name}`}
-                      onClick={() => { const next = files.filter((_, i) => i !== idx); setError(''); set({ files: next }); }}
-                      style={{ background: 'none', border: 'none', color: ERROR, cursor: 'pointer', padding: 0, fontSize: 14, lineHeight: 1 }}>
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <button type="button" onClick={() => void scan()} disabled={scanning || files.length === 0} style={primaryBtn(scanning || files.length === 0)}>
-            {scanning ? `${readingStage(waited)}…` : error ? 'Try again' : 'Scan & Organize Packages'}
+        <>
+          <input ref={inputRef} type="file" accept={ACCEPTED_PRICE_LIST_TYPES} multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
+          <button type="button" className="wz-drop wz-paper ck-keep-radius" data-over={over || undefined} data-reading={scanning || undefined} disabled={scanning} onClick={() => inputRef.current?.click()} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}>
+            {/* A sheet with prices on it; while it is read, a line of light runs down over it. */}
+            <span className="wz-sheet" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+            <span><b>{scanning ? `${c.say(readingStage(waited))}...` : c.listDrop}</b>{scanning ? c.reading : c.listDropLine}</span>
           </button>
-          <div role="status" aria-live="polite" style={{ fontSize: 11.5, color: TEXT_MUTED, textAlign: 'center', marginTop: -6, minHeight: 16 }}>
-            {scanning ? 'Most price lists take under 20 seconds. You can keep this page open.' : ''}
-          </div>
-        </div>
+          <span className="ln-hear" role="status" aria-live="polite">{scanning ? c.reading : ''}</span>
+          {files.length > 0 && <ul className="wz-files">{files.map((f, i) => <li key={`${f.name}-${i}`}>{f.name}<button type="button" aria-label={`${c.takeOut} ${f.name}`} onClick={() => { setError(''); set({ files: files.filter((_, k) => k !== i) }); }}><Icon name="close" size={13} /></button></li>)}</ul>}
+          <div className="wz-row"><span>{c.unsure}</span>{where(defaultSession, (v) => set({ defaultSession: v }), c.unsure)}</div>
+          {files.length > 0 && !scanning && <button type="button" className="ln-btn ln-btn-navy" onClick={() => void scan()}>{error ? c.retry : c.read}</button>}
+        </>
       )}
 
       {step === 2 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ fontSize: 12, color: TEXT_MUTED, lineHeight: 1.45 }}>
-            We found {drafts.length} package{drafts.length === 1 ? '' : 's'}. Put each in Indoor or Outdoor, delete any you don&apos;t want, then press Continue.
-          </div>
-          {drafts.map(d => (
-            <div key={d.tempId} style={{ padding: 14, borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: TEXT_PRIMARY }}>{draftTitle(d)}</div>
-                </div>
-                <div style={{ fontSize: 14, fontWeight: 900, color: priceText(d) === 'Price needed' ? ERROR : NAVY }}>{priceText(d)}</div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 8 }}>
-                {([
-                  ['price', 'Price', d.price],
-                  ['durationHours', 'Hours', d.durationHours],
-                  ['includedPhotos', 'Photos', d.includedPhotos],
-                  ['deliveryDays', 'Delivery days', d.deliveryDays],
-                ] as const).map(([key, label, value]) => {
-                  const flagged = (d.assumedFields ?? []).includes(key);
-                  const missingPrice = key === 'price' && !(Number(value) > 0);
-                  return (
-                    <label key={key} style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11, fontWeight: 700, color: flagged || missingPrice ? (missingPrice ? ERROR : WARN) : TEXT_MUTED }}>
-                      {label}{flagged ? ' (check)' : ''}
-                      <input
-                        type="text" inputMode="numeric" value={value ? String(value) : ''}
-                        placeholder={key === 'price' ? 'Needed' : '0'}
-                        onChange={e => {
-                          const n = Number(e.target.value.replace(/\D/g, ''));
-                          updateDraft(d.tempId, { [key]: n > 0 ? n : null } as Partial<PriceListDraft>);
-                        }}
-                        style={{
-                          padding: '7px 9px', borderRadius: 8, fontSize: 13, fontWeight: 700, color: TEXT_PRIMARY, background: '#fff',
-                          border: `1.5px solid ${flagged ? '#D97706' : missingPrice ? ERROR : BORDER}`,
-                        }}
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-              {assumedNote(d.assumedFields) && (
-                <div role="note" style={{ fontSize: 11.5, fontWeight: 600, color: WARN, background: WARN_BG, borderRadius: 8, padding: '6px 9px', lineHeight: 1.4 }}>
-                  {assumedNote(d.assumedFields)}
-                </div>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  {SESSIONS.map(([st, label]) => {
-                    const on = d.serviceType === st;
-                    return (
-                      <button key={st} type="button" onClick={() => updateDraft(d.tempId, { serviceType: st })} style={{
-                        padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
-                        border: `1px solid ${on ? PINK : BORDER}`, background: on ? PINK : '#fff', color: on ? '#fff' : TEXT_SECONDARY,
-                      }}>{label}</button>
-                    );
+        <>
+          <p>{drafts.length ? c.found(drafts.length) : c.noPacks}</p>
+          {drafts.map((d) => {
+            const priced = Number(d.price) > 0;
+            return (
+              <article key={d.tempId} className="wz-draft">
+                <header><h3>{draftTitle(d)}</h3>{priced ? <strong>{`${d.currencyCode ? `${d.currencyCode} ` : ''}${Math.round(Number(d.price)).toLocaleString('en-US')}`}</strong> : <strong data-missing="">{c.noPrice}</strong>}</header>
+                <div className="wz-four">
+                  {([['price', c.price, d.price], ['durationHours', c.hours, d.durationHours], ['includedPhotos', c.photosN, d.includedPhotos], ['deliveryDays', c.days, d.deliveryDays]] as const).map(([key, label, value]) => {
+                    const flagged = (d.assumedFields ?? []).includes(key);
+                    return <label key={key}>{flagged && <em>{c.checkIt}</em>}{label}<input type="text" inputMode="numeric" value={value ? Number(value).toLocaleString('en-US') : ''} placeholder="0" data-flag={flagged || (key === 'price' && !priced) || undefined} onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, '')); updateDraft(d.tempId, { [key]: n > 0 ? n : null } as Partial<PriceListDraft>); }} /></label>;
                   })}
                 </div>
-                <button type="button" onClick={() => removeDraft(d.tempId)} style={{
-                  padding: '5px 10px', borderRadius: 8, border: '1px solid rgba(220,38,38,0.35)',
-                  background: 'rgba(254,242,242,0.85)', color: '#DC2626', fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
-                }}>Delete</button>
-              </div>
-              {(d.ingredients ?? []).length > 0 && (
-                <div style={{ fontSize: 11.5, color: TEXT_MUTED }}>{(d.ingredients ?? []).join(' • ')}</div>
-              )}
-            </div>
-          ))}
-          {drafts.length === 0 && (
-            <div style={{ fontSize: 12.5, color: TEXT_MUTED, textAlign: 'center', padding: 12 }}>No packages left. Upload another document, or submit without packages and add them later from your dashboard.</div>
-          )}
-        </div>
+                {(d.ingredients ?? []).length > 0 && <p>{(d.ingredients ?? []).join(', ')}</p>}
+                <footer>{where(d.serviceType as 'OUTDOOR' | 'STUDIO' | undefined, (v) => updateDraft(d.tempId, { serviceType: v }), draftTitle(d))}<button type="button" className="ln-text" aria-label={`${c.takeOut} ${draftTitle(d)}`} onClick={() => removeDraft(d.tempId)}>{c.takeOut}</button></footer>
+              </article>
+            );
+          })}
+        </>
       )}
 
-      {step === 3 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ fontSize: 12, color: TEXT_MUTED, lineHeight: 1.45 }}>
-            {savedCount > 0 ? (
-              <strong style={{ color: '#047857' }}><i className="bi bi-check-circle-fill" style={{ marginRight: 6 }} />{savedCount} package{savedCount === 1 ? '' : 's'} will be saved.</strong>
-            ) : (
-              <strong style={{ color: ERROR }}>None of these packages has a price, so none will be saved.</strong>
-            )}{' '}
-            As on your profile, the priciest is Diamond, then Gold and Silver; any more are Premium, Basic and so on.
-            To change something, go back to Organize or upload again.
-          </div>
-          {reviewSession('Outdoor (Events)', fitted.outdoor)}
-          {reviewSession('Indoor (Studio)', fitted.studio)}
-        </div>
-      )}
+      {step === 3 && <><p>{savedCount > 0 ? <><b>{c.willSave(savedCount)}.</b> {c.order}</> : <b>{c.noneSaved}</b>}</p>{review(c.places.OUTDOOR, fitted.outdoor)}{review(c.places.STUDIO, fitted.studio)}</>}
     </div>
   );
 };

@@ -78,3 +78,19 @@ Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture,
 ## Mobile Money networks (`public/pay`)
 
 Taken on 2026-12-28 from the companies' own apps, only to show which network a buyer can pay with; the marks belong to them. `zamtel.webp`: My Zamtel (App Store Zambia). `halopesa.webp`: HaloPesa (Google Play; the App Store one wears a Christmas hat). `mixx-tz.webp`: Mixx Tanzania, formerly Tigo Pesa. `mixx-sn.webp`: Mixx Sénégal, formerly Free Money.
+
+## Photographers (`public/photographers`)
+
+`host.webp`: Pexels 39394053 (Pexels licence: free, commercial use, no credit needed), on the invitation to post an event. All other people on the page are our own photographers with the pictures they uploaded. `app/user/photographers/faces.json` says where the face is in each of those; `scripts/photographer-faces.py` makes it again.
+
+## Booking windows (`public/booking`)
+
+All from Pexels (free, commercial use, no credit needed): `wedding` 29723870, `tradition` 39942368, `birthday` 5804907, `graduation` 27945948, `conference` 38111333, `concert` 17631013, `portrait` 19841126, `fashion` 20660457. The photographer in the direct booking is always their own picture.
+
+## Signing in (`public/sign`)
+
+All from Pexels (free, commercial use, no credit needed): `login` 693419, `photographer` 39714822, `client` 40537299, `coordinator` 15370206, `code` 30517378.
+
+## Flags (`public/flags`)
+
+MIT (see the LICENSE beside them), the thirteen added on 2026-12-28 from flagcdn.com (public domain); `bj`, `bf`, `cg`, `ga`, `sn` and `es` are drawn here in a simple form.

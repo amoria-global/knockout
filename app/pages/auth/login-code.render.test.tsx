@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock('@/app/sign/Frame', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</>, Field: ({ id, label, children }: { id: string; label: React.ReactNode; children: React.ReactNode }) => <div><label htmlFor={id}>{label}</label>{children}</div> }));
 vi.mock('next/link', () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
 vi.mock('@/app/providers/AuthProvider', () => ({ useAuth: () => ({ login: vi.fn() }) }));
 vi.mock('@/app/components/OtpInput', () => ({ default: () => null }));

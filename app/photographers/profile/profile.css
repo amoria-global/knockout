@@ -1,0 +1,90 @@
+/* A photographer's own page. Their prints lie on the table; the paper is white by night too, like real paper. */
+.pho main { overflow: clip; } .ln .pho-line { margin-top: 8px; font-size: 18px; color: var(--soft); } .pho section > .pho-line, .pho-offer .pho-line { max-width: 34em; }
+.pho-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 20px clamp(24px, 4vw, 64px); align-items: center; padding-block: 34px clamp(56px, 6vw, 92px); }
+.pho-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--navy); text-decoration: none; } .pho-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* One word of the name has to fit beside the portrait, however long it is. */
+.ln .pho-say h1 { margin-top: 6px; padding: .12em .1em .16em .06em; font-family: 'Alex Brush', cursive; font-size: clamp(54px, min(8.6vw, calc(84vw / var(--long))), 124px); font-weight: 400; line-height: .92; color: var(--ink); overflow-wrap: anywhere; animation: pho-write 1.3s .1s linear backwards; }
+.pho-below { margin-top: -4px; font-size: 18px; color: var(--soft); } .pho-kinds { margin-top: 10px; font-size: 21px; font-weight: 700; line-height: 1.3; }
+.pho-say ul { display: grid; gap: 4px; margin-top: 12px; font-size: 18px; color: var(--soft); } .pho-say li { display: flex; align-items: center; gap: 7px; } .pho-say li svg { margin-left: -3px; } .pho-say .pho-busy { font-weight: 700; color: var(--pink-ink); }
+.pho-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; } .pho-acts .ln-btn { gap: 8px; } .pho-acts .ln-btn-pink { min-width: 150px; } .pho-acts [aria-pressed="true"] svg { color: #F20C8F; } .pho-told { min-height: 1.45em; margin-top: 8px; color: var(--soft); }
+
+/* The scene: the portrait behind, the pile of prints in front of it. */
+.pho-scene { position: relative; container-type: inline-size; aspect-ratio: 1 / .94; }
+.pho-portrait { position: absolute; left: 1%; top: 0; width: 62%; aspect-ratio: .8; overflow: hidden; background: #0d1422; border: 12px solid #fff; border-radius: 4px; box-shadow: 0 34px 60px -26px rgba(4, 9, 20, .6), 0 2px 8px rgba(4, 9, 20, .16); rotate: -3.2deg; animation: pho-deal .8s var(--out) backwards; }
+.pho-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; } .pho-portrait img:is([style*="left"]) { inset: auto; } .pho-portrait[data-logo] img { object-fit: contain; padding: 9%; } .pho-portrait span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34cqw; font-weight: 700; color: #fff; background: #083A85; }
+.pho-pile { position: absolute; right: 1%; bottom: 0; width: 50%; aspect-ratio: 1; animation: pho-deal .8s .18s var(--out) backwards; }
+.ln .pho-print { position: absolute; inset: 0; display: block; padding: 10px 10px 34px; background: #fff; border: 0; border-radius: 4px !important; box-shadow: 0 20px 44px -18px rgba(4, 9, 20, .65), 0 1px 5px rgba(4, 9, 20, .2); cursor: pointer; transition: translate .52s cubic-bezier(.5, 0, .2, 1), rotate .52s cubic-bezier(.5, 0, .2, 1); }
+.pho-print img { width: 100%; height: 100%; object-fit: cover; background: #dfe5ee; border-radius: 1px; }
+.pho-print[data-at="0"] { rotate: 4deg; } .pho-print[data-at="1"] { rotate: -2.5deg; translate: -2% 2%; } .pho-print[data-at="2"] { rotate: 9deg; translate: 3% -1%; } .pho-print[data-at="3"] { rotate: 0deg; translate: 0 1%; }
+.pho-print[data-off] { translate: 62% -14%; rotate: 21deg; } .pho-print[data-at="0"]:hover:not([data-off]) { rotate: 2deg; translate: 0 -6px; }
+.ln .pho-hold { position: absolute; z-index: 20; right: 0; bottom: 0; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 50% !important; cursor: pointer; }
+.pho-hero[data-alone] .pho-portrait { left: 18%; width: 70%; } .pho-hero[data-alone] .pho-scene { aspect-ratio: 1 / .9; }
+.pho-wait { display: block; height: 26px; margin-top: 14px; border-radius: 10px; background: linear-gradient(100deg, var(--hollow) 40%, var(--pale) 50%, var(--hollow) 60%) 0 / 220% 100%; animation: pho-shine 1.2s linear infinite; } .pho-wait.pho-portrait { height: auto; margin: 0; }
+
+/* The work */
+.pho-work { scroll-margin-top: 90px; padding-block: 0 clamp(56px, 6vw, 88px); } .pho-work h2 { scroll-margin-top: 96px; }
+.pho-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 21vw, 290px); grid-auto-flow: dense; gap: 10px; margin-top: 22px; }
+.ln .pho-wall button { position: relative; padding: 0; overflow: hidden; background: var(--hollow); border: 0; border-radius: 6px !important; cursor: pointer; } .pho-wall button { grid-area: span var(--h) / span var(--w); } .pho-wall img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; transition: scale .8s var(--out); } .pho-wall button:hover img { scale: 1.04; }
+.pho-wall button > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 16px 13px; font-size: 18px; line-height: 1.2; text-align: left; color: #fff; background: linear-gradient(transparent, rgba(4, 8, 18, .78)); }
+
+/* What can be booked */
+.pho-offer { padding-block: clamp(48px, 5vw, 76px); background: var(--pale); }
+.pho-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px 18px; margin-top: 30px; }
+.pho-packs article { display: flex; flex-direction: column; overflow: hidden; background: var(--card); border-radius: 20px; box-shadow: 0 0 0 1px var(--rule), 0 26px 44px -34px rgba(4, 12, 30, .7); transition: translate .45s var(--out), box-shadow .45s; }
+/* The lid of polished metal. A light runs over it, and the prints fan out of it. */
+.pho-metal { position: relative; height: 176px; padding: 20px 22px; overflow: hidden; color: var(--m-ink); background: var(--metal); background-size: 220% 100%; background-position: 12% 0; transition: background-position 1.1s var(--out); }
+.pho-metal::before { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .85) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat; animation: pho-gleam 7s calc(var(--n) * .5s) infinite; }
+.ln .pho-metal h3 { position: relative; font-size: 34px; line-height: 1; color: inherit; } .pho-metal p { position: relative; margin-top: 5px; font-weight: 700; }
+.pho-fan { position: absolute; right: 26px; bottom: -34px; width: 118px; height: 150px; } .pho-fan img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #dfe5ee; border: 6px solid #fff; border-bottom-width: 18px; border-radius: 3px; box-shadow: 0 12px 24px -10px rgba(4, 9, 20, .6); transform-origin: 50% 120%; rotate: calc(var(--k) * 9deg + 5deg); translate: calc(var(--k) * 12px) 0; transition: rotate .55s cubic-bezier(.2, 1.3, .4, 1), translate .55s cubic-bezier(.2, 1.3, .4, 1); }
+.pho-packs dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 4px 10px; padding: 20px 22px 0; } .pho-packs dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .pho-packs dt { font-size: 15px; line-height: 1.2; color: var(--soft); } .pho-packs dd { font-size: 31px; font-weight: 700; line-height: 1.1; }
+.pho-packs ul { display: grid; gap: 5px; margin: 16px 22px 0; padding-top: 15px; border-top: 1px solid var(--rule); } .pho-packs li { display: flex; gap: 9px; line-height: 1.3; } .pho-packs li svg { flex: none; margin-top: 2px; color: var(--navy); }
+.pho-packs article > .ln-btn { margin: auto 22px 22px; min-height: 46px; } .pho-packs article > :nth-last-child(2) { margin-bottom: 20px; }
+@media (hover: hover) {
+  .pho-packs article:not(.pho-own):hover { translate: 0 -8px; box-shadow: 0 0 0 1px var(--rule), 0 44px 60px -34px rgba(4, 12, 30, .85); } .pho-packs article:hover .pho-metal { background-position: 88% 0; }
+  .pho-packs article:hover .pho-fan img { rotate: calc(var(--k) * 22deg + 2deg); translate: calc(var(--k) * 40px) -20px; }
+}
+/* None of them fits: a strip under all, with what the others do not have. */
+.pho-packs .pho-own { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding: 20px 24px; background: none; box-shadow: none; border: 2px dashed var(--edge); } .ln .pho-own h3 { font-size: 24px; } .pho-own p { flex: 1 1 280px; color: var(--soft); } .pho-packs .pho-own > .ln-btn { margin: 0; } .pho-packs .pho-own > :nth-last-child(2) { margin-bottom: 0; }
+@keyframes pho-gleam { 0%, 62% { background-position: 160% 0; } 88%, 100% { background-position: -60% 0; } }
+
+/* The diary */
+.pho-free { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 26px clamp(28px, 5vw, 76px); align-items: start; padding-block: clamp(56px, 6vw, 88px); }
+.pho-days { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 36px; min-height: 350px; } .ln .pho-month h3 { min-height: 40px; font-size: 20px; line-height: 40px; text-align: center; } .pho-month h3::first-letter { text-transform: uppercase; }
+.pho-month > div { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; } .pho-month span { padding: 3px 0; font-size: 14px; text-align: center; color: var(--soft); }
+.ln .pho-month button { position: relative; height: 44px; padding: 0; font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 12px !important; cursor: pointer; } .ln .pho-month button:hover:not(:disabled) { color: #fff; background: #E00B84; } .ln .pho-month button:disabled { font-weight: 400; color: var(--mute); cursor: default; } .ln .pho-month button:disabled:not([data-taken]) { opacity: .55; }
+.pho-month [data-taken]::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: var(--pink); rotate: -18deg; } .pho-month [data-part]::after, .pho-key i { content: ''; position: absolute; left: calc(50% - 3px); bottom: 5px; width: 6px; height: 6px; background: var(--pink); border-radius: 50%; } .pho-key { grid-column: 1 / -1; color: var(--soft); } .pho-key i { position: static; display: inline-block; vertical-align: .12em; }
+.ln .pho-turn { position: absolute; top: 0; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--ink); background: none; border: 0; border-radius: 50% !important; cursor: pointer; } .pho-turn:hover:not(:disabled) { background: var(--hollow); } .pho-turn[data-side="left"] { left: 0; } .pho-turn[data-side="right"] { right: 0; } .pho-turn:disabled { opacity: .3; cursor: default; }
+
+/* Who they are */
+.pho-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px clamp(28px, 5vw, 76px); padding-block: 0 clamp(56px, 6vw, 88px); } .pho-about { margin-top: 16px; font-size: 20px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; } .pho-contact { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin-top: 16px; } .pho-contact a { font-weight: 700; color: var(--navy); }
+.ln .pho-story h3 { font-size: 22px; } .pho-path + h3 { margin-top: 28px; } .pho-path { margin-top: 10px; } .pho-path li { position: relative; display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 16px; padding: 13px 0; border-top: 1px solid var(--rule); } .pho-path li > span { font-weight: 700; color: var(--navy); } .pho-path b { display: block; font-size: 19px; line-height: 1.25; } .pho-path p { margin-top: 5px; color: var(--soft); overflow-wrap: anywhere; }
+.pho-said { padding-block: 0 clamp(56px, 6vw, 88px); } .pho-said > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px 40px; margin-top: 18px; } .pho-said blockquote { font-size: 20px; line-height: 1.45; } .pho-said figcaption { margin-top: 8px; color: var(--soft); }
+
+/* The others */
+.pho-others { padding-block: 0 clamp(60px, 7vw, 100px); } .pho-others > div { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.pho-others ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 20px; } .pho-others li a { display: block; line-height: 1.3; color: var(--soft); text-decoration: none; } .pho-others li span { position: relative; display: block; aspect-ratio: .8; margin-bottom: 9px; overflow: hidden; background: #0d1422; border-radius: 12px; } .pho-others img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: scale .6s var(--out); } .pho-others img[style*="left"] { inset: auto; } .pho-others img[data-logo] { object-fit: contain; padding: 12%; } .pho-others a:hover img { scale: 1.05; } .pho-others b { display: block; font-size: 18px; color: var(--ink); overflow-wrap: anywhere; }
+
+.pho-bar { display: none; }
+.pho-none { display: grid; place-content: center; justify-items: start; gap: 12px; min-height: 66vh; padding: 40px var(--side); } .ln .pho-none h1 { max-width: 14em; font-size: clamp(34px, 5vw, 56px); } .pho-none p { max-width: 32em; font-size: 19px; color: var(--soft); } .pho-none div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+/* One photo, the lights down */
+.pho-large { position: fixed; inset: 0; z-index: 10001; display: grid; grid-template-rows: minmax(0, 1fr) auto; color: #eef3fb; background: #060a14; outline: 0; animation: pho-dim .2s; } .pho-large-room { display: grid; place-items: center; min-height: 0; padding: 24px 84px 8px; touch-action: pan-y; } .pho-large img { grid-area: 1 / 1; max-width: 100%; max-height: 100%; min-width: min(60%, 420px); min-height: 200px; object-fit: contain; user-select: none; -webkit-user-drag: none; animation: pho-near .36s var(--out); }
+.pho-large footer { max-width: 62em; padding: 10px 24px 22px; margin-inline: auto; text-align: center; } .pho-large footer b { font-size: 20px; } .pho-large footer span { margin-left: 8px; color: #b4c0d4; } .pho-large-text { max-height: 5.8em; margin-top: 4px; overflow-y: auto; color: #b4c0d4; white-space: pre-line; }
+.ln .pho-large > button { position: absolute; top: 50%; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; translate: 0 -50%; color: #fff; background: rgba(20, 30, 52, .7); border: 0; border-radius: 50% !important; cursor: pointer; } .ln .pho-large > button:hover { background: rgba(255, 255, 255, .24); } .pho-large > [data-side="left"] { left: 16px; } .pho-large > [data-side="right"] { right: 16px; } .ln .pho-large > [data-side="close"] { top: 16px; right: 16px; translate: 0; }
+
+@keyframes pho-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+@keyframes pho-deal { from { opacity: 0; translate: 60px 90px; rotate: 16deg; } }
+@keyframes pho-shine { to { background-position: -220% 0; } }
+@keyframes pho-dim { from { opacity: 0; } }
+@keyframes pho-near { from { opacity: 0; scale: .97; } }
+
+@media (max-width: 1000px) { .pho-free { grid-template-columns: 1fr; } .pho-story { grid-template-columns: 1fr; } .pho-others ul { grid-template-columns: repeat(5, 170px); overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--side) * -1); padding-inline: var(--side); } }
+@media (max-width: 767px) {
+  .pho-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 8px 48px; } .pho-scene { grid-row: 1; aspect-ratio: 1 / .98; margin-top: 6px; } .pho-portrait { left: 0; width: 66%; border-width: 8px; } .pho-pile { width: 48%; right: 2%; } .ln .pho-print { padding: 7px 7px 22px; } .ln .pho-hold { right: -6px; bottom: -8px; }
+  .pho-back { display: none; } .ln .pho-say h1 { font-size: clamp(50px, min(19vw, calc(150vw / var(--long))), 84px); } .pho-kinds { margin-top: 4px; font-size: 20px; } .pho-acts .ln-btn-pink { flex: 1 1 100%; min-height: 46px; } .pho-acts .ln-btn-line { flex: 1; }
+  .pho-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 46vw; gap: 7px; } .pho-wall button { grid-column: span min(2, var(--w)); } .pho-wall[data-odd] button:last-child { grid-column: span 2; }
+  .pho-days { grid-template-columns: 1fr; } .pho-month + .pho-month { display: none; } .pho-path li { grid-template-columns: 1fr; gap: 2px; } .pho-large-room { padding: 70px 0 8px; } .pho-large > [data-side="left"] { left: 8px; } .pho-large > [data-side="right"] { right: 8px; }
+  .pho-bar { position: fixed; z-index: 90; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 18px calc(9px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--rule); animation: pho-up linear both; animation-timeline: scroll(root); animation-range: 380px 520px; } .pho-bar span { min-width: 0; overflow: hidden; font-size: 15px; line-height: 1.25; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; } .pho-bar b { display: block; overflow: hidden; font-size: 18px; color: var(--ink); text-overflow: ellipsis; } .pho-bar .ln-btn { flex: none; min-height: 46px; min-width: 120px; }
+}
+@keyframes pho-up { from { translate: 0 110%; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .pho *:not(.pho-bar) { animation: none !important; transition: none !important; } }

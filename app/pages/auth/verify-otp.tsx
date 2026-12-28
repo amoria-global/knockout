@@ -14,11 +14,15 @@ import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { goToPostAuthDestination } from '@/lib/utils/post-auth-destination';
 import { readOtpHandoff, scrubOtpUrl } from '@/lib/utils/otp-handoff';
 import { persistPhotographerProfile } from '@/lib/photographer/persist-profile';
+import { useNight } from '@/app/booking/night';
+import { useSignCopy } from '@/app/sign/copy';
+import Frame from '@/app/sign/Frame';
 
 const PhotographerOnboarding = dynamic(() => import('@/app/components/PhotographerOnboarding'), { ssr: false });
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
 function VerifyOtpContent(): React.JSX.Element {
+  const c = useSignCopy(), night = useNight();
   const searchParams = useSearchParams();
   const { success: showSuccess, error: showError, warning: showWarning, isOnline } = useToast();
 
@@ -294,27 +298,14 @@ function VerifyOtpContent(): React.JSX.Element {
     }
   };
 
-  if (success) {
-    return (
-      <div className="h-screen overflow-hidden bg-gray-50 flex items-center justify-center px-3 py-3 sm:px-4 sm:py-4">
-        <div className="w-full max-w-md h-[90vh] max-h-[800px] bg-white rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col items-center justify-center">
-          <div style={{width: '100%', maxWidth: '420px', padding: window.innerWidth < 640 ? '24px 20px' : '32px 36px'}}>
-            {/* Success Icon */}
-            <div style={{display: 'flex', justifyContent: 'center', marginBottom: window.innerWidth < 640 ? '16px' : '16px'}}>
-              <div style={{ width: window.innerWidth < 640 ? '50px' : '56px', height: window.innerWidth < 640 ? '50px' : '56px', borderRadius: '50%', backgroundColor: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <i className="bi bi-check-circle" style={{ fontSize: window.innerWidth < 640 ? '24px' : '26px', color: '#ffffff' }}></i>
-              </div>
-            </div>
-
-            <h1 style={{ fontSize: window.innerWidth < 640 ? '20px' : '22px', fontWeight: '600', textAlign: 'center', color: '#000000', marginBottom: '6px', letterSpacing: '0.3px' }}>Account Verified Successfully!</h1>
-            <p style={{ fontSize: window.innerWidth < 640 ? '14px' : '14px', fontWeight: '500', color: '#000000', textAlign: 'center', marginBottom: window.innerWidth < 640 ? '20px' : '20px', lineHeight: '1.4', opacity: '0.7' }}>
-              Your account has been successfully verified. Redirecting to login...
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const over = appHandbackUrl && (
+    <div className="si-over" role="dialog" aria-modal="true" aria-label={c.inApp}>
+      <h1>{c.inApp}</h1><p>{c.inAppLine}</p>
+      <button type="button" className="ln-btn ln-btn-pink" onClick={() => { window.location.href = appHandbackUrl; }}>{/^(connektstudio:|http:\/\/(127\.0\.0\.1|localhost))/i.test(appHandbackUrl) ? c.openStudio : c.openApp}</button>
+      <p>{c.inAppEnd}</p>
+    </div>
+  );
+  if (success) return <Frame pic="login" say={c.done}><h1>{c.done}</h1><p role="status">{c.doneLine}</p>{over}</Frame>;
 
   // Post-verification completion gate - blocking. Closing it does NOT
   // bypass (no dashboard); the profile is saved server-side incrementally.
@@ -352,178 +343,26 @@ function VerifyOtpContent(): React.JSX.Element {
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50 flex items-center justify-center px-3 py-3 sm:px-4 sm:py-4">
-      <div className="w-full max-w-md h-[90vh] max-h-[800px] bg-white rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl overflow-y-auto flex flex-col">
-        <div style={{width: '100%', maxWidth: '420px', padding: window.innerWidth < 640 ? '12px 18px 24px 18px' : '40px 36px', margin: '0 auto'}}>
-          {/* Envelope Icon */}
-          <div style={{display: 'flex', justifyContent: 'center', marginBottom: window.innerWidth < 640 ? '12px' : '20px'}}>
-            <div style={{ width: window.innerWidth < 640 ? '48px' : '60px', height: window.innerWidth < 640 ? '48px' : '60px', borderRadius: '50%', backgroundColor: '#083A85', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <i className="bi bi-envelope" style={{ fontSize: window.innerWidth < 640 ? '22px' : '28px', color: '#ffffff' }}></i>
-            </div>
-          </div>
-
-          {/* Title and Description */}
-          <h1 style={{ fontSize: window.innerWidth < 640 ? '18px' : '24px', fontWeight: '600', textAlign: 'center', color: '#000000', marginBottom: window.innerWidth < 640 ? '5px' : '8px', letterSpacing: '0.3px' }}>
-            Verify Your Email
-          </h1>
-
-          <p style={{ fontSize: window.innerWidth < 640 ? '12px' : '15px', fontWeight: '500', color: '#000000', textAlign: 'center', marginBottom: window.innerWidth < 640 ? '16px' : '24px', lineHeight: '1.4', opacity: '0.7' }}>
-            We've sent a 6-digit verification code via email . Please enter it below.
-          </p>
-
-          {/* Error Message */}
-          {error && (
-            <div style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', borderRadius: '8px', padding: window.innerWidth < 640 ? '8px' : '12px', marginBottom: window.innerWidth < 640 ? '10px' : '16px' }}>
-              <p style={{ fontSize: window.innerWidth < 640 ? '11px' : '13px', color: '#991b1b', margin: 0 }}>{error}</p>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            {/* Show email (read-only) */}
-            <div style={{ marginBottom: window.innerWidth < 640 ? '10px' : '16px' }}>
-              <label style={{ display: 'block', fontSize: window.innerWidth < 640 ? '12px' : '14px', fontWeight: '500', color: '#000000', marginBottom: window.innerWidth < 640 ? '4px' : '6px' }}>Account Email</label>
-              <div style={{
-                width: '100%',
-                padding: window.innerWidth < 640 ? '10px 12px' : '10px 14px',
-                fontSize: window.innerWidth < 640 ? '14px' : '15px',
-                fontWeight: '700',
-                border: '1.5px solid #d1d5db',
-                borderRadius: window.innerWidth < 640 ? '10px' : '12px',
-                backgroundColor: '#f9fafb',
-                color: '#6b7280',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <span>{email}</span>
-              </div>
-            </div>
-
-            {/* One real input drawn as six boxes: autofill, paste and screen readers see one code */}
-            <div style={{ marginBottom: window.innerWidth < 640 ? '10px' : '16px' }}>
-              <OtpInput
-                id="signup-code"
-                label="Verification Code"
-                value={otp}
-                onChange={(v) => { setOtp(v); if (refusal) setRefusal(null); }}
-                onComplete={(c) => { void submit(c); }}
-                error={locked ? lockText(lockSeconds) : refusal?.message}
-                hint={!locked && refusal ? attemptsText(refusal.attemptsLeft) : undefined}
-                busy={loading}
-                disabled={locked || !applicantId}
-                shakeKey={shakeKey}
-                colors={{ border: '#d1d5db', bg: '#ffffff', text: '#000000', muted: '#4b5563' }}
-              />
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isDisabled || loading}
-              style={{
-                width: '100%',
-                padding: '10px',
-                fontSize: window.innerWidth < 640 ? '15px' : '14px',
-                borderRadius: window.innerWidth < 640 ? '10px' : '14px',
-                fontWeight: '600',
-                transition: 'all 0.3s',
-                cursor: (isDisabled || loading) ? 'not-allowed' : 'pointer',
-                backgroundColor: (isDisabled || loading) ? '#d1d5db' : '#083A85',
-                color: (isDisabled || loading) ? '#9ca3af' : '#ffffff',
-                border: 'none',
-                marginBottom: window.innerWidth < 640 ? '10px' : '16px'
-              }}
-            >
-              {loading ? 'Verifying...' : 'Verify Code'}
-            </button>
-
-            {/* Resend Code Link */}
-            <div style={{ textAlign: 'center', marginBottom: window.innerWidth < 640 ? '10px' : '16px' }}>
-              <button
-                type="button"
-                onClick={handleResendOtp}
-                disabled={loading || resending || resendSeconds > 0 || locked || !applicantId}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  fontSize: window.innerWidth < 640 ? '11px' : '13px',
-                  fontWeight: '600',
-                  color: '#000000',
-                  opacity: (loading || resending || resendSeconds > 0 || locked || !applicantId) ? '0.4' : '0.7',
-                  cursor: (loading || resending || resendSeconds > 0 || locked || !applicantId) ? 'not-allowed' : 'pointer',
-                  textDecoration: 'underline'
-                }}
-              >
-                {resendSeconds > 0 ? `Resend code in ${formatCountdown(resendSeconds)}` : "Didn't receive the code? Resend"}
-              </button>
-            </div>
-
-            {/* Divider */}
-            <div style={{borderTop: window.innerWidth < 640 ? '1.5px solid #9a9a9cff' : '2px solid #9a9a9cff', marginBottom: window.innerWidth < 640 ? '10px' : '14px'}}></div>
-
-            {/* Bottom Links */}
-            <div style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: window.innerWidth < 640 ? '11px' : '14px', fontWeight: '500', color: '#000000', marginBottom: window.innerWidth < 640 ? '4px' : '6px', opacity: '0.7' }}>
-                Already verified?
-              </p>
-              <Link href="/user/auth/login" style={{fontSize: window.innerWidth < 640 ? '12px' : '14px', color: '#083A85', textDecoration: 'none', fontWeight: '510'}}>
-                Sign in to your account
-              </Link>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      {appHandbackUrl && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(255,255,255,0.98)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
-          <div style={{ maxWidth: '420px', width: '100%', textAlign: 'center' }}>
-            <img src="/logo.png" alt="" style={{ width: '52px', height: '52px', objectFit: 'contain', marginBottom: '16px' }} />
-            <h2 style={{ fontSize: '22px', fontWeight: 700, color: '#0f172a', margin: '0 0 8px' }}>You&apos;re verified</h2>
-            <p style={{ fontSize: '14px', color: '#64748b', margin: '0 0 24px', lineHeight: 1.6 }}>
-              Returning you to the app. If nothing happens, use the button below.
-            </p>
-            <button type="button" onClick={() => { window.location.href = appHandbackUrl; }}
-              style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '10px', fontWeight: 600, cursor: 'pointer', background: 'linear-gradient(90deg, #083A85 0%, #0a4da3 100%)', color: '#fff', border: 'none', letterSpacing: '0.5px', boxShadow: '0 4px 12px rgba(8,58,133,0.25)' }}>
-              Open {/^(connektstudio:|http:\/\/(127\.0\.0\.1|localhost))/i.test(appHandbackUrl) ? 'Connekt Studio' : 'the Connekt app'}
-            </button>
-            <p style={{ fontSize: '12px', color: '#94a3b8', margin: '16px 0 0' }}>You can close this tab once the app opens.</p>
-          </div>
-        </div>
-      )}
-    </div>
+    <Frame pic="code" say={c.sayCode}>
+      <h1>{c.codeTitle}</h1><p>{email ? <>{c.codeSent} <b>{email}</b>.</> : c.codeSentPlain}</p>
+      {error && <p className="si-bad" role="alert">{error}</p>}
+      <form onSubmit={handleSubmit}>
+        {/* One real field drawn as six boxes: autofill, paste and screen readers see one code */}
+        <OtpInput id="signup-code" label={c.code} value={otp} onChange={(v) => { setOtp(v); if (refusal) setRefusal(null); }} onComplete={(v) => { void submit(v); }}
+          error={locked ? lockText(lockSeconds) : refusal?.message} hint={!locked && refusal ? attemptsText(refusal.attemptsLeft) : undefined} busy={loading} disabled={locked || !applicantId} shakeKey={shakeKey} accent={night ? '#9cc2ff' : '#083A85'} colors={night ? { border: '#435576', bg: '#162136', text: '#eef3fb', muted: '#b4c0d4' } : { border: '#bcc8d8', bg: '#fff', text: '#14181f', muted: '#414b5a' }} />
+        <button type="submit" className="ln-btn ln-btn-pink" disabled={isDisabled || loading}>{loading ? c.checking : c.check}</button>
+      </form>
+      <p className="si-end"><button type="button" className="ln-text" onClick={handleResendOtp} disabled={loading || resending || resendSeconds > 0 || locked || !applicantId}>{resendSeconds > 0 ? c.resendIn(formatCountdown(resendSeconds)) : c.resend}</button></p>
+      <p className="si-end">{c.already} <Link href="/user/auth/login">{c.login}</Link></p>
+      {over}
+    </Frame>
   );
 }
 
 // Main page component with Suspense boundary
 export default function VerifyOtpPage(): React.JSX.Element {
   return (
-    <Suspense fallback={
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#f9fafb'
-      }}>
-        <div style={{
-          textAlign: 'center',
-          color: '#083A85'
-        }}>
-          <div style={{
-            fontSize: '48px',
-            marginBottom: '16px'
-          }}>
-            <i className="bi bi-hourglass-split"></i>
-          </div>
-          <p style={{
-            fontSize: '18px',
-            fontWeight: '600'
-          }}>Loading...</p>
-        </div>
-      </div>
-    }>
-      <VerifyOtpContent />
-    </Suspense>
+    <Suspense fallback={<div className="ln" style={{ minHeight: '100svh' }} />}><VerifyOtpContent /></Suspense>
   );
 }
 

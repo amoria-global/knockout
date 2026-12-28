@@ -1,3 +1,5 @@
+import { capitals } from '../text/capitals';
+
 /**
  * The name other people see for a photographer, matching the backend's PublicName rule: a photographer with a username
  * shows the username (like an Instagram handle); the real first and last name stay on the profile page only. A
@@ -12,7 +14,7 @@ export type NamedPerson = {
   fullName?: string | null;
 };
 
-const clean = (v?: string | null) => (v ?? '').trim();
+const clean = (v?: string | null) => capitals((v ?? '').trim());
 
 export function realName(p: NamedPerson | null | undefined): string {
   if (!p) return '';

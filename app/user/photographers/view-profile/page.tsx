@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { scriptJson } from "@/lib/seo/safeHtml";
 import { Suspense } from 'react';
-import ViewProfilePage from '../../../pages/photographer/view-profile';
+import type { Photographer } from '@/lib/APIs/public';
+import Profile from '../../../photographers/profile/Profile';
+import { around } from '../../../photographers/profile/around';
 import {
   fetchPhotographerForSeo, photographerUnavailableReason, photographerDisplayName, clamp, absUrl,
   SITE_URL, SITE_NAME,
@@ -65,7 +67,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 
 export default async function Page({ searchParams }: { searchParams: SP }) {
   const id = readId(await searchParams);
-  const p = id ? await fetchPhotographerForSeo(id) : null;
+  const person = id ? fetchPhotographerForSeo(id) : null;
+  const [p, near] = await Promise.all([person, id ? around(id, person as Promise<Photographer | null>) : undefined]);
 
   const jsonLd = p ? {
     '@context': 'https://schema.org',
@@ -87,7 +90,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
         />
       )}
       <Suspense fallback={null}>
-        <ViewProfilePage />
+        <Profile {...near} />
       </Suspense>
     </>
   );

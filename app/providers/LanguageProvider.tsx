@@ -31,7 +31,7 @@ type LanguageContextType = {
   setLocale: (locale: Locale) => void;
 };
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+export const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();

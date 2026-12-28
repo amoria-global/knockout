@@ -4,6 +4,7 @@ import { escapeHtml, safeImageUrl } from '@/lib/seo/safeHtml';
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import 'leaflet/dist/leaflet.css';
+import './directBookingMap.css';
 import {
   getDirectBookingMap,
   type DirectBookingMapData,
@@ -29,6 +30,7 @@ interface DirectBookingMapViewProps {
   initialDate?: string;
   onBookPhotographer?: (photographerId: string) => void;
   className?: string;
+  words?: MapWords;
 }
 
 /** Initials on brand blue for somebody without a picture. It used to be a stock photo of a stranger. */
@@ -37,6 +39,13 @@ export function initialsAvatar(name: string): string {
   const safe = letters.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#083A85"/><text x="40" y="51" font-family="sans-serif" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${safe}</text></svg>`)}`;
 }
+/** Its own words, so that the page around it can bring them in the visitor's language. */
+export const MAP_WORDS = {
+  looking: 'Looking around you...', near: (n: number) => (n === 1 ? '1 photographer near' : `${n} photographers near`), radius: 'How far', here: 'Back to where you are', close: 'Close',
+  you: 'You are here', from: (price: string) => `from ${price}`, ask: 'Price on request', book: 'Book', profile: 'See profile',
+};
+export type MapWords = typeof MAP_WORDS;
+
 export default function DirectBookingMapView({
   initialSpecialty = 'all',
   initialSearch = '',
@@ -44,12 +53,14 @@ export default function DirectBookingMapView({
   initialDate = '',
   onBookPhotographer,
   className = '',
+  words: w = MAP_WORDS,
 }: DirectBookingMapViewProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersGroupRef = useRef<any>(null);
   const circleRef = useRef<any>(null);
   const clientMarkerRef = useRef<any>(null);
+  const introduced = useRef(false);
 
   const [leafletLoaded, setLeafletLoaded] = useState(false);
   const [mapData, setMapData] = useState<DirectBookingMapData | null>(null);
@@ -149,11 +160,10 @@ export default function DirectBookingMapView({
     };
 
     setMapData(normalized);
-    if (photographers.length > 0 && !selectedPhotographer) {
-      setSelectedPhotographer(photographers[0]);
-    }
+    // The nearest one is introduced once. It used to come back whenever its card was closed, because closing asked the server again.
+    if (photographers.length > 0 && !introduced.current) { introduced.current = true; setSelectedPhotographer(photographers[0]); }
     setLoading(false);
-  }, [userCoords, radiusKm, specialty, search, eventDate, selectedPhotographer]);
+  }, [userCoords, radiusKm, specialty, search, eventDate]);
 
   useEffect(() => {
     fetchMap();
@@ -194,7 +204,7 @@ export default function DirectBookingMapView({
       <div class="radar-marker-wrap">
         <div class="radar-ripple"></div>
         <div class="radar-dot"></div>
-        <div class="radar-badge">📍 ${client.message || 'You are here'}</div>
+        <div class="radar-badge">${escapeHtml(w.you)}</div>
       </div>
     `;
 
@@ -216,8 +226,8 @@ export default function DirectBookingMapView({
     }
     circleRef.current = L.circle([client.latitude, client.longitude], {
       radius: (mapData.radiusKm || radiusKm) * 1000,
-      color: '#2563EB',
-      fillColor: '#2563EB',
+      color: '#F20C8F',
+      fillColor: '#F20C8F',
       fillOpacity: 0.06,
       weight: 1.5,
       dashArray: '5, 5',
@@ -228,7 +238,7 @@ export default function DirectBookingMapView({
 
     mapData.photographers.forEach((p) => {
       // No priced package means no price to show. An invented "from 100,000" fallback used to stand in (BKG-09).
-      const priceText = p.startingPrice ? `from ${p.startingPrice.toLocaleString()} ${p.currency || 'RWF'}` : 'Price on request';
+      const priceText = p.startingPrice ? w.from(`${p.currency || 'RWF'} ${p.startingPrice.toLocaleString('en-US')}`) : w.ask;
       const avatarSrc = safeImageUrl(p.profilePicture, initialsAvatar(p.fullName));
       const isSelected = selectedPhotographer?.photographerId === p.photographerId;
 
@@ -272,284 +282,29 @@ export default function DirectBookingMapView({
     mapInstanceRef.current.flyTo([client.latitude, client.longitude], 13, { duration: 0.8 });
   };
 
+  const near = mapData?.totalNearby ?? mapData?.photographers?.length ?? 0;
+  const p = selectedPhotographer;
   return (
-    <div className={`relative w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm ${className}`} style={{ minHeight: '620px' }}>
-      {/* Map Canvas */}
-      <div ref={mapContainerRef} className="w-full h-full min-h-[620px]" />
-
-      {/* Top Floating Control Bar */}
-      <div className="absolute top-4 left-4 right-4 z-[500] flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        {/* Left: Location & Creator status chip */}
-        <div className="pointer-events-auto flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-full border border-slate-200/80 shadow-md text-xs font-semibold text-slate-800">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-600" />
-          </span>
-          <span>
-            {mapData?.clientLocation?.message || 'You are here'} · {mapData?.clientLocation?.city || 'Kigali'}
-          </span>
-          <span className="text-slate-400">|</span>
-          <span className="text-blue-700 font-bold">
-            {mapData?.totalNearby ?? mapData?.photographers?.length ?? 0} creators nearby
-          </span>
-        </div>
-
-        {/* Right: Controls & Recenter */}
-        <div className="pointer-events-auto flex items-center gap-2">
-          {/* Radius selector */}
-          <div className="flex items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-full border border-slate-200/80 shadow-md">
-            {RADIUS_OPTIONS.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRadiusKm(r)}
-                className={`px-3 py-1 text-xs font-semibold rounded-full transition-all ${
-                  radiusKm === r
-                    ? 'bg-[#083A85] text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                {r} km
-              </button>
-            ))}
-          </div>
-
-          {/* Recenter button */}
-          <button
-            type="button"
-            onClick={handleRecenter}
-            title="Recenter to your location"
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-md text-slate-700 hover:text-[#083A85] hover:scale-105 active:scale-95 transition-all"
-          >
-            <i className="bi bi-crosshair text-sm" />
-          </button>
-        </div>
+    <div className={`mv ${className}`}>
+      <div ref={mapContainerRef} className="mv-map" />
+      <div className="mv-top">
+        <p role="status">{loading && !mapData ? w.looking : <><b>{w.near(near)}</b> {mapData?.clientLocation?.city || 'Kigali'}</>}</p>
+        <div role="group" aria-label={w.radius}>{RADIUS_OPTIONS.map((r) => <button key={r} type="button" aria-pressed={radiusKm === r} onClick={() => setRadiusKm(r)}>{r} km</button>)}</div>
+        <button type="button" className="mv-here" aria-label={w.here} title={w.here} onClick={handleRecenter}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg></button>
       </div>
-
-      {/* Loading Overlay */}
-      {loading && !mapData && (
-        <div className="absolute inset-0 z-[600] flex flex-col items-center justify-center bg-white/70 backdrop-blur-sm gap-2">
-          <div className="w-8 h-8 border-3 border-[#083A85] border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-semibold text-slate-700">Detecting location & creators…</p>
-        </div>
-      )}
-
-      {/* Floating Photographer Preview Card */}
-      {selectedPhotographer && (
-        <div className="absolute bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-96 z-[500] bg-white rounded-2xl border border-slate-200 shadow-xl p-4 transition-all animate-in fade-in slide-in-from-bottom-4">
-          <button
-            type="button"
-            onClick={() => setSelectedPhotographer(null)}
-            className="absolute top-3 right-3 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 text-xs transition-colors"
-            aria-label="Close preview"
-          >
-            <i className="bi bi-x-lg" />
-          </button>
-
-          <div className="flex items-center gap-3.5">
-            <img
-              src={
-                selectedPhotographer.profilePicture ||
-                initialsAvatar(selectedPhotographer.fullName)
-              }
-              alt={selectedPhotographer.fullName}
-              className="w-14 h-14 rounded-full object-cover border-2 border-slate-100 shadow-sm"
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h4 className="text-sm font-bold text-slate-900 truncate">
-                  {selectedPhotographer.fullName}
-                </h4>
-                {selectedPhotographer.verified && (
-                  <i className="bi bi-patch-check-fill text-[#083A85] text-xs" title="Verified Creator" />
-                )}
-              </div>
-              {selectedPhotographer.businessName ? <p className="text-xs text-slate-500 truncate">{selectedPhotographer.businessName}</p> : null}
-              <div className="flex items-center gap-3 mt-1 text-xs">
-                <span className="flex items-center gap-1 text-blue-600 font-semibold">
-                  <i className="bi bi-geo-alt-fill text-[11px]" />
-                  {selectedPhotographer.distanceFormatted || `${selectedPhotographer.distanceKm} km`}
-                </span>
-                {selectedPhotographer.reviewCount > 0 ? (
-                  <span className="flex items-center gap-1 text-amber-700 font-semibold">
-                    <i className="bi bi-star-fill text-[11px]" />
-                    {selectedPhotographer.rating.toFixed(1)} ({selectedPhotographer.reviewCount})
-                  </span>
-                ) : (
-                  <span className="text-slate-500 font-semibold">No reviews yet</span>
-                )}
-              </div>
-            </div>
+      {p && (
+        <article className="mv-card">
+          <button type="button" className="mv-x" aria-label={w.close} onClick={() => setSelectedPhotographer(null)}><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="m2 2 12 12M14 2 2 14" /></svg></button>
+          <img src={p.profilePicture || initialsAvatar(p.fullName)} alt="" width={92} height={116} onError={(e) => { const f = initialsAvatar(p.fullName); if (e.currentTarget.src !== f) e.currentTarget.src = f; }} />
+          <div>
+            <h3>{p.fullName}</h3>
+            <p>{[p.distanceFormatted || `${p.distanceKm} km`, (p.specialties ?? []).slice(0, 2).join(', ')].filter(Boolean).join(' · ')}</p>
+            {p.reviewCount > 0 && <p><b>★ {p.rating.toFixed(1)}</b> ({p.reviewCount})</p>}
+            <p className="mv-price">{p.startingPrice ? w.from(`${p.currency || 'RWF'} ${p.startingPrice.toLocaleString('en-US')}`) : w.ask}</p>
+            <div><button type="button" className="ln-btn ln-btn-2 ln-btn-pink" onClick={() => onBookPhotographer?.(p.photographerId)}>{w.book}</button><Link className="ln-text" href={`/user/photographers/view-profile?id=${p.photographerId}`}>{w.profile}</Link></div>
           </div>
-
-          {/* Specialties */}
-          {selectedPhotographer.specialties?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-slate-100">
-              {selectedPhotographer.specialties.slice(0, 3).map((spec) => (
-                <span
-                  key={spec}
-                  className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600 uppercase tracking-wide"
-                >
-                  {spec}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Footer with Price & Action Buttons */}
-          <div className="flex items-center justify-between gap-3 mt-3.5 pt-3 border-t border-slate-100">
-            <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 block leading-tight">Starting from</span>
-              <span className="text-sm font-extrabold text-[#083A85]">
-                {selectedPhotographer.startingPrice
-                  ? `${selectedPhotographer.startingPrice.toLocaleString()} ${selectedPhotographer.currency || 'RWF'}`
-                  : 'Price on request'}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/user/photographers/view-profile?id=${selectedPhotographer.photographerId}`}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
-              >
-                Profile
-              </Link>
-              <button
-                type="button"
-                onClick={() => onBookPhotographer?.(selectedPhotographer.photographerId)}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#F20C8F] hover:bg-[#d80a7f] shadow-sm hover:shadow transition-all"
-              >
-                <i className="bi bi-lightning-charge-fill text-[11px]" />
-                Book Now
-              </button>
-            </div>
-          </div>
-        </div>
+        </article>
       )}
-
-      {/* Global CSS for Leaflet Markers */}
-      <style jsx global>{`
-        /* Radar pulse marker */
-        .radar-marker-wrap {
-          position: relative;
-          width: 44px;
-          height: 44px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .radar-ripple {
-          position: absolute;
-          width: 44px;
-          height: 44px;
-          border-radius: 50%;
-          background: rgba(37, 99, 235, 0.4);
-          animation: radar-wave 2.2s ease-out infinite;
-        }
-        .radar-dot {
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: #2563EB;
-          border: 3px solid #ffffff;
-          box-shadow: 0 0 10px rgba(37, 99, 235, 0.8), 0 3px 6px rgba(0,0,0,0.25);
-          z-index: 2;
-        }
-        .radar-badge {
-          position: absolute;
-          top: -28px;
-          left: 50%;
-          transform: translateX(-50%);
-          background: #083A85;
-          color: #ffffff;
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.3px;
-          padding: 3px 9px;
-          border-radius: 12px;
-          white-space: nowrap;
-          box-shadow: 0 4px 10px rgba(8, 58, 133, 0.35);
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          z-index: 3;
-        }
-        .radar-badge::after {
-          content: '';
-          position: absolute;
-          bottom: -4px;
-          left: 50%;
-          transform: translateX(-50%);
-          border-width: 4px 4px 0 4px;
-          border-style: solid;
-          border-color: #083A85 transparent transparent transparent;
-        }
-        @keyframes radar-wave {
-          0% { transform: scale(0.4); opacity: 1; }
-          70% { transform: scale(1.6); opacity: 0.15; }
-          100% { transform: scale(2.2); opacity: 0; }
-        }
-
-        /* Creator map pill */
-        .creator-map-pill {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          cursor: pointer;
-          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .creator-map-pill:hover,
-        .creator-map-pill.is-selected {
-          transform: scale(1.12) translateY(-4px);
-          z-index: 9999 !important;
-        }
-        .creator-pill-content {
-          background: #ffffff;
-          color: #0f172a;
-          padding: 4px 8px;
-          border-radius: 20px;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          box-shadow: 0 6px 16px rgba(0,0,0,0.16);
-          border: 2px solid #e2e8f0;
-          white-space: nowrap;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .creator-map-pill.is-selected .creator-pill-content,
-        .creator-map-pill:hover .creator-pill-content {
-          border-color: #F20C8F;
-          box-shadow: 0 0 14px rgba(242, 12, 143, 0.4);
-        }
-        .creator-pill-avatar {
-          width: 22px;
-          height: 22px;
-          border-radius: 50%;
-          object-fit: cover;
-          background: #64748b;
-        }
-        .creator-pill-price {
-          font-size: 11px;
-          font-weight: 700;
-          color: #083A85;
-        }
-        .creator-pill-rating {
-          font-size: 10px;
-          font-weight: 700;
-          color: #d97706;
-        }
-        .creator-pill-arrow {
-          width: 0;
-          height: 0;
-          border-left: 6px solid transparent;
-          border-right: 6px solid transparent;
-          border-top: 6px solid #e2e8f0;
-          margin-top: -1px;
-          transition: border-top-color 0.2s ease;
-        }
-        .creator-map-pill.is-selected .creator-pill-arrow,
-        .creator-map-pill:hover .creator-pill-arrow {
-          border-top-color: #F20C8F;
-        }
-      `}</style>
     </div>
   );
 }

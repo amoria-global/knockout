@@ -27,7 +27,7 @@ describe('honest content', () => {
   it('the map places nobody at an invented spot and gives nobody an invented rating or badge', () => {
     const map = read('app/components/DirectBookingMapView.tsx');
     expect(map).not.toMatch(/KIGALI_OFFSETS|\?\? 4\.8|\?\? true|unsplash/);
-    expect(read('app/pages/photographer/photographers.tsx')).toContain('photographer.isVerified === true');
+    expect(read('app/user/photographers/Directory.tsx')).toContain('p.isVerified === true');
   });
 });
 
