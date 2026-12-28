@@ -950,9 +950,10 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
   // ── Payment modal handlers ──
 
   const handlePaymentSuccess = async (refid: string) => {
-    setShowPaymentModal(false);
-    await clearDraft();
+    // The last page first and the payment window a moment later, so its "Paid" can be read and the form never shows in between.
+    clearDraft().catch(() => {});
     dispatch({ type: 'SET_SUCCESS', eventId: paymentEventId || undefined });
+    setTimeout(() => setShowPaymentModal(false), 1600);
   };
 
   // Clean-up only. The server refuses while a payment prompt may still be approved, and then the buyer must not be told
@@ -973,7 +974,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     setSubmitError(
       outcome === 'prompt-live'
         ? 'We could not confirm your payment yet. If you approved it on your phone, your booking will complete. Check your email in a few minutes before trying again.'
-        : `Payment failed: ${error}. Please try again.`,
+        : `Payment failed: ${error.replace(/\s*Please try again\.?$/, '').replace(/\.$/, '')}. Please try again.`,
     );
   };
 

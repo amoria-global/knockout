@@ -1,18 +1,13 @@
 'use client';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { themeNow } from '@/lib/theme/theme';
 import type { LocationSuggestion } from '@/lib/hybrid/locationSearch';
 import Icon, { type Sign } from '../explore/Icon';
 import InternationalPhoneInput, { type PhoneValue } from '../components/phone/InternationalPhoneInput';
 import OtpInput from '../components/OtpInput';
 import type { BookCopy } from './copy';
+import { useNight } from './night';
 
-/** The pages around these windows may be light or dark; a few fields we did not draw ask which. */
-export function useNight(): boolean {
-  const [night, setNight] = useState(false);
-  useEffect(() => { setNight(themeNow() === 'dark'); }, []);
-  return night;
-}
+export { useNight };
 
 /**
  * The window of both ways to book. On one side stands what is being made: the photographer with the booking written next to them, or the

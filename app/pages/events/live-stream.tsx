@@ -9865,6 +9865,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           donation) and the add path (donation amount), then triggers
           handleSendGift to actually process the gift payment. */}
       <DonationPromptModal
+        dark
         isOpen={showGiftDonationOverlay}
         currencyCode={giftViewCurrency}
         paymentAmount={(() => {
