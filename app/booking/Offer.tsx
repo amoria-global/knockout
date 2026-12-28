@@ -5,6 +5,7 @@ import {
   PHOTO_BOOK_PHOTO_CUSTOM_OPTIONS, PHOTO_BOOK_PHOTO_PRESETS, PHOTO_BOOK_SIZES, POPULAR_VENUES_BY_CITY, PRINT_COLLECTION_METHODS, PRINT_PRODUCTION_TIMES, SHORT_VIDEO_DURATIONS, USAGE_RIGHTS, WALL_PORTRAIT_FRAMES, WALL_PORTRAIT_SIZES,
   type ClientEntityType, type DigitalCoverageMode, type EventSessionType, type HybridOfferDraft,
 } from '@/lib/hybrid/offerBrief';
+import DayPick from '../components/DayPick';
 import { useBookCopy, type BookCopy } from './copy';
 import Window, { Ask, Choices, Count, dashboardOf, Part, Place, posterOf, SignIn } from './parts';
 import { addDaysToIso, formatWithCommas, isoDate, nextWeekday, useOffer } from './useOffer';
@@ -115,7 +116,7 @@ export default function Offer({ isOpen, onClose, initialStep = 'session', onChoo
         </Part>
         <Part label={c.when} note={s.minutes > 0 ? c.lasts([s.minutes >= 60 ? c.hours(Math.floor(s.minutes / 60)) : '', s.minutes % 60 ? `${s.minutes % 60} min` : ''].filter(Boolean).join(' ')) : undefined}>
           <div className="ln-chips">{days.map(([label, v]) => <button key={label} type="button" className="ln-chip" aria-pressed={d.date === v} onClick={() => set({ date: v })}>{label}</button>)}</div>
-          <div className="bk-three"><Ask label={c.date}><input type="date" min={isoDate(new Date())} value={d.date} onChange={(e) => set({ date: e.target.value })} /></Ask>{([['startTime', c.starts], ['endTime', c.ends]] as const).map(([k, label]) => <Ask key={k} label={label}><select value={d[k]} onChange={(e) => set({ [k]: e.target.value })}>{[...new Set([...s.slots, d[k]])].sort().map((t) => <option key={t}>{t}</option>)}</select></Ask>)}</div>
+          <div className="bk-three"><Ask label={c.date}><DayPick value={d.date} onChange={(v) => set({ date: v })} /></Ask>{([['startTime', c.starts], ['endTime', c.ends]] as const).map(([k, label]) => <Ask key={k} label={label}><select value={d[k]} onChange={(e) => set({ [k]: e.target.value })}>{[...new Set([...s.slots, d[k]])].sort().map((t) => <option key={t}>{t}</option>)}</select></Ask>)}</div>
         </Part>
         <Part label={c.where}>
           <div className="bk-city"><Ask label={c.city}><select value={d.city} onChange={(e) => set({ city: e.target.value })}>{(s.options?.cities?.length ? s.options.cities.map((x) => x.name) : ['Kigali', 'Musanze', 'Rubavu', 'Huye']).map((x) => <option key={x}>{x}</option>)}</select></Ask>
@@ -162,7 +163,7 @@ export default function Offer({ isOpen, onClose, initialStep = 'session', onChoo
               <Part label={c.printsBy}>
                 <div className="bk-two"><Ask label={c.printTime}><select value={d.printProductionTime} onChange={(e) => set({ printProductionTime: e.target.value, ...(e.target.value === PROPOSE && !d.printProposedDate ? { printProposedDate: addDaysToIso(d.date, 14) } : {}) })}>{PRINT_PRODUCTION_TIMES.map((x) => <option key={x} value={x}>{c.say(x)}</option>)}</select></Ask>
                   <Ask label={c.printTo}><select value={d.printCollectionMethod} onChange={(e) => set({ printCollectionMethod: e.target.value })}>{PRINT_COLLECTION_METHODS.map((x) => <option key={x} value={x}>{c.say(x)}</option>)}</select></Ask></div>
-                {d.printProductionTime === PROPOSE && <><div className="ln-chips bk-sub">{[7, 14, 21].map((x) => { const v = addDaysToIso(d.date, x); return <button key={x} type="button" className="ln-chip" aria-pressed={d.printProposedDate === v} onClick={() => set({ printProposedDate: v })}>{c.daysAfter(x)}</button>; })}</div><Ask label={c.printDay}><input type="date" min={d.date || isoDate(new Date())} value={d.printProposedDate} onChange={(e) => set({ printProposedDate: e.target.value })} /></Ask></>}
+                {d.printProductionTime === PROPOSE && <><div className="ln-chips bk-sub">{[7, 14, 21].map((x) => { const v = addDaysToIso(d.date, x); return <button key={x} type="button" className="ln-chip" aria-pressed={d.printProposedDate === v} onClick={() => set({ printProposedDate: v })}>{c.daysAfter(x)}</button>; })}</div><Ask label={c.printDay}><DayPick min={d.date || isoDate(new Date())} value={d.printProposedDate} onChange={(v) => set({ printProposedDate: v })} /></Ask></>}
                 {d.printCollectionMethod === HOME && <Ask label={c.address}><Place value={d.printDeliveryAddress} onChange={(v) => set({ printDeliveryAddress: v })} onPick={(p) => set({ printDeliveryAddress: `${p.title}, ${p.subtitle}` })} found={s.deliveryAddrSearchResults} looking={s.loadingDeliveryGoogle} open={s.deliveryAddrFocused} setOpen={s.setDeliveryAddrFocused} placeholder={c.addressHint} c={c} /></Ask>}
               </Part>
             )}

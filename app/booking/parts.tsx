@@ -6,6 +6,7 @@ import InternationalPhoneInput, { type PhoneValue } from '../components/phone/In
 import OtpInput from '../components/OtpInput';
 import type { BookCopy } from './copy';
 import { useNight } from './night';
+import { pickerOpen } from './openPicker';
 
 export { useNight };
 
@@ -26,7 +27,7 @@ export default function Window({ label, side, band, step, steps, title, line, ba
     box.current?.focus({ preventScroll: true });
     const keys = (e: KeyboardEvent) => {
       const el = box.current, now = latest.current;
-      if (!el || now.hidden || e.defaultPrevented) return;
+      if (!el || now.hidden || e.defaultPrevented || pickerOpen()) return;
       if (e.key === 'Escape') { if (!now.busy) now.onClose(); return; }
       if (e.key !== 'Tab') return;
       const all = [...el.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select, textarea, [tabindex="0"]')].filter((x) => x.offsetParent !== null), at = document.activeElement, first = all[0], last = all[all.length - 1];

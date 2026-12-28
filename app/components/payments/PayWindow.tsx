@@ -5,6 +5,7 @@ import InternationalPhoneInput, { type PhoneValue } from '../phone/International
 import { CountryPicker } from './CountryPicker';
 import { Flag } from './Flag';
 import { PaymentMethodChooser, type ChooserMethod } from './PaymentMethodChooser';
+import { pickerOpen } from '../../booking/openPicker';
 import { usePayCopy } from './payCopy';
 import '../sizes.css';
 import '../../styles/base.css';
@@ -33,7 +34,7 @@ export default function PayWindow(p: {
     box.current?.focus({ preventScroll: true });
     const keys = (e: KeyboardEvent) => {
       const el = box.current;
-      if (!el || e.defaultPrevented || el.parentElement?.querySelector('[data-over]')) return;
+      if (!el || e.defaultPrevented || pickerOpen() || el.parentElement?.querySelector('[data-over]')) return;
       if (e.key === 'Escape') { if (!latest.current.still) { e.preventDefault(); latest.current.close(); } return; }
       if (e.key !== 'Tab') return;
       const all = [...el.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select, [tabindex="0"]')].filter((x) => x.offsetParent !== null), at = document.activeElement, first = all[0], last = all[all.length - 1];
@@ -93,7 +94,7 @@ export default function PayWindow(p: {
           <h2>{p.title}</h2>{p.subtitle && <p>{p.subtitle}</p>}
           <div className="pay-sum"><span>{c.toPay}</span><strong key={p.money}>{p.money}</strong></div>
           {p.parts.length > 1 && <dl>{p.parts.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.money}</dd></div>)}</dl>}
-          {p.face === 'method' && <label>{c.seeIn}<select value={p.currency} onChange={(e) => p.onCurrency(e.target.value)}>{[...new Set([...SEE_IN, p.currency])].map((x) => <option key={x}>{x}</option>)}</select></label>}
+          {p.face === 'method' && <label>{c.seeIn}<select data-money="" value={p.currency} onChange={(e) => p.onCurrency(e.target.value)}>{[...new Set([...SEE_IN, p.currency])].map((x) => <option key={x} value={x}>{x}</option>)}</select></label>}
           {p.listedNote && p.face !== 'success' ? <p data-testid="listed-price" className="pay-listed">{p.listedNote}</p> : null}
           <p className="pay-held"><Drawing d={LOCK} size={20} /><span>{p.held ? <><b>{c.heldTitle}</b> {c.held}</> : c.sealed}</span></p>
           {p.face === 'success' && <span className="pay-stamp" aria-hidden="true">{c.paid}</span>}

@@ -68,14 +68,6 @@
 .bk-ways img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .7s var(--out); } .bk-ways button:hover img { scale: 1.05; }
 .bk-ways button > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 20px 20px; line-height: 1.35; background: linear-gradient(transparent, rgba(4, 8, 18, .72) 40%, rgba(4, 8, 18, .93)); } .bk-ways b { display: block; margin-bottom: 4px; font-size: 25px; line-height: 1.15; }
 
-/* The month */
-.bk-month > p { display: flex; align-items: center; justify-content: space-between; } .bk-month > p b { font-size: 19px; } .bk-month > p b::first-letter { text-transform: uppercase; }
-.bk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; } .bk-days span { padding: 4px 0; text-align: center; font-size: 14px; color: var(--soft); }
-.ln .bk-days button { position: relative; height: 46px; padding: 0; font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 12px !important; cursor: pointer; }
-.ln .bk-days button:hover:not(:disabled, [aria-pressed="true"]) { background: var(--hollow); } .ln .bk-days button:disabled { font-weight: 400; color: var(--mute); cursor: default; } .ln .bk-days button:disabled:not([data-taken]) { opacity: .55; }
-.bk-days [data-taken]::after { content: ''; position: absolute; left: 24%; right: 24%; top: 50%; height: 2px; background: var(--pink); rotate: -18deg; }
-.ln .bk-days button[aria-pressed="true"] { color: #fff; background: #E00B84; }
-
 /* People who are free */
 .bk-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .bk-people li { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px 2px; border: 1px solid var(--rule); border-radius: 14px; } .bk-people li:hover { border-color: var(--navy); }

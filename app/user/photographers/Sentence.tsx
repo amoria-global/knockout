@@ -1,4 +1,5 @@
 'use client';
+import DayPick from '../../components/DayPick';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PeopleCopy } from './copy';
 
@@ -46,7 +47,7 @@ export default function Sentence({ category, city, on, kinds, cities, locale, c,
         {(done) => (
           <>
             <span className="ln-chips">{chip(c.any, !on, () => { onChange({ on: '' }); done(); })}{chip(c.saturday, on === a, () => { onChange({ on: a }); done(); })}{chip(c.nextSaturday, on === b, () => { onChange({ on: b }); done(); })}</span>
-            <label>{c.day}<input type="date" value={on} min={today} onChange={(e) => { if (e.target.value >= today) onChange({ on: e.target.value }); }} /></label>
+            <label>{c.day}<DayPick value={on} min={today} onChange={(d) => onChange({ on: d })} /></label>
           </>
         )}
       </Slot>.

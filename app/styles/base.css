@@ -83,6 +83,28 @@ a.ln-btn { border-radius: 20px; }
   .ln-notes { grid-template-columns: 1fr; gap: 18px; margin-top: 24px; }
 }
 
+/*
+ * Lists of choices. They stay real select fields, for the keyboard, for screen readers and for forms, but the list that opens is ours and
+ * no longer the browser's grey one. A browser that cannot do this yet (Firefox, older Safari) and the wheel of an iPhone show their own.
+ */
+@supports (appearance: base-select) {
+  .ln select, .ln select::picker(select) { appearance: base-select; }
+  .ln select { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; } .ln select:disabled { opacity: .55; cursor: default; }
+  .ln select::picker-icon { content: ''; flex: none; width: 9px; height: 9px; margin: 0 3px 4px 0; border: solid currentColor; border-width: 0 2.4px 2.4px 0; rotate: 45deg; opacity: .75; transition: rotate .25s, margin .25s; } .ln select:open::picker-icon { rotate: 225deg; margin-bottom: -5px; }
+  .ln select::picker(select) {
+    max-height: min(344px, 62vh); margin-block: 7px; padding: 7px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; font-size: 17px; font-weight: 400; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 16px; box-shadow: 0 30px 60px -22px rgba(4, 9, 20, .7);
+    opacity: 0; translate: 0 -8px; transition: opacity .18s, translate .24s var(--out), overlay .24s allow-discrete, display .24s allow-discrete;
+  }
+  .ln select:open::picker(select) { opacity: 1; translate: 0; } @starting-style { .ln select:open::picker(select) { opacity: 0; translate: 0 -8px; } }
+  .ln option { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 8px 13px; line-height: 1.25; color: var(--ink); background: none; border-radius: 10px; cursor: pointer; } .ln option + option { margin-top: 2px; } .ln option[value=""] { color: var(--soft); }
+  .ln option:is(:hover, :focus-visible) { background: var(--hollow); outline: 0; } .ln option:checked { font-weight: 700; color: #fff; background: var(--fill); }
+  .ln option::checkmark { content: ''; order: 9; flex: none; width: 7px; height: 13px; margin: -3px 3px 0 auto; border: solid #fff; border-width: 0 2.4px 2.4px 0; rotate: 42deg; }
+  /* Money carries its flag. */
+  .ln [data-money] option::before { content: ''; flex: none; width: 27px; height: 19px; background: var(--flag, none) 50% / cover; border-radius: 3px; box-shadow: 0 0 0 1px rgba(20, 24, 31, .14); }
+  .ln option:is([value="USD"], [data-code="USD"]) { --flag: url(/flags/us.svg); } .ln option:is([value="RWF"], [data-code="RWF"]) { --flag: url(/flags/rw.svg); } .ln option:is([value="EUR"], [data-code="EUR"]) { --flag: url(/flags/eu.svg); } .ln option:is([value="KES"], [data-code="KES"]) { --flag: url(/flags/ke.svg); } .ln option:is([value="UGX"], [data-code="UGX"]) { --flag: url(/flags/ug.svg); } .ln option:is([value="TZS"], [data-code="TZS"]) { --flag: url(/flags/tz.svg); }
+  @media (prefers-reduced-motion: reduce) { .ln select::picker(select), .ln select::picker-icon { transition: none; } }
+}
+
 /* Night. An event hall after the lights go down: night blue instead of black, photographs as the light sources. */
 html[data-ck-theme="dark"] { color-scheme: dark; }
 html[data-ck-theme="dark"] body { background: #0b111d; }

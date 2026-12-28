@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useReducer, useRef, useCallback } from 'react';
 import PriceListImport from './PriceListImport';
+import { MonthPick } from './DayPick';
 import Window, { Choices } from '@/app/booking/parts';
 import { inPen } from '@/app/user/photographers/roster';
 import { useWizardCopy, type WizardCopy } from '@/app/sign/wizardCopy';
@@ -838,8 +839,8 @@ const PhotographerOnboarding: React.FC<PhotographerOnboardingProps> = ({
         <div className="wz-form">
           <div className="bk-two"><SuggestSelect id="onb-exp-position" error={say('onb-exp-position')} label={c.role} required value={expPosition} onChange={setExpPosition} options={suggestionSet.experienceRoles} placeholder={c.rolePick} typePlaceholder={c.roleHint} /><SuggestSelect id="onb-exp-company" error={say('onb-exp-company')} label={c.studio} required value={expCompany} onChange={setExpCompany} options={suggestionsPayload?.experienceCompanies ?? []} placeholder={c.studioPick} typePlaceholder={c.studioHint} /></div>
           <div className="wz-three"><SuggestSelect label={c.where} value={expLocation} onChange={setExpLocation} options={cityOptions} placeholder={c.cityPick} typePlaceholder="Kigali" />
-            <div className="wz-field"><label htmlFor="onb-exp-from">{c.from}</label><input id="onb-exp-from" type="month" value={expStartDate} onChange={(e) => setExpStartDate(e.target.value)} /></div>
-            <div className="wz-field"><label htmlFor="onb-exp-until">{c.until}</label><input id="onb-exp-until" type="month" value={expEndDate} disabled={expIsCurrent} onChange={(e) => setExpEndDate(e.target.value)} /></div></div>
+            <div className="wz-field"><b>{c.from}</b><MonthPick label={c.from} value={expStartDate.slice(0, 7)} onChange={setExpStartDate} /></div>
+            <div className="wz-field"><b>{c.until}</b><MonthPick label={c.until} value={expIsCurrent ? '' : expEndDate.slice(0, 7)} disabled={expIsCurrent} onChange={setExpEndDate} /></div></div>
           <label className="wz-tick"><input type="checkbox" checked={expIsCurrent} onChange={(e) => setExpIsCurrent(e.target.checked)} />{c.still}</label>
           <SuggestText id="onb-exp-desc" error={say('onb-exp-desc')} label={c.did} required value={expDescription} onChange={setExpDescription} suggestions={suggestionSet.experienceDescriptions} rows={4} placeholder={c.didHint} note={c.chars(expDescription.trim().length)} />
         </div>
