@@ -328,7 +328,7 @@ export function getProjectImage(project: Project): string | undefined {
 }
 
 type CardPrice = { amount: number; currency?: string; symbol?: string; unit?: string };
-type PhotographerCard = {
+export type PhotographerCard = {
   id: string; name: string; username?: string; avatar?: string; pictures?: string[]; rating?: number; reviewCount?: number;
   completedEvents?: number; city?: string; specialties?: string[]; eventPrice?: CardPrice; studioPrice?: CardPrice;
   startingPrice?: number; currency?: string; priceUnit?: string;
