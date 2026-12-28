@@ -35,7 +35,7 @@ describe('complete-payment outcome', () => {
     it('uses the shared window, whose unclear end offers no way to pay again', () => {
         expect(src).toMatch(/unconfirmed: 'unknown'/);
         expect(src).toMatch(/isUnknownStartOutcome\([\s\S]{0,200}?setStep\('unconfirmed'\)/);
-        const all = code('../components/payments/PayWindow.tsx'), unclear = all.slice(all.indexOf("p.face === 'unknown'"), all.indexOf('else if (p.ahead)'));
+        const all = code('../components/payments/PayWindow.tsx'), unclear = all.slice(all.indexOf("p.face === 'unknown'"), all.indexOf('else if (p.picking'));
         expect(unclear.length).toBeGreaterThan(100);
         expect(unclear).not.toMatch(/onPay|onRetry/);
     });

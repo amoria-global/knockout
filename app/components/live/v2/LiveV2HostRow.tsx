@@ -88,7 +88,8 @@ export function LiveV2HostRow({
       </div>
       {showGift ? (
         <button type="button" className="ls-v2-gift" onClick={onGift} aria-label="Send a gift">
-          <i className="bi bi-gift-fill" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/gifts/gift.webp" alt="" width={24} height={24} />
           {/* "gift" is its own element: the site rewrites the plain text "Send gift" to "Send Gift" after it renders. */}<span className="ls-v2-gift-long">Send <span>gift</span></span><span className="ls-v2-gift-short">Gift</span>
         </button>
       ) : null}

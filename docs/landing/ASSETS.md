@@ -27,6 +27,7 @@ Everything in `public/landing/`.
 | `pay-momo.webp`, `pay-airtel.webp` | The MoMo from MTN and Airtel Money logos, trimmed, not altered | `public/mtn.png`, `public/airtel.png`, already used at checkout | Their owners' marks, shown only to say that we accept them | When the brands change them |
 | `public/pay/momo.webp` | MTN MoMo in the payment window | Icon of the MTN MoMo app, MTN Group, App Store | Trademark of MTN, shown only as a way to pay | No |
 | `public/pay/airtel.svg` | Airtel Money in the payment window | Airtel Africa logo, Wikimedia Commons; ground colour from the My Airtel Africa app icon | Trademark of Airtel, shown only as a way to pay | No |
+| `public/gifts/*.webp` | Gifts on a live stream | Microsoft Fluent Emoji 3D, github.com/microsoft/fluentui-emoji | MIT, Copyright (c) Microsoft Corporation | No |
 | Visa and Mastercard marks | Drawn as vectors in `PayCards.tsx` | react-icons (Simple Icons); the two circles by their published colours | Same | Same |
 | Photographers' pictures, event covers, Explore photos | Public listings, loaded from the API, shown with a link to the profile, event or item | Backend | As on the pages they link to | No |
 | `world.json` | Land and Rwanda as points for the map | Natural Earth | Public domain | No |
