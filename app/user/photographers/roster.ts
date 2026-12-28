@@ -1,21 +1,19 @@
 import type { CardPage, PhotographerCard } from '@/lib/APIs/public/get-photographers/route';
 import { niceName } from '../../explore/exploreTitles';
 import { faceOf, standsWell } from './crop';
+import { placeOf } from './turn';
 
 export interface Person { id: string; name: string; face: string; city: string; kinds: string[]; work: string[] }
 
 /** The name at the front is written by hand, and capitals cannot be read in a pen: "TUYISHIME Pierre" is "Tuyishime Pierre". */
 export const inPen = (name: string) => name.replace(/\p{Lu}{4,}/gu, (w) => w[0] + w.slice(1).toLowerCase());
 
-/** Everybody gets a turn at the front: the order changes with the day, the same for all visitors, so the page can be kept for a while. */
-const turn = (id: string, day: number) => { let h = day * 2654435761 >>> 0; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
-
 /** Who stands in the line-up: people, not logos, whose picture is sharp enough to be seen large. */
 export function lineUp(cards: PhotographerCard[], day: number, n = 10): Person[] {
   return cards
     .filter((c) => standsWell(faceOf(c.avatar)))
     // Somebody who shows work is more use to a visitor than somebody who does not.
-    .sort((a, b) => Number((b.pictures?.length ?? 0) > 1) - Number((a.pictures?.length ?? 0) > 1) || turn(a.id, day) - turn(b.id, day))
+    .sort((a, b) => Number((b.pictures?.length ?? 0) > 1) - Number((a.pictures?.length ?? 0) > 1) || placeOf(a.id, day) - placeOf(b.id, day))
     .slice(0, n)
     .map((c) => ({ id: c.id, name: inPen(niceName(c.name)), face: c.avatar!, city: c.city ?? '', kinds: (c.specialties ?? []).slice(0, 3), work: [...new Set(c.pictures ?? [])].filter((p) => p !== c.avatar).slice(0, 4) }));
 }

@@ -1,21 +1,24 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import type { CardPage, Photographer, PhotographerFilterOptions } from '@/lib/APIs/public/get-photographers/route';
+import type { CardPage, Photographer, PhotographerCard, PhotographerFilterOptions } from '@/lib/APIs/public/get-photographers/route';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
 import { displayName } from '@/lib/utils/publicName';
 import Dialog from '../../components/Dialog';
 import Navbar from '../../components/navbar';
 import { niceName } from '../../explore/exploreTitles';
 import Icon from '../../explore/Icon';
+import { useCalm } from '../../landing/hooks';
 import Notes from '../../landing/Notes';
 import Title from '../../landing/Title';
 import Card, { type CardPerson } from './Card';
 import { usePeopleCopy } from './copy';
 import Lineup from './Lineup';
+import Parade from './Parade';
 import type { Person } from './roster';
 import Sentence, { dayName } from './Sentence';
-import { BUDGETS, NOTHING, useDirectory, type Ask, type Budget, type Order } from './useDirectory';
+import { BUDGETS, FREELY, NOTHING, useDirectory, type Ask, type Budget, type Order } from './useDirectory';
+import { useLively } from './useLively';
 import '../../components/sizes.css';
 import '../../styles/base.css';
 import './directory.css';
@@ -25,16 +28,19 @@ const BookingWizard = dynamic(() => import('../../components/BookingWizard'), { 
 const HybridOfferWizardModal = dynamic(() => import('../../components/HybridOfferWizardModal'), { ssr: false });
 const DirectBookingMapView = dynamic(() => import('../../components/DirectBookingMapView'), { ssr: false });
 
+/** At events, in a studio, or both, by the packages they offer. */
+const atOf = (p: Photographer): CardPerson['at'] => { const s = (p.packages ?? []).map((x) => x.serviceType === 'STUDIO'); return s.includes(true) ? (s.includes(false) ? 'both' : 'studio') : s.length ? 'events' : undefined; };
 const real = (u?: string | null) => (u && !u.includes('/null') ? u : null);
 /** The invitation to post an event stands among the people, after this many. */
 const INVITE_AFTER = 6;
 
-export default function Directory({ initial, facts, people, slugs }: { initial: CardPage | null; facts: PhotographerFilterOptions | null; people: Person[]; slugs: Record<string, string> }) {
+export default function Directory({ all, day, initial, facts, people, slugs }: { /** Everybody, in the order of the day. */ all: PhotographerCard[]; day: number; initial: CardPage | null; facts: PhotographerFilterOptions | null; people: Person[]; slugs: Record<string, string> }) {
   useThemedPage();
   const { c, locale } = usePeopleCopy();
-  const d = useDirectory(initial, facts), { ask } = d;
+  const d = useDirectory(all, day, initial, facts), { ask } = d;
   const [mine, setMine] = useState(false), [filters, setFilters] = useState<Ask | null>(null), [finding, setFinding] = useState(false);
   const [booking, setBooking] = useState<{ id?: string } | null>(null), [post, setPost] = useState<'select' | 'session' | null>(null);
+  const calm = useCalm(), [still, setStill] = useState(false), grid = useRef<HTMLDivElement>(null), end = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLElement>(null), field = useRef<HTMLInputElement>(null);
   const href = (id: string) => (slugs[id] ? `/photographers/${slugs[id]}` : `/user/photographers/view-profile?id=${encodeURIComponent(id)}`);
   const total = d.options?.total ?? initial?.totalElements ?? 0;
@@ -51,7 +57,7 @@ export default function Directory({ initial, facts, people, slugs }: { initial: 
     return {
       id: p.id, name: niceName(displayName(p)), face, city: p.city ?? '', kinds: (p.specialties ?? []).map((s) => (typeof s === 'string' ? s : s.name)), href: href(p.id),
       work: [...new Set([p.coverPicture, ...(p.projects ?? []).map((x) => x.projectImage)].map(real).filter((u): u is string => !!u && u !== face))].slice(0, 4),
-      booked: p.currentStatus === 'booked' && !ask.on, verified: p.isVerified === true, jobs: p.completedEvents, rating: p.rating, reviews: p.reviewCount,
+      at: atOf(p), booked: p.currentStatus === 'booked' && !ask.on, verified: p.isVerified === true, jobs: p.completedEvents, rating: p.rating, reviews: p.reviewCount,
     };
   };
   const cards = useMemo<CardPerson[]>(() => (mine ? d.kept.map((k) => ({ ...k, work: [] })) : d.people.map(cardOf)), [mine, d.kept, d.people, ask.on, slugs]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -60,6 +66,17 @@ export default function Directory({ initial, facts, people, slugs }: { initial: 
   const rated = !!d.options?.averageRating;
   const orders = (Object.keys(c.orders) as Order[]).filter((o) => o !== 'top_rated' || rated || ask.sort === o);
   const map = ask.view === 'map' && !mine;
+  const passing = useMemo(() => all.map((p) => ({ id: p.id, name: niceName(p.name), face: real(p.avatar), city: p.city ?? '', href: href(p.id) })), [all, slugs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLively(grid, !still && !calm && !map, cards.length);
+  // The list grows as somebody reads on. Only after many people does a button ask, so that the end of the page can be reached.
+  const freely = !mine && !map && d.left > 0 && d.people.length < FREELY;
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !freely) return;
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) d.next(); }, { rootMargin: '500px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [freely, d.people.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const invite = (
     <aside key="invite" className="pi">
@@ -84,6 +101,13 @@ export default function Directory({ initial, facts, people, slugs }: { initial: 
           </div>
         </section>
 
+        {passing.length > 12 && (
+          <section className="pq" aria-labelledby="pp-all">
+            <div className="ln-in pq-top"><Title id="pp-all" text={c.all(passing.length)} /><p>{c.allLine}</p></div>
+            <Parade people={passing} still={still} c={c} />
+          </section>
+        )}
+
         <section ref={list} className="pg" aria-labelledby="pp-list">
           <div className="pb">
             <div className="pp-wide pb-in">
@@ -94,8 +118,9 @@ export default function Directory({ initial, facts, people, slugs }: { initial: 
                   <input ref={field} type="search" value={d.typed} onChange={(e) => { setMine(false); d.setTyped(e.target.value); }} onBlur={() => setFinding(false)} placeholder={c.search} aria-label={c.search} enterKeyHint="search" autoComplete="off" spellCheck={false} />
                   {d.typed && <button type="button" aria-label={c.wipe} onClick={() => { d.setTyped(''); field.current?.focus(); }}><Icon name="close" size={14} /></button>}
                 </div>
-                <button type="button" aria-haspopup="dialog" aria-label={c.filters} onClick={() => setFilters(ask)}><Icon name="filters" /><span>{c.filters}</span>{(ask.budget !== 'all' || !!ask.rating || ask.sort !== 'newest') && <i />}</button>
+                <button type="button" aria-haspopup="dialog" aria-label={c.filters} onClick={() => setFilters(ask)}><Icon name="filters" /><span>{c.filters}</span>{(ask.budget !== 'all' || !!ask.rating || ask.sort !== 'turn') && <i />}</button>
                 <button type="button" aria-pressed={mine} aria-label={`${c.saved} ${d.kept.length || ''}`.trim()} onClick={() => setMine(!mine)}><Icon name="heart" solid={mine} /><span>{c.saved}{d.kept.length > 0 && ` ${d.kept.length}`}</span></button>
+                {!calm && <button type="button" aria-label={still ? c.move : c.rest} title={still ? c.move : c.rest} onClick={() => setStill(!still)}><Icon name={still ? 'play' : 'pause'} size={17} solid={still} /></button>}
                 <div className="pb-view" role="group">{(['grid', 'map'] as const).map((v) => <button key={v} type="button" aria-pressed={!mine && ask.view === v} onClick={() => choose({ view: v })}>{c[v]}</button>)}</div>
               </div>
             </div>
@@ -123,7 +148,7 @@ export default function Directory({ initial, facts, people, slugs }: { initial: 
                 <div className="ln-acts">{mine ? <button type="button" className="ln-btn ln-btn-navy" onClick={() => setMine(false)}>{c.show(d.total || total)}</button> : <><button type="button" className="ln-btn ln-btn-navy" onClick={d.clear}>{c.clear}</button><button type="button" className="ln-btn ln-btn-2 ln-btn-line" onClick={() => setPost('session')}>{c.postGo}</button></>}</div></div>
             ) : (
               <>
-                <div className="pg-grid" data-busy={d.busy || undefined} aria-busy={d.busy}>
+                <div ref={grid} className="pg-grid" data-busy={d.busy || undefined} aria-busy={d.busy}>
                   {!cards.length && Array.from({ length: 8 }, (_, i) => <div key={i} className="pc-wait" aria-hidden="true" />)}
                   {cards.flatMap((p, i) => {
                     const card = <Card key={p.id} p={p} c={c} eager={i < 4} kept={d.kept.some((k) => k.id === p.id)} free={!mine && ask.on ? c.free(dayName(ask.on, locale)) : undefined}
@@ -131,7 +156,8 @@ export default function Directory({ initial, facts, people, slugs }: { initial: 
                     return !mine && (i === INVITE_AFTER - 1 || (i === cards.length - 1 && cards.length < INVITE_AFTER)) ? [card, invite] : [card];
                   })}
                 </div>
-                {!mine && d.more && <p className="pg-more"><button type="button" className="ln-btn ln-btn-line" disabled={d.busy} onClick={d.next}>{d.busy ? c.looking : c.more}</button></p>}
+                <div ref={end} />
+                {!mine && d.left > 0 && !freely && <p className="pg-more"><button type="button" className="ln-btn ln-btn-line" onClick={d.next}>{c.more(d.left)}</button></p>}
               </>
             )}
           </div>

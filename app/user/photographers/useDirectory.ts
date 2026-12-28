@@ -1,15 +1,19 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fromCard, getPhotographerFilterOptions, getPhotographers, type CardPage, type GetPhotographersRequest, type Photographer, type PhotographerFilterOptions } from '@/lib/APIs/public/get-photographers/route';
+import { fromCard, getPhotographerFilterOptions, getPhotographers, type CardPage, type PhotographerCard, type GetPhotographersRequest, type Photographer, type PhotographerFilterOptions } from '@/lib/APIs/public/get-photographers/route';
+import { inTurn } from './turn';
 
-export type Order = 'newest' | 'most_jobs' | 'top_rated' | 'price_asc' | 'price_desc';
+export type Order = 'turn' | 'newest' | 'most_jobs' | 'top_rated' | 'price_asc' | 'price_desc';
 export type Budget = 'all' | 'budget' | 'moderate' | 'premium' | 'luxury';
 /** Everything somebody can ask for. It lives in the address, so a search can be sent to a friend and Back works. */
 export interface Ask { category: string; city: string; on: string; budget: Budget; rating: string; q: string; sort: Order; view: 'grid' | 'map' }
-export const NOTHING: Ask = { category: '', city: '', on: '', budget: 'all', rating: '', q: '', sort: 'newest', view: 'grid' };
-export const SIZE = 12;
+export const NOTHING: Ask = { category: '', city: '', on: '', budget: 'all', rating: '', q: '', sort: 'turn', view: 'grid' };
+/** The server gives 50 at a time; four times that is everybody for a good while. */
+const SIZE = 50, PAGES = 4;
+/** How many stand in the list at first, how many join as somebody scrolls, and how many come before the button asks. */
+export const FIRST = 12, STEP = 12, FREELY = 60;
 
-const SORTS: Record<Order, GetPhotographersRequest['sort']> = { top_rated: 'rating', most_jobs: 'jobs', price_asc: 'price', price_desc: 'price_desc', newest: 'newest' };
+const SORTS: Record<Order, GetPhotographersRequest['sort']> = { turn: undefined, top_rated: 'rating', most_jobs: 'jobs', price_asc: 'price', price_desc: 'price_desc', newest: 'newest' };
 export const BUDGETS: Record<Exclude<Budget, 'all'>, Pick<GetPhotographersRequest, 'minPrice' | 'maxPrice' | 'priceCurrency'>> = {
   budget: { maxPrice: 50000, priceCurrency: 'RWF' }, moderate: { minPrice: 50000, maxPrice: 150000, priceCurrency: 'RWF' },
   premium: { minPrice: 150000, maxPrice: 300000, priceCurrency: 'RWF' }, luxury: { minPrice: 300000, priceCurrency: 'RWF' },
@@ -24,7 +28,7 @@ export function readAsk(search: string): Ask {
   a.budget = (get('budget', (v) => v in BUDGETS) || 'all') as Budget;
   a.rating = get('rating', (v) => /^[1-5]$/.test(v));
   a.q = get('q');
-  a.sort = (get('sort', (v) => v in SORTS) || 'newest') as Order;
+  a.sort = (get('sort', (v) => v in SORTS) || 'turn') as Order;
   a.view = get('view') === 'map' ? 'map' : 'grid';
   return a;
 }
@@ -40,24 +44,22 @@ export interface Kept { id: string; name: string; face: string | null; city: str
 const KEPT = 'connekyt:photographers:saved:v1';
 
 /** The directory: what was asked, who answers to it, and who was saved. Filters and order are applied by the server to everybody. */
-export function useDirectory(initial: CardPage | null, facts: PhotographerFilterOptions | null) {
+export function useDirectory(all: PhotographerCard[], day: number, initial: CardPage | null, facts: PhotographerFilterOptions | null) {
+  const everyone = useMemo(() => all.map(fromCard), [all]);
   const [ask, setAsk] = useState<Ask>(NOTHING);
   const [typed, setTyped] = useState('');
-  const [people, setPeople] = useState<Photographer[]>(() => (initial?.content ?? []).map(fromCard));
-  const [total, setTotal] = useState(initial?.totalElements ?? 0);
-  const [pages, setPages] = useState(initial?.totalPages ?? 0);
-  const [page, setPage] = useState(0);
-  const [busy, setBusy] = useState(!initial);
+  const [people, setPeople] = useState<Photographer[]>(() => (initial ? initial.content.map(fromCard) : everyone));
+  const [total, setTotal] = useState(initial?.totalElements ?? all.length);
+  const [shown, setShown] = useState(FIRST);
+  const [busy, setBusy] = useState(!initial && !all.length);
   const [failed, setFailed] = useState(false);
   const [options, setOptions] = useState(facts);
   const [kept, setKept] = useState<Kept[]>([]);
   const [ready, setReady] = useState(false);
-  const run = useRef(0), came = useRef(initial ? '' : null as string | null);
+  const run = useRef(0);
 
   useEffect(() => {
     const first = readAsk(window.location.search);
-    // The server answered for the kind of event in the address and for nothing else.
-    if (came.current !== null) came.current = keyOf({ ...NOTHING, category: first.category });
     setAsk(first);
     setTyped(first.q);
     try { const v = JSON.parse(localStorage.getItem(KEPT) || '[]'); if (Array.isArray(v)) setKept(v.filter((x) => x?.id)); } catch { /* private mode */ }
@@ -80,27 +82,28 @@ export function useDirectory(initial: CardPage | null, facts: PhotographerFilter
   useEffect(() => { const h = setTimeout(() => { if (ready && typed.trim() !== ask.q) change({ q: typed.trim() }); }, 320); return () => clearTimeout(h); }, [typed, ask.q, ready, change]);
 
   const key = keyOf(ask);
-  const fetchPage = useCallback(async (n: number) => {
+  const read = useCallback(async () => {
     const mine = ++run.current;
-    setBusy(true); setFailed(false);
-    const r = await getPhotographers({
-      page: n, size: SIZE, sort: SORTS[ask.sort], minRating: ask.rating ? Number(ask.rating) : undefined, ...(ask.budget === 'all' ? {} : BUDGETS[ask.budget]),
+    setShown(FIRST); setFailed(false);
+    // Nothing asked: everybody is here already, in the order of the day.
+    if (!key && everyone.length) { setPeople(everyone); setTotal(everyone.length); setBusy(false); return; }
+    setBusy(true);
+    const want = (page: number) => getPhotographers({
+      page, size: SIZE, sort: SORTS[ask.sort], minRating: ask.rating ? Number(ask.rating) : undefined, ...(ask.budget === 'all' ? {} : BUDGETS[ask.budget]),
       category: ask.category || undefined, location: ask.city || undefined, search: ask.q || undefined, availableOn: ask.on || undefined,
     }).catch(() => null);
+    const first = await want(0);
     if (mine !== run.current) return;
+    if (!first?.success || !first.data) { setBusy(false); setFailed(true); return; }
+    const rest = await Promise.all(Array.from({ length: Math.min(PAGES, first.data.totalPages) - 1 }, (_, i) => want(i + 1)));
+    if (mine !== run.current) return;
+    const found = [first, ...rest].flatMap((r) => r?.data?.content ?? []), once = found.filter((p, i) => found.findIndex((x) => x.id === p.id) === i);
+    setPeople(ask.sort === 'turn' ? inTurn(once, day) : once);
+    setTotal(first.data.totalElements);
     setBusy(false);
-    if (!r?.success || !r.data) { setFailed(true); return; }
-    const { content, totalElements, totalPages } = r.data;
-    setPeople((was) => (n === 0 ? content : [...was, ...content.filter((c) => !was.some((w) => w.id === c.id))]));
-    setTotal(totalElements); setPages(totalPages); setPage(n);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  useEffect(() => {
-    if (!ready) return;
-    if (came.current === key) { came.current = null; return; } // it came with the page
-    came.current = null;
-    void fetchPage(0);
-  }, [key, ready, fetchPage]);
+  }, [key, everyone, day]);
+  useEffect(() => { if (ready) void read(); }, [ready, read]);
 
   const keep = useCallback((k: Kept) => setKept((was) => {
     const next = was.some((x) => x.id === k.id) ? was.filter((x) => x.id !== k.id) : [k, ...was];
@@ -110,7 +113,7 @@ export function useDirectory(initial: CardPage | null, facts: PhotographerFilter
   const count = useMemo(() => (['category', 'city', 'on', 'budget', 'rating', 'q'] as const).filter((k) => ask[k] !== NOTHING[k]).length, [ask]);
   const clear = useCallback(() => { setTyped(''); change({ ...NOTHING, view: ask.view }); }, [change, ask.view]);
 
-  return { ask, change, clear, count, typed, setTyped, people, total, busy, failed, options, more: page + 1 < pages, next: () => void fetchPage(page + 1), again: () => void fetchPage(0), kept, keep };
+  return { ask, change, clear, count, typed, setTyped, people: people.slice(0, shown), total, busy, failed, options, left: Math.max(0, people.length - shown), next: () => setShown((n) => (n < FREELY ? Math.min(FREELY, n + STEP) : people.length)), again: () => void read(), kept, keep, quiet: !key };
 }
 /** What makes a different list. The view does not. */
 const keyOf = (a: Ask) => writeAsk({ ...a, view: 'grid' });

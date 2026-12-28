@@ -40,6 +40,15 @@
 .ps-pop > b { display: block; margin-bottom: 10px; font-size: 19px; } .ps-pop label { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-weight: 700; } .ps-pop input { flex: 1; min-height: 44px; padding: 0 12px; font: inherit; font-weight: 400; color: var(--ink); background: var(--page); border: 1.5px solid var(--edge); border-radius: 10px; }
 @keyframes ps-pop { from { opacity: 0; transform: translateY(8px); } }
 
+/* Everybody: three rows that pass by, each the other way, and that a hand can push. */
+.pq { padding-top: 46px; } .pq-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px 48px; padding-bottom: 20px; } .pq-top p { max-width: 31em; padding-bottom: 4px; color: var(--soft); text-wrap: pretty; }
+.pr { display: grid; gap: 12px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.pr-row { overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .pr-row[data-hand] { cursor: grabbing; } .pr ul { display: flex; gap: 12px; width: max-content; will-change: transform; } .pr li { flex: none; width: var(--t); }
+.pr a { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; color: #fff; text-decoration: none; background: linear-gradient(150deg, #0b4aa8, #052047); border-radius: 4px; }
+.pr img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 22%; transition: scale .5s var(--out); transform-origin: 50% 30%; } .pr img[data-logo] { object-fit: contain; padding: 12%; }
+.pr a::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(4, 8, 18, .88)); transition: background-color .2s; } .pr a span { position: absolute; z-index: 1; left: 10px; right: 8px; bottom: 8px; overflow: hidden; font-size: 15px; line-height: 1.2; } .pr a b { display: block; overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .pr a:hover img { scale: 1.09; } .pr a:hover::after { background-color: rgba(224, 11, 132, .3); } } .ln .pr a:focus-visible { outline-offset: -4px; }
+
 /* 2. The bar that stays */
 .pg { scroll-margin-top: 64px; padding-bottom: 60px; }
 .pb { position: sticky; z-index: 40; top: 64px; margin-top: 34px; background: var(--page); border-bottom: 1px solid var(--rule); }
@@ -58,7 +67,7 @@
 .pc-face { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 22%; transition: scale .7s var(--out); transform-origin: 50% 30%; } .pc-face[data-logo] { object-fit: contain; padding: 12%; }
 @media (hover: hover) { .pc:hover .pc-face { scale: 1.035; } }
 .pc-letters { position: absolute; inset: 0; display: grid; place-items: center; font-size: 84px; font-weight: 700; color: rgba(255, 255, 255, .85); background: linear-gradient(150deg, #0b4aa8, #052047); }
-.pc-large { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: pc-look .28s ease-out; } @keyframes pc-look { from { opacity: 0; scale: 1.04; } }
+.pc-large { position: absolute; inset: 0; overflow: hidden; transform-origin: 0 0; will-change: transform, clip-path; } .pc-large img { width: 100%; height: 100%; object-fit: cover; animation: pc-near 9s ease-out both; } @keyframes pc-near { from { scale: 1; } to { scale: 1.1; } }
 .pc-frame::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(4, 8, 18, .55)); pointer-events: none; }
 .pc-open { position: absolute; z-index: 1; inset: 0; } .ln .pc-open:focus-visible { outline-offset: -5px; }
 .pc-work { position: absolute; z-index: 2; left: 12px; bottom: 12px; display: flex; gap: 7px; } .ln.pp .pc-work button.ck-keep-radius { border-radius: 7px !important; }
@@ -66,6 +75,9 @@
 .pc-heart { position: absolute; z-index: 2; right: 6px; top: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: #fff; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .8)); transition: scale .2s var(--out); } .pc-heart:hover { scale: 1.14; } .pc-heart[aria-pressed="true"] { color: #ff52a8; }
 .pc-day { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 3px 11px; font-size: 15px; font-weight: 700; color: #fff; background: #0a7a45; border-radius: 13px; } .pc-day[data-booked] { background: #7d1026; }
 .pc-say { position: relative; padding: 12px 92px 0 0; min-height: 66px; } .pp .pc-say h3 { display: flex; align-items: center; gap: 7px; font-size: 21px; line-height: 1.15; } .pc-say h3 a { overflow: hidden; color: var(--ink); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; } .pc-say h3 a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; } .pc-say p { margin-top: 2px; overflow: hidden; font-size: 17px; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; }
+/* The line under the name turns over with the card: where they are and what they do, then where they work. */
+.pc-say .pc-line { display: grid; height: 1.5em; line-height: 1.5; } .pc-line span { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform .5s var(--out), opacity .3s, visibility .3s; } .pc-line span + span, .pc-line[data-turned] span:first-child { visibility: hidden; opacity: 0; transform: translateY(-100%); } .pc-line span + span { transform: translateY(100%); } .pc-line[data-turned] span + span { visibility: visible; opacity: 1; transform: none; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .pc { animation: pc-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; } } } @keyframes pc-rise { from { opacity: .2; transform: translateY(46px) scale(.96); } }
 .pc-ok { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: #fff; background: #1d6fe0; border-radius: 50%; } .pc-rate b { color: var(--ink); }
 .pc-book { position: absolute; right: 0; top: 14px; min-height: 40px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--navy); background: none; border: 1.5px solid var(--edge); cursor: pointer; transition: background-color .16s, color .16s, border-color .16s; } .pc-book:hover { color: #fff; background: #E00B84; border-color: #E00B84; }
 .pc-wait { aspect-ratio: 4 / 5.9; background: linear-gradient(100deg, var(--hollow) 40%, var(--pale) 50%, var(--hollow) 60%) 0 0 / 300% 100%; animation: pc-wait 1.5s linear infinite; } @keyframes pc-wait { to { background-position: -300% 0; } }
@@ -86,8 +98,9 @@
   .pl-you b { font-size: 17px; } .pl .ln-pause { top: 8px; right: calc(10cqw + 8px); }
   .ph-ask { gap: 14px; margin-top: -26px; padding: 16px 18px 18px; } .ps { font-size: 23px; line-height: 1.55; } .ph-ask > .ln-btn { width: 100%; }
   .ps-pop { position: fixed; left: 12px; right: 12px; bottom: 12px; width: auto; max-width: none; padding-bottom: calc(20px + env(safe-area-inset-bottom)); border-radius: 20px; box-shadow: 0 0 0 1px var(--edge), 0 0 0 100vmax rgba(4, 9, 20, .55); }
+  .pq { padding-top: 34px; } .pq-top { flex-direction: column; align-items: flex-start; padding-bottom: 14px; } .pr a b { font-size: 15px; } .pr a span { left: 8px; bottom: 6px; font-size: 14px; }
   .pb { margin-top: 22px; } .pb-in { flex-direction: column; align-items: stretch; gap: 0; padding-block: 8px 6px; } .pb h2 { font-size: 23px; } .pb-acts { justify-content: space-between; } .pb-acts > button { padding: 0 9px; } .pb-find { margin-left: -4px; border-color: transparent; } .pb-find:is([data-open], :focus-within) { flex: 1; margin: 0; border-color: var(--edge); } .pb-find:not([data-open], :focus-within) input { width: 0; padding: 0; } .ln .pb-find input { flex: 1; } .pb-view button { padding: 0 13px; }
   .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; padding: 18px 0 30px; } .pi { min-height: 380px; } .pi > div { padding: 20px; }
   .pc-work { left: 8px; bottom: 8px; gap: 5px; } .pc-work button { width: 36px; height: 36px; } .pc-work button:nth-child(n + 4) { display: none; } .pc-say { padding: 9px 0 0; } .pp .pc-say h3 { font-size: 19px; } .pc-say p { font-size: 16px; } .pc-book { position: static; width: 100%; margin-top: 8px; } .pc-day { left: 8px; top: 9px; font-size: 14px; padding: 2px 9px; }
 }
-@media (prefers-reduced-motion: reduce) { .pl li, .pl li > button img, .pl-say, .pc-face, .ps-pop, .pc-large, .pc-wait { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pl li, .pl li > button img, .pl-say, .pc-face, .ps-pop, .pc-large img, .pc-wait, .pc-line span { animation: none; transition: none; } }

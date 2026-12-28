@@ -14,13 +14,14 @@ import { PEOPLE } from './copy';
 import { cutTo, faceOf } from './crop';
 import Directory from './Directory';
 import { inPen, lineUp } from './roster';
+import { inTurn } from './turn';
 import { saturdays } from './Sentence';
 import { NOTHING, readAsk, writeAsk } from './useDirectory';
 
 const c = PEOPLE.en, FACES = JSON.parse(fs.readFileSync('app/user/photographers/faces.json', 'utf8')) as Record<string, (number | string)[]>;
 const face = Object.keys(FACES).find((k) => FACES[k].length === 6 && Number(FACES[k][5]) > 90 && Number(FACES[k][2]) > 0.2 && Number(FACES[k][2]) < 0.4)!, logo = Object.keys(FACES).find((k) => FACES[k].length === 3)!;
 const some = (id: string, x: object = {}) => ({ id, name: `Person ${id}`, avatar: `https://b/${face}`, pictures: ['https://b/cover.jpg', 'https://b/work.jpg'], city: 'Kigali', specialties: ['Wedding'], rating: 0, reviewCount: 0, completedEvents: 0, currentStatus: 'available', verified: false, ...x });
-const page = (n: number) => ({ content: Array.from({ length: n }, (_, i) => some(`${i}`)), totalElements: 94, totalPages: 8 }) as never;
+const crowd = (n: number) => Array.from({ length: n }, (_, i) => some(`${i}`)) as never;
 
 let host: HTMLDivElement, root: Root;
 beforeEach(() => {
@@ -29,13 +30,16 @@ beforeEach(() => {
   host = document.body.appendChild(document.createElement('div')); root = createRoot(host);
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
-const show = async (n = 12) => { await act(async () => root.render(<Directory initial={page(n)} facts={{ categories: ['Wedding', 'Portrait'], locations: ['Kigali', 'Huye'], total: 94 }} people={[]} slugs={{ 0: 'person-zero' }} />)); };
+const show = async (n = 94) => { await act(async () => root.render(<Directory all={crowd(n)} day={1} initial={null} facts={{ categories: ['Wedding', 'Portrait'], locations: ['Kigali', 'Huye'], total: 94 }} people={[]} slugs={{ 0: 'person-zero' }} />)); };
 const press = (label: string) => act(async () => { [...host.querySelectorAll<HTMLElement>('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === label || b.textContent === label)!.click(); });
 
 describe('the photographers', () => {
-  it('shows what came with the page without asking for it again, each with their own address', async () => {
+  it('has everybody in the moving rows and begins the list without asking the server, each with their own address', async () => {
     await show();
     expect(get).not.toHaveBeenCalled();
+    expect(new Set([...host.querySelectorAll('.pr li:not([aria-hidden]) a')].map((a) => a.getAttribute('href'))).size).toBe(94);
+    // The copies that close the round are for the eye only.
+    for (const a of host.querySelectorAll('.pr li[aria-hidden] a')) expect(a.getAttribute('tabindex')).toBe('-1');
     expect(host.querySelectorAll('.pc')).toHaveLength(12);
     expect(host.querySelector('.pc-open')!.getAttribute('href')).toBe('/photographers/person-zero');
     // The way to post an event stands in the list. It used to jump over the page by itself after five seconds.
@@ -73,6 +77,27 @@ describe('the photographers', () => {
     const a = { ...NOTHING, category: 'wedding', city: 'Kigali', on: '2027-03-12', budget: 'premium' as const, q: 'ali', sort: 'most_jobs' as const, view: 'map' as const };
     expect(readAsk(writeAsk(a))).toEqual(a);
     expect(readAsk('?category=all&budget=free&on=tomorrow&sort=drop&rating=9&view=x')).toEqual(NOTHING);
+  });
+
+  it('lets the list grow by itself and asks only after many, and then for all the rest', async () => {
+    let come = () => {};
+    vi.stubGlobal('IntersectionObserver', class { constructor(cb: (e: { isIntersecting: boolean; target: Element }[]) => void) { if (String(cb).includes('next')) come = () => cb([{ isIntersecting: true, target: host }]); } observe() {} disconnect() {} });
+    await show();
+    const cards = () => host.querySelectorAll('.pc').length, button = () => [...host.querySelectorAll('.pg-more button')].map((b) => b.textContent)[0];
+    for (const n of [24, 36, 48, 60]) { expect(button()).toBeUndefined(); await act(async () => come()); expect(cards()).toBe(n); }
+    expect(button()).toBe('Meet 34 more people');
+    await press('Meet 34 more people');
+    expect(cards()).toBe(94);
+    expect(button()).toBeUndefined();
+    vi.unstubAllGlobals();
+  });
+
+  it('gives everybody the front, whoever joined first or last', () => {
+    const all = Array.from({ length: 94 }, (_, i) => ({ id: `id-${i}-${(i * 7919) % 101}` })), front = new Map<string, number>(), late = new Map<string, number>();
+    for (let day = 0; day < 365; day++) inTurn(all, 20000 + day).forEach((p, i) => { if (i < 12) front.set(p.id, (front.get(p.id) ?? 0) + 1); if (i >= 82) late.set(p.id, (late.get(p.id) ?? 0) + 1); });
+    // 12 of 94 places on 365 days: about 47 days at the front for each. Nobody has less than half of that, or more than twice.
+    for (const p of all) { expect(front.get(p.id) ?? 0, p.id).toBeGreaterThan(23); expect(front.get(p.id)!, p.id).toBeLessThan(94); expect(late.get(p.id) ?? 0).toBeLessThan(94); }
+    expect(inTurn(all, 5)).toEqual(inTurn([...all].reverse(), 5));
   });
 
   it('keeps saved people in this browser and shows them again', async () => {
