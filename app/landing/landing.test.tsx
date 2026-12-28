@@ -324,3 +324,13 @@ it('shows the hero film as it was made: played by the browser, nothing drawn ove
   for (const s of ['wide', 'tall']) for (const e of ['webm', 'mp4', 'avif', 'webp']) expect(fs.existsSync(`public/landing/hero-${s}.${e}`), `${s}.${e}`).toBe(true);
   expect(CSS).not.toMatch(/\[data-film\][^{]*img[^{]*\{[^}]*(visibility|opacity|display)/);
 });
+
+it('has every next scene of the hero wait as a card with a picture of its own, for a phone and for a wide screen, and no lines', () => {
+  const html = renderToString(<Hero />);
+  const cards = [...html.matchAll(/data-n="(\d)" data-slot="(\d)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  // The scene that is on is last in the row, the one after it first.
+  expect(cards).toEqual([[0, 6], [1, 0], [2, 1], [3, 2], [4, 3], [5, 4], [6, 5]]);
+  for (const s of ['wide', 'tall']) for (const [n] of cards) expect(fs.existsSync(`public/landing/reel/${s}-${n}.webp`), `${s} ${n}`).toBe(true);
+  // They are fetched with the film, not with the page.
+  expect(html).not.toContain('/landing/reel/');
+});

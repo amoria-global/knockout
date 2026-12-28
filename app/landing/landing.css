@@ -17,30 +17,38 @@
 .ln-scene video { opacity: 0; pointer-events: none; }
 .ln-hero[data-film] .ln-scene video { opacity: 1; transition: opacity .5s; }
 .ln-scene::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(4, 9, 22, .78)); }
-.ln-scene[data-top]::after { inset: 0; background: linear-gradient(rgba(4, 9, 22, .66), transparent 34% 86%, rgba(4, 9, 22, .6)); }
-.ln-shutter { position: absolute; z-index: 1; inset: 0; background: #060c1a; opacity: 0; animation: ln-shutter .42s ease-out; }
 .ln-veil { display: none; pointer-events: none; }
 .ln-hero[data-air] .ln-veil { display: block; }
 /* By night the picture comes out of the dark; by day it has a clean edge. */
 [data-ck-theme="dark"] .ln-scene::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 190px; background: linear-gradient(90deg, #0b111d, transparent); }
-/* The story of the film: the name of the scene in pen, where it leads, and seven segments that fill as it plays. */
-.ln-story { position: absolute; z-index: 2; right: max(76px, calc((100vw - 1240px) / 2 + var(--side))); top: 14px; bottom: 16px; display: flex; flex-direction: column; justify-content: flex-end; left: calc(var(--col) + 30px); max-width: 640px; margin-left: auto; pointer-events: none; }
+/* This clip has a caption of its own at the bottom, which would show through between the cards. */
+.ln-scene[data-scene="sell"]::after { inset: 62% 0 0; background: linear-gradient(transparent, rgba(4, 9, 22, .95) 42%); }
+/* The next scene on its way from its card to the whole picture. */
+.ln-scene .ln-grow { position: absolute; inset: 0; opacity: 0; transform-origin: 0 0; will-change: transform, clip-path; pointer-events: none; }
+/* The scene that is on, in pen, with where it leads, and beside it the next ones as small pictures waiting for their turn. */
+.ln-story { --w: 96px; --h: 128px; --g: 10px; position: absolute; z-index: 2; right: max(76px, calc((100vw - 1240px) / 2 + var(--side))); bottom: 22px; left: calc(var(--col) + 56px); display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; pointer-events: none; }
 .ln-story > * { pointer-events: auto; }
-.ln-story[data-top] a { margin-bottom: auto; }
 .ln-story[hidden] { display: none; }
-.ln-story a { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px 22px; color: #fff; text-decoration: none; }
-.ln-story b { flex: none; margin: 0 0 -.12em -.2em; font-size: clamp(54px, 5.4vw, 80px); line-height: 1; padding: .1em .16em .22em .2em; color: #fff; text-shadow: 0 2px 22px rgba(4, 9, 22, .6); animation: ln-write .7s ease-out both; }
-.ln-story a span { padding-bottom: 14px; font-size: 18px; font-weight: 700; line-height: 1.2; text-align: right; text-shadow: 0 1px 8px rgba(4, 9, 22, .8); }
+.ln-story a { min-width: 0; color: #fff; text-decoration: none; transition: opacity .25s; }
+.ln-story b { display: block; width: fit-content; margin: 0 0 -.06em -.2em; font-size: clamp(54px, 5.4vw, 80px); line-height: 1; padding: .1em .16em .22em .2em; color: #fff; text-shadow: 0 2px 22px rgba(4, 9, 22, .6); animation: ln-write .7s ease-out both; }
+.ln-story a span { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 8px rgba(4, 9, 22, .8); }
 .ln-story a span i { display: inline-block; font-style: normal; font-size: 1.3em; line-height: 0; transition: transform .2s var(--out); }
 .ln-story a:hover span { text-decoration: underline; text-underline-offset: 5px; } .ln-story a:hover span i { transform: translateX(5px); }
-.ln-story > div { display: flex; gap: 6px; visibility: hidden; }
-.ln-hero[data-film] .ln-story > div { visibility: visible; }
-.ln-story button { flex: 1; height: 30px; padding: 0; background: none; border: 0; cursor: pointer; }
-.ln-story button i { display: block; height: 4px; overflow: hidden; background: rgba(255, 255, 255, .38); border-radius: 2px; transition: height .15s; }
-.ln-story button:hover i { height: 8px; }
-.ln-story button i::before { content: ''; display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
-.ln-story [data-done] i::before { transform: none; } .ln-story [aria-current] i::before { background: #ff52a8; transform: scaleX(var(--p, 0)); }
-.ln-ring { will-change: transform; position: absolute; left: 0; top: 0; width: calc(var(--fr, 24vh) * 2); aspect-ratio: 1; transform: translate3d(calc(53vw - 50%), calc(26vh - 50%), 0); pointer-events: none; }
+.ln-story > div { position: relative; flex: none; width: calc(var(--w) * 3 + var(--g) * 2); height: var(--h); visibility: hidden; opacity: 0; transition: opacity .6s; }
+.ln-hero[data-film] .ln-story > div { visibility: visible; opacity: 1; }
+.ln-story button { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); padding: 0; overflow: hidden; background: #1b2a47; border: 0; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .7), 0 16px 26px -12px rgba(0, 0, 0, .8); cursor: pointer; transform: translateX(calc(var(--s) * (var(--w) + var(--g)))); transition: transform .55s var(--out), opacity .4s; }
+.ln .ln-story button.ck-keep-radius { border-radius: 10px !important; }
+.ln-story button::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 52%, rgba(4, 9, 22, .82)); }
+.ln-story button img { width: 100%; height: 100%; object-fit: cover; transition: scale .4s var(--out); }
+.ln-story button span { position: absolute; z-index: 1; left: 9px; right: 6px; bottom: 7px; font-size: 15px; font-weight: 700; line-height: 1.1; text-align: left; color: #fff; }
+.ln-story :is([data-slot="3"], [data-slot="4"], [data-slot="5"]) { opacity: 0; visibility: hidden; }
+/* The one that has just become the film goes back to the end of the row unseen. */
+.ln-story [data-slot="6"] { opacity: 0; visibility: hidden; transition: none; }
+@media (hover: hover) { .ln-story button:hover img { scale: 1.07; } }
+/* While a scene grows, its card has left the row, and the old name and the focus frame make room. */
+.ln-hero[data-grows] .ln-story a, .ln-hero[data-grows] .ln-ring { opacity: 0; }
+.ln-hero[data-grows="0"] .ln-story [data-n="0"], .ln-hero[data-grows="1"] .ln-story [data-n="1"], .ln-hero[data-grows="2"] .ln-story [data-n="2"], .ln-hero[data-grows="3"] .ln-story [data-n="3"], .ln-hero[data-grows="4"] .ln-story [data-n="4"], .ln-hero[data-grows="5"] .ln-story [data-n="5"], .ln-hero[data-grows="6"] .ln-story [data-n="6"] { opacity: 0; transition: none; }
+.ln-ring { transition: opacity .2s; will-change: transform; position: absolute; left: 0; top: 0; width: calc(var(--fr, 24vh) * 2); aspect-ratio: 1; transform: translate3d(calc(53vw - 50%), calc(26vh - 50%), 0); pointer-events: none; }
 .ln-ring i { position: absolute; width: 24px; height: 24px; border: 3px solid #fff; transition: transform .28s var(--out), border-color .2s; filter: drop-shadow(0 1px 2px rgba(5, 32, 71, .35)); }
 .ln-ring i:nth-child(1) { left: 20%; top: 20%; border-right: 0; border-bottom: 0; transform: translate(-16px, -16px); }
 .ln-ring i:nth-child(2) { right: 20%; top: 20%; border-left: 0; border-bottom: 0; transform: translate(16px, -16px); }
@@ -82,7 +90,6 @@
 .ln-onair[data-phase="live"] .ln-ink { color: var(--red); }
 .ln-onair[data-phase="live"] .ln-flick i[data-on] { background: var(--red); }
 .ln-hero[data-air] .ln-veil { background: linear-gradient(90deg, rgba(var(--veil), .97) 0%, rgba(var(--veil), .93) 30%, rgba(var(--veil), 0) 50%); }
-@keyframes ln-shutter { from { opacity: 1; } }
 @keyframes ln-onair { from { opacity: 0; transform: translateY(14px); } }
 .ln-flick { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ck-btn-h); padding: 0 8px; font: inherit; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .ln-flick i { width: 8px; height: 8px; border-radius: 50%; background: var(--edge); }
@@ -634,24 +641,24 @@
   .ln-app .ln-qr { grid-column: 2; grid-row: 1 / 3; justify-items: center; text-align: center; max-width: 170px; }
 }
 @media (max-width: 767px) {
-  .ln-hero { align-items: flex-end; max-height: 720px; min-height: 500px; }
-  /* The film stands whole above the words. */
-  .ln-scene { --pos: 50% 0; inset: 0 0 var(--low, 410px); }
-  .ln-hero-in { padding-top: 12px; } .ln-hero-in :is(h1, p) { max-width: 24em; }
+  /* The film stands whole above the words, as large as it was made for a phone. */
+  .ln-hero { --film: min(84.8vw, 47svh); display: block; height: auto; max-height: none; min-height: 0; }
+  .ln-scene { --pos: 50% 0; inset: 0 0 auto; height: var(--film); }
+  .ln-scene::after { inset: 55% 0 0; }
+  [data-ck-theme="dark"] .ln-scene { -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); }
+  .ln-hero-in { padding-top: calc(var(--film) + 14px); } .ln-hero-in :is(h1, p) { max-width: 24em; }
   .ln-scene::before { display: none; }
-  .ln-story { left: 18px; right: 18px; max-width: none; top: 4px; bottom: calc(var(--low, 410px) - 4px); width: auto; }
-  .ln-story[data-top] a { padding-right: 52px; }
-  .ln-story b { font-size: 46px; } .ln-story[data-top] b { font-size: 40px; } .ln-story a span { white-space: nowrap; } .ln-story a span { padding-bottom: 9px; font-size: 16px; }
+  .ln-story { --w: 54px; --h: 74px; --g: 8px; left: 20px; right: 20px; top: 0; bottom: auto; height: calc(var(--film) - 20px); gap: 10px; }
+  .ln-story > div { width: calc(var(--w) * 2 + var(--g)); } .ln-story [data-slot="2"] { opacity: 0; visibility: hidden; } .ln-story button span { display: none; } .ln-story button::after { background: none; }
+  .ln-story b { font-size: 48px; white-space: nowrap; } .ln-story a span { font-size: 17px; white-space: nowrap; }
   .ln-hero[data-air] .ln-veil { background: linear-gradient(to top, rgba(var(--veil), .98) 0, rgba(var(--veil), .96) var(--low, 34%), rgba(var(--veil), 0) calc(var(--low, 34%) + 22%)); }
   /* The name stands above the frame, on the far side from the headline. */
   .ln-ring span { right: auto; left: 20%; top: calc(20% - 32px); }
   .ln-hero-in { padding-bottom: 18px; }
-  .ln-hero-in p { font-size: 17px; margin: 10px 0 14px; }
+  .ln-hero-in p { font-size: 17px; line-height: 1.38; margin: 8px 0 12px; }
   .ln-hero-in small { margin-top: 8px; font-size: 15px; }
   .ln-hero > .ln-pause { top: 12px; bottom: auto; }
   .ln-hero-in { display: flex; flex-direction: column; align-items: flex-start; }
-  /* The first screen keeps the picture, the headline and both buttons; the head looks up over its lower edge. */
-  .ln-hero:not(:has(.ln-onair)) { height: calc(100svh - 64px); max-height: 780px; min-height: 694px; }
   .ln-hero:has(.ln-onair) .fs { display: none; }
   .fs { width: 100%; min-height: 122px; margin-top: 46px; padding: 16px 168px 14px 18px; }
   .ln .fs-title { font-size: 21px; }
@@ -783,8 +790,10 @@
   .ln .fs-title { font-size: 21px; }
   .fs-stage { width: 186px; height: 194px; }
 }
+@media (min-width: 768px) and (max-width: 1120px) { .ln-story { --w: 78px; --h: 104px; } .ln-story > div { width: calc(var(--w) * 2 + var(--g)); } .ln-story [data-slot="2"] { opacity: 0; visibility: hidden; } }
+@media (min-width: 768px) and (max-width: 940px) { .ln-story { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; } }
 @media (max-width: 359px) {
-  .ln-hero:not(:has(.ln-onair)) { min-height: 760px; }
+  .ln-story b { font-size: 38px; white-space: normal; }
   .ln-leader { right: 10px; bottom: 12px; width: 62px; height: 62px; }
   .gl { --k: .62; }
   .fs { padding-right: 128px; }

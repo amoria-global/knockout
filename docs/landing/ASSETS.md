@@ -62,3 +62,7 @@ Seven scenes given by the owner's boss on 2026-12-27 (folder KONNE WEB: Capture,
 ## The app window on phones (`public/install`)
 
 `find.webp` Pexels 28462500, `live.webp` Pexels 9002829, `ready.webp` Pexels 30339693 (Pexels licence: free, commercial use, no credit needed). Cut to 1080 x 1108 with the face in the upper half; the brackets in `InstallSheet.tsx` stand at the face in `find.webp`.
+
+## The cards of the hero (`public/landing/reel`)
+
+`wide-N.webp`, `tall-N.webp`: the first picture of scene N of the hero films (N x 3 s + 0.04 s). The card grows into the film at the cut, so these must be made again whenever a film changes.
