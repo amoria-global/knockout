@@ -1008,19 +1008,6 @@ const About = () => {
         }
 
         /* ── Responsive ── */
-        /* Ensure navbar stays above GSAP pinned sections */
-        .about-nav-wrapper {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          z-index: 9999;
-        }
-        .about-nav-wrapper nav {
-          position: relative !important;
-          top: auto !important;
-        }
-
         /* ══════════════════════════════════════════════════
            Core Values - react-pageflip realistic 3D book
            ══════════════════════════════════════════════════ */
@@ -1999,9 +1986,7 @@ const About = () => {
         }
       `}</style>
 
-      <div className="about-nav-wrapper">
-        <Navbar />
-      </div>
+      <Navbar />
 
       <div>
 

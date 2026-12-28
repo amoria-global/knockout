@@ -26,6 +26,7 @@ import { sendCustomPackageRequest } from '@/lib/APIs/messages/custom-package-req
 import { createEvent, type CreateEventResponse } from '@/lib/APIs/events/create-event/route';
 import { revokeUnpaidOutcome } from '@/lib/APIs/events/revoke-unpaid/route';
 import { afterPayment } from './afterPayment';
+import { forget, keep, kept } from './kept';
 import type { PhoneValue } from '../components/phone/InternationalPhoneInput';
 import { login } from '@/lib/APIs/auth/login/route';
 import { signup } from '@/lib/APIs/auth/signup/route';
@@ -109,6 +110,7 @@ type WizardAction =
   | { type: 'SET_PAYMENT_MILESTONE'; data: MilestoneConfig }
   | { type: 'SET_EVENT_DETAILS'; data: EventDetails }
   | { type: 'SET_SUBMITTING'; value: boolean }
+  | { type: 'SET_PLACE'; value: string }
   | { type: 'SHOW_AUTH'; value: boolean }
   | { type: 'SHOW_PREVIEW'; id: string | null }
   | { type: 'SET_SUCCESS'; eventId?: string }
@@ -140,21 +142,24 @@ function wizardReducer(state: WizardState, action: WizardAction): WizardState {
     // and a stale outdoor package must never leak into a studio booking.
     case 'SET_SERVICE_TYPE': return { ...state, serviceType: action.value, selectedPackageId: null };
     case 'SET_QUICK_BRIEF': return { ...state, quickBrief: action.data, currentSlide: 1 };
-    // Selecting a photographer now opens the Availability Gate instead of jumping straight to packages.
-    case 'SET_SELECTED_PHOTOGRAPHER': return { ...state, selectedPhotographerId: action.id, showAvailabilityGate: true };
+    // Whoever was chosen from the people who are free on a day that has been told is not asked for the day again. A package belongs to
+    // its photographer, so it goes when somebody else is chosen.
+    case 'SET_SELECTED_PHOTOGRAPHER': return { ...state, selectedPhotographerId: action.id, selectedPackageId: action.id === state.selectedPhotographerId ? state.selectedPackageId : null, ...(state.quickBrief?.eventDate ? { showAvailabilityGate: false, currentSlide: 2 } : { showAvailabilityGate: true }) };
+    case 'SET_PLACE': return state.quickBrief ? { ...state, quickBrief: { ...state.quickBrief, eventLocation: action.value } } : state;
     case 'SHOW_AVAILABILITY_GATE': return { ...state, selectedPhotographerId: action.id, showAvailabilityGate: true };
-    case 'CONFIRM_AVAILABILITY': return { ...state, showAvailabilityGate: false, currentSlide: state.selectedPackageId ? 3 : 2 };
+    case 'CONFIRM_AVAILABILITY': return { ...state, showAvailabilityGate: false, currentSlide: state.currentSlide > 2 ? state.currentSlide : state.selectedPackageId ? 4 : 2 };
     // Just stores the selection - advancing to the Milestone slide happens on explicit Continue.
     case 'SET_SELECTED_PACKAGE': return { ...state, selectedPackageId: action.id };
-    case 'SET_PAYMENT_MILESTONE': return { ...state, paymentMilestone: action.data, currentSlide: 4 };
-    case 'SET_EVENT_DETAILS': return { ...state, eventDetails: action.data };
+    case 'SET_PAYMENT_MILESTONE': return { ...state, paymentMilestone: action.data };
+    case 'SET_EVENT_DETAILS': return { ...state, eventDetails: action.data, currentSlide: 3 };
     case 'SET_SUBMITTING': return { ...state, isSubmitting: action.value };
     case 'SHOW_AUTH': return { ...state, showAuthInline: action.value };
     case 'SHOW_PREVIEW': return { ...state, showPhotographerPreview: action.id };
     case 'SET_SUCCESS': return { ...state, bookingSuccess: true, isSubmitting: false, createdEventId: action.eventId || null };
     case 'RESTORE_DRAFT': return {
       ...state,
-      currentSlide: action.draft.currentSlide,
+      // The overview needs an event to show.
+      currentSlide: action.draft.currentSlide === 3 && !action.draft.eventDetails ? 4 : action.draft.currentSlide,
       quickBrief: action.draft.quickBrief,
       selectedPhotographerId: action.draft.selectedPhotographerId,
       selectedPackageId: action.draft.selectedPackageId,
@@ -178,6 +183,8 @@ export function findDateConflict(dateStr: string, bookedDates: BookedDate[]): Bo
 function describeConflict(b: BookedDate): string {
   return `The photographer is fully booked on ${b.date}.`;
 }
+
+export type EventField = 'day' | 'title' | 'start' | 'place' | 'organizer';
 
 export function useBooking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, day }: { isOpen: boolean; onClose: () => void; preselectedPhotographerId?: string; preselectedPackageId?: string; day?: string }) {
   const { isAuthenticated, login: authLogin, user } = useAuth();
@@ -355,7 +362,9 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     setBriefDate(gateDate);
     setEvtDate(gateDate);
     if (state.quickBrief) {
+      const slide = state.currentSlide;
       dispatch({ type: 'SET_QUICK_BRIEF', data: { ...state.quickBrief, eventDate: gateDate } });
+      dispatch({ type: 'SET_SLIDE', slide }); // changing the day does not send anybody back to the start
     }
     dispatch({ type: 'CONFIRM_AVAILABILITY' });
   };
@@ -407,7 +416,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     isOpen && state.currentSlide === 0 && briefLocFocused,
   );
   const { results: venueLocSuggestions, loadingGoogle: loadingVenueLocGoogle } = useLocationSearch(
-    evtVenueName,
+    state.quickBrief ? state.quickBrief.eventLocation : evtLocation,
     'Kigali',
     isOpen && state.currentSlide === 4 && venueLocFocused,
   );
@@ -436,10 +445,15 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
   useEffect(() => {
     if (!isOpen) return;
     if (preselectedPhotographerId) {
-      // Skip to package selection for pre-selected photographer
+      // The photographer is known, so it begins with the day. What was filled in for them in this tab is still there.
       dispatch({ type: 'SET_SELECTED_PHOTOGRAPHER', id: preselectedPhotographerId });
-      if (preselectedPackageId) {
-        dispatch({ type: 'SET_SELECTED_PACKAGE', id: preselectedPackageId });
+      const k = kept(preselectedPhotographerId);
+      if (preselectedPackageId || k?.packageId) dispatch({ type: 'SET_SELECTED_PACKAGE', id: preselectedPackageId || k!.packageId });
+      if (k) {
+        setWasKept(!!k.title);
+        if (k.date) setBriefDate(k.date);
+        if (!preselectedPackageId || preselectedPackageId === k.packageId) { setExtraPhotos(k.photos); setExtraVideos(k.videos); }
+        setEvtTitle(k.title); setEvtType(k.kind); setEvtEndTime(k.end); setEvtVenueName(k.venue); setEvtGuests(k.guests); setEvtDescription(k.words); setEvtWishInvites(k.wishes ?? null); setMilestoneOption(k.plan);
       }
       return;
     }
@@ -484,6 +498,19 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  // What has been filled in for a photographer chosen beforehand stays in this tab until the booking is made.
+  const [wasKept, setWasKept] = useState(false);
+  useEffect(() => {
+    if (!isOpen || !preselectedPhotographerId || state.bookingSuccess || state.selectedPhotographerId !== preselectedPhotographerId) return;
+    if (!state.selectedPackageId && !evtTitle && !gateDate) return;
+    keep(preselectedPhotographerId, { date: gateDate || briefDate, packageId: state.selectedPackageId ?? '', photos: extraPhotos, videos: extraVideos, title: evtTitle, kind: evtType, start: evtStartTime, end: evtEndTime, place: evtLocation, venue: evtVenueName, guests: evtGuests, words: evtDescription, wishes: evtWishInvites, plan: milestoneOption });
+  }, [isOpen, preselectedPhotographerId, state.bookingSuccess, state.selectedPhotographerId, state.selectedPackageId, gateDate, briefDate, extraPhotos, extraVideos, evtTitle, evtType, evtStartTime, evtEndTime, evtLocation, evtVenueName, evtGuests, evtDescription, evtWishInvites, milestoneOption]);
+  const startAgain = () => {
+    if (preselectedPhotographerId) forget(preselectedPhotographerId);
+    setWasKept(false); setBriefDate(''); setGateDate(''); setExtraPhotos(0); setExtraVideos(0); setEvtTitle(''); setEvtType(''); setEvtStartTime(''); setEvtEndTime(''); setEvtVenueName(''); setEvtGuests(''); setEvtDescription(''); setEvtWishInvites(null); setMilestoneOption('half');
+    dispatch({ type: 'SET_SELECTED_PACKAGE', id: '' });
+  };
+
   // ── Auto-fill defaults when preselected photographer (Quick Brief skipped) ──
   useEffect(() => {
     if (!isOpen || !preselectedPhotographerId) return;
@@ -492,13 +519,15 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     defaultDate.setDate(defaultDate.getDate() + 7);
     const dateStr = defaultDate.toISOString().split('T')[0];
     setEvtDate(dateStr);
-    setEvtStartTime('09:00');
+    const k = kept(preselectedPhotographerId);
+    setEvtStartTime(k?.start ?? '');
+    if (k?.place) setEvtLocation(k.place);
     // Fetch photographer info to auto-fill location
     getPhotographerById(preselectedPhotographerId).then(res => {
       if (res.success && res.data) {
         const raw = res.data as unknown as Record<string, unknown>;
         const pData = (raw?.data ? raw.data : res.data) as Photographer;
-        if (pData.city) setEvtLocation(pData.city);
+        if (pData.city) setEvtLocation((v) => v || pData.city!);
       }
     }).catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -693,7 +722,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
   };
   const handlePackageContinue = () => {
     if (!state.selectedPackageId) return;
-    dispatch({ type: 'SET_SLIDE', slide: 3 });
+    dispatch({ type: 'SET_SLIDE', slide: 4 });
   };
 
   // ─── Custom package (negotiation) submit ───
@@ -772,35 +801,26 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     submitCustomPackageRequest();
   }, [customPendingAfterAuth, isAuthenticated, state.showAuthInline, submitCustomPackageRequest]);
 
-  // ─── SLIDE 4: Payment Milestone ───
+  // ─── The event, then the overview with the payment ───
+  //
+  // The order a person thinks in: the day, the package, what is being celebrated, and at the end one page with everything on it, where
+  // it can still be changed and where paying begins. Signing in is asked for there and not in the middle.
 
-  const handleMilestoneNext = () => {
-    const milestone = computeMilestones(milestoneOption);
-    dispatch({ type: 'SET_PAYMENT_MILESTONE', data: milestone });
-    // Gate: require auth before event details so we can detect coordinator role
-    if (!isAuthenticated) {
-      dispatch({ type: 'SHOW_AUTH', value: true });
-    }
-  };
-
-  // ─── SLIDE 5: Event Details + Submit ───
-
-  const handleCompleteBooking = async () => {
-    // Validate date & location when Quick Brief was skipped
-    if (!state.quickBrief) {
-      if (!evtDate) { setEvtError('Please select an event date'); return; }
-      if (!yearOk(evtDate)) return;
-      if (!evtLocation.trim()) { setEvtError('Please enter the event location'); return; }
-    }
-    if (!evtTitle.trim()) { setEvtError('Please enter an event title'); return; }
-    if (!evtStartTime) { setEvtError('Please select a start time'); return; }
-    if (isCoordinator && !evtOrganizer.trim()) { setEvtError('Please enter the organizer name'); return; }
+  /** The first thing that is missing, by the name of its field; the message goes with it. */
+  const [evtMissing, setEvtMissing] = useState<EventField | null>(null);
+  const readEvent = (): EventDetails | null => {
+    const miss = (field: EventField, words: string) => { setEvtMissing(field); setEvtError(words); return null; };
+    if (!state.quickBrief && !evtDate) return miss('day', 'Please select an event date');
+    if (!evtTitle.trim()) return miss('title', 'Please enter an event title');
+    if (!evtStartTime) return miss('start', 'Please select a start time');
+    if (!isStudio && !(state.quickBrief ? state.quickBrief.eventLocation : evtLocation).trim()) return miss('place', 'Please enter the event location');
+    if (isCoordinator && !evtOrganizer.trim()) return miss('organizer', 'Please enter the organizer name');
     const missingInvites = wishInvitesError(evtWishInvites);
     setEvtWishInvitesErr(missingInvites ?? null);
-    if (missingInvites) { focusWishInvitesField(); return; }
+    if (missingInvites) { focusWishInvitesField(); return null; }
+    setEvtMissing(null);
     setEvtError('');
-
-    const details: EventDetails = {
+    return {
       title: evtTitle.trim(), description: evtDescription.trim(),
       eventType: evtType, startTime: evtStartTime, endTime: evtEndTime,
       guestCount: typeof evtGuests === 'number' ? evtGuests : null, notes: evtNotes.trim(),
@@ -812,11 +832,29 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
       streamFeeCurrencyId: evtStreamFeeCurrencyId || undefined,
       allowWishInvites: evtWishInvites === true,
     };
-    dispatch({ type: 'SET_EVENT_DETAILS', data: details });
-    await submitBooking(details);
   };
 
-  const submitBooking = async (details: EventDetails) => {
+  const handleEventNext = () => {
+    const day = state.quickBrief?.eventDate || evtDate;
+    if (day && !yearOk(day)) return;
+    const details = readEvent();
+    if (!details) return;
+    setSubmitError('');
+    dispatch({ type: 'SET_EVENT_DETAILS', data: details });
+    if (!isAuthenticated) dispatch({ type: 'SHOW_AUTH', value: true });
+  };
+
+  const handleCompleteBooking = async () => {
+    if (!isAuthenticated) { dispatch({ type: 'SHOW_AUTH', value: true }); return; }
+    // Somebody who has just signed in may turn out to be a coordinator, whose events need an organizer.
+    const details = readEvent();
+    if (!details) { dispatch({ type: 'SET_SLIDE', slide: 4 }); return; }
+    const plan = computeMilestones(milestoneOption);
+    dispatch({ type: 'SET_PAYMENT_MILESTONE', data: plan });
+    await submitBooking(details, plan);
+  };
+
+  const submitBooking = async (details: EventDetails, plan: MilestoneConfig) => {
     // Client-side pre-check: the chosen date must not collide with the photographer's blocked windows.
     const eventDateStr = state.quickBrief?.eventDate || evtDate;
     const preCheck = state.selectedPhotographerId ? findDateConflict(eventDateStr, selectedPhotoBookedDates) : null;
@@ -878,10 +916,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
         eventVisibility: 'PUBLIC',
         allowWishInvites: details.allowWishInvites,
         // Escrow percentage from milestone selection
-        ...(state.paymentMilestone ? {
-          escrowPercentage: state.paymentMilestone.option === 'full' ? 100
-            : state.paymentMilestone.option === 'half' ? 50 : 70,
-        } : {}),
+        escrowPercentage: plan.option === 'full' ? 100 : plan.option === 'half' ? 50 : 70,
       };
 
       const res = await createEvent(payload as Parameters<typeof createEvent>[0]);
@@ -954,6 +989,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
   const handlePaymentSuccess = async (refid: string) => {
     // The last page first and the payment window a moment later, so its "Paid" can be read and the form never shows in between.
     clearDraft().catch(() => {});
+    if (preselectedPhotographerId) forget(preselectedPhotographerId);
     dispatch({ type: 'SET_SUCCESS', eventId: paymentEventId || undefined });
     setTimeout(() => setShowPaymentModal(false), 1600);
   };
@@ -1115,6 +1151,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     (state.showAuthInline ? authError : '') ||
     (state.currentSlide === 0 ? briefError : '') ||
     (state.currentSlide === 2 ? customError : '') ||
+    (state.currentSlide === 3 ? submitError : '') ||
     (state.currentSlide === 4 ? submitError || evtError : '');
 
   const clearActiveGlobalError = () => {
@@ -1123,6 +1160,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
     setCustomError('');
     setSubmitError('');
     setEvtError('');
+    setEvtMissing(null);
   };
 
   // ─── Helper: profile image ───
@@ -1136,7 +1174,7 @@ export function useBooking({ isOpen, onClose, preselectedPhotographerId, presele
 
 
   return {
-    activeGlobalError, packagesLost, peopleLost, tryAgain: () => setTries(n => n + 1), authError, authLoading, authStep, briefBudgetMax, briefBudgetMin, briefCurrency, briefDate, briefError, briefLocFocused, briefLocSuggestions, briefLocation, briefPrefs, clearActiveGlobalError, computeMilestones, confirmAvailability, contentScrollRef, currencies, currencySymbol, customError, customNotes, customOpen, customPendingAfterAuth, customPhotos, customPrice, customSubmitting, customVideos, dispatch, displayCurrency, effectiveCurrency, effectiveTotal, eventTypes, evtDate, evtDescription, evtEndTime, evtError, evtGroupDiscount, evtGuests, evtLocation, evtNotes, evtOrganizer, evtStartTime, evtStreamFee, evtStreamFeeCurrencyId, evtTagInput, evtTags, evtTitle, evtType, evtVenueName, evtWishInvites, evtWishInvitesErr, extraPhotoPrice, extraPhotos, extraVideoPrice, extraVideos, filteredPhotographers, fmtLive, gateCalendarMonth, gateCanProceed, gateDate, gateDateConflict, gateDateIsPast, gateDateLabel, getProfileImg, googleLoading, googleLogin, handleAuthLogin, handleAuthOtp, handleAuthSignup, handleBriefNext, handleClose, handleCompleteBooking, handleCustomPackageSubmit, handleMilestoneNext, handlePackageContinue, handlePaymentClose, handlePaymentError, handlePaymentSuccess, handleSelectPackage, handleViewProfile, isAuthenticated, isCoordinator, isRevoking, isStudio, loadingBriefLocGoogle, loadingVenueLocGoogle, loginEmail, loginPassword, milestoneOption, otpCustomerId, otpEmail, otpPassword, otpRefusal, otpResend, otpValue, packageCurrency, packages, packagesLoading, paymentAmountValue, paymentCurrencyCode, paymentCurrencyId, paymentDeclarationId, paymentEventId, photographerAvatar, photographerDisplayName, photographers, photographersLoading, pkgBasePrice, rates, selectedPhotoBookedDates, selectedPhotographer, selectedPkg, setAuthError, setAuthLoading, setAuthStep, setBriefBudgetMax, setBriefBudgetMin, setBriefCurrency, setBriefDate, setBriefError, setBriefLocFocused, setBriefLocation, setBriefPrefs, setCurrencies, setCustomError, setCustomNotes, setCustomOpen, setCustomPendingAfterAuth, setCustomPhotos, setCustomPrice, setCustomSubmitting, setCustomVideos, setDisplayCurrency, setEventTypes, setEvtDate, setEvtDescription, setEvtEndTime, setEvtError, setEvtGroupDiscount, setEvtGuests, setEvtLocation, setEvtNotes, setEvtOrganizer, setEvtStartTime, setEvtStreamFee, setEvtStreamFeeCurrencyId, setEvtTagInput, setEvtTags, setEvtTitle, setEvtType, setEvtVenueName, setEvtWishInvites, setEvtWishInvitesErr, setExtraPhotos, setExtraVideos, setGateCalendarMonth, setGateDate, setGoogleLoading, setIsRevoking, setLoginEmail, setLoginPassword, setMilestoneOption, setOtpCustomerId, setOtpEmail, setOtpPassword, setOtpValue, setPackagesLoading, setPaymentAmountValue, setPaymentCurrencyCode, setPaymentCurrencyId, setPaymentDeclarationId, setPaymentEventId, setPhotographersLoading, setSelectedPhotoBookedDates, setSelectedPhotographer, setShowLoginPassword, setShowPaymentModal, setShowSignupPassword, setSignupEmail, setSignupFirst, setSignupLast, setSignupPassword, setSignupPhoneVal, setSubmitError, setVenueLocFocused, showLoginPassword, showPaymentModal, showSignupPassword, signupEmail, signupFirst, signupLast, signupPassword, signupPhoneVal, sortedPackages, state, submitCustomPackageRequest, submitError, totalPrice, user, venueLocFocused, venueLocSuggestions, visiblePackages, yearOk,
+    activeGlobalError, packagesLost, peopleLost, tryAgain: () => setTries(n => n + 1), authError, authLoading, authStep, briefBudgetMax, briefBudgetMin, briefCurrency, briefDate, briefError, briefLocFocused, briefLocSuggestions, briefLocation, briefPrefs, clearActiveGlobalError, computeMilestones, confirmAvailability, contentScrollRef, currencies, currencySymbol, customError, customNotes, customOpen, customPendingAfterAuth, customPhotos, customPrice, customSubmitting, customVideos, dispatch, displayCurrency, effectiveCurrency, effectiveTotal, eventTypes, evtDate, evtDescription, evtEndTime, evtError, evtGroupDiscount, evtGuests, evtLocation, evtNotes, evtOrganizer, evtStartTime, evtStreamFee, evtStreamFeeCurrencyId, evtTagInput, evtTags, evtTitle, evtType, evtVenueName, evtWishInvites, evtWishInvitesErr, extraPhotoPrice, extraPhotos, extraVideoPrice, extraVideos, filteredPhotographers, fmtLive, gateCalendarMonth, gateCanProceed, gateDate, gateDateConflict, gateDateIsPast, gateDateLabel, getProfileImg, googleLoading, googleLogin, handleAuthLogin, handleAuthOtp, handleAuthSignup, handleBriefNext, handleClose, handleCompleteBooking, handleCustomPackageSubmit, handleEventNext, evtMissing, wasKept, startAgain, handlePackageContinue, handlePaymentClose, handlePaymentError, handlePaymentSuccess, handleSelectPackage, handleViewProfile, isAuthenticated, isCoordinator, isRevoking, isStudio, loadingBriefLocGoogle, loadingVenueLocGoogle, loginEmail, loginPassword, milestoneOption, otpCustomerId, otpEmail, otpPassword, otpRefusal, otpResend, otpValue, packageCurrency, packages, packagesLoading, paymentAmountValue, paymentCurrencyCode, paymentCurrencyId, paymentDeclarationId, paymentEventId, photographerAvatar, photographerDisplayName, photographers, photographersLoading, pkgBasePrice, rates, selectedPhotoBookedDates, selectedPhotographer, selectedPkg, setAuthError, setAuthLoading, setAuthStep, setBriefBudgetMax, setBriefBudgetMin, setBriefCurrency, setBriefDate, setBriefError, setBriefLocFocused, setBriefLocation, setBriefPrefs, setCurrencies, setCustomError, setCustomNotes, setCustomOpen, setCustomPendingAfterAuth, setCustomPhotos, setCustomPrice, setCustomSubmitting, setCustomVideos, setDisplayCurrency, setEventTypes, setEvtDate, setEvtDescription, setEvtEndTime, setEvtError, setEvtGroupDiscount, setEvtGuests, setEvtLocation, setEvtNotes, setEvtOrganizer, setEvtStartTime, setEvtStreamFee, setEvtStreamFeeCurrencyId, setEvtTagInput, setEvtTags, setEvtTitle, setEvtType, setEvtVenueName, setEvtWishInvites, setEvtWishInvitesErr, setExtraPhotos, setExtraVideos, setGateCalendarMonth, setGateDate, setGoogleLoading, setIsRevoking, setLoginEmail, setLoginPassword, setMilestoneOption, setOtpCustomerId, setOtpEmail, setOtpPassword, setOtpValue, setPackagesLoading, setPaymentAmountValue, setPaymentCurrencyCode, setPaymentCurrencyId, setPaymentDeclarationId, setPaymentEventId, setPhotographersLoading, setSelectedPhotoBookedDates, setSelectedPhotographer, setShowLoginPassword, setShowPaymentModal, setShowSignupPassword, setSignupEmail, setSignupFirst, setSignupLast, setSignupPassword, setSignupPhoneVal, setSubmitError, setVenueLocFocused, showLoginPassword, showPaymentModal, showSignupPassword, signupEmail, signupFirst, signupLast, signupPassword, signupPhoneVal, sortedPackages, state, submitCustomPackageRequest, submitError, totalPrice, user, venueLocFocused, venueLocSuggestions, visiblePackages, yearOk,
   };
 }
 export type BookingLogic = ReturnType<typeof useBooking>;

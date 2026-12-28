@@ -32,7 +32,7 @@ const real = (u?: string | null) => (u && !u.includes('/null') ? u : null);
 type Pack = PhotographerPackage & { deliveryDays?: number | null; hasLiveStream?: boolean };
 type Learned = { id?: string; degree?: string; title?: string; name?: string; institution?: string; issuer?: string; issuingOrganization?: string; endYear?: number; year?: string; yearObtained?: string };
 
-const Shell = ({ children }: { children: ReactNode }) => <div className="ln pho" data-no-translate=""><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /><Navbar />{children}<Footer /></div>;
+const Shell = ({ children }: { children: ReactNode }) => <div className="ln pho" data-no-translate=""><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /><Navbar themed />{children}<Footer /></div>;
 /** Nothing to show, and why. The way on is always the others. */
 function Nothing({ title, line, again, c }: { title: string; line: string; again?: () => void; c: ProfileCopy }) {
   return <main className="pho-none"><h1>{title}</h1><p>{line}</p><div>{again && <button type="button" className="ln-btn ln-btn-pink" onClick={again}>{c.again}</button>}<a className="ln-btn ln-btn-navy" href="/user/photographers">{c.all}</a></div></main>;

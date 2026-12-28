@@ -99,10 +99,16 @@ describe('navbar', () => {
     expect(hrefs().some((h) => h?.startsWith('/user/auth/'))).toBe(false);
   });
 
-  it('is clear over a dark picture only on the pages that open on one', async () => {
-    path = '/user/events/view-event';
+  it('is the same on every page: the switch is there, and a page without a dark version is marked and left again', async () => {
+    const html = document.documentElement;
+    localStorage.clear();
+    path = '/user/events';
     await act(async () => root.render(<Navbar />));
-    expect(host.querySelector('.nv')!.getAttribute('data-theme')).toBe('dark');
+    expect(host.querySelector('.nv-theme')).toBeTruthy();
+    expect([html.dataset.ckTheme, html.hasAttribute('data-ck-plain')]).toEqual(['dark', true]);
+    await act(async () => root.render(<Navbar themed />));
+    expect(host.querySelector('.nv-theme')).toBeTruthy();
+    expect(html.hasAttribute('data-ck-plain')).toBe(false);
   });
 });
 

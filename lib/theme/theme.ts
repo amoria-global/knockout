@@ -3,12 +3,15 @@ import { useLayoutEffect, useEffect, useSyncExternalStore } from 'react';
 
 /**
  * Light and dark. The choice is kept on this device and written on <html data-ck-theme>, where dark.css reads it. Dark is the default.
- * Only pages that were drawn for both call useThemedPage; everywhere else the attribute is absent and the page stays as it is.
+ * Pages that were drawn for both call useThemedPage. On the others the bar sets the attribute (usePlainPage) and the page itself stays as it is.
  */
 export type Theme = 'light' | 'dark';
 const KEY = 'ck-theme', EVENT = 'ck-theme';
 /** Runs before the first paint, so nobody sees a white flash. */
 export const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem('${KEY}')}catch(e){}if(t!=='light')document.documentElement.setAttribute('data-ck-theme','dark')})()`;
+
+/** The same on a page without a dark version of its own: only what is ours turns dark there (bar, footer, windows), see base.css. */
+export const PLAIN_SCRIPT = `document.documentElement.setAttribute('data-ck-plain','');${THEME_SCRIPT}`;
 
 const saved = (): Theme => { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
 export const themeNow = (): Theme => (document.documentElement.getAttribute('data-ck-theme') === 'dark' ? 'dark' : 'light');
@@ -37,6 +40,18 @@ const subscribe = (cb: () => void) => { window.addEventListener(EVENT, cb); retu
 export const useTheme = () => useSyncExternalStore(subscribe, themeNow, (): Theme => 'dark');
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+/** Called by the bar on every other page, so that the bar never changes from one page to the next. */
+export function usePlainPage(plain: boolean) {
+  useBeforePaint(() => {
+    if (!plain) return;
+    const html = document.documentElement, other = (e: StorageEvent) => { if (e.key === KEY) apply(saved()); };
+    html.setAttribute('data-ck-plain', '');
+    apply(saved());
+    window.addEventListener('storage', other);
+    return () => { window.removeEventListener('storage', other); html.removeAttribute('data-ck-plain'); apply('light'); };
+  }, [plain]);
+}
+
 /** Called by a page that has a dark version: applies the saved choice, follows other tabs, and leaves other pages light. */
 export function useThemedPage() {
   useBeforePaint(() => {

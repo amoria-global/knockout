@@ -5,9 +5,6 @@
   transition: background-color .25s, box-shadow .25s;
 }
 .nv[data-solid] { --bg: #fff; box-shadow: 0 1px 0 rgba(8, 58, 133, .12), 0 8px 28px -18px rgba(5, 32, 71, .5); }
-.nv[data-theme="dark"] { --fg: #fff; --soft: #b9c9e2; --bg: transparent; --panel: #07132b; --line: rgba(255, 255, 255, .16); }
-.nv[data-theme="dark"]:not([data-solid]) { background: linear-gradient(rgba(3, 10, 24, .72), rgba(3, 10, 24, 0)); }
-.nv[data-theme="dark"][data-solid] { --bg: #07132b; }
 .nv :where(a) { color: inherit; text-decoration: none; }
 .nv :where(button) { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .nv :where(ul) { list-style: none; }
@@ -25,10 +22,10 @@
 /* Four corners that close in on the word under the mouse, and stay, in pink, on the page you are on. */
 .nv-link::before { --w: linear-gradient(currentColor 0 0); content: ''; position: absolute; inset: 2px 1px; pointer-events: none; opacity: 0; transform: scale(1.14, 1.3); transition: opacity .16s, transform .26s var(--out); background: var(--w) 0 0 / 9px 2px, var(--w) 0 0 / 2px 9px, var(--w) 100% 0 / 9px 2px, var(--w) 100% 0 / 2px 9px, var(--w) 0 100% / 9px 2px, var(--w) 0 100% / 2px 9px, var(--w) 100% 100% / 9px 2px, var(--w) 100% 100% / 2px 9px; background-repeat: no-repeat; }
 .nv-link:hover { color: #083A85; }
-:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-link:hover, :is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-tool:hover { color: #fff; }
+[data-ck-theme="dark"] .nv .nv-link:hover, [data-ck-theme="dark"] .nv .nv-tool:hover { color: #fff; }
 .nv-link:hover::before, .nv-link[aria-current]::before, .nv-link[aria-expanded="true"]::before { opacity: 1; transform: none; }
 .nv-link[aria-current]::before { --w: linear-gradient(96deg, #F20C8F, #083A85); }
-:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-link[aria-current]::before { --w: linear-gradient(var(--pink) 0 0); }
+[data-ck-theme="dark"] .nv .nv-link[aria-current]::before { --w: linear-gradient(var(--pink) 0 0); }
 .nv-arrow { width: 26px; height: var(--ck-btn-h); display: grid; place-items: center; }
 .nv-link:has(+ .nv-arrow) { padding-right: 5px; }
 .nv-chev { transition: rotate .22s var(--out); }
@@ -43,14 +40,12 @@
 .nv-tool { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ck-btn-h); padding: 6px 9px; font-size: var(--ck-btn-t); font-weight: 700; }
 .nv-tools > .nv-login { padding-inline: 10px; }
 .nv-tool:hover { color: #083A85; background: rgba(8, 58, 133, .08); }
-:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-tool:hover { background: rgba(255, 255, 255, .14); }
+[data-ck-theme="dark"] .nv .nv-tool:hover { background: rgba(255, 255, 255, .14); }
 .nv-login, .nv-signup { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ck-btn-h); padding: 6px var(--ck-btn-p); font-size: var(--ck-btn-t); border-radius: 18px; font-weight: 700; white-space: nowrap; transition: background-color .18s, color .18s; }
 .nv-login:hover { background: rgba(8, 58, 133, .08); }
 .nv-signup { color: #fff; background: #083A85; }
 .nv-signup:hover { background: #052047; }
-:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-login:hover { background: rgba(255, 255, 255, .14); }
-.nv[data-theme="dark"] .nv-signup { color: #083A85; background: #fff; }
-.nv[data-theme="dark"] .nv-signup:hover { background: #dbe6f7; }
+[data-ck-theme="dark"] .nv .nv-login:hover { background: rgba(255, 255, 255, .14); }
 .nv-theme { position: relative; display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); border-radius: 50%; }
 @media (hover: hover) { .nv-theme:hover { color: #083A85; background: rgba(8, 58, 133, .08); } }
 @media (hover: hover) { .nv-theme:hover svg { rotate: 24deg; } }
@@ -59,11 +54,10 @@
 .nv-me { display: grid; place-items: center; width: var(--ck-icon); height: var(--ck-icon); }
 .nv-face { flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; color: #fff; background: #083A85; font-size: 15px; font-weight: 700; }
 .nv-face img { width: 100%; height: 100%; object-fit: cover; }
-.nv[data-theme="dark"] .nv-face { color: #083A85; background: #fff; }
 .nv-pop { position: absolute; right: 0; top: calc(100% + 10px); min-width: 150px; padding: 6px; border-radius: var(--ck-card); background: var(--panel); box-shadow: 0 24px 60px -12px rgba(5, 32, 71, .4), 0 0 0 1px var(--line); animation: nv-in .2s var(--out); }
 .nv-pop :is(a, button) { display: flex; align-items: center; width: 100%; min-height: var(--ck-btn-h); padding: 5px 12px; font-size: var(--ck-btn-t); font-weight: 700; text-align: left; }
 .nv-pop :is(a, button):hover { background: rgba(8, 58, 133, .08); }
-:is(.nv[data-theme="dark"], [data-ck-theme="dark"] .nv) .nv-pop :is(a, button):hover { background: rgba(255, 255, 255, .12); }
+[data-ck-theme="dark"] .nv .nv-pop :is(a, button):hover { background: rgba(255, 255, 255, .12); }
 .nv-pop [aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
 .nv-pop-me { min-width: 250px; }
 .nv-pop p { display: grid; padding: 8px 14px 12px; }
@@ -128,7 +122,6 @@
   .nv-sheet-lang { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
   .nv-sheet-lang button { min-height: var(--ck-btn-h); font-size: var(--ck-btn-t); font-weight: 700; border: 2px solid var(--line); }
   .nv-sheet-lang [aria-pressed="true"] { color: #fff; background: #083A85; border-color: #083A85; }
-  .nv[data-theme="dark"] .nv-sheet-lang [aria-pressed="true"] { color: #083A85; background: #fff; border-color: #fff; }
   .nv-sheet-theme { grid-template-columns: repeat(2, 1fr); }
   .nv-sheet-theme button { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .nv-sheet-end { flex: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--panel); box-shadow: 0 -1px 0 var(--line); }

@@ -12,6 +12,7 @@ import PayCards from './PayCards';
 import { StoreBadges } from './StoreBadges';
 import './sizes.css';
 import './footer.css';
+import './nightBar.css';
 
 const SOCIAL = [
   { icon: FaInstagram, href: 'https://www.instagram.com/connekyt/', label: 'Instagram' },
@@ -19,8 +20,6 @@ const SOCIAL = [
   { icon: FaLinkedinIn, href: 'https://www.linkedin.com/in/amoria-connekyt-b73b013b9/', label: 'LinkedIn' },
   { icon: FaFacebookF, href: 'https://www.facebook.com/search/top?q=amoria%20connekyt', label: 'Facebook' },
 ];
-/** Pages that carry the section "How it works" points to. */
-const HAS_HOW = new Set(['/']);
 
 /** The end of every page: news and contact in one card, then the site's links in plain columns. */
 export default function Footer() {
@@ -30,7 +29,8 @@ export default function Footer() {
   const columns: { title: string; links: [string, string][] }[] = [
     { title: c.clients, links: [
       ['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore],
-      ...(HAS_HOW.has(barePath(pathname)) ? [['#how-it-works', l.how] as [string, string]] : []), ['/user/hall-of-fame', l.hall],
+      // On the home page a step down the page, from anywhere else the way there.
+      [barePath(pathname) === '/' ? '#how-it-works' : '/#how-it-works', l.how], ['/user/hall-of-fame', l.hall],
     ] },
     { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join], ['/user/photographer-guide', l.guide]] },
     { title: c.company, links: [['/user/about', l.about], ['/user/contact_us', l.contact], ['https://www.amoriaglobal.com/', l.blog], ['/user/donations', l.donations]] },
@@ -69,7 +69,7 @@ export default function Footer() {
         </nav>
         <div className="ft-low">
           <p>© {new Date().getFullYear()} Amoria Connekyt. {c.rights}</p>
-          {HAS_HOW.has(barePath(pathname)) ? <div className="ft-pay"><span>{c.pay}</span><PayCards /></div> : <p>{c.pay} <b>MTN MoMo</b>, <b>Airtel Money</b>, <b>{c.card}</b></p>}
+          <div className="ft-pay"><span>{c.pay}</span><PayCards /></div>
           <p>{c.made}</p>
         </div>
       </div>

@@ -20,16 +20,16 @@ import LiveCapsule from './LiveCapsule';
 import { useSiteCopy } from './siteCopy';
 import { StoreBadges } from './StoreBadges';
 import { ThemeButton, ThemeRow } from './ThemeSwitch';
+import { PLAIN_SCRIPT, usePlainPage } from '@/lib/theme/theme';
 import { useNavData } from './useNavData';
 import './sizes.css';
 import './navbar.css';
+import './nightBar.css';
 
 const GetAppModal = dynamic(() => import('./GetAppModal'), { ssr: false });
 
 type Menu = 'photographers' | 'events' | 'more';
 const LANGUAGE: Record<string, string> = { en: 'English', fr: 'Français', es: 'Español', rw: 'Kinyarwanda', sw: 'Kiswahili' };
-/** Pages that open on a full dark picture: the bar is clear over it and turns dark, not white, once the page scrolls. */
-const DARK_HERO = ['/user/events/view-event', '/user/events/join-package'];
 /** What each page under "More" shows itself: a shot of its film, or its own headline. The Hall of Fame has the cover of Umudende, the event it honours. */
 const PAGE: Record<string, string> = {
   '/user/about': '/nav/about.webp', '/user/hall-of-fame': '/nav/hall.webp', '/user/donations': '/nav/donate.webp', '/user/help-center': '/nav/help.webp',
@@ -37,8 +37,9 @@ const PAGE: Record<string, string> = {
 };
 const title = (s: string) => s.replace(/[-_]+/g, ' ').replace(/(^|\s)\S/g, (l) => l.toUpperCase());
 
-/** {@code themed}: the page has a dark version, so the bar offers the switch. */
+/** The same bar on every page, with the same switch. {@code themed}: the page has a dark version and turns with it. */
 export default function Navbar({ themed = false }: { themed?: boolean }) {
+  usePlainPage(!themed);
   const { nav: c } = useSiteCopy();
   const t = useTranslations('nav');
   const { locale, setLocale } = useLanguage();
@@ -59,7 +60,6 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
 
-  const dark = DARK_HERO.some((p) => pathname.startsWith(p));
   const here = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   const viewer = user?.customerType?.toLowerCase() === 'viewer';
 
@@ -76,11 +76,11 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
   useEffect(() => { if ((menu === 'events' || sheet) && !events) void read(); }, [menu, sheet, events, read]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > (dark ? 64 : 8));
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [dark, pathname]);
+  }, [pathname]);
 
   // Going to another page closes everything.
   const [lastPath, setLastPath] = useState(pathname);
@@ -178,12 +178,12 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
 
   return (
     <>
+      {!themed && <script dangerouslySetInnerHTML={{ __html: PLAIN_SCRIPT }} />}
       <nav
         ref={root}
         className="nv"
         aria-label={c.label}
         data-no-translate=""
-        data-theme={dark ? 'dark' : 'light'}
         data-solid={scrolled || !!menu || sheet || undefined}
         onPointerLeave={(e) => { if (e.pointerType === 'mouse' && menu) plan(null, 220); }}
         // The menu can run under fixed things on some phones when a style sheet is late, so its place is also written here.
@@ -225,7 +225,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
                 </div>
               )}
             </div>
-            {themed && <ThemeButton />}
+            <ThemeButton />
             {isAuthenticated && user ? (
               <div className="nv-hold nv-wide" data-pop="">
                 <button type="button" className="nv-me" aria-expanded={pop === 'user'} aria-label={c.account} onClick={() => { setMenu(null); setPop(pop === 'user' ? null : 'user'); }}>{avatar}</button>
@@ -278,7 +278,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
             <div className="nv-sheet-lang" role="group" aria-label={c.language}>
               {locales.map((l) => <button key={l} type="button" lang={l} aria-pressed={locale === l} onClick={() => setLocale(l as Locale)}>{LANGUAGE[l]}</button>)}
             </div>
-            {themed && <ThemeRow />}
+            <ThemeRow />
             <StoreBadges size="sm" first={sheet && detectMobilePlatform() === 'android' ? 'android' : 'ios'} />
           </div>
           <div className="nv-sheet-end">
@@ -295,7 +295,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
         </div>
       </nav>
       {app && <GetAppModal isOpen onClose={() => setApp(false)} userPlatform={detectMobilePlatform()} />}
-      <div className="nv-space" style={{ height: 64, background: dark ? '#07132b' : undefined }} />
+      <div className="nv-space" style={{ height: 64 }} />
     </>
   );
 }
