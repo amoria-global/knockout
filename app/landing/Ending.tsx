@@ -1,6 +1,6 @@
 'use client';
 import type { CSSProperties } from 'react';
-import { GET_APP_PAGE_URL, PLAY_STORE_URL } from '@/lib/qr/eventQr';
+import { GET_APP_PAGE_URL } from '@/lib/qr/eventQr';
 import { CONTACT } from '@/lib/seo/facts';
 import QrCodeSvg from '../components/QrCodeSvg';
 import { useLanguage } from '../providers/LanguageProvider';
@@ -42,7 +42,7 @@ export function Ask() {
         <ul className="ln-asked">
           {OPEN.map((i) => <li key={i}><h3>{faq[i].q}</h3>{i === PAYING ? <><p>{faq[i].a.slice(faq[i].a.indexOf('. ') + 2)}</p><PayCards look="hand" /></> : <p>{faq[i].a}</p>}</li>)}
         </ul>
-        <p className="ln-after ln-ask-go"><a href="/user/privacy-policy">{c.ask.privacy} <i aria-hidden="true">→</i></a><a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">{c.ask.payGo} <i aria-hidden="true">→</i></a></p>
+        <p className="ln-after ln-ask-go"><a href="/user/privacy-policy">{c.ask.privacy} <i aria-hidden="true">→</i></a><a href="#pay">{c.ask.payGo} <i aria-hidden="true">→</i></a></p>
         <div className="ln-ask-in">
           <div>
             <h3>{c.ask.more}</h3>

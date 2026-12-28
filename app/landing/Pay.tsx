@@ -41,6 +41,13 @@ export default function Pay() {
   const list = useRef<HTMLOListElement>(null);
   const seen = useSeen(list, { threshold: 0.4, once: true });
   const here = useSyncExternalStore(never, () => true, () => false);
+  // Whoever follows "See payment options" finds the ways to pay on the table.
+  useEffect(() => {
+    const come = () => { if (window.location.hash === '#pay') setTurns(1); };
+    come();
+    window.addEventListener('hashchange', come);
+    return () => window.removeEventListener('hashchange', come);
+  }, []);
   const blades = useRef<(SVGPathElement | null)[]>([]);
   const ring = useRef<SVGGElement>(null);
   const now = useRef({ open: OPEN[0], ang: 0 });
@@ -96,7 +103,7 @@ export default function Pay() {
   const go = (i: number) => setTurns((n) => n + ((i - step + 7) % 5) - 2);
 
   return (
-    <section className="ln-pay" aria-labelledby="ln-pay-title">
+    <section id="pay" className="ln-pay" aria-labelledby="ln-pay-title">
       <div className="ln-in ln-pay-in">
         <div
           className="ln-lens"

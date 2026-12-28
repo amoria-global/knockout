@@ -561,6 +561,9 @@
 .wm-chips button:hover { color: var(--navy); background: var(--card); border-color: var(--navy); }
 .wm-chips button[aria-pressed="true"] { color: #fff; background: var(--fill); border-color: var(--fill); }
 
+/* A jump within the page stops under the bar, not behind it. */
+.ln > section[id], .ln > div > section[id] { scroll-margin-top: 64px; }
+
 /* 11. Questions and the app */
 .ln-ask { --lamp: rgba(8, 58, 133, .07); --land: #b9cdea; --glass: rgba(255, 255, 255, .93); --rim: #d6e0ee; position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 62% 460px at 50% 330px, var(--lamp), transparent), var(--page); padding: var(--gap) 0; }
 .ln-ask-map { position: absolute; z-index: -1; left: 50%; top: 0; width: max(100%, 1200px); aspect-ratio: 1600 / 760; translate: -50% 0; }
