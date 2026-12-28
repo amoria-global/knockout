@@ -729,64 +729,6 @@ const PaymentHelp: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ marginBottom: '3rem' }}>
-                <h3 style={{ fontSize: '1.35rem', fontWeight: '600', color: '#111827', marginBottom: '1rem' }}>
-                  Payout Schedule & Methods
-                </h3>
-                <div style={{
-                  background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.04) 0%, rgba(139, 92, 246, 0.08) 100%)',
-                  border: '1px solid rgba(139, 92, 246, 0.2)',
-                  borderRadius: '16px',
-                  padding: '2.5rem'
-                }} className="!p-4 md:!p-10">
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                    <div>
-                      <h4 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#7c3aed', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <i className="bi bi-calendar-check"></i>
-                        When You Get Paid
-                      </h4>
-                      <ul style={{ paddingLeft: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                        {[
-                          'Funds released from escrow 7 days after final delivery (or immediately upon client approval)',
-                          'Automatic weekly payouts every Friday for all released earnings from previous week',
-                          'Minimum payout threshold: $50 (earnings below this carry over to next payout)',
-                          'First payout may take 10-14 days for account verification purposes'
-                        ].map((point, idx) => (
-                          <li key={idx} style={{ fontSize: '0.95rem', lineHeight: '1.7', color: '#374151' }}>
-                            {point}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#7c3aed', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <i className="bi bi-bank"></i>
-                        Payout Methods
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {[
-                          { method: 'PayPal Transfer', time: 'Instant', fee: '$1.50 per transfer' },
-                          { method: 'Wire Transfer (International)', time: '3-5 business days', fee: '$25 per transfer' },
-                          { method: 'Check by Mail', time: '7-10 business days', fee: '$5 per check' }
-                        ].map((option, idx) => (
-                          <div key={idx} style={{
-                            padding: '1.25rem',
-                            background: 'white',
-                            border: '1px solid #E5E7EB',
-                            borderRadius: '12px'
-                          }}>
-                            <p style={{ fontSize: '0.95rem', fontWeight: '600', color: '#111827', marginBottom: '0.5rem' }}>{option.method}</p>
-                            <p style={{ fontSize: '0.85rem', color: '#6B7280', marginBottom: '0.25rem' }}>Processing: {option.time}</p>
-                            <p style={{ fontSize: '0.85rem', color: option.fee === 'Free' ? '#10b981' : '#6B7280', fontWeight: '600' }}>{option.fee}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               <div style={{ marginBottom: '2rem' }}>
                 <h3 style={{ fontSize: '1.35rem', fontWeight: '600', color: '#111827', marginBottom: '1rem' }}>
                   Tracking Your Earnings
@@ -796,7 +738,6 @@ const PaymentHelp: React.FC = () => {
                     'View real-time earnings dashboard with pending, available, and paid amounts',
                     'Download detailed earning statements for tax reporting purposes',
                     'Track individual booking earnings with client names and service dates',
-                    'Receive automatic 1099 tax forms at year-end for US-based photographers',
                     'Set up earning goals and monitor your monthly performance metrics',
                     'Export earnings data to CSV for integration with accounting software'
                   ].map((feature, idx) => (
@@ -875,12 +816,6 @@ const PaymentHelp: React.FC = () => {
                       title: 'SSL/TLS Encryption',
                       desc: '256-bit encryption for all data transmission. Your payment information is never stored in plain text.',
                       color: '#dc2626'
-                    },
-                    {
-                      icon: 'bi-shield-check',
-                      title: 'PCI-DSS Compliance',
-                      desc: 'Fully certified Payment Card Industry Data Security Standard compliance for secure card processing.',
-                      color: '#10b981'
                     },
                     {
                       icon: 'bi-fingerprint',
@@ -999,22 +934,6 @@ const PaymentHelp: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{
-                background: '#DBEAFE',
-                border: '2px solid #3B82F6',
-                borderRadius: '16px',
-                padding: '1.5rem'
-              }}>
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  <i className="bi bi-shield-fill-check" style={{ fontSize: '1.5rem', color: '#2563EB', flexShrink: 0 }}></i>
-                  <div>
-                    <p style={{ fontSize: '1rem', fontWeight: '600', color: '#1E3A8A', marginBottom: '0.5rem' }}>Our Security Guarantee</p>
-                    <p style={{ fontSize: '0.95rem', lineHeight: '1.7', color: '#1E40AF' }}>
-                      If unauthorized charges occur due to a security breach on our platform (not due to compromised user credentials), we provide 100% protection and immediate refund. We maintain $5M cyber insurance coverage and work with leading payment security providers to ensure your transactions are always protected.
-                    </p>
-                  </div>
-                </div>
-              </div>
               </div>
             </section>
           </div>
