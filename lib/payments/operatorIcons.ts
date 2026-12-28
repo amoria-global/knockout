@@ -4,7 +4,7 @@
  *
  * Shared by XentriPayModal and PaymentMethodPicker so the operator
  * tiles render the same real logos (MoMo, Airtel, M-Pesa, …) instead
- * of a phone emoji. Operators we don't yet ship a brand asset for fall
+ * of a phone emoji. Zamtel, Halotel and Free are tiles with the name, not their logos: we have no files from them. Operators we don't yet ship a brand asset for fall
  * back to a clean generic mobile-money icon (never a 404).
  */
 
@@ -17,16 +17,11 @@ export function iconForOperator(iconKey: string): string {
     case 'airtel': return '/airtel.png';
     case 'mpesa': return '/mpesa.svg';
     case 'vodafone': return '/vodafone.svg';
-    case 'airteltigo': return '/airteltigo.png';
     case 'orange': return '/orange.svg';
-    case 'moov': return '/moov.png';
-    case 'wave': return '/wave.png';
-    case 'free': return '/free.png';
+    case 'free': return '/free.svg';
     case 'tigo': return '/tigo.svg';
-    case 'zamtel': return '/zamtel.png';
-    case 'halotel': return '/halotel.png';
-    case 'tnm': return '/tnm.png';
-    case 'movitel': return '/movitel.png';
+    case 'zamtel': return '/zamtel.svg';
+    case 'halotel': return '/halotel.svg';
     case 'card': return CARD_ICON;
     default: return GENERIC_OPERATOR_ICON;
   }
