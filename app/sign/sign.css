@@ -32,7 +32,7 @@
 .si-over { position: fixed; inset: 0; z-index: 20010; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--page); } .ln .si-over h1 { font-size: 40px; } .si-over p { max-width: 28em; color: var(--soft); }
 .si-news { position: fixed; z-index: 1200; left: 50%; top: 86px; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 28px); padding: 10px 10px 10px 18px; font-weight: 700; color: #fff; background: #083A85; border-radius: 14px; translate: -50% 0; box-shadow: 0 18px 40px -16px #000; animation: si-up .3s var(--out); } .si-news button { width: 40px; height: 40px; font-size: 22px; line-height: 1; color: inherit; background: none; border: 0; cursor: pointer; }
 
-@font-face { font-family: 'Alex Brush'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/alex-brush-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alex Brush'; font-weight: 400; font-style: normal; font-display: block; src: url('/fonts/alex-brush-400.woff2') format('woff2'); }
 @keyframes si-in { from { opacity: 0; } }
 @keyframes si-up { from { opacity: 0; translate: 0 14px; } }
 @keyframes si-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
