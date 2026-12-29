@@ -18,7 +18,7 @@
 .rm-code { display: flex; gap: 8px; width: min(100%, 440px); } .rm-code input { flex: 1; min-width: 0; min-height: 46px; padding: 8px 18px; font: inherit; font-size: 18px; color: #fff; background: rgba(11, 17, 29, .86); border: 1.5px solid #5a6d92; border-radius: 23px; outline: 0; } .rm-code input::placeholder { color: #b4c0d4; opacity: 1; } .rm-code input:focus { border-color: #ff8ac9; } .rm-code .ln-btn { min-height: 46px; border-radius: 23px; } .rm-code .ln-btn:disabled { color: #dbe4f3; background: #35425f; }
 .rm-bars { display: flex; align-items: flex-end; gap: 5px; height: 34px; } .rm-bars b { width: 6px; height: 100%; background: linear-gradient(#ff8ac9, #5a94ff); border-radius: 3px; transform-origin: 50% 100%; animation: rm-play 1s ease-in-out infinite alternate; } .rm-bars b:nth-child(2) { animation-delay: -.7s; } .rm-bars b:nth-child(3) { animation-delay: -.3s; } .rm-bars b:nth-child(4) { animation-delay: -.9s; } .rm-bars b:nth-child(5) { animation-delay: -.5s; }
 /* While the curtain hangs there is nothing to play: the buttons of the player wait behind it, the bar with back and more stays. */
-.main-container.ls-v2 #main-video-player:has(.rm-curtain) :is(.vjs-play-overlay, .vjs-controls, .vjs-loading-overlay, .ls-v2-wm) { display: none !important; } .main-container.ls-v2 #main-video-player:has(.rm-curtain) .ls-v2-bar { z-index: 61; }
+.main-container.ls-v2 #main-video-player:has(.rm-curtain) :is(.vjs-play-overlay, .vjs-controls, .vjs-loading-overlay) { display: none !important; } .main-container.ls-v2 #main-video-player:has(.rm-curtain) .ls-v2-bar { z-index: 61; }
 .main-container.ls-v2 .vjs-play-overlay { background: rgba(224, 11, 132, .94) !important; border: 0 !important; border-radius: 50% !important; box-shadow: 0 14px 40px -8px rgba(224, 11, 132, .8) !important; }
 
 /* The pen writes here too; the layout sheet gives everything else the letters of the site. */
@@ -50,3 +50,8 @@
 @media (prefers-reduced-motion: reduce) { .rm-bars b, .rm-curtain, .main-container.ls-v2 .ls-v2-dot { animation: none !important; } }
 .main-container.ls-v2 .ls-v2-pill { white-space: nowrap; } .main-container.ls-v2 .ls-chat-empty-sub { max-width: none !important; text-align: center; }
 @media (max-width: 639px) { .main-container.ls-v2 .ls-v2-title { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; font-size: 18px; line-height: 1.15; } .main-container.ls-v2 .ls-v2-gift { padding-inline: 13px; font-size: 16px; } .main-container.ls-v2 .ls-v2-host { gap: 9px; } .main-container.ls-v2 .ls-v2-bar-l { gap: 5px; } .main-container.ls-v2 .ls-v2-pill { padding-inline: 9px; } }
+
+/* While somebody makes a screenshot (ShotGuard.tsx) there is no picture to take, on any tile. */
+html[data-shot] .main-container video { visibility: hidden !important; }
+#main-video-player .rm-shot { position: absolute; z-index: 1000000; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px; text-align: center; color: #fff; background: #04060d; } .rm-shot b { font-size: 24px; } .rm-shot span { color: #c3cee0; }
+@media print { .main-container video { visibility: hidden !important; } }

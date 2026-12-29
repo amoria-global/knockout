@@ -62,10 +62,9 @@ export const LIVE_V2_CSS = `
 .ls-v2 .vjs-buttons-row { justify-content: flex-end; gap: 8px; }
 .ls-v2 .vjs-controls { border-bottom: 2px solid var(--v2-live); background: linear-gradient(transparent, rgba(0, 0, 0, 0.55)); }
 
-/* The player's own LIVE label and access chip are replaced by the top bar; the corner logo moves down, clear of it. */
+/* The player's own LIVE label and access chip are replaced by the top bar. */
 .ls-v2 #main-video-player .vjs-live-label,
 .ls-v2 #main-video-player .lv-chip { display: none !important; }
-.ls-v2 .ls-v2-wm { top: auto !important; bottom: 58px !important; }
 
 /* Top bar over the player. */
 .ls-v2-bar {
