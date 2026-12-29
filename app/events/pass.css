@@ -1,0 +1,27 @@
+/* Taking a pass. The same hall, seen from the seats: they stand where the crowd stood, and those that are taken light up. */
+.fr.pa-hall { height: auto; min-height: calc(100svh - 64px); }
+.pa-hall .fr-air::after { background: radial-gradient(ellipse 60% 70% at 32% 28%, transparent 20%, rgba(4, 6, 13, .86) 100%), linear-gradient(transparent 30%, #04060d 96%); }
+.pa-in { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: clamp(28px, 4vw, 64px); align-items: center; padding-block: 22px 34px; }
+.pa-room { display: grid; justify-items: center; } .pa-room > :is(.oe-back, h1) { justify-self: start; } .pa .pa-room h1 { font-size: calc(var(--ck-h1) * .84); }
+.fr .pa-wall { width: min(100%, 540px, calc((100svh - 64px) * .74)); margin-top: 18px; transform: perspective(900px) rotateX(-4deg); }
+.pa-seats { position: relative; display: grid; justify-items: center; gap: 7px; width: min(100%, 640px); margin-top: 20px; }
+.pa-seats div { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: clamp(3px, .6vw, 8px); width: calc(var(--n) / 13 * 100%); }
+.pa-seats i { position: relative; aspect-ratio: 1 / .82; background: #1d2740; border-radius: 34% 34% 16% 16%; box-shadow: inset 0 -5px 0 #141b2e; cursor: pointer; transition: background-color .3s, box-shadow .3s, translate .3s cubic-bezier(.2, .8, .2, 1); } .pa-seats i::before { content: ''; position: absolute; left: -7%; right: -7%; bottom: 0; height: 44%; background: inherit; filter: brightness(1.25); border-radius: 22%; }
+.pa-seats i:hover { background: #33446d; } .pa-seats i[data-on] { background: #E00B84; box-shadow: inset 0 -5px 0 #a30761, 0 0 24px -2px rgba(255, 60, 170, .8); translate: 0 -2px; }
+.pa-seats > b { position: absolute; right: 0; top: -4px; padding: 2px 12px; background: #E00B84; border-radius: 12px; }
+.pa-count { display: flex; align-items: center; gap: 14px; margin-top: 18px; } .pa-count button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 4px; font: inherit; font-size: 30px; line-height: 1; color: #fff; background: rgba(38, 50, 78, .9); border: 0; border-radius: 50%; cursor: pointer; } .pa-count button:hover { background: #E00B84; } .pa-count button:disabled { opacity: .4; background: rgba(38, 50, 78, .9); cursor: default; }
+.pa-count label { display: grid; justify-items: center; min-width: 110px; } .pa-count input { width: 3em; padding: 0; font: inherit; font-size: 38px; font-weight: 700; line-height: 1; text-align: center; color: #fff; background: none; border: 0; outline-offset: 4px; } .pa-count span { color: #d3dcec; }
+
+.oe-ticket.pa-ticket { position: static; grid-row: auto; color: var(--ink); } .pa-ticket .oe-t-top { padding-block: 22px 20px; } .pa .pa-ticket h2 { font-size: 27px; color: #fff; overflow-wrap: anywhere; } .pa-ticket .oe-t-top p { margin-top: 4px; }
+.pa-ticket .oe-t-low { justify-items: stretch; gap: 0; padding-block: 20px 18px; } .pa-ticket .fld { margin-top: 12px; }
+.pa-sum div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; } .pa-sum dt { color: var(--soft); } .pa-sum [data-good] { color: var(--pink-ink); } .pa-sum [data-good] dt { color: inherit; }
+.pa-sum [data-sum] { align-items: baseline; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--rule); } .pa-sum [data-sum] dt { color: var(--ink); font-weight: 700; } .pa-sum [data-sum] dd { font-size: 34px; font-weight: 700; line-height: 1.1; animation: fr-tick .3s; }
+.pa .pa-go { margin: 18px 0 10px; min-height: 52px; }
+
+/* The door: a code, or the way to an event. */
+.do-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 18px; } .do-form input { flex: 1 1 280px; max-width: 480px; min-height: 54px; padding: 10px 20px; font: inherit; font-size: 21px; font-weight: 700; color: #fff; background: rgba(14, 22, 38, .9); border: 1.5px solid #5a6d92; border-radius: 27px; outline: 0; } .do-form input::placeholder { font-weight: 400; color: #b4c0d4; opacity: 1; } .do-form input:focus { border-color: #ff8ac9; box-shadow: 0 0 0 3px rgba(255, 98, 178, .35); } .do-form .ln-btn { min-height: 54px; border-radius: 27px; }
+.do-bad { max-width: 34em; margin-top: 12px; padding: 9px 16px; background: rgba(150, 12, 44, .8); border-radius: 10px; } .do-more { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; color: #d3dcec; } .do-more a { color: #fff; text-underline-offset: 4px; }
+.do-list { display: grid; gap: 6px; max-width: 480px; margin-top: 10px; } .do-list a { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 6px; color: #fff; text-decoration: none; background: rgba(22, 33, 54, .94); border-radius: 12px; } .do-list a:hover { background: #2a3b60; } .ln .do-list img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; } .do-list small { margin-left: auto; font-size: 15px; color: #d3dcec; }
+@media (max-width: 999px) { .pa-in { grid-template-columns: 1fr; } .pa-ticket { width: 100%; max-width: 560px; justify-self: center; } }
+@media (max-width: 767px) { .pa-in { padding-block: 14px 26px; gap: 22px; } .fr .pa-wall { width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; margin-top: 12px; } .do-form .ln-btn { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pa-seats i, .pa-sum dd { transition: none; animation: none !important; } }

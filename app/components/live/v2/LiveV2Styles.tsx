@@ -1,26 +1,24 @@
 'use client';
-import LateFont from '../../LateFont';
 
 /**
  * The new livestream layout. Every rule is scoped under `.ls-v2`, a class the page only gets while the switch is on
- * (lib/live/viewerV2.ts), so with the switch off none of this applies. Colours are the mobile app's dark palette (src/theme/palettes.ts in the app repo): blue #3E6FD8 and #5B8CFF, magenta #EE0E8F,
- * live red #FF0033, so the web and the app read as one product.
+ * (lib/live/viewerV2.ts), so with the switch off none of this applies. Colours and letters are those of the events pages at night (app/styles/base.css, app/events/room.css).
  */
 export const LIVE_V2_CSS = `
 .ls-v2 {
-  --v2-primary: #3E6FD8;
-  --v2-primary-light: #5B8CFF;
-  --v2-accent: #EE0E8F;
-  --v2-accent-light: #FF5DB8;
-  --v2-live: #FF0033;
-  --v2-bg: #0A1220;
-  --v2-surface: #101B2E;
-  --v2-surface-2: #16243C;
-  --v2-border: #2A3B58;
-  --v2-text: #EAF0FA;
-  --v2-text-soft: #C9D5EA;
+  --v2-primary: #2a63c4;
+  --v2-primary-light: #9cc2ff;
+  --v2-accent: #E00B84;
+  --v2-accent-light: #ff8ac9;
+  --v2-live: #D40029;
+  --v2-bg: #0b111d;
+  --v2-surface: #121c2f;
+  --v2-surface-2: #1c2942;
+  --v2-border: #26344f;
+  --v2-text: #eef3fb;
+  --v2-text-soft: #b4c0d4;
   --v2-safe-b: env(safe-area-inset-bottom, 0px);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Pragati Narrow', sans-serif;
 }
 
 /* Page frame: dynamic viewport units, and no 100vh lock that clips the bottom under the browser bar. */
@@ -87,7 +85,7 @@ export const LIVE_V2_CSS = `
 }
 .ls-v2-pill {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-  font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #fff; background: rgba(10, 12, 18, 0.55);
+  font-size: 14px; font-weight: 700; letter-spacing: .06em; color: #fff; background: rgba(10, 12, 18, 0.55);
   border: 1px solid var(--v2-border); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .ls-v2-pill--live { background: var(--v2-live); border-color: transparent; }
@@ -107,16 +105,16 @@ export const LIVE_V2_CSS = `
 }
 .ls-v2-avatar--live { box-shadow: 0 0 0 2px var(--v2-bg), 0 0 0 4px var(--v2-live); }
 .ls-v2-host-meta { min-width: 0; flex: 1 1 auto; }
-.ls-v2-title { margin: 0; font-family: "Space Grotesk", Inter, sans-serif; font-size: 17px; font-weight: 700; color: var(--v2-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ls-v2-sub { margin: 2px 0 0; font-size: 13px; color: var(--v2-text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-v2-title { margin: 0; font-family: 'Pragati Narrow', sans-serif; font-size: 20px; font-weight: 700; color: var(--v2-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-v2-sub { margin: 2px 0 0; font-size: 16px; color: var(--v2-text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ls-v2-gift {
   display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-radius: 999px; cursor: pointer;
-  color: #fff; font-weight: 700; font-size: 14px; background: linear-gradient(135deg, var(--v2-accent-light), var(--v2-accent));
+  color: #fff; font-weight: 700; font-size: 17px; background: linear-gradient(135deg, var(--v2-accent-light), var(--v2-accent));
   box-shadow: 0 6px 18px rgba(238, 14, 143, 0.28);
 }
 .ls-v2-like {
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--v2-border); background: var(--v2-surface);
-  color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 17px;
+  color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px;
 }
 
 /* Tabs and chat: the chat is inline under the tabs, with the input pinned above the safe area. */
@@ -177,7 +175,7 @@ export const LIVE_V2_CSS = `
 @media (min-width: 1024px) { .ls-v2-chips { display: flex; } }
 .ls-v2-chip {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; cursor: pointer;
-  border: 1px solid var(--v2-border); background: var(--v2-surface); color: var(--v2-text); font-size: 13px; font-weight: 600;
+  border: 1px solid var(--v2-border); background: var(--v2-surface); color: var(--v2-text); font-size: 16px; font-weight: 600;
 }
 
 /* The more sheet and the QR card: the only blurred surfaces. */
@@ -188,12 +186,12 @@ export const LIVE_V2_CSS = `
   padding: 10px 14px calc(16px + var(--v2-safe-b)); max-height: 86dvh; overflow-y: auto; color: var(--v2-text);
 }
 .ls-v2-grab { width: 40px; height: 4px; border-radius: 4px; background: var(--v2-border); margin: 4px auto 12px; }
-.ls-v2-sheet h3 { margin: 0 4px 10px; font-family: "Space Grotesk", Inter, sans-serif; font-size: 17px; }
+.ls-v2-sheet h3 { margin: 0 4px 10px; font-family: 'Pragati Narrow', sans-serif; font-size: 20px; }
 .ls-v2-row {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; border-radius: 14px; cursor: pointer;
-  border: 1px solid var(--v2-border); background: var(--v2-surface-2); color: var(--v2-text); text-align: left; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--v2-border); background: var(--v2-surface-2); color: var(--v2-text); text-align: left; font-size: 17px; font-weight: 600;
 }
-.ls-v2-row small { display: block; margin-top: 2px; color: var(--v2-text-soft); font-weight: 400; font-size: 12px; }
+.ls-v2-row small { display: block; margin-top: 2px; color: var(--v2-text-soft); font-weight: 400; font-size: 15px; }
 .ls-v2-ico { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(62, 111, 216, 0.2); color: #5B8CFF; flex: 0 0 auto; }
 
 .ls-v2-qr { text-align: center; }
@@ -202,16 +200,16 @@ export const LIVE_V2_CSS = `
   min-height: 104px; margin: 0 0 12px; padding: 12px; border-radius: 16px; text-align: left; overflow: hidden;
   background: var(--v2-surface-2) center / cover no-repeat; box-shadow: inset 0 -60px 60px -20px rgba(10, 18, 32, 0.85);
 }
-.ls-v2-qr-cover strong { font-family: "Space Grotesk", Inter, sans-serif; font-size: 17px; color: var(--v2-text); }
+.ls-v2-qr-cover strong { font-family: 'Pragati Narrow', sans-serif; font-size: 20px; color: var(--v2-text); }
 .ls-v2-qr-img { width: 220px; max-width: 70vw; aspect-ratio: 1; background: #fff; border-radius: 16px; padding: 10px; margin: 6px auto 10px; display: block; }
-.ls-v2-qr-link { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--v2-surface-2); border: 1px solid var(--v2-border); font-size: 12px; word-break: break-all; text-align: left; }
+.ls-v2-qr-link { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--v2-surface-2); border: 1px solid var(--v2-border); font-size: 15px; word-break: break-all; text-align: left; }
 .ls-v2-qr-actions { display: flex; gap: 8px; margin-top: 12px; }
 .ls-v2-qr-actions .ls-v2-chip { flex: 1; justify-content: center; }
-.ls-v2-note { margin: 8px 4px 0; font-size: 12px; color: var(--v2-text-soft); }
+.ls-v2-note { margin: 8px 4px 0; font-size: 15px; color: var(--v2-text-soft); }
 
 /* Type: Space Grotesk for titles, Inter for everything else (icons keep their own font). */
-.ls-v2 *:not(i):not(svg):not(svg *) { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; }
-.ls-v2 :is(h1, h2, h3, h4, .ls-v2-title, .lv-tab, .ls-v2-sheet h3, .ls-v2-qr-cover strong) { font-family: "Space Grotesk", Inter, sans-serif !important; letter-spacing: -0.005em; }
+.ls-v2 *:not(i):not(svg):not(svg *) { font-family: 'Pragati Narrow', sans-serif !important; }
+.ls-v2 :is(h1, h2, h3, h4, .ls-v2-title, .lv-tab, .ls-v2-sheet h3, .ls-v2-qr-cover strong) { font-family: 'Pragati Narrow', sans-serif !important; letter-spacing: -0.005em; }
 
 /* The switch: one segmented control, "Live chat" and "Wishes & memories", the active half filled blue. */
 .ls-v2 .lv-tabs {
@@ -221,12 +219,12 @@ export const LIVE_V2_CSS = `
 .ls-v2 .lv-tab {
   text-transform: none !important; letter-spacing: 0 !important;
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 10px;
-  border: 0; border-radius: 11px; background: transparent; color: var(--v2-text-soft); font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  border: 0; border-radius: 11px; background: transparent; color: var(--v2-text-soft); font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
 .ls-v2 .lv-tab[aria-selected="true"] { color: #fff; background: linear-gradient(135deg, var(--v2-primary-light), var(--v2-primary)); box-shadow: 0 4px 14px rgba(62, 111, 216, 0.35); }
 .ls-v2 .lv-tab:focus-visible { outline: 2px solid var(--v2-accent-light); outline-offset: 2px; }
 .ls-v2 .lv-tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--v2-live); box-shadow: 0 0 0 3px rgba(255, 0, 51, 0.25); }
-.ls-v2 .lv-tab-count { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+.ls-v2 .lv-tab-count { font-size: 14px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
 .ls-v2 .lv-tab:not([aria-selected="true"]) .lv-tab-count { background: var(--v2-surface-2); color: var(--v2-text-soft); }
 
 /* Host row line: name, live minutes, watching. The name gives way first (ellipsis); on phones the minutes are short ("42m")
@@ -257,15 +255,15 @@ export const LIVE_V2_CSS = `
 @media (min-width: 1024px) { .ls-v2 #lv-panel-live .chat-section { height: calc(100dvh - 96px) !important; } }
 .ls-v2 .ls-v2-gift, .ls-v2 .ls-v2-like { flex: 0 0 auto; }
 .ls-v2 #lv-panel-live .custom-scrollbar > div button { opacity: 0.55; }
-.ls-v2 .lv-card .lv-btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; font-size: 13px; }
+.ls-v2 .lv-card .lv-btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; font-size: 16px; }
 
 /* Chat messages: a 32px picture or coloured initial, then the name and time, then the text, with room to breathe. */
-.ls-v2-initial { flex: 0 0 auto; width: 32px; height: 32px; margin-top: 1px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; }
+.ls-v2-initial { flex: 0 0 auto; width: 32px; height: 32px; margin-top: 1px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 700; }
 .ls-v2 #lv-panel-live .custom-scrollbar > div { padding: 6px 4px !important; gap: 10px !important; align-items: flex-start !important; }
 .ls-v2 #lv-panel-live .custom-scrollbar > div > img { width: 32px !important; height: 32px !important; }
-.ls-v2 #lv-panel-live .custom-scrollbar p { font-size: 14px !important; line-height: 1.35 !important; color: var(--v2-text) !important; margin: 0 !important; }
-.ls-v2 #lv-panel-live .custom-scrollbar > div span { font-size: 13px !important; }
-.ls-v2 #lv-panel-live .custom-scrollbar > div span + span { font-size: 11px !important; color: var(--v2-text-soft) !important; opacity: 0.7; }
+.ls-v2 #lv-panel-live .custom-scrollbar p { font-size: 17px !important; line-height: 1.35 !important; color: var(--v2-text) !important; margin: 0 !important; }
+.ls-v2 #lv-panel-live .custom-scrollbar > div span { font-size: 16px !important; }
+.ls-v2 #lv-panel-live .custom-scrollbar > div span + span { font-size: 14px !important; color: var(--v2-text-soft) !important; opacity: 0.7; }
 
 /* The chat: no header (the switch above says what it is), the list straight under it, then reactions and the input row. */
 .ls-v2 #lv-panel-live .chat-section { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -273,8 +271,8 @@ export const LIVE_V2_CSS = `
 .ls-v2 #lv-panel-live .chat-section > .custom-scrollbar, .ls-v2 #lv-panel-live .custom-scrollbar { background: transparent !important; padding: 10px 14px !important; }
 .ls-v2 .ls-chat-empty-orb, .ls-v2 .ls-chat-empty-bubbles { display: none !important; }
 .ls-v2 .ls-chat-empty { padding: 28px 16px !important; text-align: center; }
-.ls-v2 .ls-chat-empty-title { font-size: 14.5px !important; color: var(--v2-text) !important; margin: 0 0 4px !important; }
-.ls-v2 .ls-chat-empty-sub { font-size: 12.5px !important; color: var(--v2-text-soft) !important; margin: 0 !important; }
+.ls-v2 .ls-chat-empty-title { font-size: 18px !important; color: var(--v2-text) !important; margin: 0 0 4px !important; }
+.ls-v2 .ls-chat-empty-sub { font-size: 15.5px !important; color: var(--v2-text-soft) !important; margin: 0 !important; }
 
 .ls-v2 #lv-panel-live .chat-section > div:last-child {
   display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px;
@@ -292,7 +290,7 @@ export const LIVE_V2_CSS = `
   background: var(--v2-surface-2) !important; border: 1px solid var(--v2-border) !important;
 }
 .ls-v2 .ls-chat-input-row:focus-within { border-color: var(--v2-primary-light) !important; }
-.ls-v2 .ls-chat-input-row input[type="text"] { background: transparent !important; color: var(--v2-text) !important; font-size: 14px !important; }
+.ls-v2 .ls-chat-input-row input[type="text"] { background: transparent !important; color: var(--v2-text) !important; font-size: 17px !important; }
 .ls-v2 .ls-chat-input-row input[type="text"]::placeholder { color: var(--v2-text-soft) !important; opacity: 0.8; }
 .ls-v2 .ls-chat-input-row > button.ls-chat-emoji { display: none !important; }
 .ls-v2 .ls-chat-input-row > button.ls-chat-send {
@@ -300,11 +298,11 @@ export const LIVE_V2_CSS = `
   background: linear-gradient(135deg, var(--v2-primary-light), var(--v2-primary)) !important; color: #fff !important; box-shadow: none !important; border: 0 !important;
 }
 .ls-v2 .ls-chat-input-row > button.ls-chat-send:disabled { opacity: 0.75; }
-.ls-v2 .ls-chat-input-row input, .ls-v2 .ls-chat-input-row input::placeholder { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; }
+.ls-v2 .ls-chat-input-row input, .ls-v2 .ls-chat-input-row input::placeholder { font-family: 'Pragati Narrow', sans-serif !important; }
 /* A guest sees one pill in place of the field; it opens the same details form. */
 .ls-v2 #lv-panel-live .chat-section > div:last-child > button:not(.ls-v2-react):not(.ls-video-msg-cta) {
   order: 2; flex: 1 1 0; min-width: 0; height: 44px; padding: 0 16px !important; margin: 0 !important; border-radius: 999px !important; text-align: left;
-  background: var(--v2-surface-2) !important; border: 1px solid var(--v2-border) !important; color: var(--v2-text-soft) !important; font-size: 14px !important; font-weight: 500 !important; box-shadow: none !important;
+  background: var(--v2-surface-2) !important; border: 1px solid var(--v2-border) !important; color: var(--v2-text-soft) !important; font-size: 17px !important; font-weight: 500 !important; box-shadow: none !important;
 }
 
 /* Leftovers of the old layout that still carried margins and padding under the host row. */
@@ -315,24 +313,9 @@ export const LIVE_V2_CSS = `
 .ls-v2 .lv-left > #lv-panel-wishes { padding: 0 16px 16px; }
 .ls-v2 #lv-panel-wishes .lv-card { margin: 0 !important; }
 
-/* The guest "Your Details" popup sits outside the layout's wrapper (it is a page-level overlay), so it is found by its
-   own inline styles. This stylesheet exists only while the new layout is on, so these rules are gated with it. Colours
-   are the app's dark palette written out, since the layout's variables are not defined out here. */
-div[style*="inset: 0"][style*="rgba(8, 58, 133, 0.4)"][style*="z-index: 9999"] { background: rgba(6, 10, 20, 0.72) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] { background: #101B2E !important; border: 1px solid #2A3B58 !important; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] * { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] :is(h1, h2, h3) { color: #EAF0FA !important; font-family: "Space Grotesk", Inter, sans-serif !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] :is(p, label, span, small, i) { color: #C9D5EA !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] span[style*="color: rgb(220, 38, 38)"], div[style*="max-width: 440px"][style*="border-radius: 20px"] span[style*="color: red"] { color: #FF8FA3 !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] input { background: #16243C !important; border: 1px solid #2A3B58 !important; color: #EAF0FA !important; border-radius: 12px !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] input::placeholder { color: #93A3BE !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] input:focus { border-color: #5B8CFF !important; outline: none; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] button[style*="width: 100%"] { background: linear-gradient(135deg, #5B8CFF, #3E6FD8) !important; color: #fff !important; border-radius: 999px !important; box-shadow: 0 8px 20px rgba(62, 111, 216, 0.35) !important; border: 0 !important; }
-div[style*="max-width: 440px"][style*="border-radius: 20px"] button[style*="width: 100%"] * { color: #fff !important; }
-
 @media (prefers-reduced-motion: reduce) { .ls-v2 * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 `;
 
 export function LiveV2Styles() {
-  return <><LateFont href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" /><style>{LIVE_V2_CSS}</style></>;
+  return <style>{LIVE_V2_CSS}</style>;
 }

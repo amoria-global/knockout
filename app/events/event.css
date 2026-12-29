@@ -1,0 +1,46 @@
+/* The page of one event. The hall and the words on it are those of the list (stage.css, list.css). */
+.oe-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-left: -4px; color: #d3dcec; text-decoration: none; } .oe-back:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.ev .oe-title { max-width: 16em; overflow-wrap: anywhere; } .ev .oe-title[data-long] { font-size: calc(var(--ck-h1) * .78); }
+.oe-acts { margin-top: 18px; } .oe-miss { margin-top: 20px; } .oe .ln-btn { gap: 8px; }
+.ev-hold[aria-pressed="true"] { color: #ff8ac9; }
+.oe-wait { animation: ev-up .4s 1.2s both; }
+.oe-seat { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; font-size: 18px; font-weight: 700; }
+.oe-doors { display: grid; place-content: center; justify-items: center; gap: 4px; height: 100%; padding-bottom: 9%; text-align: center; background: rgba(4, 6, 13, .72); } .oe-doors b { font-size: clamp(24px, 3vw, 40px); } .oe-doors span { font-size: 19px; animation: fr-tick .35s; } .oe-doors p { margin-top: 12px; }
+.fr-hands .oe-doors { display: none; }
+
+.oe-body { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: clamp(32px, 5vw, 76px); align-items: start; padding-top: clamp(30px, 4vw, 54px); }
+.oe-facts > div { display: grid; grid-template-columns: 128px 1fr; gap: 6px 20px; padding: 20px 0; border-top: 1px solid var(--rule); } .oe-facts > div:first-child { padding-top: 0; border-top: 0; }
+.oe-facts dt { padding-top: 3px; color: var(--soft); } .oe-facts dd { display: grid; justify-items: start; gap: 2px; min-width: 0; } .oe-facts dd > b { font-size: 23px; line-height: 1.2; } .oe-facts dd > span { color: var(--soft); }
+.oe-host { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%; } .oe-host + .oe-host { margin-top: 12px; } .oe-host > i { display: grid; place-items: center; width: 50px; height: 50px; overflow: hidden; font-style: normal; font-size: 22px; font-weight: 700; color: #fff; background: var(--fill); border-radius: 50%; } .ln .oe-host img { width: 100%; height: 100%; object-fit: cover; }
+.oe-host b { display: block; font-size: 20px; line-height: 1.2; color: var(--ink); } .oe-host small { font-size: 16px; } .oe-host .ln-text { margin-left: auto; }
+.oe-about { padding-top: var(--gap); } .oe-about > p { max-width: 40em; margin: 14px 0 6px; font-size: 19px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; } .oe-about > p[data-cut] { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; }
+.oe-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .oe-tags li { padding: 4px 13px; font-size: 16px; color: var(--soft); border: 1px solid var(--rule); border-radius: 16px; }
+
+/* The ticket stands beside the page and goes along with it. The lower part tears off. */
+.oe-ticket { position: sticky; top: 88px; filter: drop-shadow(0 22px 34px rgba(8, 20, 48, .17)); }
+.oe-t-top { padding: 28px 28px 26px; color: #fff; background: radial-gradient(ellipse 90% 80% at 100% 0, #7a1a63, transparent 70%), linear-gradient(160deg, #0b4db0, #052a66); border-radius: 18px 18px 0 0; -webkit-mask: radial-gradient(circle 12px at 0 100%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 100%, transparent 97%, #000) 100% 0 / 50% 100% no-repeat; mask: radial-gradient(circle 12px at 0 100%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 100%, transparent 97%, #000) 100% 0 / 50% 100% no-repeat; }
+.oe-t-top small { font-size: 18px; } .oe-t-top b { display: block; margin: 2px 0 8px; font-size: 54px; line-height: 1; letter-spacing: -.01em; } .oe-t-top b[data-long] { font-size: 42px; } .oe-t-top .oe-t-say { font-size: 28px; line-height: 1.15; } .oe-t-top p { color: #dbe6f7; }
+.oe-t-low { position: relative; display: grid; justify-items: start; gap: 6px; padding: 26px 28px 20px; background: var(--card); border-radius: 0 0 18px 18px; -webkit-mask: radial-gradient(circle 12px at 0 0, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 0, transparent 97%, #000) 100% 0 / 50% 100% no-repeat; mask: radial-gradient(circle 12px at 0 0, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 0, transparent 97%, #000) 100% 0 / 50% 100% no-repeat; }
+.oe-t-low::before { content: ''; position: absolute; left: 18px; right: 18px; top: -1px; border-top: 2px dashed var(--perf); }
+.oe .oe-wide { width: 100%; min-height: 48px; margin-bottom: 6px; font-size: 18px; } .oe-t-low .oe-seat { color: var(--navy); }
+
+.oe-wish { display: grid; grid-template-columns: minmax(300px, .8fr) 1fr; gap: 26px clamp(28px, 4vw, 60px); align-items: start; padding-top: calc(var(--gap) * 1.4); } .oe-wish-top { grid-column: 1 / -1; } .oe-wish-top p { margin-top: 8px; color: var(--soft); }
+.oe-wish .fr { position: sticky; top: 88px; height: 452px; } .oe-wish .fr-hands { display: none; }
+.oe-said { display: grid; place-content: center; justify-items: center; gap: 12px; height: 100%; padding: 8% 9% 24%; text-align: center; color: #fff; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(4, 6, 13, .74), rgba(4, 6, 13, .28)); } .oe-said p { max-width: 100%; font-family: 'Alex Brush', cursive; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.12; overflow-wrap: anywhere; text-shadow: 0 2px 24px #000; } .oe-said[data-long] p { font-size: clamp(22px, 2vw, 29px); } .oe-said span { font-size: 18px; font-weight: 700; }
+/* The wish form takes the colours and the sizes of this page. */
+.oe .wm { --wm-card: var(--card); --wm-well: var(--page); --wm-line: var(--edge); --wm-text: var(--ink); --wm-mute: var(--soft); --wm-blue: var(--fill); --wm-blue-soft: var(--navy); }
+.oe .wm-card { gap: 14px; padding: 22px; border-color: var(--rule); border-radius: var(--ck-card); } .oe .wm-head { display: none; } .oe .wm-seg { padding: 3px; } .oe .wm-seg button, .oe .wm-btn, .oe .wm-input { font-size: 17px; } .oe .wm-input { min-height: 48px; border-radius: 10px; } .oe .wm-textarea { min-height: 112px; } .oe .wm-btn--outline { color: #fff; background: #E00B84; border-color: transparent; } .oe .wm-btn--outline:hover { background: #c4066f; } .oe .wm-btn--video { color: var(--navy); background: none; border-color: var(--navy); }
+.oe :is(.wm-note, .wm-sub, .wm-heart, .wm-msg, .wm-fieldlabel) { font-size: 16px; line-height: 1.4; } .oe .wm-msg--err { color: var(--red); } .oe .wm-msg--ok { color: var(--ink); } .oe .wm-row--actions { grid-template-columns: 1fr; } .oe .wm-btn:disabled { opacity: 1; color: var(--soft); background: var(--hollow); border-color: transparent; } .oe .wm-heart { margin-top: 12px; } .oe .wm-card [class*="wm-sugg"] { font-size: 16px; }
+
+.oe-others { padding-block: calc(var(--gap) * 1.4); } .oe-others > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; } .oe-body:last-of-type { padding-bottom: calc(var(--gap) * 1.3); }
+.oe-dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: none; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--rule); translate: 0 110%; transition: translate .35s var(--out); } .oe-dock[data-on] { translate: 0 0; }
+.oe-dock p { min-width: 0; line-height: 1.2; } .oe-dock b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .oe-dock span { font-size: 16px; color: var(--soft); } .oe-dock .ln-btn { flex: none; }
+
+/* Inside the windows. */
+.oe-by { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding: 0; border: 0; } .oe-by legend { float: left; margin-right: 6px; padding: 0; font-weight: 700; } .oe-else { margin-top: 10px; } .oe .oe-phone { font-weight: 400; }
+.ln .fld .oe-code { font-size: 24px; font-weight: 700; letter-spacing: .08em; }
+.oe-pass { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding: 14px 18px; background: var(--hollow); border-radius: 12px; } .oe-pass b { font-size: 30px; letter-spacing: .06em; overflow-wrap: anywhere; }
+.oe-seats { display: flex; gap: 34px; margin-top: 14px; } .oe-seats dt { color: var(--soft); } .oe-seats dd { font-size: 26px; font-weight: 700; line-height: 1.1; } .oe-good { margin-top: 12px; font-weight: 700; } .ln .oe-list { margin-top: 18px; font-size: 18px; } .oe-invited li { padding: 7px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; } .oe-mail { margin-top: 14px; }
+@media (max-width: 999px) { .oe-body { grid-template-columns: 1fr; } .oe-ticket { position: static; grid-row: 1; } .oe-wish { grid-template-columns: 1fr; } .oe-wish .fr { position: relative; top: 0; order: -1; height: 330px; } .oe-wish-top { order: -2; } .oe-dock { display: flex; } }
+@media (max-width: 767px) { .oe-acts { gap: 6px; } .oe-acts .ln-btn { padding-inline: 14px; } .oe-acts .ev-hold { width: 36px; } .oe-facts > div { grid-template-columns: 1fr; gap: 2px; } .oe-host .ln-text { margin-left: 64px; } }
+@media (prefers-reduced-motion: reduce) { .oe-dock { transition: none; } .oe-doors span { animation: none; } }

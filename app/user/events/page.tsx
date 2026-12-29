@@ -1,6 +1,9 @@
 import { preload } from 'react-dom';
-import Events from '../../pages/events/events';
+import List from '../../events/List';
 import { fetchFirstEvents, staticPageMetadata } from "@/lib/seo/seo";
+
+// What is live changes by the minute.
+export const dynamic = 'force-dynamic';
 
 export const metadata = staticPageMetadata({
   title: "Events in Rwanda: Watch Live or Reserve a Spot",
@@ -8,12 +11,8 @@ export const metadata = staticPageMetadata({
   path: "/user/events",
 });
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
-export default async function Page({ searchParams }: Props) {
-  // The hero picture is the first thing people see here: ask for it before the scripts have run.
-  preload('/opt/events-hero.webp', { as: 'image', fetchPriority: 'high' });
-  const filtered = Object.values(await searchParams).some(Boolean);
-  // A link that carries filters loads its own list in the browser, as before.
-  return <Events initial={filtered ? null : await fetchFirstEvents()} />;
+export default async function Page() {
+  // The people in front of the big screen are asked for before the scripts have run.
+  preload('/events/crowd.webp', { as: 'image' });
+  return <List initial={await fetchFirstEvents()} />;
 }
