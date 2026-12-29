@@ -12,6 +12,8 @@ vi.mock('@/lib/APIs/tv/cast/route', async (orig) => {
 });
 vi.mock('next/link', () => ({ default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a> }));
 
+vi.mock('@/app/providers/LanguageProvider', () => ({ useLanguage: () => ({ locale: 'en' }) }));
+
 import { WatchOnTv } from './WatchOnTv';
 import { LAST_TV_KEY, isTvOnline, pickDefaultTv, type TvDevice } from '@/lib/APIs/tv/cast/route';
 
@@ -69,7 +71,7 @@ describe('WatchOnTv', () => {
     render(<WatchOnTv eventId="e1" enabled />);
     await click(btn('Watch on TV'));
     expect(sendEventToTv).toHaveBeenCalledWith('a', 'e1');
-    expect(host.textContent).toContain('Opening on Lounge TV');
+    expect(host.textContent).toContain('It opens on Lounge TV');
     expect(window.localStorage.getItem(LAST_TV_KEY)).toBe('a');
   });
 
@@ -80,7 +82,7 @@ describe('WatchOnTv', () => {
     await click(btn('Watch on TV'));
     expect(sendEventToTv).not.toHaveBeenCalled();
     expect(host.textContent).toContain('On');
-    expect(host.textContent).toContain('Not seen lately');
+    expect(host.textContent).toContain('Not on');
     await click(btn('Bedroom TV'));
     expect(sendEventToTv).toHaveBeenCalledWith('b', 'e1');
   });

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Icon } from './icons';
+import { useTvCopy } from '@/app/pages/tv/copy';
 import {
   LAST_TV_KEY,
   isTvOnline,
@@ -37,6 +38,7 @@ function rememberTv(id: string) {
  * one picked. Every state has a way forward: no TVs links to Connect a TV, an error offers Try again.
  */
 export function WatchOnTv({ eventId, enabled }: { eventId: string; enabled: boolean }) {
+  const c = useTvCopy();
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
   const [devices, setDevices] = useState<TvDevice[]>([]);
@@ -54,11 +56,11 @@ export function WatchOnTv({ eventId, enabled }: { eventId: string; enabled: bool
         setSentTo(tv);
         setPhase('sent');
       } else {
-        setError(res.error || res.message || 'Could not send it to your TV.');
+        setError(res.error || res.message || c.fail);
         setPhase('error');
       }
     },
-    [eventId],
+    [eventId, c],
   );
 
   const load = useCallback(
@@ -67,7 +69,7 @@ export function WatchOnTv({ eventId, enabled }: { eventId: string; enabled: bool
       setError(null);
       const res = await listTvDevices();
       if (!res.success) {
-        setError(res.error || 'Could not load your TVs.');
+        setError(res.error || c.fail);
         setPhase('error');
         return;
       }
@@ -77,7 +79,7 @@ export function WatchOnTv({ eventId, enabled }: { eventId: string; enabled: bool
       if (pick) await send(pick);
       else setPhase('list');
     },
-    [send],
+    [send, c],
   );
 
   const onOpen = () => {
@@ -104,28 +106,28 @@ export function WatchOnTv({ eventId, enabled }: { eventId: string; enabled: bool
 
   return (
     <div className="lv-tv" ref={panelRef}>
-      <button type="button" className="lv-icon-btn" onClick={onOpen} aria-label="Watch on TV" aria-expanded={open} aria-haspopup="dialog">
+      <button type="button" className="lv-icon-btn" onClick={onOpen} aria-label={c.watch} aria-expanded={open} aria-haspopup="dialog">
         <Icon name="tv" size={18} />
-        <span className="lv-label">Watch on TV</span>
+        <span className="lv-label">{c.watch}</span>
       </button>
       {open ? (
-        <div className="lv-tv-panel" role="dialog" aria-label="Watch on TV">
+        <div className="lv-tv-panel" role="dialog" aria-label={c.watch}>
           <div className="lv-tv-head">
-            <strong>Watch on TV</strong>
-            <button type="button" className="lv-tv-x" onClick={() => setOpen(false)} aria-label="Close">
+            <strong>{c.watch}</strong>
+            <button type="button" className="lv-tv-x" onClick={() => setOpen(false)} aria-label={c.close}>
               <Icon name="close" size={16} />
             </button>
           </div>
 
           {phase === 'loading' || phase === 'sending' ? (
-            <p className="lv-tv-note" aria-live="polite">{phase === 'sending' ? 'Sending to your TV…' : 'Finding your TVs…'}</p>
+            <p className="lv-tv-note" aria-live="polite">{phase === 'sending' ? `${c.sending}...` : `${c.finding}...`}</p>
           ) : null}
 
           {phase === 'sent' && sentTo ? (
             <div aria-live="polite">
-              <p className="lv-tv-ok">Opening on {sentTo.deviceLabel}. Keep the Connekyt TV app open; it starts in a couple of seconds.</p>
+              <p className="lv-tv-ok">{c.shown(sentTo.deviceLabel || c.deviceDefault)}</p>
               {devices.length > 1 ? (
-                <button type="button" className="lv-tv-link" onClick={() => setPhase('list')}>Choose another TV</button>
+                <button type="button" className="lv-tv-link" onClick={() => setPhase('list')}>{c.choose}</button>
               ) : null}
             </div>
           ) : null}
@@ -133,14 +135,14 @@ export function WatchOnTv({ eventId, enabled }: { eventId: string; enabled: bool
           {phase === 'error' ? (
             <div role="alert">
               <p className="lv-tv-err">{error}</p>
-              <button type="button" className="lv-tv-link" onClick={() => void load(false)}>Try again</button>
+              <button type="button" className="lv-tv-link" onClick={() => void load(false)}>{c.again}</button>
             </div>
           ) : null}
 
           {phase === 'list' && devices.length === 0 ? (
             <div>
-              <p className="lv-tv-note">No TV is connected to your account yet. Open Connekyt TV, then enter the code it shows.</p>
-              <Link className="lv-tv-link" href="/user/connect-tv">Connect a TV</Link>
+              <p className="lv-tv-note">{c.noTv}</p>
+              <Link className="lv-tv-link" href="/user/connect-tv">{c.connect}</Link>
             </div>
           ) : null}
 
@@ -152,8 +154,8 @@ export function WatchOnTv({ eventId, enabled }: { eventId: string; enabled: bool
                   <li key={d.id}>
                     <button type="button" className="lv-tv-row" onClick={() => void send(d)}>
                       <Icon name="tv" size={18} />
-                      <span className="lv-tv-name">{d.deviceLabel || 'Smart TV'}</span>
-                      <span className={on ? 'lv-tv-on' : 'lv-tv-off'}>{on ? 'On' : 'Not seen lately'}</span>
+                      <span className="lv-tv-name">{d.deviceLabel || c.deviceDefault}</span>
+                      <span className={on ? 'lv-tv-on' : 'lv-tv-off'}>{on ? c.on : c.off}</span>
                     </button>
                   </li>
                 );
