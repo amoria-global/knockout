@@ -2,23 +2,21 @@ import type { Locale } from '../../i18n';
 import domTranslationsData from '../domTranslations.json';
 
 /**
- * The dictionary for text that is still written in English in the components, and the reader that finds a phrase in it. It is 456 KB and
+ * The dictionary for text that is still written in English in the components, and the reader that finds a phrase in it. It is large and
  * takes a phone a while to sort, so only lib/i18n/loadLocale.ts may import it, and only for a visitor who reads another language.
  */
-const domTranslations: Record<string, [string, string, string, string]> = domTranslationsData as unknown as Record<string, [string, string, string, string]>;
-const LANG_IDX: Record<string, 0 | 1 | 2 | 3> = {
+const domTranslations: Record<string, [string, string]> = domTranslationsData as unknown as Record<string, [string, string]>;
+const LANG_IDX: Record<string, 0 | 1> = {
   fr: 0,
   es: 1,
-  rw: 2,
-  sw: 3,
 };
 
 // Build normalized and reverse dictionaries for resilient multi-way translation
 // The dictionary's own spelling of a phrase, found by its lower case form. Reading the whole dictionary once for every piece of text
 // on the page cost a phone a third of a second on every page.
 const keyByLower = new Map<string, string>();
-const normalizedDict = new Map<string, [string, string, string, string]>();
-const reverseDict = new Map<string, string>(); // any FR, ES, RW, SW string (lowercase trimmed) -> canonical EN
+const normalizedDict = new Map<string, [string, string]>();
+const reverseDict = new Map<string, string>(); // any FR or ES string (lowercase trimmed) -> canonical EN
 
 for (const [enKey, trans] of Object.entries(domTranslations)) {
   const lowerKey = enKey.toLowerCase();

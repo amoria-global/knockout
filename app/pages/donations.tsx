@@ -17,11 +17,9 @@ import domTranslationsData from '@/lib/domTranslations.json';
 
 const domTranslations = domTranslationsData as unknown as Record<string, [string, string, string, string]>;
 
-const getLangIdx = (l: string | null | undefined): 0 | 1 | 2 | 3 | null => {
+const getLangIdx = (l: string | null | undefined): 0 | 1 | null => {
   if (l === 'fr') return 0;
   if (l === 'es') return 1;
-  if (l === 'rw') return 2;
-  if (l === 'sw') return 3;
   return null;
 };
 

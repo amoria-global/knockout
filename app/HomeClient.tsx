@@ -29,11 +29,9 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
   const t = useTranslations();
   const { locale } = useLanguage();
 
-  const getLangIdx = (l: string | null | undefined): 0 | 1 | 2 | 3 | null => {
+  const getLangIdx = (l: string | null | undefined): 0 | 1 | null => {
     if (l === 'fr') return 0;
     if (l === 'es') return 1;
-    if (l === 'rw') return 2;
-    if (l === 'sw') return 3;
     return null;
   };
 

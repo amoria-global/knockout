@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 // The words of another language are fetched when they are asked for; here they are in the house already.
-beforeAll(async () => { await Promise.all([loadDictionary(), ...(['fr', 'es', 'rw', 'sw'] as const).map(loadMessages)]); });
+beforeAll(async () => { await Promise.all([loadDictionary(), ...(['fr', 'es'] as const).map(loadMessages)]); });
 
 function TestConsumer() {
   const { locale, setLocale } = useLanguage();
@@ -17,7 +17,6 @@ function TestConsumer() {
     <div>
       <span id="current-locale">{locale}</span>
       <span id="translated-events">{t('events')}</span>
-      <button id="btn-rw" onClick={() => setLocale('rw')}>Switch to RW</button>
       <button id="btn-fr" onClick={() => setLocale('fr')}>Switch to FR</button>
       <button id="btn-es" onClick={() => setLocale('es')}>Switch to ES</button>
       <button id="btn-en" onClick={() => setLocale('en')}>Switch to EN</button>
@@ -53,19 +52,7 @@ describe('LanguageProvider switching', () => {
     expect(getEl('#about-us')?.textContent).toBe('About Us');
     expect(getEl('#punct-text')?.textContent).toBe('Events:');
 
-    // 1. Switch to Kinyarwanda
-    await act(async () => {
-      (getEl('#btn-rw') as HTMLButtonElement).click();
-    });
-
-    expect(getEl('#current-locale')?.textContent).toBe('rw');
-    expect(getEl('#translated-events')?.textContent).toBe('Ibirori');
-    expect(getEl('#dom-text')?.textContent).toBe('Shaka umufotozi');
-    expect(getEl('#how-it-works')?.textContent).toBe('Uko bikora');
-    expect(getEl('#about-us')?.textContent).toBe('Ibyerekeye twebwe');
-    expect(getEl('#punct-text')?.textContent).toBe('Ibirori:');
-
-    // 2. Switch from Kinyarwanda to French
+    // 1. Switch to French
     await act(async () => {
       (getEl('#btn-fr') as HTMLButtonElement).click();
     });
@@ -77,7 +64,7 @@ describe('LanguageProvider switching', () => {
     expect(getEl('#about-us')?.textContent).toBe('À propos de nous');
     expect(getEl('#punct-text')?.textContent).toBe('Événements:');
 
-    // 3. Switch from French to Spanish
+    // 2. Switch from French to Spanish
     await act(async () => {
       (getEl('#btn-es') as HTMLButtonElement).click();
     });
@@ -89,7 +76,7 @@ describe('LanguageProvider switching', () => {
     expect(getEl('#about-us')?.textContent).toBe('Sobre nosotros');
     expect(getEl('#punct-text')?.textContent).toBe('Eventos:');
 
-    // 4. Switch from Spanish back to English
+    // 3. Switch from Spanish back to English
     await act(async () => {
       (getEl('#btn-en') as HTMLButtonElement).click();
     });
@@ -112,7 +99,7 @@ describe('LanguageProvider and text the app changes', () => {
     return (
       <div>
         <span id="changing">{text}</span>
-        <button id="to-rw" onClick={() => setLocale('rw')}>rw</button>
+        <button id="to-fr" onClick={() => setLocale('fr')}>fr</button>
       </div>
     );
   }
@@ -128,10 +115,10 @@ describe('LanguageProvider and text the app changes', () => {
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
     expect(host.querySelector('#changing')?.textContent).toBe('Diamond package 4');
 
-    await act(async () => { (host.querySelector('#to-rw') as HTMLButtonElement).click(); });
+    await act(async () => { (host.querySelector('#to-fr') as HTMLButtonElement).click(); });
     await act(async () => { render('About Us'); });
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
-    expect(host.querySelector('#changing')?.textContent).toBe('Ibyerekeye twebwe');
+    expect(host.querySelector('#changing')?.textContent).toBe('À propos de nous');
 
     await act(async () => { root.unmount(); });
     host.remove();
