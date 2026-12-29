@@ -56,7 +56,6 @@ import { initiateAnonymousStreamingPayment, checkAnonymousPaymentStatus } from '
 import { contactUs } from '@/lib/APIs/public/contact-us/route';
 import { apiClient } from '@/lib/api/client';
 import { StreamAdManager, type StreamAd } from '@/app/components/StreamAdBanners';
-import { StreamWatermark } from '@/app/components/StreamWatermark';
 import { getStreamAds, pollAdTrigger, recordAdClick } from '@/lib/APIs/public/get-stream-ads/route';
 import { API_ENDPOINTS } from '@/lib/api/config';
 import Hls from 'hls.js';
@@ -7191,8 +7190,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                 </div>
               )}
 
-              {/* ── Brand watermark (all viewers, low opacity) ── */}
-              <StreamWatermark variant="full" position="top-left" cornerClassName={isV2 ? 'ls-v2-wm' : undefined} />
 
               {/* ── Live Stream Ad Banners ── */}
               {streamAds.length > 0 && (
@@ -8268,8 +8265,6 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                               {!event.whepUrl && <source src={event.videoSrc} type="video/mp4" />}
                             </video>
 
-                            {/* Brand watermark (logo bug on the tile) */}
-                            <StreamWatermark variant="mark" position="top-left" />
 
                             {/* Overlay */}
                             <div style={{
