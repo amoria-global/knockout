@@ -3,7 +3,7 @@ import raw from '@/contract/referral-copy.json';
 import { fmt, policyModel, referralCopy, TIERS } from './copy';
 
 const all = raw as unknown as Record<string, Record<string, string>>;
-const LOCALES = ['en', 'sw', 'rw', 'fr', 'es'];
+const LOCALES = ['en', 'fr', 'es'];
 const CHECKED = ['en', 'fr'];
 
 describe('referral copy source', () => {

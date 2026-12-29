@@ -58,7 +58,7 @@ export default function Footer() {
             <a className="ft-logo" href="/"><img src="/logo-192.png" alt="" width={34} height={34} loading="lazy" />Connekyt</a>
             <p>{c.tagline}</p>
             <StoreBadges size="sm" />
-            <p className="ft-thanks" lang="rw">Murakoze</p>
+            <p className="ft-thanks">{c.thanks}</p>
           </div>
           {columns.map((p) => (
             <div key={p.title} className="ft-col">

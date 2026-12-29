@@ -97,3 +97,7 @@ All from Pexels (free, commercial use, no credit needed): `login` 693419, `photo
 ## Flags (`public/flags`)
 
 MIT (see the LICENSE beside them), the thirteen added on 2026-12-28 from flagcdn.com (public domain); `bj`, `bf`, `cg`, `ga`, `sn` and `es` are drawn here in a simple form.
+
+## The photographers' studio (`public/join`)
+
+All from Pexels: `wedding` 37341156, `portrait` 20882062, `fashion` 34584330, `product` 19183478, `commercial` 12516060. The phone app carries the same five in `assets/join`.

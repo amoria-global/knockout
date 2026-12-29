@@ -5,14 +5,12 @@ export type Messages = typeof enMessages;
 export type Dictionary = typeof import('./domDictionary');
 
 /**
- * Only English is sent with every page. All five languages and the dictionary used to be, about 145 KB compressed, and a phone had to
+ * Only English is sent with every page. All languages and the dictionary used to be, about 145 KB compressed, and a phone had to
  * read them before the page could answer a touch.
  */
 const FILES: Record<Exclude<Locale, 'en'>, () => Promise<{ default: unknown }>> = {
   fr: () => import('../../messages/fr.json'),
   es: () => import('../../messages/es.json'),
-  rw: () => import('../../messages/rw.json'),
-  sw: () => import('../../messages/sw.json'),
 };
 const ready: Partial<Record<Locale, Messages>> = { en: enMessages };
 const coming: Partial<Record<Locale, Promise<Messages>>> = {};

@@ -83,15 +83,3 @@ export function TimePick({ value, onChange, none }: { value: string; onChange: (
   const v = value.slice(0, 5);
   return <select value={v} onChange={(e) => onChange(e.target.value)}>{(none !== undefined || !v) && <option value="">{none ?? '--:--'}</option>}{[...new Set([...HALVES, ...(v ? [v] : [])])].sort().map((t) => <option key={t}>{t}</option>)}</select>;
 }
-
-/** A month and a year, "2024-05", for something that lasted: two lists. It is given on when both are known. */
-export function MonthPick({ value, onChange, label, disabled }: { value: string; onChange: (month: string) => void; label: string; disabled?: boolean }) {
-  const { w, locale } = useWords(), [half, setHalf] = useState<{ y?: string; m?: string }>({}), [y0, m0] = value ? value.split('-') : [], y = half.y ?? y0 ?? '', m = half.m ?? m0 ?? '', now = new Date().getFullYear();
-  const set = (p: { y?: string; m?: string }) => { const next = { y, m, ...p }; setHalf(next); onChange(next.y && next.m ? `${next.y}-${next.m}` : ''); };
-  return (
-    <span className="ckmonth">
-      <select aria-label={`${label}, ${w.month}`} value={m} disabled={disabled} onChange={(e) => set({ m: e.target.value })}><option value="">{w.month}</option>{Array.from({ length: 12 }, (_, i) => <option key={i} value={String(i + 1).padStart(2, '0')}>{new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(2024, i, 1))}</option>)}</select>
-      <select aria-label={`${label}, ${w.year}`} value={y} disabled={disabled} onChange={(e) => set({ y: e.target.value })}><option value="">{w.year}</option>{[...new Set([...Array.from({ length: 45 }, (_, i) => String(now - i)), ...(y ? [y] : [])])].map((x) => <option key={x}>{x}</option>)}</select>
-    </span>
-  );
-}

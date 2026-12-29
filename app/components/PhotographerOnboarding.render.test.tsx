@@ -2,143 +2,82 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/**
- * The photographer profile wizard as a modal dialog: it announces itself as one, closes on Escape, keeps focus
- * inside, names the step it is on, ties every label to its field, reports toggle state, and clears AA contrast
- * for its small pink text. It runs over fake reference data, so it also pins the pick-instead-of-type behaviour.
- */
+/** The studio over fake reference data: one question at a time, nothing sent that was not said, and always a way out that keeps the answers. */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-vi.mock('@/lib/api/client', () => ({
-  apiClient: {
-    get: vi.fn(async (url: string) => {
-      if (url.includes('suggestions')) {
-        const set = (n: string) => ({
-          about: [`${n} about one`], projectTitles: [`${n} title`], projectDescriptions: [`${n} project`],
-          experienceRoles: [`${n} role`], experienceDescriptions: [`${n} experience`],
-        });
-        return { success: true, data: { defaultKey: 'Default', categories: { Default: set('Default'), Wedding: set('Wedding') }, experienceCompanies: ['My own studio'] } };
-      }
-      if (url.includes('photographer-categories')) return { success: true, data: [{ id: 'w', name: 'Wedding' }, { id: 'p', name: 'Portrait' }] };
-      if (url.includes('hybrid/options')) return { success: true, data: { cities: [{ name: 'Kigali' }] } };
-      return { success: false };
-    }),
-    post: vi.fn(),
-  },
-}));
-let releaseProfile: () => void = () => {};
-vi.mock('@/lib/APIs/photographers/update-profile/route', () => ({
-  getProfileSummary: () => new Promise(resolve => {
-    releaseProfile = () => resolve({ success: true, data: { data: { city: 'Kigali' } } });
+const h = vi.hoisted(() => ({ summary: null as unknown, journey: null as unknown, posts: [] as [string, unknown][] }));
+vi.mock('@/lib/api/client', () => ({ apiClient: {
+  get: vi.fn(async (url: string) => {
+    if (url.includes('/journey')) return h.journey ? { success: true, data: { data: h.journey } } : { success: false };
+    if (url.includes('suggestions')) return { success: true, data: { defaultKey: 'Default', categories: { Default: { about: ['Made up'], projectTitles: ['Made up'], projectDescriptions: ['Made up'], experienceRoles: ['Lead photographer'], experienceDescriptions: ['Made up'] } }, experienceCompanies: [] } };
+    if (url.includes('photographer-categories')) return { success: true, data: [{ id: 'p', name: 'Portrait' }, { id: 'w', name: 'Wedding' }] };
+    if (url.includes('hybrid/options')) return { success: true, data: { cities: [{ name: 'Kigali' }, { name: 'Huye' }] } };
+    return { success: false };
   }),
-}));
+  post: vi.fn(async (url: string, body: unknown) => { h.posts.push([url, body]); return { success: true, data: {} }; }),
+} }));
+vi.mock('@/lib/APIs/photographers/update-profile/route', () => ({ getProfileSummary: async () => ({ success: !!h.summary, data: { data: h.summary } }), updateImportantDetails: async (d: unknown) => { h.posts.push(['details', d]); return { success: true }; }, updateProfilePicture: async () => ({ success: true }), updateCoverPhoto: async () => ({ success: true }), submitProfile: async () => ({ success: true }) }));
 vi.mock('@/lib/APIs/public', () => ({ getCurrencies: async () => ({ success: true, data: [{ id: 'c1', code: 'RWF' }] }) }));
+import PhotographerOnboarding, { type OnboardingPayload } from './PhotographerOnboarding';
+import { STUDIO } from '../join/copy';
 
-import PhotographerOnboarding from './PhotographerOnboarding';
+let host: HTMLDivElement, root: Root;
+const onClose = vi.fn(), onFinalize = vi.fn(async (_: OnboardingPayload) => {}), onComplete = vi.fn(), c = STUDIO.en;
+const rest = (ms = 40) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+const open = async (p: object = {}) => { await act(async () => { root.render(<PhotographerOnboarding isOpen onClose={onClose} onComplete={onComplete} onFinalize={onFinalize} firstName="Aline" lastName="Uwase" phone="250788000000" {...p} />); }); await rest(); };
+const btn = (t: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim().startsWith(t));
+const press = async (t: string, ms = 20) => { const b = btn(t); if (!b) throw new Error(`no button ${t}: ${asked()}`); await act(async () => { b.click(); }); await rest(ms); };
+const asked = () => document.querySelector('.js h2')?.textContent ?? '';
+const give = async () => { const i = document.querySelector<HTMLInputElement>('.js-pick input')!; Object.defineProperty(i, 'files', { value: [new File(['x'], 'me.jpg', { type: 'image/jpeg' })], configurable: true }); await act(async () => { i.dispatchEvent(new Event('change', { bubbles: true })); }); };
+beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); h.summary = null; h.journey = null; h.posts.length = 0; URL.createObjectURL = () => 'blob:x'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { act(() => root.unmount()); host.remove(); });
 
-let host: HTMLDivElement;
-let root: Root;
-const onClose = vi.fn();
-
-async function mount() {
-  await act(async () => {
-    root.render(<PhotographerOnboarding isOpen onClose={onClose} onComplete={vi.fn()} onFinalize={vi.fn()} firstName="Aline" lastName="U" phone="250788000000" />);
-  });
-  await act(async () => { await new Promise(r => setTimeout(r, 30)); });
-}
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  host = document.createElement('div');
-  document.body.appendChild(host);
-  root = createRoot(host);
-});
-afterEach(() => {
-  act(() => root.unmount());
-  host.remove();
-});
-
-describe('profile wizard accessibility', () => {
-  it('is a modal dialog and names the step in its progress value', async () => {
-    await mount();
-    const dialog = document.querySelector('[role="dialog"]');
-    expect(dialog?.getAttribute('aria-modal')).toBe('true');
-    expect(document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toContain('Step 1 of 6');
-  });
-
-  it('closes on Escape', async () => {
-    await mount();
+describe('the studio', () => {
+  it('is a dialog with a name that takes the focus, closes on Escape and can always be left', async () => {
+    await open();
+    const d = document.querySelector('[role="dialog"]')!;
+    expect(d.getAttribute('aria-modal')).toBe('true'); expect(d.getAttribute('aria-label')).toBe(c.label); expect(document.activeElement).toBe(d);
+    expect(btn(c.close)).toBeTruthy();
     await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
-
-  it('takes the focus into the window', async () => {
-    await mount();
-    expect((document.activeElement as HTMLElement).getAttribute('role')).toBe('dialog');
+  it('says what is wrong, and stays on the question', async () => {
+    await open(); await press(c.next);
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain(c.bad.kinds);
+    await press('Wedding'); expect(document.querySelector('[role="alert"]')).toBeNull();
   });
-
-  it('ties every label to a field and has a named way out', async () => {
-    await mount();
-    const labels = Array.from(document.querySelectorAll('label[for]'));
-    expect(labels.length).toBeGreaterThanOrEqual(3);
-    for (const l of labels) expect(document.getElementById(l.getAttribute('for') as string)).not.toBeNull();
-    expect(document.querySelector('button[aria-label="Close"]')).not.toBeNull();
+  it('goes from the first question to the last with taps, and sends only what was said', async () => {
+    await open(); await press('Wedding'); await press('Portrait'); await press(c.next);
+    await press('Kigali'); await press(c.next); await press('English'); await press(c.next);
+    await press('2021', 620); // a single answer goes on by itself
+    await give(); await press(c.next); expect(asked()).toContain('proud'); await give(); await press(c.next); await press(c.pricesLater);
+    expect(document.querySelector('.js-say')?.textContent).toBe('I am Aline Uwase. I photograph weddings and portraits in Kigali. I speak English. I have done this since 2021.');
+    await press(c.go, 60);
+    const p = onFinalize.mock.calls[0][0];
+    expect(p).toMatchObject({ specialtyIds: ['w', 'p'], city: 'Kigali', address: 'Kigali and nearby areas', spokenLanguages: ['EN'], about: '', expStartDate: '2021-01', projTitle: 'Wedding in Kigali' });
+    expect(JSON.stringify(p)).not.toContain('Made up');
+    expect(asked()).toContain('Wonderful'); await press(c.toDash); expect(onComplete).toHaveBeenCalled();
   });
-
-  it('says how long it takes and that progress is saved', async () => {
-    await mount();
-    expect(document.body.textContent).toContain('About 3 minutes');
-    expect(document.body.textContent).toContain('progress is saved');
+  it('keeps the answers on this device when somebody leaves', async () => {
+    await open(); await press('Wedding'); await press(c.next); await press('Huye');
+    act(() => root.unmount()); root = createRoot(host); await open();
+    expect(asked()).toContain('find you'); expect(btn('Huye')?.getAttribute('aria-pressed')).toBe('true');
   });
-
-  it('puts a validation error under its field, marks the field invalid and moves focus to it', async () => {
-    await mount();
-    const next = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Continue')) as HTMLButtonElement;
-    await act(async () => { next.click(); });
-    await act(async () => { await new Promise(r => setTimeout(r, 5)); });
-    const city = document.getElementById('onb-city') as HTMLSelectElement;
-    const alert = document.getElementById('onb-city-err');
-    expect(alert?.getAttribute('role')).toBe('alert');
-    expect(alert?.textContent).toContain('city');
-    expect(city.getAttribute('aria-invalid')).toBe('true');
-    expect(city.getAttribute('aria-describedby')).toBe('onb-city-err');
-    expect(document.activeElement).toBe(city);
-    // one message, not a banner and a field message saying the same thing
-    expect(document.querySelectorAll('[role="alert"]').length).toBe(1);
+  it('asks somebody who comes back only for what is missing, and leaves their own words alone', async () => {
+    h.summary = { specialties: [{ id: 'w' }], address: 'Kigali', city: 'Kigali', spokenLanguages: ['RW'], profilePicture: 'me.jpg', about: 'My own words', businessType: 'Registered Company', organizationName: 'Studio A', taxId: '1', projects: [{ id: 'g', title: 'Ghost', projectImage: '' }], workExperiences: [{ id: 'x', startDate: '2015-01' }], packages: [] };
+    h.journey = { stage: 'UNFINISHED', needs: ['WORK'] };
+    await open({ prefillFromServer: true }); expect(asked()).toContain('proud');
+    await give(); await press(c.next); await press(c.pricesLater); await press(c.go, 60);
+    expect(onFinalize.mock.calls[0][0]).toMatchObject({ about: 'My own words', businessType: 'Registered Company', companyName: 'Studio A', tin: '1', expPosition: '' });
   });
-
-  it('clears the message once the person changes the field', async () => {
-    await mount();
-    const next = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Continue')) as HTMLButtonElement;
-    await act(async () => { next.click(); });
-    const city = document.getElementById('onb-city') as HTMLSelectElement;
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(city, 'Kigali');
-      city.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    expect(document.getElementById('onb-city-err')).toBeNull();
-    expect(document.getElementById('onb-city')?.getAttribute('aria-invalid')).toBeNull();
+  it('shows what the team asked for', async () => {
+    h.summary = { specialties: [{ id: 'w' }], address: 'Kigali', spokenLanguages: ['RW'], profilePicture: 'me.jpg', projects: [{ id: 'g', title: 'A', projectImage: 'a.jpg' }] }; h.journey = { stage: 'CHANGES', needs: [], comment: 'A clearer photo please' };
+    await open({ prefillFromServer: true });
+    expect(document.querySelector('[role="note"]')?.textContent).toContain('A clearer photo please');
   });
-
-  it('shows the card clients will meet, with the name they will see', async () => {
-    await act(async () => { root.render(<PhotographerOnboarding isOpen onClose={onClose} onComplete={vi.fn()} onFinalize={vi.fn()} firstName="Aline" lastName="U" publicName="Kigali Moments" phone="250788000000" />); });
-    expect(document.querySelector('.wz-card')?.textContent).toContain('Kigali Moments');
-  });
-});
-
-describe('profile wizard while saved details load', () => {
-  it('shows the loading card, then the wizard, without a hooks-order crash when the details arrive', async () => {
-    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-    await act(async () => {
-      root.render(<PhotographerOnboarding isOpen prefillFromServer onClose={onClose} onComplete={vi.fn()} onFinalize={vi.fn()} firstName="Aline" lastName="U" phone="250788000000" />);
-    });
-    expect(host.textContent).toContain('Loading your saved details');
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-    await act(async () => { releaseProfile(); await new Promise(r => setTimeout(r, 30)); });
-    expect(host.textContent).not.toContain('Loading your saved details');
-    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
-    const hookErrors = errors.mock.calls.filter(c => String(c[0]).includes('more hooks') || String(c[0]).includes('hooks'));
-    expect(hookErrors).toHaveLength(0);
-    errors.mockRestore();
+  it('a new account goes on to its code', async () => { expect(c.toCode).not.toBe(c.toDash); });
+  it('says everything in every language, without long dashes', () => {
+    const shape = (o: unknown): unknown => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).sort().map(([k, v]) => [k, shape(v)])) : typeof o);
+    for (const l of ['fr', 'es'] as const) expect(shape(STUDIO[l])).toEqual(shape(STUDIO.en));
+    expect(JSON.stringify(STUDIO)).not.toMatch(/[—–]/);
   });
 });

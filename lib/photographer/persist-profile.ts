@@ -38,7 +38,7 @@ export async function persistPhotographerProfile(
   const r1 = await updateImportantDetails({
     firstName: who.firstName,
     lastName: who.lastName,
-    phone: who.phone,
+    phone: payload.phone || who.phone,
     about: payload.about,
     address: payload.address,
     specialtyIds: payload.specialtyIds,
@@ -65,7 +65,7 @@ export async function persistPhotographerProfile(
 
   // add-project-portfolio is ADD-ONLY - skip if the photographer already
   // has a project (the completion wizard pre-filled it from the server).
-  if (!payload.existing?.project) {
+  if (!payload.existing?.project && payload.projTitle && payload.projFile) {
     // year is a primitive `int` on the backend DTO - Jackson rejects
     // null/empty/NaN with a 400. Coerce to a valid integer, default to the
     // current year if the wizard left it blank.
@@ -85,7 +85,7 @@ export async function persistPhotographerProfile(
   }
 
   // add-work-experience is ADD-ONLY (no update endpoint) - skip if one exists.
-  if (!payload.existing?.workExp) {
+  if (!payload.existing?.workExp && payload.expPosition && payload.expCompany) {
     const rExp = await apiClient.post('/api/remote/photographer/add-work-experience', {
       position: payload.expPosition,
       company: payload.expCompany,

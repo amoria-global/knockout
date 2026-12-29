@@ -158,7 +158,9 @@ export async function syncPhotographerProfile(
     // ── 3. Project (add first, then update-by-id) ──
     const projTitle = payload.projTitle.trim();
     const projDesc = payload.projDescription.trim();
-    if (projTitle && projDesc) {
+    // Only with a picture, or when the piece exists already. A title from our own list, saved before a picture was chosen, left a hundred
+    // and more projects behind that show nothing, and they counted as a portfolio.
+    if (projTitle && projDesc && (payload.projFile || s.created.project)) {
       const newProjFile = payload.projFile && payload.projFile !== s.uploadedProjFile
         ? payload.projFile : null;
       const sig = JSON.stringify([projTitle, payload.projYear, projDesc, !!newProjFile]);

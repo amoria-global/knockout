@@ -29,7 +29,7 @@ import './nightBar.css';
 const GetAppModal = dynamic(() => import('./GetAppModal'), { ssr: false });
 
 type Menu = 'photographers' | 'events' | 'more';
-const LANGUAGE: Record<string, string> = { en: 'English', fr: 'Français', es: 'Español', rw: 'Kinyarwanda', sw: 'Kiswahili' };
+const LANGUAGE: Record<string, string> = { en: 'English', fr: 'Français', es: 'Español' };
 /** What each page under "More" shows itself: a shot of its film, or its own headline. The Hall of Fame has the cover of Umudende, the event it honours. */
 const PAGE: Record<string, string> = {
   '/user/about': '/nav/about.webp', '/user/hall-of-fame': '/nav/hall.webp', '/user/donations': '/nav/donate.webp', '/user/help-center': '/nav/help.webp',
