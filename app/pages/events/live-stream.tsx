@@ -49,6 +49,7 @@ import { SeatTaken, WhoWindow, type ViewerInfoData } from '../../events/RoomWind
 import Curtain, { curtainFor } from '../../events/Curtain';
 import { needsCode } from '../../events/facts';
 import { FrontRow, LivingLight, useEffects, useTap, Velvet } from '../../events/RoomLife';
+import ShotGuard from '../../events/ShotGuard';
 import DonationPromptModal from '../../components/DonationPromptModal';
 import { type CurrencyCode } from '../../components/PaymentCurrencyPreview';
 import { initiateAnonymousStreamingPayment, checkAnonymousPaymentStatus } from '@/lib/APIs/payments/xentripay';
@@ -6871,6 +6872,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
                 borderRadius: '16px',
               }}>
 
+              <ShotGuard />
               {isV2 && <Velvet shut={!!curtain || !mainEvent?.id} on={effects.on} />}
               {isV2 && curtain && mainEvent?.id && mainEvent.title !== 'Loading...' && (
                 <Curtain
