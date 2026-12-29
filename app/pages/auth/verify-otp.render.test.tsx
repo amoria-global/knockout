@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let query = '';
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(query) }));
-vi.mock('@/app/sign/Frame', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</>, Field: ({ id, label, children }: { id: string; label: React.ReactNode; children: React.ReactNode }) => <div><label htmlFor={id}>{label}</label>{children}</div> }));
+vi.mock('@/app/sign/Frame', () => ({ Pen: ({ text }: { text: string }) => text.replace(/\*/g, ''), Secret: () => null, GoogleMark: () => null, default: ({ children }: { children: React.ReactNode }) => <>{children}</>, Field: ({ id, label, children }: { id: string; label: React.ReactNode; children: React.ReactNode }) => <div><label htmlFor={id}>{label}</label>{children}</div> }));
 vi.mock('next/link', () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
 vi.mock('@/lib/notifications/ToastProvider', () => ({

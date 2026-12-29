@@ -7,7 +7,9 @@ import { setNewPassword } from '@/lib/APIs/auth/set-new-password/route';
 import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { getAuthToken, getRefreshToken } from '@/lib/api/client';
 import { useSignCopy } from '@/app/sign/copy';
-import Frame, { Field, Secret } from '@/app/sign/Frame';
+import { useWords } from '@/app/sign/words';
+import { goodPassword, NewPassword } from '@/app/sign/Parts';
+import Frame from '@/app/sign/Frame';
 
 /**
  * Forced first-login password change.
@@ -26,14 +28,13 @@ import Frame, { Field, Secret } from '@/app/sign/Frame';
  * shape still includes it because the API helper requires it.
  */
 export default function ChangePasswordPage() {
-  const c = useSignCopy(), [shown, setShown] = useState(false);
+  const c = useSignCopy(), w = useWords();
   const router = useRouter();
   const params = useSearchParams();
   const email = (params?.get('email') || '').trim().toLowerCase();
   const customerType = params?.get('customerType') || '';
 
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,10 +54,6 @@ export default function ChangePasswordPage() {
       setError('Use at least 8 characters, including a letter, a number and one of @!#$%^&*=+');
       return;
     }
-    if (password !== confirm) {
-      setError('Passwords do not match.');
-      return;
-    }
     setBusy(true);
     try {
       // No reset code here: this is the forced first change, and the proof
@@ -64,7 +61,7 @@ export default function ChangePasswordPage() {
       // the helper actually send it — the backend resolves the account from
       // that session and will not touch any other.
       const resp = await setNewPassword(
-        { email, password, newPassword: password, confirmPassword: confirm },
+        { email, password, newPassword: password, confirmPassword: password },
         { authenticated: true },
       );
       // Backend convention: { action: 1, message } on success.
@@ -87,13 +84,12 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <Frame pic="code" say={c.sayKey}>
+    <Frame make={{ kind: 'key' }} say={w.sayKey}>
       <h1>{c.firstTitle}</h1><p>{c.firstLine(email)}</p>
       <form onSubmit={onSubmit}>
-        <Field id="cp-new" label={c.newPass} note={c.needs}><Secret id="cp-new" auto="new-password" value={password} onChange={setPassword} shown={shown} onShow={setShown} words={c} /></Field>
-        <Field id="cp-again" label={c.again}><Secret id="cp-again" auto="new-password" value={confirm} onChange={setConfirm} shown={shown} onShow={setShown} words={c} /></Field>
+        <NewPassword id="cp-new" value={password} onChange={setPassword} />
         {error && <p className="si-bad" role="alert">{error}</p>}
-        <button type="submit" className="ln-btn ln-btn-pink" disabled={busy}>{busy ? c.saving : c.saveIt}</button>
+        <button type="submit" className="ln-btn ln-btn-pink" disabled={busy || !goodPassword(password)}>{busy ? c.saving : c.saveIt}</button>
       </form>
       <p className="si-end">{c.wrongPerson} <Link href="/user/auth/login">{c.other}</Link></p>
     </Frame>

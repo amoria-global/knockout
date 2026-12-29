@@ -6,7 +6,9 @@ import { setNewPassword as setNewPasswordAPI } from '@/lib/APIs/auth/set-new-pas
 import { validateResetToken } from '@/lib/APIs/auth/validate-token/route';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { useSignCopy } from '@/app/sign/copy';
-import Frame, { Field, Secret } from '@/app/sign/Frame';
+import { useWords } from '@/app/sign/words';
+import { goodPassword, NewPassword } from '@/app/sign/Parts';
+import Frame from '@/app/sign/Frame';
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
 function ResetPasswordContent(): React.JSX.Element {
@@ -17,11 +19,8 @@ function ResetPasswordContent(): React.JSX.Element {
   // set-new-password endpoint uses 'code' (from forgot-password email)
   const codeFromQuery = searchParams.get('code') || searchParams.get('token') || '';
 
-  const c = useSignCopy();
+  const c = useSignCopy(), w = useWords();
   const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -55,7 +54,7 @@ function ResetPasswordContent(): React.JSX.Element {
     };
   }, [codeFromQuery]);
 
-  const isDisabled = !newPassword || !confirmPassword;
+  const isDisabled = !goodPassword(newPassword);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,30 +62,11 @@ function ResetPasswordContent(): React.JSX.Element {
 
     // Check online status
     if (!isOnline) {
-      showWarning('You are offline. Please check your internet connection.');
+      showWarning(w.t.offline);
       return;
     }
 
     if (!isDisabled) {
-      // Validate passwords match
-      if (newPassword !== confirmPassword) {
-        const errMsg = 'Passwords do not match';
-        setError(errMsg);
-        showError(errMsg);
-        return;
-      }
-
-      // Mirror the server's policy so nobody is rejected by a rule this
-      // screen never mentioned: 8+ characters, a letter, a digit and one
-      // symbol. Signup already states and enforces the same thing.
-      if (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[@!#$%^&*=+]).{8,}$/.test(newPassword)) {
-        const errMsg =
-          'Use at least 8 characters, including a letter, a number and one of @!#$%^&*=+';
-        setError(errMsg);
-        showError(errMsg);
-        return;
-      }
-
       setLoading(true);
 
       try {
@@ -95,7 +75,7 @@ function ResetPasswordContent(): React.JSX.Element {
           code: codeFromQuery, // Backend expects 'code'
           password: newPassword, // Backend requires 'password'
           newPassword: newPassword, // Backend also requires 'newPassword'
-          confirmPassword: confirmPassword, // Backend requires confirmPassword
+          confirmPassword: newPassword, // Backend requires confirmPassword
         };
         const response = await setNewPasswordAPI(passwordData);
 
@@ -134,18 +114,17 @@ function ResetPasswordContent(): React.JSX.Element {
   };
 
   // Claims nothing until the server has said that the link is good.
-  if (tokenState === 'checking') return <Frame pic="code" say={c.sayKey}><h1>{c.newTitle}</h1><p role="status">{c.linkCheck}</p></Frame>;
+  if (tokenState === 'checking') return <Frame make={{ kind: 'key' }} say={w.sayKey}><h1>{c.newTitle}</h1><p role="status">{c.linkCheck}</p></Frame>;
   // The form is not shown: there would be nothing valid to send it with.
-  if (tokenState === 'invalid') return <Frame pic="code" say={c.sayKey}><h1>{c.linkOld}</h1><p>{c.linkOldLine}</p><p className="si-end"><Link className="ln-btn ln-btn-pink" href="/user/auth/forgotpswd">{c.linkNew}</Link></p><p className="si-end"><Link href="/user/auth/login">{c.back}</Link></p></Frame>;
+  if (tokenState === 'invalid') return <Frame make={{ kind: 'key' }} say={w.sayKey}><h1>{c.linkOld}</h1><p>{c.linkOldLine}</p><p className="si-end"><Link className="ln-btn ln-btn-pink" href="/user/auth/forgotpswd">{c.linkNew}</Link></p><p className="si-end"><Link href="/user/auth/login">{c.back}</Link></p></Frame>;
   // Somebody who came from the app goes back there; if it is not installed nothing opens, so the way to log in here stays.
-  if (success) return <Frame pic="login" say={c.sayLogin}><h1>{c.changed}</h1><p role="status">{c.changedLine}</p><p className="si-end" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}><Link className="ln-btn ln-btn-pink" href="/user/auth/login">{c.login}</Link><a className="ln-btn ln-btn-line" href="connekt://login">{c.toApp}</a></p></Frame>;
+  if (success) return <Frame make={{ kind: 'key', done: 4 }} say={w.sayLogin}><h1>{c.changed}</h1><p role="status">{c.changedLine}</p><p className="si-end" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}><Link className="ln-btn ln-btn-pink" href="/user/auth/login">{c.login}</Link><a className="ln-btn ln-btn-line" href="connekt://login">{c.toApp}</a></p></Frame>;
 
   return (
-    <Frame pic="code" say={c.sayKey}>
+    <Frame make={{ kind: 'key' }} say={w.sayKey}>
       <h1>{c.newTitle}</h1>
       <form onSubmit={handleSubmit}>
-        <Field id="newPassword" label={c.newPass} note={c.needs}><Secret id="newPassword" auto="new-password" value={newPassword} onChange={setNewPassword} shown={showPassword} onShow={setShowPassword} words={c} /></Field>
-        <Field id="confirmPassword" label={c.again}><Secret id="confirmPassword" auto="new-password" value={confirmPassword} onChange={setConfirmPassword} shown={showConfirmPassword} onShow={setShowConfirmPassword} words={c} />{confirmPassword.length > 0 && <p className={confirmPassword === newPassword ? 'si-ok' : 'si-wrong'}>{confirmPassword === newPassword ? c.match : c.noMatch}</p>}</Field>
+        <NewPassword id="newPassword" value={newPassword} onChange={setNewPassword} />
         {error && <p className="si-bad" role="alert">{error}</p>}
         <button type="submit" className="ln-btn ln-btn-pink" disabled={isDisabled || loading}>{loading ? c.saving : c.saveIt}</button>
       </form>

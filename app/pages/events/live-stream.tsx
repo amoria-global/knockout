@@ -17,7 +17,7 @@ import { showLength } from '@/app/components/gifting/stage';
 import { codeOf, parseGiftChatRow, type LiveGiftEvent } from '@/app/components/gifting/gifts';
 import { usePaymentCountry } from '@/lib/payments/usePaymentCountry';
 import { usePaymentOptions } from '@/lib/payments/usePaymentOptions';
-import InternationalPhoneInput, { type PhoneValue } from '@/app/components/phone/InternationalPhoneInput';
+import { type PhoneValue } from '@/app/components/phone/InternationalPhoneInput';
 import { iconForOperator } from '@/lib/payments/operatorIcons';
 import { getPublicEventById } from '@/lib/APIs/public/get-events/route';
 import { useAuth } from '../../providers/AuthProvider';
@@ -26,10 +26,8 @@ import { signup } from '@/lib/APIs/auth/signup/route';
 import { verifyOtp } from '@/lib/APIs/auth/verify-otp/route';
 import { unverifiedLoginCustomerId } from '@/lib/auth/otp-resend';
 import { useOtpResend } from '@/lib/auth/useOtpResend';
-import OtpInput from '@/app/components/OtpInput';
 import { useOtpRefusal } from '@/lib/auth/useOtpRefusal';
 import { googleAuth } from '@/lib/APIs/auth/google/route';
-import { useGoogleLogin } from '@/app/providers/useGoogleLogin';
 import { getStreamChats, type StreamChatMessage } from '@/lib/APIs/streams/chat/route';
 import { sendStreamChat, sendStreamVideoChat, getStreamViewerCount, getPublicViewerCount, requestStreamAccess, checkDeviceAccess, sendHeartbeat, reportStreamIssue, reportStreamContent, blockUserInStream } from '@/lib/APIs/streams/route';
 import { getDeviceId } from '@/lib/fingerprint';
@@ -46,6 +44,8 @@ import type { LiveTab, Wish } from '@/lib/live/types';
 import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
 import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
 import { SeatTaken, WhoWindow, type ViewerInfoData } from '../../events/RoomWindows';
+import SeatWindow from '../../sign/SeatWindow';
+import { useWords } from '../../sign/words';
 import Curtain, { curtainFor } from '../../events/Curtain';
 import { needsCode } from '../../events/facts';
 import { FrontRow, LivingLight, useEffects, useTap, Velvet } from '../../events/RoomLife';
@@ -178,28 +178,6 @@ body .main-container { height:auto !important; max-height:none !important; min-h
   .lv-main .ls-hero-meta { min-width:0; flex:1 1 60%; }
 }
 `;
-
-function GoogleAuthButton({ onSuccess, onError, loading, label }: {
-  onSuccess: (tokenResponse: { access_token: string }) => void;
-  onError: () => void;
-  loading: boolean;
-  label: string;
-}) {
-  const googleLogin = useGoogleLogin({
-    onSuccess: (tokenResponse) => { onSuccess(tokenResponse); },
-    onError: () => { onError(); },
-  });
-  return (
-    <button
-      onClick={() => googleLogin()}
-      disabled={loading}
-      style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, color: '#fff', fontSize: 14, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}
-    >
-      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      {loading ? 'Connecting...' : label}
-    </button>
-  );
-}
 
 /**
  * Combine eventDate ("YYYY-MM-DD") + startTime ("HH:MM") into a local Date,
@@ -345,7 +323,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   }, [mainEvent?.id, anonymousViewerId]);
 
   // ── Viewer auth modal state ──
-  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false), sw = useWords();
   const [authStep, setAuthStep] = useState<'login' | 'signup' | 'otp'>('login');
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -470,7 +448,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   }, [mainEvent?.id, isAuthenticated]);
 
   const handleAuthLogin = async () => {
-    if (!loginEmail || !loginPassword) { setAuthError('Please fill in all fields'); return; }
+    if (!loginEmail || !loginPassword) { setAuthError(sw.seat.all); return; }
     setAuthLoading(true);
     setAuthError('');
     try {
@@ -505,7 +483,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         setAuthError(res.data?.message || res.error || 'Incorrect email or password. Please try again.');
       }
     } catch {
-      setAuthError('Unable to connect. Please check your internet connection and try again.');
+      setAuthError(sw.t.noNet);
     } finally {
       setAuthLoading(false);
     }
@@ -513,7 +491,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
   const handleAuthSignup = async () => {
     if (!signupFirstName || !signupLastName || !signupEmail || !signupPhoneVal?.isValid || !signupPassword) {
-      setAuthError('Please fill in all fields');
+      setAuthError(sw.seat.all);
       return;
     }
     setAuthLoading(true);
@@ -539,7 +517,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         setAuthError(res.data?.message || res.error || 'Could not create your account. The email may already be registered.');
       }
     } catch {
-      setAuthError('Unable to connect. Please check your internet connection and try again.');
+      setAuthError(sw.t.noNet);
     } finally {
       setAuthLoading(false);
     }
@@ -578,7 +556,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         otpRefusal.record(res, 'The verification code is incorrect or has expired. Please check your email and try again.');
       }
     } catch {
-      setAuthError('Unable to verify. Please check your internet connection and try again.');
+      setAuthError(sw.t.noNet);
     } finally {
       setAuthLoading(false);
     }
@@ -617,7 +595,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         setAuthError(res.data?.message || res.error || 'Could not sign in with Google. Please try another method.');
       }
     } catch {
-      setAuthError('Unable to connect to Google. Please check your internet connection and try again.');
+      setAuthError(sw.t.googleBad);
     } finally {
       setGoogleLoading(false);
     }
@@ -625,7 +603,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
   const handleGoogleError = () => {
     setGoogleLoading(false);
-    setAuthError('Google sign-in was cancelled. You can try again or use email instead.');
+    setAuthError(sw.t.googleOff);
   };
 
   // Handle anonymous viewer registration via ViewerInfoModal
@@ -9817,155 +9795,12 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
       )}
 
 
-      {/* ── VIEWER AUTH MODAL ── */}
+      {/* A viewer's own account: to write, to send gifts, and to watch what was paid for. */}
       {showAuthModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px', background: 'rgba(0,0,0,0.82)', backdropFilter: 'blur(6px)', overflowY: 'auto' }}>
-          <div className="auth-stream-modal" style={{ width: '100%', maxWidth: 520, background: 'linear-gradient(145deg, #141418 0%, #1a1a24 100%)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 20, padding: '32px 28px', boxShadow: '0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(3,150,156,0.15)', position: 'relative', margin: 'auto' }}>
-
-            {/* Close button */}
-            <button onClick={() => setShowAuthModal(false)} style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: '50%', background: 'rgba(255,255,255,0.07)', border: 'none', color: '#9ca3af', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <i className="bi bi-x-lg"></i>
-            </button>
-
-            {/* Header */}
-            <div style={{ textAlign: 'center', marginBottom: 24 }}>
-              <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg, #03969c, #027a7f)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                <i className={authStep === 'otp' ? 'bi bi-shield-check' : 'bi bi-chat-dots-fill'} style={{ fontSize: 22, color: '#fff' }}></i>
-              </div>
-              <h2 style={{ color: '#fff', fontSize: 20, fontWeight: 700, margin: '0 0 4px' }}>
-                {authStep === 'otp' ? 'Verify Your Email' : 'Sign in to Interact'}
-              </h2>
-              <p style={{ color: '#6b7280', fontSize: 13, margin: 0 }}>
-                {authStep === 'otp' ? 'Enter the code sent to your email' : 'Log in to send messages, gifts, and more'}
-              </p>
-            </div>
-
-            {/* Tab switcher */}
-            {authStep !== 'otp' && (
-              <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: 3, marginBottom: 20 }}>
-                {(['login', 'signup'] as const).map(tab => (
-                  <button key={tab} onClick={() => { setAuthStep(tab); setAuthError(''); }} style={{ flex: 1, padding: '8px 0', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 600, transition: 'all 0.2s', background: authStep === tab ? 'linear-gradient(135deg, #03969c, #027a7f)' : 'transparent', color: authStep === tab ? '#fff' : '#6b7280' }}>
-                    {tab === 'login' ? 'Log In' : 'Sign Up'}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Error */}
-            {authError && (
-              <div style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 8, padding: '10px 14px', marginBottom: 16, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                <i className="bi bi-exclamation-triangle-fill" style={{ color: '#ef4444', fontSize: 14, marginTop: 1, flexShrink: 0 }}></i>
-                <span style={{ color: '#fca5a5', fontSize: 13 }}>{authError}</span>
-              </div>
-            )}
-
-            {/* LOGIN FORM */}
-            {authStep === 'login' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div>
-                  <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Email</label>
-                  <input type="email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} placeholder="your@email.com" onKeyDown={e => e.key === 'Enter' && handleAuthLogin()} style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 9, color: '#fff', fontSize: 14, outline: 'none', boxSizing: 'border-box' }} onFocus={e => { e.currentTarget.style.borderColor = '#03969c'; }} onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Password</label>
-                  <input type="password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} placeholder="••••••••" onKeyDown={e => e.key === 'Enter' && handleAuthLogin()} style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 9, color: '#fff', fontSize: 14, outline: 'none', boxSizing: 'border-box' }} onFocus={e => { e.currentTarget.style.borderColor = '#03969c'; }} onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }} />
-                </div>
-                <button onClick={handleAuthLogin} disabled={authLoading || googleLoading} style={{ width: '100%', padding: '13px', background: authLoading ? 'rgba(255,255,255,0.1)' : 'linear-gradient(135deg, #03969c, #027a7f)', border: 'none', borderRadius: 10, color: '#fff', fontSize: 15, fontWeight: 700, cursor: authLoading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 }}>
-                  {authLoading ? <><div style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} /> Signing in…</> : <><i className="bi bi-box-arrow-in-right"></i> Log In</>}
-                </button>
-                {GOOGLE_CLIENT_ID && (
-                  <>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '2px 0' }}>
-                      <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.1)' }} />
-                      <span style={{ color: '#6b7280', fontSize: 12 }}>or</span>
-                      <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.1)' }} />
-                    </div>
-                    <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={handleGoogleError} loading={googleLoading || authLoading} label="Continue with Google" />
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* SIGNUP FORM */}
-            {authStep === 'signup' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div>
-                    <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>First Name</label>
-                    <input type="text" value={signupFirstName} onChange={e => setSignupFirstName(e.target.value)} placeholder="John" style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 9, color: '#fff', fontSize: 14, outline: 'none', boxSizing: 'border-box' }} onFocus={e => { e.currentTarget.style.borderColor = '#03969c'; }} onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }} />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Last Name</label>
-                    <input type="text" value={signupLastName} onChange={e => setSignupLastName(e.target.value)} placeholder="Doe" style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 9, color: '#fff', fontSize: 14, outline: 'none', boxSizing: 'border-box' }} onFocus={e => { e.currentTarget.style.borderColor = '#03969c'; }} onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }} />
-                  </div>
-                </div>
-                <div>
-                  <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Email</label>
-                  <input type="email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} placeholder="your@email.com" style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 9, color: '#fff', fontSize: 14, outline: 'none', boxSizing: 'border-box' }} onFocus={e => { e.currentTarget.style.borderColor = '#03969c'; }} onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Phone</label>
-                  <InternationalPhoneInput dark onChange={setSignupPhoneVal} disabled={authLoading} ariaLabel="Phone number" />
-                </div>
-                <div>
-                  <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Password</label>
-                  <input type="password" value={signupPassword} onChange={e => setSignupPassword(e.target.value)} placeholder="Min. 8 characters" style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 9, color: '#fff', fontSize: 14, outline: 'none', boxSizing: 'border-box' }} onFocus={e => { e.currentTarget.style.borderColor = '#03969c'; }} onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }} />
-                </div>
-                <button onClick={handleAuthSignup} disabled={authLoading || googleLoading} style={{ width: '100%', padding: '13px', background: authLoading ? 'rgba(255,255,255,0.1)' : 'linear-gradient(135deg, #03969c, #027a7f)', border: 'none', borderRadius: 10, color: '#fff', fontSize: 15, fontWeight: 700, cursor: authLoading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2 }}>
-                  {authLoading ? <><div style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} /> Creating account…</> : <><i className="bi bi-person-plus-fill"></i> Create Account</>}
-                </button>
-                {GOOGLE_CLIENT_ID && (
-                  <>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '2px 0' }}>
-                      <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.1)' }} />
-                      <span style={{ color: '#6b7280', fontSize: 12 }}>or</span>
-                      <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.1)' }} />
-                    </div>
-                    <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={handleGoogleError} loading={googleLoading || authLoading} label="Sign up with Google" />
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* OTP FORM */}
-            {authStep === 'otp' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ background: 'rgba(3,150,156,0.1)', border: '1px solid rgba(3,150,156,0.25)', borderRadius: 10, padding: '12px 16px', display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <i className="bi bi-envelope-check-fill" style={{ color: '#03969c', fontSize: 16, flexShrink: 0 }}></i>
-                  <span style={{ color: '#a1a1aa', fontSize: 13 }}>A 6-digit code was sent to <strong style={{ color: '#fff' }}>{otpEmail}</strong></span>
-                </div>
-                {otpResend.notice && <p role="status" style={{ color: '#a1a1aa', fontSize: 13, margin: 0 }}>{otpResend.notice}</p>}
-                {otpResend.error && <p role="alert" style={{ color: '#f87171', fontSize: 13, margin: 0 }}>{otpResend.error}</p>}
-                <div>
-                  <label style={{ display: 'block', color: '#d1d5db', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Verification Code</label>
-                  <OtpInput
-                    id="stream-code"
-                    value={otpValue}
-                    onChange={(v) => { setOtpValue(v); otpRefusal.clear(); }}
-                    onComplete={(c) => { void handleAuthVerifyOtp(c); }}
-                    error={otpRefusal.error}
-                    hint={otpRefusal.hint}
-                    busy={authLoading}
-                    disabled={otpRefusal.locked}
-                    shakeKey={otpRefusal.shakeKey}
-                    accent="#03969c"
-                    colors={{ border: 'rgba(255,255,255,0.12)', bg: 'rgba(255,255,255,0.06)', text: '#ffffff', muted: '#a1a1aa' }}
-                  />
-                </div>
-                <button onClick={() => handleAuthVerifyOtp()} disabled={authLoading || otpRefusal.locked || otpValue.length < 6} style={{ width: '100%', padding: '13px', background: authLoading ? 'rgba(255,255,255,0.1)' : 'linear-gradient(135deg, #03969c, #027a7f)', border: 'none', borderRadius: 10, color: '#fff', fontSize: 15, fontWeight: 700, cursor: authLoading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                  {authLoading ? <><div style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} /> Verifying…</> : <><i className="bi bi-shield-check"></i> Verify & Continue</>}
-                </button>
-                <button type="button" onClick={() => otpResend.resend(otpCustomerId)} disabled={otpResend.sending || otpResend.secondsLeft > 0} style={{ background: 'none', border: 'none', color: otpResend.sending || otpResend.secondsLeft > 0 ? '#6b7280' : '#03969c', fontSize: 13, fontWeight: 600, cursor: otpResend.sending || otpResend.secondsLeft > 0 ? 'not-allowed' : 'pointer', textAlign: 'center', padding: '4px 0' }}>
-                  {otpResend.sending ? 'Sending...' : otpResend.secondsLeft > 0 ? `Didn't get it? Resend in ${otpResend.secondsLeft}s` : "Didn't get it? Resend code"}
-                </button>
-                <button onClick={() => { setAuthStep('login'); setAuthError(''); }} style={{ background: 'none', border: 'none', color: '#6b7280', fontSize: 13, cursor: 'pointer', textAlign: 'center', padding: '4px 0' }}>
-                  Already have an account? Log in
-                </button>
-              </div>
-            )}
-
-          </div>
-        </div>
+        <SeatWindow step={authStep} onStep={(k) => { setAuthStep(k); setAuthError(''); }} onClose={() => setShowAuthModal(false)} error={authError} busy={authLoading} googleBusy={googleLoading}
+          loginEmail={[loginEmail, setLoginEmail]} loginPassword={[loginPassword, setLoginPassword]} first={[signupFirstName, setSignupFirstName]} last={[signupLastName, setSignupLastName]} email={[signupEmail, setSignupEmail]} password={[signupPassword, setSignupPassword]} phone={signupPhoneVal} setPhone={setSignupPhoneVal}
+          onLogin={() => void handleAuthLogin()} onJoin={() => void handleAuthSignup()} google={handleGoogleSuccess} googleOff={handleGoogleError}
+          code={{ to: otpEmail, value: otpValue, set: (v) => { setOtpValue(v); otpRefusal.clear(); }, check: (v) => void handleAuthVerifyOtp(v), error: otpRefusal.error, hint: otpRefusal.hint, locked: otpRefusal.locked, shakeKey: otpRefusal.shakeKey, again: () => void otpResend.resend(otpCustomerId), sending: otpResend.sending, wait: otpResend.secondsLeft, notice: otpResend.notice, sendError: otpResend.error }} />
       )}
 
       {/* Anonymous viewer registration modal */}

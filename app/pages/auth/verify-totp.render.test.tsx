@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(query),
   useRouter: () => ({ replace, push: vi.fn() }),
 }));
-vi.mock('@/app/sign/Frame', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</>, Field: ({ id, label, children }: { id: string; label: React.ReactNode; children: React.ReactNode }) => <div><label htmlFor={id}>{label}</label>{children}</div> }));
+vi.mock('@/app/sign/Frame', () => ({ Pen: ({ text }: { text: string }) => text.replace(/\*/g, ''), Secret: () => null, GoogleMark: () => null, default: ({ children }: { children: React.ReactNode }) => <>{children}</>, Field: ({ id, label, children }: { id: string; label: React.ReactNode; children: React.ReactNode }) => <div><label htmlFor={id}>{label}</label>{children}</div> }));
 vi.mock('next/link', () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
 vi.mock('@/lib/notifications/ToastProvider', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), isOnline: true }),

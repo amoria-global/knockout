@@ -1,34 +1,24 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
 import Navbar from '../components/navbar';
+import Stage, { type Making } from './Stage';
 import '../components/sizes.css';
 import '../styles/base.css';
 import './sign.css';
 
-export type Pic = 'login' | 'Photographer' | 'Client' | 'Coordinator' | 'code';
-const FILES: Record<Pic, string> = { login: '/sign/login.webp', Photographer: '/sign/photographer.webp', Client: '/sign/client.webp', Coordinator: '/sign/coordinator.webp', code: '/sign/code.webp' };
+/** Words with one or two of them by the pen: "What is your *name*?" */
+export const Pen = ({ text }: { text: string }) => <>{text.split(/(\*[^*]+\*)/).map((x, i) => (x[0] === '*' ? <em key={i}>{x.slice(1, -1)}</em> : x))}</>;
 
-/** The page around everything that has to do with signing in: a picture with a line in handwriting, and one thing to do beside it. */
-export default function Frame({ pic, say, wide, children }: { pic: Pic; say: string; /** More to choose from than a form: no picture beside it. */ wide?: boolean; children: ReactNode }) {
+/** The page around everything that has to do with signing in: the thing that is being made on its wire, and one thing to do beside it. */
+export default function Frame({ make, say = '', shake, children }: { /** Nothing hangs beside the doors: they have their own walls. */ make?: Making; say?: string; shake?: number; children: ReactNode }) {
   useThemedPage();
-  // The new picture comes in over the old one when it is there, never over an empty wall.
-  const [shown, setShown] = useState<Pic>(pic), [under, setUnder] = useState<Pic | null>(null);
-  useEffect(() => { if (pic === shown) return; let on = true; const i = new Image(); i.src = FILES[pic]; i.decode().catch(() => {}).then(() => { if (on) { setUnder(shown); setShown(pic); } }); return () => { on = false; }; }, [pic, shown]);
   return (
     <div className="ln si">
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       <Navbar themed />
-      <main data-wide={wide || undefined}>
-        {!wide && (
-          <aside aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {under && under !== shown && <img src={FILES[under]} alt="" />}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={shown} src={FILES[shown]} alt="" data-pic={shown} />
-            <p key={say}>{say}</p>
-          </aside>
-        )}
+      <main data-wide={!make || undefined}>
+        {make && <Stage {...make} say={say} shake={shake} />}
         <div className="si-do">{children}</div>
       </main>
     </div>
