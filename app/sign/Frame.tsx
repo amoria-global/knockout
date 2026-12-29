@@ -1,5 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
+import { preload } from 'react-dom';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
 import Navbar from '../components/navbar';
 import Stage, { type Making } from './Stage';
@@ -13,6 +14,9 @@ export const Pen = ({ text }: { text: string }) => <>{text.split(/(\*[^*]+\*)/).
 /** The page around everything that has to do with signing in: the thing that is being made on its wire, and one thing to do beside it. */
 export default function Frame({ make, say = '', shake, children }: { /** Nothing hangs beside the doors: they have their own walls. */ make?: Making; say?: string; shake?: number; children: ReactNode }) {
   useThemedPage();
+  // The pen and the first picture are asked for with the page itself: a first visit saw a stand-in for the handwriting and empty paper.
+  preload('/fonts/alex-brush-400.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  if (make?.kind === 'login') for (const f of ['login', 'wire-2', 'wire-1']) preload(`/sign/${f}.webp`, { as: 'image', fetchPriority: 'high' });
   return (
     <div className="ln si">
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
