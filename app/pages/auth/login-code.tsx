@@ -9,6 +9,8 @@ import { workspaceDestination } from '@/lib/utils/workspace-entry';
 import { buildTotpUrl } from '@/lib/utils/two-factor-url';
 import { useNight } from '@/app/booking/night';
 import { useSignCopy } from '@/app/sign/copy';
+import { useWords } from '@/app/sign/words';
+import { ToMail } from '@/app/sign/Parts';
 import Frame, { Field } from '@/app/sign/Frame';
 
 /**
@@ -19,7 +21,7 @@ import Frame, { Field } from '@/app/sign/Frame';
 
 
 export default function LoginCode(): React.JSX.Element {
-  const c = useSignCopy(), night = useNight();
+  const c = useSignCopy(), w = useWords(), night = useNight();
   const router = useRouter();
   const { login: loginUser } = useAuth();
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -96,7 +98,7 @@ export default function LoginCode(): React.JSX.Element {
   };
 
   return (
-    <Frame pic="code" say={c.sayCode}>
+    <Frame make={{ kind: 'face', done: step === 'code' ? 1 : 0, sharp: code.length / 6 }} say={w.sayFace} shake={shake}>
       <h1>{step === 'email' ? c.teamTitle : c.codeTitle}</h1><p>{step === 'email' ? c.teamLine : c.teamSent(email)}</p>
       {step === 'email' ? (
         <>
@@ -111,6 +113,7 @@ export default function LoginCode(): React.JSX.Element {
         <div className="si-code">
           <OtpInput value={code} onChange={setCode} onComplete={verify} error={error} busy={busy} shakeKey={shake} id="lc-code" label={c.code} accent={night ? '#9cc2ff' : '#083A85'} colors={night ? { border: '#435576', bg: '#162136', text: '#eef3fb', muted: '#b4c0d4' } : { border: '#bcc8d8', bg: '#fff', text: '#14181f', muted: '#414b5a' }} />
           <button type="button" className="ln-text" onClick={() => send()} disabled={cooldown > 0 || busy}>{cooldown > 0 ? c.newIn(cooldown) : c.newCode}</button>
+          <ToMail email={email} />
         </div>
       )}
       <p className="si-end"><Link href="/user/auth/login">{c.usePass}</Link></p>

@@ -25,6 +25,7 @@ import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { readPostAuthDestination, goToPostAuthDestination } from '@/lib/utils/post-auth-destination';
 import { useNight } from '@/app/booking/night';
 import { useSignCopy } from '@/app/sign/copy';
+import { useWords } from '@/app/sign/words';
 import Frame from '@/app/sign/Frame';
 
 /** Whole seconds left until a deadline, re-rendering once a second while it runs. */
@@ -47,7 +48,7 @@ function useCountdown(deadlineMs: number | null): number {
  * timestamps, never the device clock alone, and no code is ever checked in the browser.
  */
 function VerifyTotpContent(): React.JSX.Element {
-  const c = useSignCopy(), night = useNight();
+  const c = useSignCopy(), w = useWords(), night = useNight();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { success: showSuccess, error: showError, warning: showWarning, isOnline } = useToast();
@@ -127,7 +128,7 @@ function VerifyTotpContent(): React.JSX.Element {
     if (!canVerify || submitting.current || locked || showPostLoginModal || typed.length !== OTP_LENGTH) return;
 
     if (!isOnline) {
-      showWarning('You are offline. Please check your internet connection.');
+      showWarning(w.t.offline);
       return;
     }
 
@@ -225,7 +226,7 @@ function VerifyTotpContent(): React.JSX.Element {
   const blocked = loading || locked || !canVerify || code.length !== OTP_LENGTH;
 
   return (
-    <Frame pic="code" say={c.sayCode}>
+    <Frame make={{ kind: 'face', done: done ? 4 : 0, sharp: done ? 1 : code.length / OTP_LENGTH }} say={w.sayFace} shake={shakeKey}>
       <h1>{c.twoTitle}</h1><p>{method === 'EMAIL' ? c.twoEmail(maskedEmail ?? c.yourEmail) : c.twoApp}</p>
       {challenge.methods.length > 1 && (
         <div role="tablist" aria-label={c.twoWays} className="ln-chips" style={{ marginTop: 20 }}>

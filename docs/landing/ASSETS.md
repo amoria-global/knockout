@@ -92,7 +92,7 @@ All from Pexels (free, commercial use, no credit needed): `wedding` 29723870, `t
 
 ## Signing in (`public/sign`)
 
-All from Pexels (free, commercial use, no credit needed): `login` 693419, `photographer` 39714822, `client` 40537299, `coordinator` 15370206, `code` 30517378.
+All from Pexels (free to use, no name needed). `booth-1` to `booth-4` are one man on a pink wall: 6974930, 6974933, 6974934, 6974932, the photobooth strip of a client. `pass` 7690082 is on the backstage pass of an organizer, `ticket` 3867522 on the ticket of a viewer, `photographer` on the first print of a photographer. On the wire of the login page: `login`, `wire-1` 21674913 and `wire-2` 6437527. Everything else on the walls (wire, pegs, band, stamp, sunlight) is drawn in `app/sign/stage.css`.
 
 ## Flags (`public/flags`)
 

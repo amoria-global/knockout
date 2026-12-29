@@ -7,11 +7,13 @@ import { verifyRecoveryCode } from '@/lib/APIs/auth/verify-recovery-code/route';
 import { recoveryIdentifierKind } from '@/lib/auth/recoveryIdentifier';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { useSignCopy } from '@/app/sign/copy';
+import { useWords } from '@/app/sign/words';
+import { ToMail } from '@/app/sign/Parts';
 import Frame, { Field } from '@/app/sign/Frame';
 
 export default function ForgotPasswordPage(): React.JSX.Element {
   const { success: showSuccess, error: showError, warning: showWarning, isOnline } = useToast();
-  const c = useSignCopy();
+  const c = useSignCopy(), w = useWords();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,7 +28,7 @@ export default function ForgotPasswordPage(): React.JSX.Element {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!isOnline) { showWarning('You are offline.'); return; }
+    if (!isOnline) { showWarning(w.t.offline); return; }
     const kind = recoveryIdentifierKind(email);
     if (kind === 'invalid') { const msg = 'Enter a valid email or phone number.'; setError(msg); showError(msg); return; }
     if (!isDisabled) {
@@ -62,7 +64,7 @@ export default function ForgotPasswordPage(): React.JSX.Element {
   const handleVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!isOnline) { showWarning('You are offline.'); return; }
+    if (!isOnline) { showWarning(w.t.offline); return; }
     if (!code.trim()) return;
     setLoading(true);
     try {
@@ -81,11 +83,11 @@ export default function ForgotPasswordPage(): React.JSX.Element {
   };
 
   return (
-    <Frame pic="code" say={c.sayKey}>
+    <Frame make={{ kind: 'key', done: sent ? 1 : 0 }} say={w.sayKey}>
       <h1>{!sent ? c.lost : sentBy === 'phone' ? c.lookPhone : c.lookMail}</h1><p>{!sent ? c.lostLine : sentBy === 'phone' ? c.smsSent(email) : c.mailSent(email)}</p>
       {!sent ? (
         <form onSubmit={handleSubmit}>
-          <Field id="fpEmail" label={c.emailOrPhone}><input type="text" id="fpEmail" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+          <Field id="fpEmail" label={c.emailOrPhone}><input type="text" id="fpEmail" autoComplete="username" inputMode="email" autoCapitalize="none" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           {error && <p className="si-bad" role="alert">{error}</p>}
           <button type="submit" className="ln-btn ln-btn-pink" disabled={isDisabled || loading}>{loading ? c.sending : c.sendIt}</button>
         </form>
@@ -98,7 +100,8 @@ export default function ForgotPasswordPage(): React.JSX.Element {
               <button type="submit" className="ln-btn ln-btn-pink" disabled={!code.trim() || loading}>{loading ? c.checking : c.goOn}</button>
             </form>
           )}
-          <p className="si-end"><button type="button" className="ln-btn ln-btn-line" onClick={handleResend} disabled={loading}>{loading ? c.sending : c.sendAgain}</button></p>
+          {sentBy === 'email' && <ToMail email={email} />}
+          <p className="si-end"><button type="button" className="ln-text" onClick={handleResend} disabled={loading}>{loading ? c.sending : c.sendAgain}</button></p>
         </>
       )}
       <p className="si-end"><Link href="/user/auth/login">{c.back}</Link></p>

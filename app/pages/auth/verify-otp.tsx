@@ -11,19 +11,22 @@ import { resendOtp } from '@/lib/APIs/auth/resend-otp/route';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { getAuthToken, getRefreshToken, setAuthToken } from '@/lib/api/client';
 import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
-import { goToPostAuthDestination } from '@/lib/utils/post-auth-destination';
+import { goToPostAuthDestination, readPostAuthDestination } from '@/lib/utils/post-auth-destination';
 import { readOtpHandoff, scrubOtpUrl } from '@/lib/utils/otp-handoff';
 import { getJourney, wantsStudio } from '@/lib/photographer/journey';
 import { persistPhotographerProfile } from '@/lib/photographer/persist-profile';
 import { useNight } from '@/app/booking/night';
 import { useSignCopy } from '@/app/sign/copy';
-import Frame from '@/app/sign/Frame';
+import { useWords } from '@/app/sign/words';
+import { BackToApp, ToMail } from '@/app/sign/Parts';
+import Yours, { kindOf } from '@/app/sign/Yours';
+import Frame, { Pen } from '@/app/sign/Frame';
 
 const PhotographerOnboarding = dynamic(() => import('@/app/components/PhotographerOnboarding'), { ssr: false });
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
 function VerifyOtpContent(): React.JSX.Element {
-  const c = useSignCopy(), night = useNight();
+  const c = useSignCopy(), w = useWords(), night = useNight();
   const searchParams = useSearchParams();
   const { success: showSuccess, error: showError, warning: showWarning, isOnline } = useToast();
 
@@ -113,6 +116,8 @@ function VerifyOtpContent(): React.JSX.Element {
   const resendSeconds = useCountdown(resendAt);
   const locked = lockSeconds > 0;
   const [success, setSuccess] = useState(false);
+  // Nobody is waiting for them anywhere, so they choose where to go first.
+  const [opened, setOpened] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Post-OTP profile-completion gate. After a photographer verifies, if
@@ -186,7 +191,7 @@ function VerifyOtpContent(): React.JSX.Element {
 
     // Check online status
     if (!isOnline) {
-      showWarning('You are offline. Please check your internet connection.');
+      showWarning(w.t.offline);
       return;
     }
 
@@ -234,7 +239,9 @@ function VerifyOtpContent(): React.JSX.Element {
             return;
           }
           if (token) {
-            showSuccess('Account verified! Redirecting to dashboard...');
+            const kind = kindOf(ct || handoffRef.current.customerType);
+            if (kind === 'Viewer') { setTimeout(() => { window.location.href = readPostAuthDestination() || '/user/events'; }, 1600); return; }
+            if ((kind === 'Client' || kind === 'Coordinator') && !readPostAuthDestination()) { setOpened(true); return; }
             setTimeout(() => goToDashboard(), 2000);
           } else {
             // No token - redirect to login so user can authenticate
@@ -269,7 +276,7 @@ function VerifyOtpContent(): React.JSX.Element {
 
     // Check online status
     if (!isOnline) {
-      showWarning('You are offline. Please check your internet connection.');
+      showWarning(w.t.offline);
       return;
     }
 
@@ -295,14 +302,10 @@ function VerifyOtpContent(): React.JSX.Element {
     }
   };
 
-  const over = appHandbackUrl && (
-    <div className="si-over" role="dialog" aria-modal="true" aria-label={c.inApp}>
-      <h1>{c.inApp}</h1><p>{c.inAppLine}</p>
-      <button type="button" className="ln-btn ln-btn-pink" onClick={() => { window.location.href = appHandbackUrl; }}>{/^(connektstudio:|http:\/\/(127\.0\.0\.1|localhost))/i.test(appHandbackUrl) ? c.openStudio : c.openApp}</button>
-      <p>{c.inAppEnd}</p>
-    </div>
-  );
-  if (success) return <Frame pic="login" say={c.done}><h1>{c.done}</h1><p role="status">{c.doneLine}</p>{over}</Frame>;
+  const kind = kindOf(handoffRef.current.customerType || verifiedDataRef.current?.customerType), name = [handoffRef.current.firstName || verifiedDataRef.current?.firstName, handoffRef.current.lastName || verifiedDataRef.current?.lastName].filter(Boolean).join(' ');
+  const say = (w.say[kind] ?? [w.sayFace, w.sayFace, w.sayFace, w.sayFace]);
+  if (success && opened && (kind === 'Client' || kind === 'Coordinator')) return <Yours kind={kind} name={name} />;
+  if (success) return <><Frame make={{ kind, done: 4, name, sharp: 1 }} say={say[3]}><h1><Pen text={(w.yours[kind] ?? w.yours.Viewer)[0]} /></h1><p role="status">{c.doneLine}</p></Frame><div className="ln si-extra"><BackToApp url={appHandbackUrl} /></div></>;
 
   // Post-verification completion gate - blocking. Closing it does NOT
   // bypass (no dashboard); the profile is saved server-side incrementally.
@@ -339,8 +342,8 @@ function VerifyOtpContent(): React.JSX.Element {
   }
 
   return (
-    <Frame pic="code" say={c.sayCode}>
-      <h1>{c.codeTitle}</h1><p>{email ? <>{c.codeSent} <b>{email}</b>.</> : c.codeSentPlain}</p>
+    <Frame make={{ kind, done: 3, name, sharp: otp.length / OTP_LENGTH }} say={kind === 'face' ? w.sayFace : c.sayCode} shake={shakeKey}>
+      <h1><Pen text={w.seat.code} /></h1><p>{email ? <>{c.codeSent} <b>{email}</b>.</> : c.codeSentPlain}</p>
       {error && <p className="si-bad" role="alert">{error}</p>}
       <form onSubmit={handleSubmit}>
         {/* One real field drawn as six boxes: autofill, paste and screen readers see one code */}
@@ -349,8 +352,8 @@ function VerifyOtpContent(): React.JSX.Element {
         <button type="submit" className="ln-btn ln-btn-pink" disabled={isDisabled || loading}>{loading ? c.checking : c.check}</button>
       </form>
       <p className="si-end"><button type="button" className="ln-text" onClick={handleResendOtp} disabled={loading || resending || resendSeconds > 0 || locked || !applicantId}>{resendSeconds > 0 ? c.resendIn(formatCountdown(resendSeconds)) : c.resend}</button></p>
+      <ToMail email={email} />
       <p className="si-end">{c.already} <Link href="/user/auth/login">{c.login}</Link></p>
-      {over}
     </Frame>
   );
 }
