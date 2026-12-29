@@ -11,7 +11,7 @@ import { useLive } from '@/lib/live/liveNow';
 import { regionBlockFromEvent } from '@/lib/regionBlock';
 import { classifyEventLoadError, type EventLoadFailure } from '../user/events/view-event/loadError';
 import type { EventCopy } from './eventCopy';
-import { photosOf, stateOf } from './facts';
+import { needsCode, photosOf, stateOf } from './facts';
 
 export interface GroupPassInfo { code: string; viewerCount?: number; usedSlots?: number; remainingSlots?: number; expiresAt?: string; emailRestricted?: boolean; invitedViewers?: { email: string; name?: string | null; status: string }[] }
 /** Which window is open. */
@@ -161,12 +161,12 @@ export function useEvent(id: string | null, initial: PublicEvent | null, c: Even
   /** The one thing to do here. */
   const way: { say: string; href: string } | 'remind' | 'seat' | null = !e || !id ? null
     : state === 'CANCELLED' ? null : state === 'ENDED' ? { say: c.photos, href: photosOf(e) }
-      : state === 'LIVE' ? (!paid ? { say: c.watchFree, href: `/user/events/join-event?id=${id}` } : seat ? { say: c.enter, href: roomOf(id) } : { say: c.buyLive, href: `/user/events/join-package?id=${id}` })
+      : state === 'LIVE' ? (!paid ? { say: c.watchFree, href: needsCode(e) ? `/user/events/join-event?id=${id}` : roomOf(id) } : seat ? { say: c.enter, href: roomOf(id) } : { say: c.buyLive, href: `/user/events/join-package?id=${id}` })
         : !paid ? 'remind' : seat ? 'seat' : { say: c.reserve, href: `/user/events/join-package?id=${id}` };
   const go = (href: string) => { if (state !== 'ENDED' && kept_out()) return; window.location.href = href; };
 
   return {
-    e, state, checked, failure, retry: () => { setFailure(null); void load(); }, block, place, price: price?.price ?? 0, paid, currency, seat, way, go, viewers: id ? live.viewers[id] : undefined, others: (live.events ?? []).filter((x) => x.id !== id),
+    e, state, checked, coded: !!e && !paid && needsCode(e), failure, retry: () => { setFailure(null); void load(); }, block, place, price: price?.price ?? 0, paid, currency, seat, way, go, viewers: id ? live.viewers[id] : undefined, others: (live.events ?? []).filter((x) => x.id !== id),
     open, show, close, busy, wrong, setWrong, good, code, group, pass, claim, useCode, join, invite, wasGroup: query.get('group') === '1', wishes: query.get('tab') === 'wishes',
     left, stay: () => { stayed.current = true; setLeft(null); }, mayClaim: !!e && showVerifyAccess({ isPaid: paid, hasPurchasedAccess: seat, isCompleted: state === 'ENDED', isCancelled: state === 'CANCELLED' }),
   };

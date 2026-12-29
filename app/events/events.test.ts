@@ -5,7 +5,7 @@ import { EVENTS } from './copy';
 import { curtainFor } from './Curtain';
 import { wayOf } from './Door';
 import { EVENT } from './eventCopy';
-import { ALL, clockIn, dayIn, fits, inOrder, inWhen, placeOf, priceOf, stateOf, until } from './facts';
+import { ALL, clockIn, dayIn, fits, inOrder, inWhen, needsCode, placeOf, priceOf, stateOf, until } from './facts';
 import { PASS } from './passCopy';
 import { heatOf, seatsFor } from './RoomLife';
 import { ROOM } from './roomCopy';
@@ -38,6 +38,9 @@ describe('what an event says about itself', () => {
     expect(priceOf(e, { eventId: 'x', price: 0 }).is).toBe('free');
     expect(priceOf(e, { eventId: 'x', price: 7, currencyAbbreviation: 'USD' }).text).toBe('USD 7');
     expect(priceOf(e, { eventId: 'x', price: null, block: { unknown: false, message: 'no' } })).toEqual({ is: 'closed', text: 'no' });
+  });
+  it('asks for a code only when the host has one, and keeps asking when the server does not say', () => {
+    expect([needsCode({ hasInviteCode: false }), needsCode({ hasInviteCode: true }), needsCode({ hasInviteCode: null }), needsCode({})]).toEqual([false, true, true, true]);
   });
   it('finds without accents and capitals, and by several words in any order', () => {
     const e = ev({ title: 'Fête De Noël', location: 'Musanze, Rwanda', eventCategory: { id: '1', name: 'Concert' } as never });

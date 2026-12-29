@@ -1353,3 +1353,7 @@ button,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-iteration-count: 1 !important; animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* A page gives way to the next one softly, and the wall of the events pages is carried over (app/events/stage.css). Every page has to take part:
+   one that does not makes the browser report an error on arrival. Not for people who asked their device for less motion. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

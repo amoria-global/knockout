@@ -47,6 +47,7 @@ import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
 import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
 import { SeatTaken, WhoWindow, type ViewerInfoData } from '../../events/RoomWindows';
 import Curtain, { curtainFor } from '../../events/Curtain';
+import { needsCode } from '../../events/facts';
 import { FrontRow, LivingLight, useEffects, useTap, Velvet } from '../../events/RoomLife';
 import DonationPromptModal from '../../components/DonationPromptModal';
 import { type CurrencyCode } from '../../components/PaymentCurrencyPreview';
@@ -884,7 +885,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         }
       }
       // Otherwise, "Purchase Access" overlay will show
-    } else if (type === 'invite_token') {
+    } else if (type === 'invite_token' && needsCode(mainEvent)) {
       // Check URL token first, then localStorage for previously validated token
       const savedToken = localStorage.getItem(`streamToken_${mainEvent.id}`);
       const token = urlToken || savedToken;
@@ -3798,7 +3799,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     document.documentElement.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', out); document.documentElement.style.overflow = ''; };
   }, [cinema]);
-  const curtain = mainEvent?.id ? curtainFor(mainEvent, { granted: streamAccessGranted, checking: accessCheckLoading, paidEvent: isEntryFeeStream(mainEvent), codeEvent: isInviteTokenStream(mainEvent), deviceError, overlay: streamOverlay }) : null;
+  const curtain = mainEvent?.id ? curtainFor(mainEvent, { granted: streamAccessGranted, checking: accessCheckLoading, paidEvent: isEntryFeeStream(mainEvent), codeEvent: isInviteTokenStream(mainEvent) && needsCode(mainEvent), deviceError, overlay: streamOverlay }) : null;
   return (
     <>
       {/* ═══════════════════════════════════════════════════════════════════

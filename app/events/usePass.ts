@@ -8,7 +8,7 @@ import { getDeviceId } from '@/lib/fingerprint';
 import { displayPriceFor, getEffectivePrice, type EffectivePrice } from '@/lib/geoPricing';
 import { useAuth } from '../providers/AuthProvider';
 import { classifyEventLoadError, type EventLoadFailure } from '../user/events/view-event/loadError';
-import { stateOf } from './facts';
+import { needsCode, stateOf } from './facts';
 import type { PassCopy } from './passCopy';
 
 const RWF = '490c5ab1-a150-459e-be6b-d45131a1e13a', MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -52,7 +52,7 @@ export function usePass(id: string | null, c: PassCopy) {
     if (!e || !priced || !state || geo?.block) return;
     if (state === 'ENDED' || state === 'CANCELLED') { router.replace(page); return; }
     if (fee?.paid) return;
-    if (!token) { router.replace(live ? `/user/events/join-event?id=${id}` : page); return; }
+    if (!token) { router.replace(live ? (needsCode(e) ? `/user/events/join-event?id=${id}` : room()) : page); return; }
     // An invitation to a free event. A guest gives their name on the event's page; somebody who is signed in goes straight in.
     if (guest) { router.replace(`${page}&groupCode=${encodeURIComponent(token)}`); return; }
     let name = 'Viewer';

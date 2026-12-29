@@ -84,6 +84,9 @@ export function inOrder(all: PublicEvent[], now = Date.now()): PublicEvent[] {
   return [...all].sort((a, b) => rank(a) - rank(b) || (rank(a) < 2 ? at(a) - at(b) : at(b) - at(a)));
 }
 
+/** A free event asks for a code only when its host has one that works. The server says so; when it says nothing, we ask, as before. */
+export const needsCode = (e: { hasInviteCode?: boolean | null }) => e.hasInviteCode !== false;
+
 /** How long until the start, in the parts a clock shows. */
 export function until(ms: number) { const s = Math.max(0, Math.floor(ms / 1000)); return { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 }; }
 export const hrefOf = (e: { id: string }) => `/user/events/view-event?id=${e.id}`;

@@ -8,8 +8,8 @@ import './stage.css';
 // The wall is carried over to the next page. A page that does not take part refuses, which is no fault worth reporting. This stays for the
 // whole visit, because the style sheet that asks for the carrying over stays too.
 if (typeof window !== 'undefined') for (const on of ['pageswap', 'pagereveal']) window.addEventListener(on, (e) => {
-  const t = (e as Event & { viewTransition?: { ready: Promise<unknown>; finished: Promise<unknown> } | null }).viewTransition;
-  t?.ready.catch(() => {}); t?.finished.catch(() => {});
+  const t = (e as Event & { viewTransition?: { ready: Promise<unknown>; finished: Promise<unknown>; updateCallbackDone?: Promise<unknown> } | null }).viewTransition;
+  t?.ready.catch(() => {}); t?.finished.catch(() => {}); t?.updateCallbackDone?.catch(() => {});
 });
 
 export interface Show { id: string; title: string; photo: string | null }

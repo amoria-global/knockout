@@ -10,7 +10,7 @@ import Icon from '../explore/Icon';
 import { useLanguage } from '../providers/LanguageProvider';
 import { sized } from '../user/photographers/crop';
 import { useEventsCopy } from './copy';
-import { ALL, dayIn, fits, hrefOf, inOrder, stateOf } from './facts';
+import { ALL, dayIn, fits, hrefOf, inOrder, needsCode, stateOf } from './facts';
 import { usePassCopy } from './passCopy';
 import Stage from './Stage';
 import '../components/sizes.css';
@@ -49,7 +49,8 @@ export default function Door() {
       const more = token ? `&inviteToken=${encodeURIComponent(token)}` : '';
       // Older links carry the event and the kind of pass: they are only passed on.
       if ((r.data.streamFee || r.data.price || 0) > 0) router.replace(`/user/events/join-package?id=${encodeURIComponent(id)}${more}`);
-      else if (direct) router.replace(`/user/events/live-stream?eventId=${encodeURIComponent(id)}${more}`);
+      // Open to everybody: there is no code to ask for.
+      else if (direct || (!needsCode(r.data) && stateOf(r.data) === 'LIVE')) router.replace(`/user/events/live-stream?eventId=${encodeURIComponent(id)}${more}`);
     }).catch(() => { if (!gone) setLeaving(false); });
     return () => { gone = true; };
   }, [id, direct, token, router]);

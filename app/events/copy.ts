@@ -20,7 +20,7 @@ const en = {
   broken: 'The events did not load', brokenLine: 'Check your connection and try again.', retry: 'Try again',
   yours: 'Now put *yours* up there.', yoursLine: 'Type a name and see it on the big screen. Then find somebody to film it and stream it to everyone who cannot come.', yoursHint: 'For example Aline & Eric', yoursLabel: 'The name of your event', yoursGo: 'Plan my event', yoursTry: 'Your Event Here',
   how: 'Your seat in three *steps*.', notes: [
-    { name: 'Pick an event', text: 'You see the price in your own currency first. For a free one, the host gives you a code.' },
+    { name: 'Pick an event', text: 'You see the price in your own currency first. Some free ones ask for a code from the host.' },
     { name: 'Pay your way', text: 'Mobile Money or card, without an account. One pass can also be for the whole family.' },
     { name: 'Take your seat', text: 'Watch on the phone in your hand or send the picture to the TV, and send wishes and gifts to the stage.' },
   ],
@@ -47,7 +47,7 @@ const fr: Copy = {
   broken: 'Les événements n’ont pas chargé', brokenLine: 'Vérifiez votre connexion et réessayez.', retry: 'Réessayer',
   yours: 'Et si c’était *le vôtre* ?', yoursLine: 'Écrivez un nom et voyez-le sur le grand écran. Puis trouvez quelqu’un pour le filmer et le diffuser à tous ceux qui ne peuvent pas venir.', yoursHint: 'Par exemple Aline & Eric', yoursLabel: 'Le nom de votre événement', yoursGo: 'Préparer mon événement', yoursTry: 'Votre Événement Ici',
   how: 'Votre place en trois *étapes*.', notes: [
-    { name: 'Choisir', text: 'Vous voyez d’abord le prix dans votre monnaie. Pour un gratuit, l’organisateur vous donne un code.' },
+    { name: 'Choisir', text: 'Vous voyez d’abord le prix dans votre monnaie. Certains gratuits demandent un code de l’organisateur.' },
     { name: 'Payer à votre façon', text: 'Mobile Money ou carte, sans compte. Un seul pass peut servir à toute la famille.' },
     { name: 'Prendre place', text: 'Regardez sur votre téléphone ou envoyez l’image à la télé, et envoyez des vœux et des cadeaux sur scène.' },
   ],
@@ -70,7 +70,7 @@ const es: Copy = {
   broken: 'Los eventos no se cargaron', brokenLine: 'Revisa tu conexión e inténtalo otra vez.', retry: 'Intentar otra vez',
   yours: 'Ahora pon *el tuyo* ahí.', yoursLine: 'Escribe un nombre y míralo en la gran pantalla. Luego busca a alguien que lo grabe y lo emita para quienes no pueden venir.', yoursHint: 'Por ejemplo Aline & Eric', yoursLabel: 'El nombre de tu evento', yoursGo: 'Preparar mi evento', yoursTry: 'Tu Evento Aquí',
   how: 'Tu asiento en tres *pasos*.', notes: [
-    { name: 'Elige', text: 'Primero ves el precio en tu moneda. En los gratuitos, el anfitrión te da un código.' },
+    { name: 'Elige', text: 'Primero ves el precio en tu moneda. Algunos gratuitos piden un código del anfitrión.' },
     { name: 'Paga a tu manera', text: 'Mobile Money o tarjeta, sin cuenta. Un pase también puede ser para toda la familia.' },
     { name: 'Toma asiento', text: 'Míralo en el móvil o envía la imagen a la tele, y manda deseos y regalos al escenario.' },
   ],

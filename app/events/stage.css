@@ -2,7 +2,6 @@
  * The hall (Stage.tsx). It is dark by day and by night, as halls are. Everything that moves is a transform or an opacity.
  * --x and --y are the mouse, from -.5 to .5; the parts nearer to the reader move more.
  */
-@view-transition { navigation: auto; }
 .fr { --x: 0; --y: 0; --wall: min(66vw, 1040px, calc((100svh - 64px) * .98)); position: relative; isolation: isolate; height: clamp(620px, min(calc(100svh - 64px), calc(var(--wall) * .5625 + 400px)), 860px); overflow: clip; color: #fff; background: #04060d; }
 .fr[data-small] { --wall: min(100%, 700px); height: clamp(400px, 44vw, 520px); border-radius: 18px; }
 
@@ -62,5 +61,5 @@ button.fr-wing[data-side="-1"]:hover { transform: rotateY(28deg); } button.fr-wi
   .fr-hands { right: -34px; bottom: max(110px, calc(100% - 100vw * .8 - 175px)); width: 236px; }
   .fr[data-small] { height: 330px; } .fr[data-small] .fr-crowd { bottom: 0; } .fr[data-small] .fr-hands { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ck-clock b { animation: none; } @view-transition { navigation: none; } }
+@media (prefers-reduced-motion: reduce) { .ck-clock b { animation: none; } }
 .fr[data-small] .fr-wall { view-transition-name: none; } .fr[data-small] .fr-hands { right: 0; width: 46%; bottom: -12%; } .fr[data-small] .fr-crowd i { min-height: 0; } .fr[data-small] .fr-set { inset: 0; align-items: stretch; } .fr[data-small] .fr-wall { width: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; transform: none; } .fr[data-small] .fr-wing { display: none; } .fr[data-small] .fr-floor { height: 34%; background: linear-gradient(transparent, rgba(4, 6, 13, .8)); }

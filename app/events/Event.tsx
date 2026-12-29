@@ -117,7 +117,7 @@ export default function Event({ id, initial }: { id: string | null; initial: Pub
             <small>{state === 'CANCELLED' ? w.state.CANCELLED : state === 'ENDED' ? c.ended : s.seat ? c.yours : s.paid ? c.price : c.entry}</small>
             {state === 'CANCELLED' ? <><b className="oe-t-say">{c.cancelled}</b><p>{c.cancelledLine}</p></>
               : state === 'ENDED' ? <p>{c.endedLine}</p>
-                : <><b data-long={cost.length > 11 || undefined}>{cost}</b><p>{s.seat ? c.seatedLine : s.paid ? c.pay : c.freeLine}</p></>}
+                : <><b data-long={cost.length > 11 || undefined}>{cost}</b><p>{s.seat ? c.seatedLine : s.paid ? c.pay : s.coded ? c.freeCode : c.freeLine}</p></>}
           </div>
           <div className="oe-t-low">
             {state === 'CANCELLED' ? <a className="ln-btn ln-btn-navy oe-wide" href="/user/contact_us">{c.help}</a> : main(true)}
