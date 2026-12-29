@@ -118,6 +118,12 @@ describe('money and words', () => {
     expect(src).not.toMatch(/slice\(-8\)|toUpperCase\(\)/);
     expect(src).toMatch(/if \(!r\?\.success \|\| !d\?\.inviteCode\) return false/);
   });
+  it('pays for a group as a viewer, signed in or not, so that every seat is counted', () => {
+    const src = readFileSync('app/events/usePass.ts', 'utf8');
+    expect(src).toMatch(/if \(!guest && people < 2\) \{ setGift\(0\); setPaying\(true\); return; \}/);
+    expect(src).toMatch(/viewer: guest \|\| people > 1 \? viewer : ''/);
+    expect(readFileSync('app/events/Pass.tsx', 'utf8')).toMatch(/viewerId=\{s\.viewer \|\| undefined\} viewerCount=\{s\.people > 1/);
+  });
   it('is complete in three languages, without dashes', () => {
     const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v).map((x) => `${k}.${x}`) : [k]));
     for (const set of [EVENTS, EVENT, PASS, ROOM]) for (const l of ['fr', 'es'] as const) expect(keys(set[l])).toEqual(keys(set.en));

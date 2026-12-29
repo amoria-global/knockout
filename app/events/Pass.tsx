@@ -88,7 +88,7 @@ export default function Pass({ id }: { id: string | null }) {
       {s.paying && (
         <Pay
           isOpen onClose={s.stop} onSuccess={(r) => void s.paid(r)} amount={s.amount} currencyCode={s.currency} currencyId={s.currencyId} paymentType="streaming" eventId={e.id}
-          viewerId={s.guest ? s.viewer || undefined : undefined} viewerCount={s.people > 1 ? s.people : undefined} donationAmount={s.gift > 0 ? s.gift : undefined} showDonationPrompt onDonationAmountChange={s.setGift}
+          viewerId={s.viewer || undefined} viewerCount={s.people > 1 ? s.people : undefined} donationAmount={s.gift > 0 ? s.gift : undefined} showDonationPrompt onDonationAmountChange={s.setGift}
           title={c.payTitle(e.title)} subtitle={`${c.group(s.people)} · ${money(s.amount)}`} darkMode
           // The limit to certain places is for reserving. Once an event is live, whoever has paid may come in from anywhere.
           skipEventGeoCheck={s.live}
