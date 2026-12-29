@@ -19,6 +19,8 @@ const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } ca
 /**
  * Buying a pass. The rules, each of them learnt the hard way:
  *  - a guest is registered before they pay, so the payment belongs to a viewer, and whoever paid before is let in instead of paying again;
+ *  - a group is always paid for as a viewer, also by somebody who is signed in: only that way counts the seats. The way for accounts charges
+ *    one seat whatever was chosen, and the code of the group is refused afterwards;
  *  - the price of a group is worked out again by the server from the number of people; what stands here is only what it will say;
  *  - after paying, this device keeps the proof the event's page asks for, and only an event that is live now leads into the room;
  *  - the code of a group comes from the server alone. When it does not come at once it can be asked for again with the same payment.
@@ -84,7 +86,11 @@ export function usePass(id: string | null, c: PassCopy) {
   const start = async (name: string, address: string) => {
     if (!e || busy) return;
     setWrong('');
-    if (!guest) { setGift(0); setPaying(true); return; }
+    if (!guest && people < 2) { setGift(0); setPaying(true); return; }
+    if (!guest) {
+      try { const u = JSON.parse(read('authUser') || '{}'); name = `${u.firstName || ''} ${u.lastName || ''}`.trim(); address = String(u.email || '').trim().toLowerCase(); } catch { /* asked for below */ }
+      if (!name || !MAIL.test(address)) { setAsGuest(true); setNote(c.whoGroup); return; }
+    }
     if (!name) { setWrong(c.needName); return; }
     if (!MAIL.test(address)) { setWrong(c.badMail); return; }
     setBusy(true); mail.current = address;
@@ -157,7 +163,7 @@ export function usePass(id: string | null, c: PassCopy) {
 
   return {
     e, state, live, failure, retry: load, block: geo?.block ?? null, ready: !!e && priced && !!fee?.paid && (state === 'LIVE' || state === 'UPCOMING'), guest, people, setPeople: (n: number) => setPeople(Math.max(1, Math.min(999, Math.floor(n) || 1))), each, off, amount, saved, currency,
-    currencyId: geo?.currencyId || currencyIds[currency] || currencyIds.RWF || RWF, start, busy, wrong, setWrong, note, viewer, paying, stop: () => { setPaying(false); setGift(0); }, gift, setGift, paid, open, setOpen, group, due, askCode, again, invite, page,
+    currencyId: geo?.currencyId || currencyIds[currency] || currencyIds.RWF || RWF, start, busy, wrong, setWrong, note, /** Set when the payment belongs to a viewer and not to an account. */ viewer: guest || people > 1 ? viewer : '', paying, stop: () => { setPaying(false); setGift(0); }, gift, setGift, paid, open, setOpen, group, due, askCode, again, invite, page,
     enter: () => router.push(live && group ? room(`&inviteToken=${encodeURIComponent(group.code)}`) : page),
   };
 }
