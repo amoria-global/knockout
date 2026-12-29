@@ -25,6 +25,8 @@ import PostLoginModal from '@/app/components/PostLoginModal';
 import dynamic from 'next/dynamic';
 
 import ReferralCodeField from '@/app/components/ReferralCodeField';
+import { inPen } from '@/app/user/photographers/roster';
+import { getJourney, wantsStudio } from '@/lib/photographer/journey';
 import { usernameProblem } from '@/lib/utils/publicName';
 const PhotographerOnboarding = dynamic(() => import('@/app/components/PhotographerOnboarding'), { ssr: false });
 import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
@@ -307,7 +309,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
         const response = await login({ email: loginEmail.trim().toLowerCase(), password: loginPassword });
         const data = response.data;
         // Security gates first - a locked / 2FA account is never bypassed.
-        if (data?.accountLocked === true || data?.accountLocked === 'true') { setLoginError('Your account has been locked.'); showError('Your account has been locked.'); setLoginLoading(false); return; }
+        if (data?.accountLocked === true || data?.accountLocked === 'true') { setLoginError(c.lockedOut); setLoginLoading(false); return; }
         if (data?.twoFactorRequired && data?.customerId) { showInfo('Please enter your sign-in code.'); setLoginLoading(false); router.push(buildTotpUrl(data)); return; }
 
         // Unverified accounts go to OTP FIRST. The profile-completion modal
@@ -338,25 +340,17 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
           return;
         }
 
-        // PROFILE-COMPLETION GATE (verified users) - runs BEFORE the
-        // dashboard/keep-exploring modal. A photographer with an incomplete
-        // profile (everything except KYC) must finish it here, in the same
-        // wizard, and can never slip into the dashboard with gaps.
-        // EXCEPTION: a team member invited by a photographer inherits the
-        // owner's customerType so dashboard role-routing keeps working,
-        // but they don't OWN the profile. the owner does. Bouncing them
-        // into the wizard would trap them in a form they can't legitimately
-        // fill out. data.isTeamMember (added on the backend login response,
-        // computed from Customer.organization_owner_id) lets us skip the
-        // gate for those users.
+        // A photographer with something left to answer meets the studio once more, and may finish later. It used to come back at every sign-in
+        // until 100 percent, which nobody without a price list could reach, accepted photographers included. The server says who is missing what
+        // (lib/photographer/journey.ts). A team member inherits the owner's type but not the profile, so they are never asked.
         {
           const ct = (data?.customerType || data?.user?.userType || '');
           const isPhotographer = String(ct).toLowerCase() === 'photographer';
           const isTeamMember = data?.isTeamMember === true;
           const pct = typeof data?.profileCompletionPercentage === 'number'
             ? data.profileCompletionPercentage : 100;
-          if (isPhotographer && !isTeamMember && pct < 100 && data?.token) {
-            setAuthToken(data.token); // authenticates the wizard's saves
+          if (isPhotographer && !isTeamMember && pct < 100 && data?.token) setAuthToken(data.token); // authenticates the question and the studio's saves
+          if (isPhotographer && !isTeamMember && pct < 100 && data?.token && wantsStudio(await getJourney())) {
             setCompletionCtx({
               firstName: data.firstName || data.user?.firstName || '',
               lastName: data.lastName || data.user?.lastName || '',
@@ -405,13 +399,14 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
   const [lastName, setLastName] = useState('');
   // A photographer's username: the name clients see on cards and chats, instead of their real name.
   const [username, setUsername] = useState('');
+  /** Their own name unless they choose another: one question less, and never an empty card. */
+  const shownName = (username.trim() || `${firstName} ${lastName}`).trim().slice(0, 40);
+  const [nameOpen, setNameOpen] = useState(false);
   const [signupEmail, setSignupEmail] = useState('');
   // Optional photographer referral code or link. Prefilled from ?ref= (connekyt.com/join?ref=CODE).
   const [referralCode, setReferralCode] = useState(() => searchParams.get('ref') || '');
   const [signupPassword, setSignupPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showSignupPassword, setShowSignupPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   // International phone input value - digits ("250788123456") is the wire
   // format every signup/OTP/onboarding consumer below submits as `phone`.
   const [phoneVal, setPhoneVal] = useState<PhoneValue | null>(null);
@@ -490,13 +485,10 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
 
   // Block submission on the same criteria the strength meter exposes - no
   // point letting the user click "Create account" with a password the
-  // backend will reject. Confirm-match is also required (handled here
-  // rather than only at submit so the button reflects reality as they type).
-  const passwordMatches = signupPassword.length > 0 && signupPassword === confirmPassword;
+  // backend will reject. The password is asked once: it can be looked at with Show.
   const signupIsDisabled = !firstName || !lastName || !signupEmail || !phoneVal?.isValid
-    || !signupPassword || !confirmPassword
-    || !passwordChecks.strongEnough
-    || !passwordMatches;
+    || !signupPassword
+    || !passwordChecks.strongEnough;
 
   const validatePassword = (pwd: string) => /\d/.test(pwd) && /[a-zA-Z]/.test(pwd) && /[@!#$%^&*=+]/.test(pwd) && pwd.length >= 8;
 
@@ -540,6 +532,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
       if (br.success && br.data?.token) {
         setAuthToken(br.data.token);
         forgetAppleHandshake(credential.appleUserId);
+        if (await toStudio({ firstName: credential.firstName, lastName: credential.lastName, ...br.data } as never)) return;
         showSuccess(appRedirect ? 'Welcome! Returning to the app…' : 'Welcome! Redirecting...');
         if (appRedirect) { setTimeout(() => returnToAppWithSession(br.data!.token as string, br.data), 300); }
         else if (dashboardReturn) { setTimeout(() => goToPostAuthDestination(), 300); }
@@ -577,6 +570,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
           } else {
             showSuccess(appRedirect ? 'Welcome! Returning to the app…' : 'Welcome back! Redirecting...');
           }
+          if (await toStudio({ firstName: userInfo.given_name, lastName: userInfo.family_name, email: userInfo.email, ...br.data } as never)) return;
           if (appRedirect) { setTimeout(() => returnToAppWithSession(br.data!.token as string, br.data), 300); }
           else if (dashboardReturn) { setTimeout(() => goToPostAuthDestination(), 300); }
         else if (isBookingRedirect) { setTimeout(() => redirectToBookingDashboard(br.data?.customerType), 300); }
@@ -600,8 +594,8 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
     if (!firstName.trim()) newErrors.firstName = tSignup('firstNameRequired');
     if (!lastName.trim()) newErrors.lastName = tSignup('lastNameRequired');
     if (signupUserType.toLowerCase() === 'photographer') {
-      const usernameIssue = usernameProblem(username);
-      if (usernameIssue) newErrors.username = username.trim() ? usernameIssue : tSignup('usernameRequired');
+      const usernameIssue = shownName ? usernameProblem(shownName) : null;
+      if (usernameIssue) newErrors.username = usernameIssue;
     }
     if (!phoneVal?.nsn) newErrors.phoneNumber = tSignup('phoneRequired');
     else if (!phoneVal.isValid) newErrors.phoneNumber = 'Please enter a valid phone number';
@@ -613,7 +607,6 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
       newErrors.email = 'Please enter a valid email address';
     }
     if (!validatePassword(signupPassword)) newErrors.password = tSignup('passwordInvalid');
-    if (signupPassword !== confirmPassword) newErrors.confirmPassword = tSignup('passwordsNotMatch');
     setSignupErrors(newErrors);
     if (!isOnline) { showWarning('You are offline.'); return; }
     if (Object.keys(newErrors).length === 0) {
@@ -676,7 +669,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
             firstName, lastName, email: signupEmail,
             phone: phoneDigits,
             customerType: signupUserType, password: signupPassword,
-            ...(username.trim() ? { preferredUsername: username.trim() } : {}),
+            ...(shownName ? { preferredUsername: shownName } : {}),
             ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
           });
           if (!resp.success || !resp.data || !resp.data.customerId || !resp.data.token) {
@@ -737,7 +730,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
         firstName, lastName, email: signupEmail,
         phone: phoneDigits,
         customerType: signupUserType, password: signupPassword,
-        ...(username.trim() ? { preferredUsername: username.trim() } : {}),
+        ...(shownName ? { preferredUsername: shownName } : {}),
         ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
       });
       if (!response.success || !response.data) {
@@ -780,6 +773,26 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
       lastName: completionCtx.lastName,
       phone: completionCtx.phone,
     });
+  };
+
+  /** After the studio, or without it: where somebody who is signed in was going. */
+  const goOn = (ctx: NonNullable<typeof completionCtx>, later = false) => {
+    const userData = { id: ctx.customerId, firstName: ctx.firstName, lastName: ctx.lastName, email: ctx.email, phone: ctx.phone, customerId: ctx.customerId, customerType: ctx.customerType };
+    loginUser(userData, getAuthToken() || '');
+    setLoggedInUserName(ctx.firstName || 'User');
+    setLoggedInUserType(ctx.customerType);
+    if (!later) showSuccess('Welcome!');
+    if (appRedirect) { setTimeout(() => returnToAppWithSession(getAuthToken() || '', { customerId: ctx.customerId, email: ctx.email, firstName: ctx.firstName, lastName: ctx.lastName, phone: ctx.phone, customerType: ctx.customerType }), 300); }
+    else if (dashboardReturn) { setTimeout(() => goToPostAuthDestination(), 300); }
+  else if (isBookingRedirect) { setTimeout(() => redirectToBookingDashboard(ctx.customerType), 300); }
+    else { setShowPostLoginModal(true); }
+  };
+  /** A new photographer who came with Google or Apple is verified already, so the studio opens at once. True when it did. */
+  const toStudio = async (d: { token?: string; customerId?: string; id?: string; customerType?: string; email?: string; firstName?: string; lastName?: string; phone?: string }): Promise<boolean> => {
+    if ((d.customerType || signupUserType).toLowerCase() !== 'photographer' || !wantsStudio(await getJourney())) return false;
+    setCompletionCtx({ firstName: d.firstName || '', lastName: d.lastName || '', phone: d.phone || '', customerId: String(d.customerId || d.id || ''), customerType: 'Photographer', email: d.email || '', otpVerified: true, missingItems: [] });
+    setShowCompletionWizard(true);
+    return true;
   };
 
   const handleUserTypeSelect = (type: string) => { setSelectedUserType(type); setShowUserTypeModal(false); };
@@ -835,7 +848,8 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
           <h1>{c.join[signupUserType]}</h1>
           {hint}
           {isGooglePreFilled && <p className="si-tell" role="status">{c.google}</p>}
-          {!isPhotographer && !isGooglePreFilled && (!!GOOGLE_CLIENT_ID || appleConfigured) && <><div className="si-more" style={{ marginTop: 22 }}>
+          {/* A referral code is typed, so whoever brings one uses the form: Google would lose it, and with it the reward of a friend. */}
+          {!(isPhotographer && referralCode.trim()) && !isGooglePreFilled && (!!GOOGLE_CLIENT_ID || appleConfigured) && <><div className="si-more" style={{ marginTop: 22 }}>
             {!!GOOGLE_CLIENT_ID && <Google label={c.googleUp} busyLabel={c.connecting} done={isGooglePreFilled ? c.googleDone : undefined} disabled={busySignup} onSuccess={handleGoogleSignupSuccess} onError={() => { showError('Google sign-in failed.'); setGoogleSignupLoading(false); }} />}
             <AppleSignInButton label={c.appleUp} busyLabel={c.connecting} onCredential={handleAppleSignupSuccess} onError={(msg) => showError(msg)} disabled={busySignup} />
           </div><p className="si-or" style={{ marginBottom: -8 }}>{c.or}</p></>}
@@ -845,7 +859,8 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
               <Field id="lastName" label={c.last} wrong={signupErrors.lastName}><input type="text" id="lastName" autoComplete="family-name" required aria-invalid={!!signupErrors.lastName} aria-describedby={signupErrors.lastName ? 'lastName-wrong' : undefined} value={lastName} readOnly={isGooglePreFilled} onChange={(e) => !isGooglePreFilled && setLastName(e.target.value)} /></Field>
             </div>
             {/* The name clients see; the real name stays on the profile page. */}
-            {isPhotographer && <Field id="username" label={c.username} note={c.usernameNote} wrong={signupErrors.username}><input type="text" id="username" autoComplete="nickname" required maxLength={40} placeholder={c.usernameHint} aria-invalid={!!signupErrors.username} aria-describedby={signupErrors.username ? 'username-note username-wrong' : 'username-note'} value={username} onChange={(e) => setUsername(e.target.value)} /></Field>}
+            {isPhotographer && !nameOpen && !signupErrors.username && <p className="si-seen">{c.seenAs} <b>{inPen(shownName) || '...'}</b> <button type="button" className="ln-text" onClick={() => setNameOpen(true)}>{c.change}</button></p>}
+            {isPhotographer && (nameOpen || !!signupErrors.username) && <Field id="username" label={c.username} note={c.usernameNote} wrong={signupErrors.username}><input type="text" id="username" autoComplete="nickname" maxLength={40} placeholder={c.usernameHint} aria-invalid={!!signupErrors.username} aria-describedby={signupErrors.username ? 'username-note username-wrong' : 'username-note'} value={username} onChange={(e) => setUsername(e.target.value)} /></Field>}
             <Field id="signupEmail" label={c.email} note={inviteLocksEmail ? c.locked : undefined} wrong={signupErrors.email}><input type="email" id="signupEmail" autoComplete="email" required readOnly={isGooglePreFilled || inviteLocksEmail} aria-invalid={!!signupErrors.email} aria-describedby={[inviteLocksEmail ? 'signupEmail-note' : '', signupErrors.email ? 'signupEmail-wrong' : ''].filter(Boolean).join(' ') || undefined} value={signupEmail} onChange={(e) => !(isGooglePreFilled || inviteLocksEmail) && setSignupEmail(e.target.value)} /></Field>
             <Field id="phoneNumber" label={c.phone} wrong={signupErrors.phoneNumber}><InternationalPhoneInput id="phoneNumber" onChange={setPhoneVal} disabled={signupLoading} dark={night} ariaLabel={c.phone} /></Field>
             <Field id="signupPassword" label={c.password} wrong={signupErrors.password}>
@@ -853,10 +868,6 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
               {/* The same rules the server has, said while somebody types: the button stays off until they are met. */}
               {signupPassword.length > 0 && <div className="si-strong" role="status">{[1, 2, 3, 4].map((n) => <i key={n} data-on={passwordChecks.score >= n || undefined} />)}<span>{c.strong[passwordChecks.score]}</span></div>}
               {!passwordChecks.strongEnough && <p className="si-rules">{c.rulesTitle} {[passwordChecks.lengthOk, passwordChecks.hasLetter, passwordChecks.hasDigit, passwordChecks.hasSpecial, passwordChecks.longer || passwordChecks.mixedCase].map((ok, i) => <React.Fragment key={i}>{' '}<span data-ok={ok || undefined}>{ok ? '✓ ' : ''}{c.rules[i]}</span></React.Fragment>)}</p>}
-            </Field>
-            <Field id="confirmPassword" label={c.again} wrong={signupErrors.confirmPassword}>
-              <Secret id="confirmPassword" auto="new-password" value={confirmPassword} onChange={setConfirmPassword} shown={showConfirmPassword} onShow={setShowConfirmPassword} wrong={!!signupErrors.confirmPassword} words={c} />
-              {confirmPassword.length > 0 && !signupErrors.confirmPassword && <p className={passwordMatches ? 'si-ok' : 'si-wrong'}>{passwordMatches ? c.match : c.noMatch}</p>}
             </Field>
             {isPhotographer && <ReferralCodeField value={referralCode} onChange={setReferralCode} disabled={signupLoading} />}
             <p className="si-end" style={{ margin: 0 }}>{c.terms} <a href="/user/terms-of-service">{c.termsOf}</a> {c.and} <a href="/user/privacy-policy">{c.privacy}</a>.</p>
@@ -872,11 +883,9 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
       {/* Only while it is open: a closed one kept writing its own suggestions into the draft that the other one reads. */}
       {showPhotographerOnboarding && <PhotographerOnboarding
         isOpen={showPhotographerOnboarding}
-        onClose={() => {
-          // Dismiss without finalising - nothing has been written to the
-          // backend yet, so the user is free to retry signup with the
-          // same email/phone.
+        onClose={() => { // the account exists and the answers are kept, so finishing later means going on to the code
           setShowPhotographerOnboarding(false);
+          if (pendingOtpRedirectUrl) router.push(pendingOtpRedirectUrl);
         }}
         onFinalize={handlePhotographerFinalize}
         onComplete={() => {
@@ -885,10 +894,11 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
         }}
         firstName={firstName}
         lastName={lastName}
-        publicName={username}
+        publicName={shownName}
         phone={phoneDigits}
         serverSync
         ensureSession={ensurePhotographerSession}
+        then="code"
       />}
 
       {/* Post-login profile-completion wizard - same component, but the
@@ -898,10 +908,9 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
       {completionCtx && showCompletionWizard && (
         <PhotographerOnboarding
           isOpen={showCompletionWizard}
-          onClose={() => {
-            // Hard gate: dismissing does NOT let them through. Profile is
-            // saved incrementally server-side; they re-login to resume.
+          onClose={() => { // finishing later is allowed: every answer is kept, and the dashboard says what is missing
             setShowCompletionWizard(false);
+            if (completionCtx.otpVerified) goOn(completionCtx, true);
           }}
           onFinalize={handleCompletionFinalize}
           onComplete={() => {
@@ -913,16 +922,7 @@ export function AuthPage({ initialView = 'login' }: { initialView?: 'login' | 's
               router.push(buildVerifyOtpUrl(ctx.customerId, { email: ctx.email }));
               return;
             }
-            // Verified + complete → proceed to the normal post-login modal.
-            const userData = { id: ctx.customerId, firstName: ctx.firstName, lastName: ctx.lastName, email: ctx.email, phone: ctx.phone, customerId: ctx.customerId, customerType: ctx.customerType };
-            loginUser(userData, getAuthToken() || '');
-            setLoggedInUserName(ctx.firstName || 'User');
-            setLoggedInUserType(ctx.customerType);
-            showSuccess('Profile complete! Welcome back.');
-            if (appRedirect) { setTimeout(() => returnToAppWithSession(getAuthToken() || '', { customerId: ctx.customerId, email: ctx.email, firstName: ctx.firstName, lastName: ctx.lastName, phone: ctx.phone, customerType: ctx.customerType }), 300); }
-            else if (dashboardReturn) { setTimeout(() => goToPostAuthDestination(), 300); }
-        else if (isBookingRedirect) { setTimeout(() => redirectToBookingDashboard(ctx.customerType), 300); }
-            else { setShowPostLoginModal(true); }
+            goOn(ctx);
           }}
           firstName={completionCtx.firstName}
           lastName={completionCtx.lastName}

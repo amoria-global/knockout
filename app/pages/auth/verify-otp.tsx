@@ -13,6 +13,7 @@ import { getAuthToken, getRefreshToken, setAuthToken } from '@/lib/api/client';
 import { getDashboardUrlWithToken } from '@/lib/utils/dashboard-url';
 import { goToPostAuthDestination } from '@/lib/utils/post-auth-destination';
 import { readOtpHandoff, scrubOtpUrl } from '@/lib/utils/otp-handoff';
+import { getJourney, wantsStudio } from '@/lib/photographer/journey';
 import { persistPhotographerProfile } from '@/lib/photographer/persist-profile';
 import { useNight } from '@/app/booking/night';
 import { useSignCopy } from '@/app/sign/copy';
@@ -203,23 +204,19 @@ function VerifyOtpContent(): React.JSX.Element {
           const token = d?.token || getAuthToken() || undefined;
           verifiedDataRef.current = { ...(d || {}), token };
 
-          // PROFILE-COMPLETION GATE - right after verification. A photographer
-          // whose profile isn't 100% (everything except KYC) must finish it
-          // in the wizard before reaching the dashboard. The backend returned
-          // a token so the wizard's /photographer/* saves authenticate.
+          // Whoever left the studio before the end may finish it here, and may also leave it again: the answers are kept.
           const ct = String(d?.customerType || '');
           const isPhotographer = ct.toLowerCase() === 'photographer';
           const pct = typeof d?.profileCompletionPercentage === 'number'
             ? d.profileCompletionPercentage : 100;
-          if (isPhotographer && pct < 100 && token) {
-            setAuthToken(token);
+          if (isPhotographer && pct < 100 && token) setAuthToken(token);
+          if (isPhotographer && pct < 100 && token && wantsStudio(await getJourney())) {
             setDashboardUrl(token);
             setCompletionCtx({
               firstName: d?.firstName || '',
               lastName: d?.lastName || '',
               phone: d?.phone || '',
             });
-            showSuccess('Account verified! Finish your profile to continue.');
             setShowCompletionWizard(true);
             setLoading(false);
             return;
@@ -313,7 +310,7 @@ function VerifyOtpContent(): React.JSX.Element {
     return (
       <PhotographerOnboarding
         isOpen={true}
-        onClose={() => { setShowCompletionWizard(false); }}
+        onClose={() => { setShowCompletionWizard(false); setSuccess(true); if (appRedirect) returnToApp(dashboardUrl, 'success'); else if (dashboardUrl) goToDashboard(); }}
         onFinalize={async (payload) => {
           await persistPhotographerProfile(payload, completionCtx);
         }}
@@ -325,7 +322,6 @@ function VerifyOtpContent(): React.JSX.Element {
             setTimeout(() => returnToApp(dashboardUrl, 'success'), 1500);
             return;
           }
-          showSuccess('Profile complete! Redirecting to dashboard...');
           setTimeout(() => {
             // dashboardUrl holds the session token, not a URL: here it is
             // simply the "do we have a session" flag. Without one, log in.
