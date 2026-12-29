@@ -53,7 +53,7 @@ export default function Studio(p: Props) {
         {!s.sent && <button type="button" className="js-out" onClick={onClose} disabled={s.sending}>{c.close}</button>}
       </header>
       <div className="js-tray"><Print s={s} c={c} name={name} /></div>
-      <main ref={room}>
+      <div className="js-room" ref={room}>
         {!s.ready ? <div className="js-ask" role="status"><h2 tabIndex={-1}>...</h2></div> : s.sent ? <Sent c={c} s={s} p={p} first={first} /> : (
           <div className="js-ask" key={s.step}>
             {hello && s.step !== 'send' && <p className="js-hello"><b><Pen text={s.back ? c.again(first) : c.hello(first)} /></b>{s.back ? c.againLine : c.helloLine}</p>}
@@ -61,7 +61,7 @@ export default function Studio(p: Props) {
             <Question s={s} c={c} name={name} />
           </div>
         )}
-      </main>
+      </div>
       {s.bad && <p className="js-bad" role="alert">{c.bad[s.bad]}{(s.bad === 'net' || s.bad === 'load') && <button type="button" onClick={() => (s.bad === 'load' ? s.load() : void s.save())}>{c.retry}</button>}</p>}
     </div>
   );
