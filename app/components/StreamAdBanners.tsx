@@ -1,5 +1,6 @@
 'use client';
 
+import { sized } from '../user/photographers/crop';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -70,7 +71,7 @@ export const GlassBottomBanner: React.FC<AdBannerProps> = ({ ad, onClose, onCtaC
           />
         ) : (
           <img
-            src={ad.imageUrl}
+            src={ad.imageUrl && sized(ad.imageUrl, 828)}
             alt={ad.title || 'Sponsor'}
             style={{ display: 'block', width: '100%', height: mediaHeight, objectFit: 'cover' }}
           />
@@ -143,7 +144,7 @@ export const CornerCard: React.FC<AdBannerProps> = ({ ad, onClose, onCtaClick, i
         style={{ position: 'relative', cursor: ad.ctaUrl ? 'pointer' : 'default' }}
       >
         <img
-          src={ad.imageUrl}
+          src={ad.imageUrl && sized(ad.imageUrl, 828)}
           alt={ad.title || 'Sponsor'}
           style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
         />
@@ -205,7 +206,7 @@ export const SidePanel: React.FC<AdBannerProps & { position?: 'right' | 'below' 
         style={{ position: 'relative', cursor: ad.ctaUrl ? 'pointer' : 'default' }}
       >
         <img
-          src={ad.imageUrl}
+          src={ad.imageUrl && sized(ad.imageUrl, 828)}
           alt={ad.title || 'Sponsor'}
           style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
         />
@@ -284,7 +285,7 @@ export const TopRibbon: React.FC<AdBannerProps> = ({ ad, onClose, onCtaClick, is
           />
         ) : (
           <img
-            src={ad.imageUrl}
+            src={ad.imageUrl && sized(ad.imageUrl, 828)}
             alt={ad.title || 'Sponsor'}
             style={{ display: 'block', width: '100%', height: mediaHeight, objectFit: 'cover' }}
           />

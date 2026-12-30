@@ -1,0 +1,6 @@
+/* A picture that stands in for a film moves a little by itself, so a page is alive on the weakest line too. No data, and the graphics chip does it. */
+@media (prefers-reduced-motion: no-preference) { [data-drift] { animation: ck-drift 17s ease-in-out infinite alternate; } }
+@keyframes ck-drift { from { scale: 1.02; } to { scale: 1.13; translate: -1.4% -1%; } }
+/* In the hero the frame stands round a face, so the picture may only move a little there. */
+@media (prefers-reduced-motion: no-preference) { .ln-scene [data-drift] { animation-name: ck-drift-little; } }
+@keyframes ck-drift-little { from { scale: 1; } to { scale: 1.045; translate: -.6% -.4%; } }

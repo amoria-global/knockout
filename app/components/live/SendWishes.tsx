@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { Identity } from '@/lib/live/composer';
 import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
+import type { StudioEvent } from '../../studio/Studio';
 import { Icon } from './icons';
 import { WishComposer } from './WishComposer';
 
@@ -16,8 +17,10 @@ export function SendWishes({
   account,
   getFingerprint,
   onSent,
+  event,
 }: {
   eventId: string;
+  event?: StudioEvent;
   /** Wishes are closed once the event has ended. */
   closed?: boolean;
   account: Identity | null;
@@ -56,7 +59,7 @@ export function SendWishes({
           </button>
         </div>
       </div>
-      {kind ? <WishComposer eventId={eventId} kind={kind} account={account} getFingerprint={getFingerprint} onClose={() => setKind(null)} onSent={onSent} /> : null}
+      {kind ? <WishComposer event={event} eventId={eventId} kind={kind} account={account} getFingerprint={getFingerprint} onClose={() => setKind(null)} onSent={onSent} /> : null}
     </section>
   );
 }

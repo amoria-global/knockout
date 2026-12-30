@@ -10,6 +10,7 @@ vi.mock('@/lib/live/qr', () => ({ qrDataUrl: async () => 'data:image/png;base64,
 vi.mock('@/lib/fingerprint', () => ({ getDeviceId: async () => 'fp' }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
 const fetchEvent = vi.fn();
+vi.mock('@/app/components/navbar', () => ({ default: () => null }));
 vi.mock('@/lib/seo/seo', () => ({
   absUrl: (u?: string) => u,
   fetchEventForSeo: (...a: unknown[]) => fetchEvent(...a),
@@ -17,7 +18,7 @@ vi.mock('@/lib/seo/seo', () => ({
   SITE_URL: 'https://connekyt.com',
 }));
 
-import { WishesMemoriesCard } from './WishesMemoriesCard';
+import Table from '@/app/wishes/Table';
 import { EventWhenCard, HostedByCard } from './EventCards';
 import WishPage, { generateMetadata } from '@/app/wish/[id]/page';
 
@@ -33,23 +34,39 @@ afterEach(() => {
   host.remove();
 });
 const render = (el: React.ReactElement) => act(() => root.render(el));
-const tab = (t: string) => [...host.querySelectorAll('[role="tab"]')].find((b) => b.textContent === t) as HTMLButtonElement;
+const tab = (t: string) => [...host.querySelectorAll('.wt [role="tab"]')].find((b) => b.querySelector('b')?.textContent === t) as HTMLButtonElement;
+const EVENT = { id: 'e1', title: 'Bible Revival', day: 'Fri, 27 Nov 2026' };
+const button = (t: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === t) as HTMLButtonElement;
+const nameBox = () => host.querySelector('.wt input[type="text"]') as HTMLInputElement;
 
-describe('WishesMemoriesCard', () => {
-  it('opens on Send my wish with the compact form, then Invite loved ones with the QR, Share link, Copy and Save QR', async () => {
-    render(<WishesMemoriesCard eventId="e1" title="Bible Revival" />);
-    expect(host.textContent).toContain('Wishes & memories');
-    expect(host.textContent).toContain('Shown on screen during the event');
-    expect(tab('Send my wish').getAttribute('aria-selected')).toBe('true');
-    expect(host.querySelector('input[aria-label="Your name"]')).toBeTruthy();
-    expect(host.textContent).toContain('Video · 90 sec');
-    expect(host.textContent).toContain("Some of the people you love can't be here.");
-
+describe('the table where a wish is made', () => {
+  it('has the card first, then the camera, then the envelope with the code and every way to share', async () => {
+    render(<Table event={EVENT} />);
+    expect(tab('Write a card').getAttribute('aria-selected')).toBe('true');
+    expect(nameBox()).toBeTruthy();
+    await act(async () => tab('Record a video').click());
+    expect(button('Open the camera')).toBeTruthy();
     await act(async () => tab('Invite loved ones').click());
-    expect(tab('Invite loved ones').getAttribute('aria-selected')).toBe('true');
-    expect(host.querySelector('img[alt="QR code for wish link"]')).toBeTruthy();
-    for (const label of ['Share link', 'Copy', 'Save QR']) expect(host.textContent).toContain(label);
-    expect(host.querySelector('input[aria-label="Your name"]')).toBeNull();
+    expect(host.textContent).toContain("Some of the people you love can't be here.");
+    expect(host.querySelector('img[alt="QR code of the wish link"]')).toBeTruthy();
+    for (const label of ['Share the link', 'Copy the link', 'Save the QR code']) expect(button(label), label).toBeTruthy();
+    expect(host.querySelector('a[href^="https://wa.me/"]')).toBeTruthy();
+    expect(nameBox()).toBeNull();
+  });
+
+  it('says what is missing, and does not open the camera without a name', async () => {
+    try { localStorage.clear(); } catch {}
+    render(<Table event={EVENT} start="video" />);
+    await act(async () => button('Open the camera').click());
+    expect(host.querySelector('[role="alert"]')!.textContent).toBe('Please write your name first.');
+    expect(document.activeElement).toBe(nameBox());
+  });
+
+  it('speaks three languages with the same words in each', async () => {
+    const { WISH_WORDS } = await import('@/app/wishes/copy');
+    const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v).map((x) => `${k}.${x}`) : [k])).sort();
+    expect(keys(WISH_WORDS.fr)).toEqual(keys(WISH_WORDS.en));
+    expect(keys(WISH_WORDS.es)).toEqual(keys(WISH_WORDS.en));
   });
 });
 
@@ -97,11 +114,11 @@ describe('the wish page', () => {
   it('shows the cover, title, date and the form, and the invited line only for a usable name', async () => {
     fetchEvent.mockResolvedValue(ev);
     const html = await page('Grace');
-    expect(html).toContain('background-image:url(&quot;https://cdn.example/c.jpg&quot;)');
+    expect(html).toContain('src="https://cdn.example/c.jpg"');
     expect(html).toContain('Bible Revival Conference');
-    expect(html).toContain('WED, 27 NOV 2999 · 4:11 PM');
+    expect(html).toContain('Wednesday, 27 November 2999 · 4:11 PM');
     expect(html).toContain('Grace invited you to send a wish for this event.');
-    expect(html).toContain('Create a Wish Card ✨');
+    expect(html).toContain('id="wishes"');
     expect(await page('<>')).not.toContain('invited you');
     expect(await page()).not.toContain('invited you');
   });
@@ -111,7 +128,7 @@ describe('the wish page', () => {
     const ended = await page();
     expect(ended).toContain('Wishes for this event are closed');
     expect(ended).toContain('Bible Revival Conference');
-    expect(ended).not.toContain('Create a Wish Card ✨');
+    expect(ended).not.toContain('id="wishes"');
     expect(ended).toContain('View event');
 
     fetchEvent.mockResolvedValue(null);
@@ -124,7 +141,6 @@ describe('the wish page', () => {
 });
 
 import { WishInvitesField } from './WishInvitesField';
-import { WishForm } from './WishForm';
 
 const setValue = (el: Element, v: string) => {
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -167,45 +183,52 @@ describe('WishInvitesField', () => {
 });
 
 describe('Wish invites on the event page card', () => {
-  it('disabled: only the send form, no switch, no heartfelt line', () => {
-    render(<WishesMemoriesCard eventId="e1" title="Bible Revival" invites={false} />);
-    expect(host.querySelector('[role="tablist"]')).toBeNull();
+  it('disabled: a card or a video, no envelope and no heartfelt line', () => {
+    render(<Table event={EVENT} invites={false} />);
+    expect(host.querySelectorAll('.wt [role="tab"]')).toHaveLength(2);
     expect(host.textContent).not.toContain('Invite loved ones');
     expect(host.textContent).not.toContain("Some of the people you love can't be here.");
-    expect(host.querySelector('input[aria-label="Your name"]')).toBeTruthy();
-    expect(host.textContent).toContain('Video · 90 sec');
+    expect(nameBox()).toBeTruthy();
+    expect(tab('Record a video')).toBeTruthy();
+  });
+
+  it('a shared link to an event whose host switched invites off says so', async () => {
+    fetchEvent.mockResolvedValue({ id: 'e1', title: 'Bible Revival', eventDate: '2999-11-27', startTime: '16:11', eventStatus: 'PUBLISHED', allowWishInvites: false });
+    const html = renderToStaticMarkup(await WishPage({ params: Promise.resolve({ id: 'e1' }), searchParams: Promise.resolve({}) }));
+    expect(html).toContain('The host has turned off wish invites for this event.');
+    expect(html).not.toContain('id="wishes"');
   });
 });
 
 describe('wishes are sent with or without the invite marker', () => {
   const CAT = { action: 1, data: { caption: 'Wishes', defaultTemplate: 'general.ribbon-gold', tabs: [{ key: 'recommended', label: 'Recommended' }], templates: [{ id: 'general.ribbon-gold', tab: 'classic', label: 'Gold ribbon', recommended: true }] } };
-  const send = async (variant: 'card' | 'page') => {
-    vi.useFakeTimers();
+  const send = async (via?: 'invite') => {
+    try { localStorage.clear(); } catch {}
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => ({ json: async () => (init?.method === 'POST' ? { action: 1 } : CAT) }) as unknown as Response);
     vi.stubGlobal('fetch', fetchMock);
-    render(<WishForm eventId="e1" variant={variant} />);
-    setValue(host.querySelector('input[aria-label="Your name"]')!, 'Grace');
-    expect(host.querySelector('input[aria-label="Your email"]')).toBeNull();
+    render(<Table event={EVENT} via={via} />);
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    setValue(nameBox(), 'Grace');
+    expect(host.querySelector('input[type="email"]')).toBeNull();
     setValue(host.querySelector('textarea')!, 'Congratulations');
-    await act(async () => { ([...host.querySelectorAll('button')].find((b) => b.textContent === 'Create a Wish Card ✨') as HTMLButtonElement).click(); });
+    // The design that lies in front is chosen already, so the finished card is what opens.
+    await act(async () => button('See my card').click());
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-    await act(async () => { (host.querySelector('.wcf-card') as HTMLButtonElement).click(); });
-    await act(async () => { vi.advanceTimersByTime(400); });
     await act(async () => { host.querySelector('.wcf-preview img')!.dispatchEvent(new Event('load')); });
-    await act(async () => { ([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send Wish Card')) as HTMLButtonElement).click(); });
-    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-    vi.useRealTimers();
+    await act(async () => button('Send this card').click());
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); });
     vi.unstubAllGlobals();
     const post = fetchMock.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'POST')!;
     return JSON.parse((post[1] as { body: string }).body) as Record<string, unknown>;
   };
 
   it("the wish page's form sends the card via=invite", async () => {
-    expect(await send('page')).toMatchObject({ via: 'invite', message: 'Congratulations', template: 'general.ribbon-gold', visibility: 'public' });
+    expect(await send('invite')).toMatchObject({ via: 'invite', message: 'Congratulations', template: 'general.ribbon-gold', visibility: 'public' });
   });
 
   it("a viewer's own wish from the event page sends a card and no marker", async () => {
-    const body = await send('card');
+    const body = await send();
+    expect(host.textContent).toContain('Your card is on its');
     expect(body).not.toHaveProperty('via');
     expect(body).toMatchObject({ template: 'general.ribbon-gold' });
   });
@@ -216,24 +239,17 @@ describe('the card message is never lost', () => {
   const open = async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => CAT }) as unknown as Response));
     try { localStorage.clear(); } catch {}
-    render(<WishForm eventId="e9" variant="card" />);
-    setValue(host.querySelector('input[aria-label="Your name"]')!, 'Grace');
+    render(<Table event={{ ...EVENT, id: 'e9' }} />);
+    setValue(nameBox(), 'Grace');
     setValue(host.querySelector('textarea')!, 'Congratulations on your day');
-    await act(async () => { ([...host.querySelectorAll('button')].find((b) => b.textContent === 'Create a Wish Card ✨') as HTMLButtonElement).click(); });
+    await act(async () => button('See my card').click());
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
   };
-
-  it('labels the box as the card text', () => {
-    render(<WishForm eventId="e9" variant="card" />);
-    expect(host.textContent).toContain('Message on your card');
-    expect(host.textContent).toContain('This is the text printed on your card');
-    expect(host.querySelector('textarea')!.getAttribute('placeholder')).toContain('for your card');
-  });
 
   it('closing the card steps before sending keeps the message so it can be edited', async () => {
     await open();
     expect(host.querySelector('.wcf-sheet')).toBeTruthy();
-    await act(async () => { (host.querySelector('.wcf-x') as HTMLButtonElement).click(); });
+    await act(async () => { (host.querySelector('.wcf .dg-x') as HTMLButtonElement).click(); });
     expect(host.querySelector('.wcf-sheet')).toBeNull();
     expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Congratulations on your day');
     vi.unstubAllGlobals();
@@ -241,7 +257,7 @@ describe('the card message is never lost', () => {
 
   it('keeps an unfinished message for the event across a reload', () => {
     try { localStorage.setItem('wishDraft:e9', 'Half written'); } catch {}
-    render(<WishForm eventId="e9" variant="card" />);
+    render(<Table event={{ ...EVENT, id: 'e9' }} />);
     expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Half written');
     try { localStorage.clear(); } catch {}
   });
@@ -251,15 +267,15 @@ describe('ready-made lines for the card message', () => {
   const LINES = ['Congratulations on your wedding day!', 'Wishing you a lifetime of love and happiness.'];
   const stub = () => vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ action: 1, data: { suggestions: LINES, templates: [], tabs: [] } }) }) as unknown as Response));
   const flushAll = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve(); }); };
-  const chips = () => [...host.querySelectorAll('.wm-sugg-chip')] as HTMLButtonElement[];
+  const chips = () => [...host.querySelectorAll('.wt-ideas button')] as HTMLButtonElement[];
   const box = () => host.querySelector('textarea') as HTMLTextAreaElement;
 
   it('shows the lines the server picked for the event and fills the box on a tap', async () => {
     stub();
     try { localStorage.clear(); } catch {}
-    render(<WishForm eventId="e7" variant="card" />);
+    render(<Table event={{ ...EVENT, id: 'e7' }} />);
     await flushAll();
-    expect(host.textContent).toContain('Need ideas? Tap a line to use it.');
+    expect(host.textContent).toContain('Need words? Take these.');
     expect(chips().map((c) => c.textContent)).toEqual(LINES);
     await act(async () => chips()[0].click());
     expect(box().value).toBe(LINES[0]);
@@ -273,7 +289,7 @@ describe('ready-made lines for the card message', () => {
   it('adds after the words the guest typed and keeps them', async () => {
     stub();
     try { localStorage.clear(); } catch {}
-    render(<WishForm eventId="e7" variant="card" />);
+    render(<Table event={{ ...EVENT, id: 'e7' }} />);
     await flushAll();
     setValue(box(), 'Grace and Paul, we love you.');
     await act(async () => chips()[0].click());
@@ -284,9 +300,9 @@ describe('ready-made lines for the card message', () => {
 
   it('shows no chips when the lines cannot load, and the box still works', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
-    render(<WishForm eventId="e7" variant="card" />);
+    render(<Table event={{ ...EVENT, id: 'e7' }} />);
     await flushAll();
-    expect(host.querySelector('.wm-sugg')).toBeNull();
+    expect(host.querySelector('.wt-ideas')).toBeNull();
     expect(box()).toBeTruthy();
     vi.unstubAllGlobals();
   });

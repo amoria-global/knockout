@@ -42,6 +42,7 @@ import { nameColor } from '@/lib/live/nameColor';
 import { AccessChip, EventHeader, EventInfo, WatchOnTv, EventTabs, InviteOthers, LiveSectionsStyles, PrivacyNote, SendWishes, WishesFeed, WishVideoDialog, useWishFeed } from '../../components/live';
 import type { LiveTab, Wish } from '@/lib/live/types';
 import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
+import { videoFileName } from '@/lib/live/video';
 import { checkAnonymousAccessStatus, anonymousDeviceCheck, handAnonymousAccessToTv, anonymousHeartbeat, deactivateAnonymousSession, getAnonymousViewerCount, registerAnonymousViewer, sendAnonymousVideoChat } from '@/lib/APIs/streams/anonymous-viewer';
 import { SeatTaken, WhoWindow, type ViewerInfoData } from '../../events/RoomWindows';
 import SeatWindow from '../../sign/SeatWindow';
@@ -2540,7 +2541,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     setEvents(updatedEvents);
 
     try {
-      const videoFile = new File([videoBlob], `video-message-${Date.now()}.webm`, { type: videoBlob.type || 'video/webm' });
+      const videoFile = new File([videoBlob], videoFileName(videoBlob.type), { type: videoBlob.type || 'video/webm' });
       let success = false;
 
       if (isAuthenticated) {
@@ -2964,7 +2965,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         photographerId: "",
         viewers: 1250,
         category: "Live Events",
-        videoSrc: events.length === 1 ? "/live-stream-2.mp4" : "/bako.mp4",
+        videoSrc: "/landing/lv-concert.mp4",
         streamId: newEventId.trim(),
         startTime: "Just started",
         messages: []
@@ -9316,6 +9317,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           <aside className="lv-side" aria-label="Wishes and invitations">
             {mainEvent?.id ? (
               <SendWishes
+                event={{ title: mainEvent?.title, photo: mainEvent?.photo }}
                 eventId={mainEvent.id}
                 closed={['COMPLETED', 'AWAITING_REVIEW', 'CANCELLED', 'ENDED'].includes(String(mainEvent.eventStatus || '').toUpperCase())}
                 account={lvAccount}
@@ -9791,6 +9793,8 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           onSend={handleSendVideoMessage}
           maxSeconds={MAX_WISH_VIDEO_SECONDS}
           askConsent
+          event={{ title: mainEvent?.title, photo: mainEvent?.photo }}
+          name={(isAuthenticated ? user?.firstName : anonymousViewerName) || ''}
         />
       )}
 

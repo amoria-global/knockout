@@ -57,7 +57,7 @@ export default function QrCodeSvg({
       {q ? (
         <svg viewBox={`0 0 ${q.size} ${q.size}`} width="100%" height="100%" shapeRendering="crispEdges" style={{ display: 'block' }} role="img" aria-label="QR code">
           <rect width={q.size} height={q.size} fill={bgColor} rx={2} />
-          <path d={q.path} fill={fgColor} />
+          <path d={q.path} fill={fgColor} fillRule="evenodd" />
           {includeLogo ? (
             <>
               <rect x={q.badge.x} y={q.badge.y} width={q.badge.side} height={q.badge.side} rx={q.badge.side * 0.22} fill={bgColor} />

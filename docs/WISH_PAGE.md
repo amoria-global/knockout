@@ -25,9 +25,17 @@ Wishes use the existing `POST /public/events/{id}/wishes` and `/wishes/video`, s
 
 ## Event page order
 
-Cover and status, title, countdown, Date and time (one card, with Add to calendar), Wishes and memories (Send my wish |
-Invite loved ones) and the heartfelt line, Hosted by (one card, one row with two chips when the organizer and photographer
-share a user id), About, stream entry, donation, Get notified.
+The hall with title, clock, the main action and "Send a wish"; then the table where a wish is made (`app/wishes/Table.tsx`: a card, a video,
+or an invitation); then the facts with the ticket, about, other events. Wishes stand before the facts on purpose (2026-12-30). They are there
+while the event is coming or live. The invitation page `/wish/<id>` has the same table and marks its wishes `via=invite`.
+
+The front card is drawn by the page while somebody writes, and replaced by the server's print when they rest. Pictures of cards go through
+`lib/media/thin.ts` (500 KB becomes 30 KB).
+
+## The host's look for the code
+
+`GET /public/events/<id>/qr-design` gives a logo, a colour, a shape and a few words (`lib/qr/look.ts`). Every code of an event is drawn in it.
+What a code opens never changes.
 
 ## Not done yet
 

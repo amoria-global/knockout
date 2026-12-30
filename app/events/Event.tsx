@@ -23,6 +23,7 @@ import { clockIn, dayIn, hereClock, hrefOf, kindOf, placeOf } from './facts';
 import { Mark } from './List';
 import { useReminder } from './Remind';
 import Stage from './Stage';
+import { useWishWords } from '../wishes/copy';
 import { useEvent } from './useEvent';
 import { useKept } from './useEvents';
 import '../components/sizes.css';
@@ -31,7 +32,7 @@ import './list.css';
 import './event.css';
 
 const Footer = dynamic(() => import('../components/footer'));
-const Wishes = dynamic(() => import('./Wishes'));
+const Wishes = dynamic(() => import('../wishes/Table'));
 
 /**
  * One event, in the same hall as the list: its picture on the wall, the clock running on it, and the one thing to do under it. Below stands
@@ -39,7 +40,7 @@ const Wishes = dynamic(() => import('./Wishes'));
  */
 export default function Event({ id, initial }: { id: string | null; initial: PublicEvent | null }) {
   useThemedPage();
-  const { c: w, locale } = useEventsCopy(), c = useEventCopy(), s = useEvent(id, initial, c), { kept, toggle } = useKept(), e = s.e;
+  const { c: w, locale } = useEventsCopy(), c = useEventCopy(), { c: wish } = useWishWords(), s = useEvent(id, initial, c), { kept, toggle } = useKept(), e = s.e;
   const rm = useReminder(s.state === 'UPCOMING' ? e?.id : undefined, e?.title ?? '', w), [note, setNote] = useState(''), [all, setAll] = useState(false);
   const acts = useRef<HTMLDivElement>(null), near = useSeen(acts, { margin: '-64px 0px 0px 0px' }), ticket = useRef<HTMLElement>(null), atTicket = useSeen(ticket, { threshold: .5 });
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 3200); return () => clearTimeout(t); }, [note]);
@@ -70,6 +71,7 @@ export default function Event({ id, initial }: { id: string | null; initial: Pub
     if (way === 'remind') return <button type="button" className={cls} aria-pressed={rm.on} disabled={rm.busy} onClick={rm.toggle}>{rm.on ? <><Icon name="check" size={18} />{w.reminded}</> : w.remind}</button>;
     return <a className={cls} href={way.href} onClick={(x) => { if (s.place?.allowed === false && state === 'UPCOMING') { x.preventDefault(); s.show('place'); } }}>{way.say}</a>;
   };
+  const wishes = state === 'UPCOMING' || state === 'LIVE', toWishes = () => document.getElementById('wishes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const cost = !s.paid ? c.free : `${s.currency} ${s.price.toLocaleString('en-US')}`;
 
   return shell(
@@ -83,11 +85,15 @@ export default function Event({ id, initial }: { id: string | null; initial: Pub
         {starts && <div className="ev-clock"><Clock to={starts} c={w} onZero={s.retry} /></div>}
         <div className="ln-acts oe-acts" ref={acts}>
           {main()}
+          {wishes && <button type="button" className="ln-btn ev-glass oe-love" onClick={toWishes}><i aria-hidden="true" />{wish.hero}</button>}
           {state === 'UPCOMING' && way !== 'remind' && <button type="button" className="ln-btn ev-glass" aria-pressed={rm.on} disabled={rm.busy} onClick={rm.toggle}>{rm.on ? w.reminded : w.remind}</button>}
           <button type="button" className="ev-hold ck-keep-radius" aria-label={c.share} title={c.share} onClick={share}><Icon name="share" /></button>
           <button type="button" className="ev-hold ck-keep-radius" aria-pressed={saved} aria-label={saved ? w.unkeep(e.title) : w.keep(e.title)} title={saved ? w.unkeep(e.title) : w.keep(e.title)} onClick={() => toggle(e.id)}><Mark on={saved} /></button>
         </div>
       </Stage>
+
+      {/* Wishes come before the facts: they are what somebody can give to the people of this event, and only before it ends. */}
+      {wishes && <Wishes event={{ id: e.id, title: e.title, photo: e.eventPhoto || null, day }} live={state === 'LIVE'} invites={invitesOn(e.allowWishInvites)} />}
 
       <div className="ln-in oe-body">
         <div className="oe-main">
@@ -129,8 +135,6 @@ export default function Event({ id, initial }: { id: string | null; initial: Pub
         </aside>
       </div>
 
-      {state === 'UPCOMING' && <Wishes e={e} c={c} invites={invitesOn(e.allowWishInvites)} />}
-
       {s.others.length > 0 && (
         <section className="ln-in oe-others" aria-labelledby="oe-others">
           <div><Title id="oe-others" text={c.others} /><a className="ln-text" href="/user/events">{c.all}</a></div>
@@ -138,7 +142,7 @@ export default function Event({ id, initial }: { id: string | null; initial: Pub
         </section>
       )}
 
-      {way && way !== 'seat' && <div className="oe-dock" data-on={(!near && !atTicket) || undefined} inert={near || atTicket}><p><b>{e.title}</b>{state !== 'ENDED' && <span>{cost}</span>}</p>{main()}</div>}
+      {way && way !== 'seat' && <div className="oe-dock" data-on={(!near && !atTicket) || undefined} inert={near || atTicket}><p><b>{e.title}</b>{state !== 'ENDED' && <span>{cost}</span>}</p>{wishes && <button type="button" className="oe-heart ck-keep-radius" aria-label={wish.hero} title={wish.hero} onClick={toWishes}><i aria-hidden="true" /></button>}{main()}</div>}
       <EventWindows s={s} e={e} c={c} locale={locale} />
       {rm.view}
       {note && <p className="ev-note" role="status">{note}</p>}

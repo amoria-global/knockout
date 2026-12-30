@@ -1,5 +1,6 @@
 'use client';
 
+import Thin from '../Thin';
 import { useEffect, useRef, useState } from 'react';
 import { formatClock } from '@/lib/live/composer';
 import type { FeedState, Wish } from '@/lib/live/types';
@@ -136,7 +137,7 @@ export function WishesFeed({
                   <span className="lv-wish-name">{w.authorName}</span>
                   {w.cardUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={w.cardUrl} alt={`Wish card from ${w.authorName}: ${w.message}`} loading="lazy" style={{ width: '100%', borderRadius: 12, display: 'block', marginTop: 6 }} />
+                    <Thin w={640} src={w.cardUrl} alt={`Wish card from ${w.authorName}: ${w.message}`} loading="lazy" style={{ width: '100%', borderRadius: 12, display: 'block', marginTop: 6 }} />
                   ) : (
                     <p className="lv-wish-msg">{w.message && w.message !== '[Video Wish]' ? w.message : w.type === 'video' ? 'Video wish' : ''}</p>
                   )}

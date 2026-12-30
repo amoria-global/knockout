@@ -88,11 +88,11 @@ export function LiveV2Chrome({
   useEffect(() => {
     if (view !== 'qr' || !pageUrl) return;
     let alive = true;
-    qrDataUrl(pageUrl, 440).then((u) => alive && setQr(u)).catch(() => alive && setQr(null));
+    qrDataUrl(pageUrl, 440, eventId).then((u) => alive && setQr(u)).catch(() => alive && setQr(null));
     return () => {
       alive = false;
     };
-  }, [view, pageUrl]);
+  }, [view, pageUrl, eventId]);
 
   useEffect(() => {
     if (!view) return;

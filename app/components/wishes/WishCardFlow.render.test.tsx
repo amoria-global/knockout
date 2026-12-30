@@ -53,22 +53,22 @@ describe('WishCardFlow', () => {
     const onSent = vi.fn();
     await act(async () => root.render(<WishCardFlow eventId="e1" name="Joel Ma" message="Happy wedding day" visibility="public" getFingerprint={async () => 'fp'} onClose={() => undefined} onSent={onSent} onAnother={onAnother} />));
     await flush();
-    expect(host.textContent).toContain('Choose a Card Format');
+    expect(host.textContent).toContain('Choose your card');
     // Recommended shows the three recommended designs
     expect(host.querySelectorAll('.wcf-card')).toHaveLength(3);
     // another tab filters
     await click([...host.querySelectorAll('.wcf-tab')].find((b) => b.textContent === 'Classic'));
     expect(host.querySelectorAll('.wcf-card')).toHaveLength(2);
-    await click([...host.querySelectorAll('.wcf-tab')].find((b) => b.textContent === 'Recommended'));
+    await click([...host.querySelectorAll('.wcf-tab')].find((b) => b.textContent === 'For this event'));
 
     await click(host.querySelector('.wcf-card'));
     await act(async () => { vi.advanceTimersByTime(400); });
-    expect(host.textContent).toContain('Preview Your Wish Card');
+    expect(host.textContent).toContain('Your card');
     const img = host.querySelector('.wcf-preview img') as HTMLImageElement;
-    expect(img.getAttribute('src')).toContain('/wish-cards/preview?template=wedding.ribbon-gold&name=Joel%20Ma&message=Happy%20wedding%20day');
+    expect(decodeURIComponent(img.getAttribute('src')!)).toContain('/wish-cards/preview?template=wedding.ribbon-gold&name=Joel%20Ma&message=Happy%20wedding%20day');
 
     // the send button waits for the picture
-    const sendBtn = () => [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send Wish Card')) as HTMLButtonElement;
+    const sendBtn = () => [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send this card')) as HTMLButtonElement;
     expect(sendBtn().disabled).toBe(true);
     await act(async () => { img.dispatchEvent(new Event('load')); });
     await click(sendBtn());
@@ -76,10 +76,10 @@ describe('WishCardFlow', () => {
     const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST');
     expect(JSON.parse(post![1].body)).toMatchObject({ name: 'Joel Ma', message: 'Happy wedding day', visibility: 'public', template: 'wedding.ribbon-gold', deviceFingerprint: 'fp' });
     expect(onSent).toHaveBeenCalled();
-    expect(host.textContent).toContain('Your Wish Card has been sent!');
-    expect(host.textContent).toContain('appear on the event screen and live stream');
+    expect(host.textContent).toContain('Your card is on its way');
+    expect(host.textContent).toContain('goes up on the event screen and the live stream');
 
-    await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send Another Wish')));
+    await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send another')));
     expect(onAnother).toHaveBeenCalled();
   });
 
@@ -94,11 +94,11 @@ describe('WishCardFlow', () => {
     await click(host.querySelector('.wcf-card'));
     await act(async () => { vi.advanceTimersByTime(400); });
     await act(async () => { host.querySelector('.wcf-preview img')!.dispatchEvent(new Event('load')); });
-    await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send Wish Card')));
+    await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send this card')));
     await flush();
     expect(host.textContent).toContain('Wishes are closed for this event.');
-    expect(host.textContent).toContain('Preview Your Wish Card');
-    expect(host.textContent).toContain('Private cards are only seen by the host');
+    expect(host.textContent).toContain('Your card');
+    expect(host.textContent).toContain('Only the host will see this card.');
   });
 
   it('never puts a double slash in a picture address when the API address ends in one', () => {
@@ -115,8 +115,8 @@ describe('WishCardFlow', () => {
   it('builds picture addresses and error wording', () => {
     expect(sampleUrl('e1', 'wedding.navy-gold')).toContain('/wish-cards/sample?template=wedding.navy-gold&w=420');
     expect(previewUrl('e1', 't', 'A B', 'x&y')).toContain('name=A%20B&message=x%26y');
-    expect(wishCardError('You are sending too fast, rate limit')).toContain('too quickly');
-    expect(wishCardError('')).toContain('Could not send');
+    expect(wishCardError('You are sending too fast, rate limit')).toContain('very quick');
+    expect(wishCardError('')).toContain('could not be sent');
   });
 
   const setFile = async (name: string) => {
@@ -141,14 +141,14 @@ describe('WishCardFlow', () => {
       return Promise.resolve({ json: async () => ({}) });
     });
     await toPreview();
-    expect(host.textContent).toContain('Photo on your card');
-    expect((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')).not.toContain('photo=');
+    expect(host.textContent).toContain('The photo on your card');
+    expect(decodeURIComponent((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')!)).not.toContain('photo=');
     await setFile('us.jpg');
-    expect((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')).toContain('&photo=ph-1');
-    expect(host.textContent).toContain('Your own photo is shown on the left.');
+    expect(decodeURIComponent((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')!)).toContain('&photo=ph-1');
+    expect(host.textContent).toContain('Your own photo is on it.');
     // send: the wish carries the photo
     await act(async () => { host.querySelector('.wcf-preview img')!.dispatchEvent(new Event('load')); });
-    await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send Wish Card')));
+    await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send this card')));
     await flush();
     const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST' && String(c[0]).endsWith('/wishes'));
     expect(JSON.parse(post![1].body)).toMatchObject({ template: 'wedding.ribbon-gold', photo: 'ph-1' });
@@ -163,7 +163,7 @@ describe('WishCardFlow', () => {
     await toPreview();
     await setFile('us.jpg');
     await click([...host.querySelectorAll('button')].find((b) => b.textContent === 'Use the event photo'));
-    expect((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')).not.toContain('photo=');
+    expect(decodeURIComponent((host.querySelector('.wcf-preview img') as HTMLImageElement).getAttribute('src')!)).not.toContain('photo=');
   });
 
   it('refuses a photo that is too small on the device, without uploading it', async () => {

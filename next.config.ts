@@ -27,7 +27,7 @@ const SECURITY_HEADERS = [
     // attributes, which is how injected markup usually runs. Read the reports for two weeks, then move these into the policy below.
     key: 'Content-Security-Policy-Report-Only',
     value: [
-      "script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.google.com https://www.gstatic.com https://apis.google.com https://appleid.cdn-apple.com",
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com https://www.google.com https://www.gstatic.com https://apis.google.com https://appleid.cdn-apple.com",
       "script-src-attr 'none'",
       `report-uri ${REPORT_TO}`,
     ].join('; '),
@@ -76,7 +76,8 @@ const SECURITY_HEADERS = [
       // *.cloudflarestream.com    - WHEP HTTP SDP exchange in WHEPClient, used by
       //                             events/live-stream.tsx to play paid live streams.
       // appleid.apple.com / appleid.cdn-apple.com - Sign in with Apple popup flow.
-      "connect-src 'self' https://backend.connekyt.com https://dashboard.connekyt.com https://accounts.google.com https://www.googleapis.com wss://backend.connekyt.com https://cdn.jsdelivr.net https://unpkg.com https://*.cloudflarestream.com https://appleid.apple.com https://appleid.cdn-apple.com",
+      // blob: is the face program of the video studio, unpacked on the phone (app/studio/ai.ts).
+      "connect-src 'self' blob: https://backend.connekyt.com https://dashboard.connekyt.com https://accounts.google.com https://www.googleapis.com wss://backend.connekyt.com https://cdn.jsdelivr.net https://unpkg.com https://*.cloudflarestream.com https://appleid.apple.com https://appleid.cdn-apple.com",
       "media-src 'self' blob: https://*.r2.cloudflarestorage.com https://*.cloudflarestream.com",
       // www.google.com - Google Maps embed iframe on the contact page.
       // appleid.apple.com - Sign in with Apple may host its sheet in a frame as well as a popup.
@@ -136,7 +137,7 @@ const nextConfig: NextConfig = {
       },
       {
         // Pictures and clips made for the pages. Give a changed file a new name: browsers keep these for a month.
-        source: '/:folder(opt|fonts)/:file*',
+        source: '/:folder(opt|fonts|studio)/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
       },
       {
