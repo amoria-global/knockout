@@ -3,7 +3,7 @@ import { setTheme, THEME_SCRIPT, themeNow } from './theme';
 
 const html = document.documentElement;
 describe('light and dark', () => {
-  beforeEach(() => { localStorage.clear(); html.removeAttribute('data-ck-theme'); });
+  beforeEach(() => { localStorage.clear(); document.cookie = 'ck_theme=; path=/; max-age=0'; html.removeAttribute('data-ck-theme'); });
   it('is dark until somebody chooses, even where nothing can be stored', () => {
     new Function(THEME_SCRIPT)();
     expect(themeNow()).toBe('dark');
@@ -21,5 +21,12 @@ describe('light and dark', () => {
     expect(html.hasAttribute('data-ck-theme')).toBe(false);
     new Function(THEME_SCRIPT)();
     expect(themeNow()).toBe('light');
+  });
+  it('tells the dashboard, and believes what was chosen there last', () => {
+    setTheme('light');
+    expect(document.cookie).toContain('ck_theme=light');
+    document.cookie = 'ck_theme=dark; path=/'; // the switch in the dashboard was pressed
+    new Function(THEME_SCRIPT)();
+    expect(themeNow()).toBe('dark');
   });
 });
