@@ -15,7 +15,7 @@ export interface StudioProps {
   onClose: () => void; onSend: (video: Blob) => void; maxSeconds?: number;
   /** Ask for the social media agreement after Send, and hand the video over only once it is given. */ askConsent?: boolean;
   event?: StudioEvent; name?: string; /** The message they wrote: subtitles, and something to read from. */ words?: string; locale?: string;
-  /** Inside the phone app there is no saving through the browser. */ inApp?: boolean;
+  /** Inside the phone app there is no saving through the browser. */ inApp?: boolean; /** This device cannot record here; the app then opens its own camera. */ onBroken?: () => void;
 }
 type Tab = 'looks' | 'face' | 'place' | 'air' | 'card';
 type Step = 'opening' | 'ready' | 'count' | 'rolling' | 'done' | 'trouble';
@@ -32,7 +32,7 @@ const FLY = ['heart', 'petal', 'butterfly'];
 const thing = (n: string, k = 4) => { const all = FLY.includes(n) ? 9 : 17, at = all === 9 ? k : 8 + (k - 4) * 2; return <b className="st-prop" style={{ backgroundImage: `url(/studio/props/${n}.webp)`, backgroundSize: `${all * 100}% 100%`, backgroundPosition: `${(at / (all - 1)) * 100}% 0` }} />; };
 
 /** Records a video wish. What is drawn on the screen is what is recorded (engine.ts), and after the last word the sender's name signs it. */
-export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, event, name = '', words = '', locale, inApp }: StudioProps) {
+export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, event, name = '', words = '', locale, inApp, onBroken }: StudioProps) {
   const w = studioWords(locale);
   const eng = useRef<Engine | null>(null), hall = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), film = useRef<HTMLVideoElement>(null), file = useRef<HTMLInputElement>(null);
   const clock = useRef<HTMLSpanElement>(null), ring = useRef<SVGCircleElement>(null), voice = useRef<HTMLElement>(null), rail = useRef<HTMLDivElement>(null), wish = useRef<Partial<Choice>>({}), sent = useRef(false), form = useRef<Shape>('tall');
@@ -66,7 +66,7 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
     };
     e.onLevel = (v) => voice.current?.style.setProperty('--v', v.toFixed(2));
     e.onSlow = () => e.size(e.shape, 'light'); void writesWell().then((ok) => { if (!ok && eng.current === e) e.size(e.shape, 'light'); });
-    e.onFail = () => { setStep('ready'); setNote(w.notNow); };
+    e.onFail = () => { setStep('ready'); setNote(w.notNow); onBroken?.(); };
     return e;
   };
 
@@ -101,7 +101,7 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
 
   const roll = async () => {
     const e = eng.current; if (!e) return; hall.current?.removeAttribute('data-near');
-    try { await e.record(maxSeconds); setPaused(false); setEnding(false); setIdea(0); setStep('rolling'); } catch { setStep('ready'); setNote(w.notNow); }
+    try { await e.record(maxSeconds); setPaused(false); setEnding(false); setIdea(0); setStep('rolling'); } catch { setStep('ready'); setNote(w.notNow); onBroken?.(); }
   };
   useEffect(() => { if (step !== 'count') return; if (!count) { void roll(); return; } const t = setTimeout(() => setCount(count - 1), 1000); return () => clearTimeout(t); }, [step, count]); // eslint-disable-line react-hooks/exhaustive-deps
   const press = () => {
