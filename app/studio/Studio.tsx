@@ -40,9 +40,10 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
   const [timer, setTimer] = useState(3), [count, setCount] = useState(0), [music, setMusic] = useState(false), [lamp, setLamp] = useState(false), [ideas, setIdeas] = useState(false), [idea, setIdea] = useState(0);
   const [paused, setPaused] = useState(false), [ending, setEnding] = useState(false), [back, setBack] = useState(false), [asking, setAsking] = useState(false), [leaving, setLeaving] = useState(false);
   const [got, setGot] = useState<number | null>(null), [note, setNote] = useState(''), [flash, setFlash] = useState(''), [video, setVideo] = useState<{ blob: Blob; url: string } | null>(null);
+  const blind = useRef(0);
   const rolling = step === 'rolling', on = step === 'ready' || step === 'count' || rolling;
 
-  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 4200); return () => clearTimeout(t); }, [note]);
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), Math.max(4200, note.length * 110)); return () => clearTimeout(t); }, [note]);
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(''), 1100); return () => clearTimeout(t); }, [flash]);
 
   const open = useCallback(async (side?: 'user' | 'environment') => {
@@ -66,6 +67,8 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
     };
     e.onLevel = (v) => voice.current?.style.setProperty('--v', v.toFixed(2));
     e.onSlow = () => e.size(e.shape, 'light'); void writesWell().then((ok) => { if (!ok && eng.current === e) e.size(e.shape, 'light'); });
+    // Once it is asked for again; a device that does it twice cannot record here.
+    e.onBlind = () => { setEnding(false); setPaused(false); setStep('ready'); setNote(w.blind); if (++blind.current > 1) onBroken?.(); };
     e.onFail = () => { setStep('ready'); setNote(w.notNow); onBroken?.(); };
     return e;
   };
@@ -99,11 +102,12 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
     } finally { if (heavy) setGot(null); }
   };
 
-  const roll = async () => {
+  const roll = async (still: () => boolean) => {
     const e = eng.current; if (!e) return; hall.current?.removeAttribute('data-near');
+    await e.ready(); if (!still()) return; // they may have stopped the countdown meanwhile
     try { await e.record(maxSeconds); setPaused(false); setEnding(false); setIdea(0); setStep('rolling'); } catch { setStep('ready'); setNote(w.notNow); onBroken?.(); }
   };
-  useEffect(() => { if (step !== 'count') return; if (!count) { void roll(); return; } const t = setTimeout(() => setCount(count - 1), 1000); return () => clearTimeout(t); }, [step, count]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (step !== 'count') return; if (!count) { let still = true; void roll(() => still); return () => { still = false; }; } const t = setTimeout(() => setCount(count - 1), 1000); return () => clearTimeout(t); }, [step, count]); // eslint-disable-line react-hooks/exhaustive-deps
   const press = () => {
     if (step === 'count') setStep('ready');
     else if (rolling) { if (ending) return; setPaused(false); setEnding(true); eng.current?.finish(); } else if (step === 'ready') { setCount(timer); setStep('count'); }
@@ -181,7 +185,7 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
       {event?.photo && <img className="st-far" src={sized(event.photo, 128)} alt="" aria-hidden="true" />}
       <div className="st-box" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={stopTouch}>
         {step === 'opening' && <p className="st-wait" role="status">{w.opening}</p>}
-        {step === 'count' && count > 0 && <b key={count} className="st-count" role="status">{count}</b>}
+        {step === 'count' && <b key={count} className="st-count" role="status" aria-label={count ? undefined : w.opening}>{count || '…'}</b>}
         {flash && step !== 'count' && <em key={flash} className="st-name" aria-hidden="true">{flash}</em>}
         {ideas && on && <p key={rolling ? idea : 'w'} className="st-idea">{words.trim() || w.ideas[rolling ? idea : 0]}</p>}
         {got !== null && <p className="st-got" role="status">{w.fetching(Math.round(got * 100))}</p>}
