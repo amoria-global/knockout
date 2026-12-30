@@ -102,6 +102,8 @@ export interface SeoEvent {
   streamStatus?: string | null;
   hasLiveStream?: boolean | null;
   allowWishInvites?: boolean;
+  eventTags?: string | null;
+  eventCategory?: { name?: string | null } | null;
   updatedAt?: string;
 }
 

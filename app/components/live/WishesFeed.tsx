@@ -1,5 +1,6 @@
 'use client';
 
+import { useSay } from '@/lib/wishes/Say';
 import Thin from '../Thin';
 import { useEffect, useRef, useState } from 'react';
 import { formatClock } from '@/lib/live/composer';
@@ -7,8 +8,9 @@ import type { FeedState, Wish } from '@/lib/live/types';
 import { Icon } from './icons';
 
 function Skeleton() {
+  const say = useSay();
   return (
-    <div role="status" aria-label="Loading wishes" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div role="status" aria-label={say('Loading wishes')} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {[0, 1, 2].map((i) => (
         <div className="lv-skel" key={i}>
           <i style={{ width: 44, height: 44, borderRadius: 22 }} />
@@ -23,6 +25,7 @@ function Skeleton() {
 }
 
 function Menu({ wish, canReport, onHideOwn, onReport }: { wish: Wish; canReport: boolean; onHideOwn: (w: Wish) => void; onReport?: (w: Wish) => void }) {
+  const say = useSay();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,7 +41,7 @@ function Menu({ wish, canReport, onHideOwn, onReport }: { wish: Wish; canReport:
   }, [open]);
   return (
     <div className="lv-menu-wrap" ref={ref}>
-      <button type="button" className="lv-icon-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`More options for the wish from ${wish.authorName}`} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="lv-icon-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`${say('More options for the wish from')} ${wish.authorName}`} onClick={() => setOpen((o) => !o)}>
         <Icon name="more" size={18} />
       </button>
       {open ? (
@@ -53,7 +56,7 @@ function Menu({ wish, canReport, onHideOwn, onReport }: { wish: Wish; canReport:
             </button>
           ) : (
             <button type="button" role="menuitem" onClick={() => setOpen(false)}>
-              Sign in to report a wish
+              {say('Sign in to report a wish')}
             </button>
           )}
         </div>
@@ -94,11 +97,12 @@ export function WishesFeed({
   onReport?: (w: Wish) => void;
   canReport?: boolean;
 }) {
+  const say = useSay();
   const shown = variant === 'preview' ? wishes.slice(0, 3) : wishes;
   return (
-    <section className={`lv-card lv-feed lv-feed--${variant}`} aria-label="Wishes and memories">
+    <section className={`lv-card lv-feed lv-feed--${variant}`} aria-label={say('Wishes and memories')}>
       <div>
-        <h3>{variant === 'preview' ? 'Latest wishes' : 'Wishes & Memories'}</h3>
+        <h3>{variant === 'preview' ? say('Latest wishes') : say('Wishes & Memories')}</h3>
         {variant === 'preview' ? <p className="lv-sub">Approved by the host</p> : null}
       </div>
       {state === 'loading' ? (
@@ -106,7 +110,7 @@ export function WishesFeed({
       ) : state === 'error' ? (
         <div className="lv-state" role="alert">
           <Icon name="cloudOff" size={22} />
-          Could not load the wishes.
+          {say('Could not load the wishes.')}
           <button type="button" className="lv-btn" onClick={onRetry}>
             Try again
           </button>
@@ -114,7 +118,7 @@ export function WishesFeed({
       ) : shown.length === 0 ? (
         <div className="lv-state">
           <Icon name="spark" size={22} />
-          No wishes yet. Be the first to send one.
+          {say('No wishes yet. Be the first to send one.')}
         </div>
       ) : (
         <>
@@ -122,7 +126,7 @@ export function WishesFeed({
             {shown.map((w) => (
               <li className="lv-wish" key={w.id}>
                 {w.type === 'video' ? (
-                  <button type="button" className="lv-thumb" onClick={() => onPlay(w)} aria-label={`Play video wish from ${w.authorName}`}>
+                  <button type="button" className="lv-thumb" onClick={() => onPlay(w)} aria-label={`${say('Play video wish from')} ${w.authorName}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {w.thumbnailUrl ? <img src={w.thumbnailUrl} alt="" /> : w.videoUrl ? <video src={`${w.videoUrl}#t=0.1`} preload="metadata" muted playsInline /> : null}
                     <Icon name="play" size={22} />
@@ -137,9 +141,9 @@ export function WishesFeed({
                   <span className="lv-wish-name">{w.authorName}</span>
                   {w.cardUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <Thin w={640} src={w.cardUrl} alt={`Wish card from ${w.authorName}: ${w.message}`} loading="lazy" style={{ width: '100%', borderRadius: 12, display: 'block', marginTop: 6 }} />
+                    <Thin w={640} src={w.cardUrl} alt={`${say('Wish card from')} ${w.authorName}: ${w.message}`} loading="lazy" style={{ width: '100%', borderRadius: 12, display: 'block', marginTop: 6 }} />
                   ) : (
-                    <p className="lv-wish-msg">{w.message && w.message !== '[Video Wish]' ? w.message : w.type === 'video' ? 'Video wish' : ''}</p>
+                    <p className="lv-wish-msg">{w.message && w.message !== '[Video Wish]' ? w.message : w.type === 'video' ? say('Video wish') : ''}</p>
                   )}
                 </div>
                 <Menu wish={w} canReport={canReport} onHideOwn={onHideOwn} onReport={onReport} />
@@ -164,6 +168,7 @@ export function WishesFeed({
 
 /** Plays a video wish in a dialog. Used by the viewer's feed and the host's queue. */
 export function WishVideoDialog({ wish, onClose }: { wish: Wish | null; onClose: () => void }) {
+  const say = useSay();
   useEffect(() => {
     if (!wish) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -173,7 +178,7 @@ export function WishVideoDialog({ wish, onClose }: { wish: Wish | null; onClose:
   if (!wish?.videoUrl) return null;
   return (
     <div className="lv lv-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="lv-dialog" role="dialog" aria-modal="true" aria-label={`Video wish from ${wish.authorName}`}>
+      <div className="lv-dialog" role="dialog" aria-modal="true" aria-label={`${say('Video wish from')} ${wish.authorName}`}>
         <div className="lv-dialog-head">
           <h3>{wish.authorName}</h3>
           <button type="button" className="lv-icon-btn" onClick={onClose} aria-label="Close video">
@@ -191,6 +196,7 @@ export function WishVideoDialog({ wish, onClose }: { wish: Wish | null; onClose:
  * connection) a clear message with a download link instead of an empty black box.
  */
 function WishVideo({ src, preparing }: { src: string; preparing?: boolean }) {
+  const say = useSay();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   if (failed) {
@@ -204,7 +210,7 @@ function WishVideo({ src, preparing }: { src: string; preparing?: boolean }) {
   return (
     <div style={{ position: 'relative' }}>
       {!ready ? <div className="lv-skel" aria-hidden="true" style={{ position: 'absolute', inset: 0, minHeight: 180 }} /> : null}
-      <video className="lv-preview" src={src} controls autoPlay playsInline preload="metadata" onLoadedData={() => setReady(true)} onError={() => setFailed(true)} aria-label="Video wish" />
+      <video className="lv-preview" src={src} controls autoPlay playsInline preload="metadata" onLoadedData={() => setReady(true)} onError={() => setFailed(true)} aria-label={say('Video wish')} />
     </div>
   );
 }

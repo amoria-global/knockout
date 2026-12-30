@@ -48,6 +48,8 @@ import { SeatTaken, WhoWindow, type ViewerInfoData } from '../../events/RoomWind
 import SeatWindow from '../../sign/SeatWindow';
 import { useWords } from '../../sign/words';
 import Curtain, { curtainFor } from '../../events/Curtain';
+import { asMoments, isWedding, nameOf, type Named } from '@/lib/wishes/naming';
+import { Naming } from '@/lib/wishes/Say';
 import { needsCode } from '../../events/facts';
 import { FrontRow, LivingLight, useEffects, useTap, Velvet } from '../../events/RoomLife';
 import ShotGuard from '../../events/ShotGuard';
@@ -110,6 +112,8 @@ interface EventStream {
   eventStatus?: string;
   /** Whether viewers may invite others to send wishes; refreshed by the existing event status poll. */
   allowWishInvites?: boolean;
+  /** Whether its guests send wishes or moments (lib/wishes/naming.ts). */
+  naming?: Named;
   streamType?: 'entry_fee' | 'invite_token' | null;
   streamFee?: number | null;
   streamFeeCurrencySymbol?: string | null;
@@ -720,6 +724,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             photographerId: (ev.photographerId as string) || prev[0].photographerId,
             photographerAvatar: ((ev.photographer as Record<string, unknown>)?.profilePicture as string) || undefined,
             category: (ev.eventType as string) || (ev.category as string) || prev[0].category,
+            naming: nameOf(ev as Parameters<typeof nameOf>[0]),
             // Preserve existing whepUrl if backend returns null (entry_fee gate)
             whepUrl: (ev.whepUrl as string) || prev[0].whepUrl || undefined,
             hlsManifestUrl: (ev.hlsManifestUrl as string) || prev[0].hlsManifestUrl || undefined,
@@ -1912,7 +1917,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     } catch { /* dismissed */ }
   };
   const lvReport = async (w: Wish) => {
-    if (!mainEvent?.id || !window.confirm('Report this wish as inappropriate?')) return;
+    if (!mainEvent?.id || !window.confirm(mainEvent.naming && !isWedding(mainEvent.naming) ? asMoments('Report this wish as inappropriate?') : 'Report this wish as inappropriate?')) return;
     // The server answers HTTP 200 with action 0 for a refused report (bad target, rate limit), so read the envelope.
     try {
       const res: any = isAuthenticated
@@ -6717,7 +6722,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         {isV2 ? <LivingLight photo={mainEvent?.photo} on={effects.on && !curtain} /> : null}
 
         {/* Main Layout Wrapper: header, then the grid of live-page sections (docs/LIVE_EVENT_STRUCTURE.md) */}
-        <div className="lv lv-page">
+        <Naming event={mainEvent?.naming}><div className="lv lv-page">
           <LiveSectionsStyles />
           <style>{LV_LANDING_OVERRIDES}</style>
           {!isV2 && <EventHeader title={mainEvent?.title || 'Live event'} onBack={handleLeaveStream} onShare={lvShare}
@@ -9342,7 +9347,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
           </aside>
           </div>
           <WishVideoDialog wish={lvPlaying} onClose={() => setLvPlaying(null)} />
-        </div>
+        </div></Naming>
       </div>
 
       {/* Add Event modal removed per design requirements.

@@ -101,11 +101,17 @@ describe('the wish page', () => {
   const ev = { id: 'e1', title: 'Bible Revival Conference', eventDate: '2999-11-27', startTime: '16:11', eventStatus: 'PUBLISHED', eventPhoto: 'https://cdn.example/c.jpg' };
   const page = async (from?: string) => renderToStaticMarkup(await WishPage({ params: Promise.resolve({ id: 'e1' }), searchParams: Promise.resolve(from === undefined ? {} : { from }) }));
 
-  it('sets the rich preview: the cover as og:image, "Send a wish · <title>" and the heartfelt line', async () => {
+  it('speaks of wishes at a wedding only', async () => {
+    fetchEvent.mockResolvedValue({ ...ev, title: 'Aline & Eric', eventCategory: { name: 'Wedding' } });
+    const { generateMetadata } = await import('@/app/wish/[id]/page');
+    expect((await generateMetadata({ params: Promise.resolve({ id: 'e1' }) })).title).toBe('Send a wish · Aline & Eric');
+  });
+
+  it('sets the rich preview: the cover as og:image, "Share a moment · <title>" and the heartfelt line', async () => {
     fetchEvent.mockResolvedValue(ev);
     const m = await generateMetadata({ params: Promise.resolve({ id: 'e1' }) });
-    expect(m.title).toBe('Send a wish · Bible Revival Conference');
-    expect(m.openGraph?.title).toBe('Send a wish · Bible Revival Conference');
+    expect(m.title).toBe('Share a moment · Bible Revival Conference');
+    expect(m.openGraph?.title).toBe('Share a moment · Bible Revival Conference');
     expect(m.openGraph?.description).toContain("Some of the people you love can't be here.");
     expect(m.openGraph?.images).toEqual([{ url: 'https://cdn.example/c.jpg' }]);
     expect((m.twitter as { card: string }).card).toBe('summary_large_image');
@@ -117,7 +123,7 @@ describe('the wish page', () => {
     expect(html).toContain('src="https://cdn.example/c.jpg"');
     expect(html).toContain('Bible Revival Conference');
     expect(html).toContain('Wednesday, 27 November 2999 · 4:11 PM');
-    expect(html).toContain('Grace invited you to send a wish for this event.');
+    expect(html).toContain('Grace invited you to share a moment for this event.');
     expect(html).toContain('id="wishes"');
     expect(await page('<>')).not.toContain('invited you');
     expect(await page()).not.toContain('invited you');
@@ -126,7 +132,7 @@ describe('the wish page', () => {
   it('closes for an ended event, keeping the cover and title, and for an unpublished one, showing nothing about it', async () => {
     fetchEvent.mockResolvedValue({ ...ev, eventDate: '2020-01-01', eventStatus: 'COMPLETED' });
     const ended = await page();
-    expect(ended).toContain('Wishes for this event are closed');
+    expect(ended).toContain('Moments for this event are closed');
     expect(ended).toContain('Bible Revival Conference');
     expect(ended).not.toContain('id="wishes"');
     expect(ended).toContain('View event');
@@ -195,7 +201,7 @@ describe('Wish invites on the event page card', () => {
   it('a shared link to an event whose host switched invites off says so', async () => {
     fetchEvent.mockResolvedValue({ id: 'e1', title: 'Bible Revival', eventDate: '2999-11-27', startTime: '16:11', eventStatus: 'PUBLISHED', allowWishInvites: false });
     const html = renderToStaticMarkup(await WishPage({ params: Promise.resolve({ id: 'e1' }), searchParams: Promise.resolve({}) }));
-    expect(html).toContain('The host has turned off wish invites for this event.');
+    expect(html).toContain('The host has turned off moment invites for this event.');
     expect(html).not.toContain('id="wishes"');
   });
 });

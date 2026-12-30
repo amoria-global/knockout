@@ -3,6 +3,8 @@ import { absUrl, fetchEventForSeo, SITE_NAME, SITE_URL } from '@/lib/seo/seo';
 import { getEventStatus } from '@/lib/events/eventStatus';
 import { HEARTFELT_LINE, sanitizeFrom, wishesOpen } from '@/lib/wishes/wishPage';
 import { invitesOn } from '@/lib/wishes/wishInvites';
+import { asMoments, isWedding, nameOf } from '@/lib/wishes/naming';
+import { Naming } from '@/lib/wishes/Say';
 import WishRoom from './WishRoom';
 
 /**
@@ -21,16 +23,16 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
   const ev = await fetchEventForSeo(id);
-  const title = ev?.title ? `Send a wish · ${ev.title}` : 'Send a wish';
+  const say = (t: string) => (ev && !isWedding(nameOf(ev)) ? asMoments(t) : t), line = say(HEARTFELT_LINE), title = ev?.title ? `${say('Send a wish')} · ${ev.title}` : 'Send a wish';
   const image = absUrl(ev?.eventPhoto);
   const url = `${SITE_URL}/wish/${encodeURIComponent(id)}`;
   return {
     title,
-    description: HEARTFELT_LINE,
+    description: line,
     robots: { index: false, follow: true },
     alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: SITE_NAME, title, description: HEARTFELT_LINE, url, images: image ? [{ url: image }] : undefined },
-    twitter: { card: 'summary_large_image', title, description: HEARTFELT_LINE, images: image ? [image] : undefined },
+    openGraph: { type: 'website', siteName: SITE_NAME, title, description: line, url, images: image ? [{ url: image }] : undefined },
+    twitter: { card: 'summary_large_image', title, description: line, images: image ? [image] : undefined },
   };
 }
 
@@ -40,9 +42,9 @@ export default async function WishPage({ params, searchParams }: { params: Param
   const ev = await fetchEventForSeo(id);
   const open = !!ev && wishesOpen(ev), allowed = invitesOn(ev?.allowWishInvites);
   return (
-    <WishRoom
+    <Naming event={ev ? nameOf(ev) : null}><WishRoom
       id={id} title={ev?.title ?? undefined} photo={ev ? absUrl(ev.eventPhoto) : undefined} date={ev?.eventDate ?? undefined} time={ev?.startTime ?? undefined}
       from={sanitizeFrom(from) || undefined} live={!!ev && getEventStatus(ev) === 'LIVE'} shut={!ev ? 'gone' : !open ? 'over' : !allowed ? 'off' : undefined}
-    />
+    /></Naming>
   );
 }
