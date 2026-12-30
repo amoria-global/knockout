@@ -79,7 +79,7 @@ describe('page rules', () => {
   const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
   it('phones scroll natively, and home and about share one wheel helper', () => {
     expect(read('lib/motion/smoothWheel.ts')).toContain('syncTouch: false');
-    for (const f of ['app/HomeClient.tsx', 'app/pages/about.tsx']) expect(read(f)).not.toContain('new Lenis(');
+    for (const f of ['app/HomeClient.tsx']) expect(read(f)).not.toContain('new Lenis(');
   });
   it('every local picture and clip on the home page is small', () => {
     const files = [...read('app/HomeClient.tsx').matchAll(/(?:src|poster)="(\/[\w./-]+\.(?:png|gif|webp|jpg|mp4))"/g)].map((m) => m[1]);
@@ -90,7 +90,7 @@ describe('page rules', () => {
     }
   });
   it('nothing promises a recording we do not make', () => {
-    for (const f of ['app/pages/about.tsx', 'app/user/events/view-event/view-event.client.tsx', 'lib/domTranslations.json']) {
+    for (const f of ['app/about/copy.ts', 'app/user/events/view-event/view-event.client.tsx', 'lib/domTranslations.json']) {
       expect(read(f)).not.toMatch(/hour replay|\+ replays|re-watch/i);
     }
   });

@@ -1,5 +1,4 @@
-import React from "react";
-import About from "../../pages/about";
+import About from '../../about/About';
 import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
@@ -8,12 +7,4 @@ export const metadata = staticPageMetadata({
   path: "/user/about",
 });
 
-const AboutPage = () => {
-  return (
-    <div>
-      <About />
-    </div>
-  );
-};
-
-export default AboutPage;
+export default function AboutPage() { return <About />; }
