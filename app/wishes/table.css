@@ -26,6 +26,7 @@
 
 .wt-scene { position: relative; display: grid; place-items: center; min-height: 470px; } .wt-scene > * { animation: wt-in .6s var(--out) both; }
 /* The cards of this event, the way they lie on a table. */
+.wt-show { display: flex; align-items: center; gap: 13px; min-height: 48px; cursor: pointer; } .wt-form .wt-show input { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; accent-color: #e00b84; } .wt-show b { display: block; font-size: 18px; line-height: 1.25; } .wt-show small { font-size: 15px; color: var(--soft); }
 .wt-fan { position: relative; width: 100%; aspect-ratio: 1500 / 1130; }
 .wt .wt-card { position: absolute; left: 4%; top: 13%; width: 92%; aspect-ratio: 1500 / 960; padding: 0; overflow: hidden; background: var(--hollow); border: 0; border-radius: 16px; box-shadow: 0 2px 4px rgba(8, 20, 48, .18), 0 26px 54px rgba(8, 20, 48, .32); cursor: pointer; transition: rotate .6s var(--out), translate .6s var(--out), scale .6s var(--out); }
 .wt-print { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: wt-print .5s both; } @keyframes wt-print { from { opacity: 0; } }
