@@ -14,7 +14,7 @@ const text = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileRe
  */
 export default function ForApp() {
   const [given, setGiven] = useState<Given | null>(null), [part, setPart] = useState<number | null>(null);
-  useEffect(() => { setGiven((window as unknown as Bridge).__studio ?? {}); tell({ t: 'here' }); }, []);
+  useEffect(() => { const w = window as unknown as Bridge & { __give?: (g: Given) => void }; w.__give = (g) => setGiven(g); setGiven(w.__studio ?? {}); tell({ t: 'here' }); }, []);
   const hand = async (video: Blob) => {
     const all = Math.max(1, Math.ceil(video.size / PIECE)); setPart(0); tell({ t: 'start', type: video.type || 'video/mp4', size: video.size, all });
     try {
@@ -28,5 +28,5 @@ export default function ForApp() {
   };
   if (!given) return null;
   if (part !== null) return <div className="st" role="status"><p style={{ fontSize: 22 }}>{Math.round(part * 100)} %</p></div>;
-  return <Studio inApp onClose={() => tell({ t: 'close' })} onSend={(v) => void hand(v)} maxSeconds={given.max ?? 90} locale={given.lang} name={given.name} words={given.words} event={{ title: given.title, day: given.day, photo: given.photo }} />;
+  return <Studio inApp onBroken={() => tell({ t: 'failed' })} onClose={() => tell({ t: 'close' })} onSend={(v) => void hand(v)} maxSeconds={given.max ?? 90} locale={given.lang} name={given.name} words={given.words} event={{ title: given.title, day: given.day, photo: given.photo }} />;
 }
