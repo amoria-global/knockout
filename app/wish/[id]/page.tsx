@@ -1,15 +1,13 @@
 import type { Metadata } from 'next';
-import { WishForm } from '@/app/components/wishes/WishForm';
-import { WishStyles } from '@/app/components/wishes/WishStyles';
 import { absUrl, fetchEventForSeo, SITE_NAME, SITE_URL } from '@/lib/seo/seo';
-import { eventWhen } from '@/lib/events/eventWhen';
-import { HEARTFELT_LINE, invitedByLine, wishesOpen } from '@/lib/wishes/wishPage';
-import { invitesOn, WISH_INVITES_OFF_NOTICE } from '@/lib/wishes/wishInvites';
-import { InviteSomeone } from './InviteSomeone';
+import { getEventStatus } from '@/lib/events/eventStatus';
+import { HEARTFELT_LINE, sanitizeFrom, wishesOpen } from '@/lib/wishes/wishPage';
+import { invitesOn } from '@/lib/wishes/wishInvites';
+import WishRoom from './WishRoom';
 
 /**
  * The page a shared wish link or QR opens (also the mobile app's wish screen): the event's cover, date and title, an
- * optional "<Name> invited you" line, then the wish form. Rendered on the server from the public event so chat apps get
+ * optional "<Name> invited you" line, then the table where a wish is made (app/wishes/Table). Rendered on the server from the public event so chat apps get
  * the cover, title and the heartfelt line as a rich preview. An unpublished event answers "not available", so nothing about
  * it is shown, only that wishes are closed. Wishes go through the same endpoint and host approval as the event page's.
  */
@@ -40,41 +38,11 @@ export default async function WishPage({ params, searchParams }: { params: Param
   const { id } = await params;
   const from = first((await searchParams).from);
   const ev = await fetchEventForSeo(id);
-  const invitesAllowed = invitesOn(ev?.allowWishInvites);
-  const open = !!ev && wishesOpen(ev) && invitesAllowed;
-  const when = ev ? eventWhen(ev) : { date: '', time: '' };
-  const chip = [when.date.toUpperCase(), when.time.split(' · ')[0]].filter(Boolean).join(' · ');
-  const invited = invitedByLine(from);
-  const cover = absUrl(ev?.eventPhoto);
-
+  const open = !!ev && wishesOpen(ev), allowed = invitesOn(ev?.allowWishInvites);
   return (
-    <main className="wp wm">
-      <WishStyles />
-      <header className="wp-hero" style={cover ? { backgroundImage: `url("${cover}")` } : undefined} role="img" aria-label={ev?.title ? `Cover image for ${ev.title}` : 'Event cover'}>
-        <div className="wp-hero-in">
-          {chip ? <span className="wp-chip">{chip}</span> : null}
-          {ev?.title ? <h1 className="wp-title">{ev.title}</h1> : null}
-        </div>
-      </header>
-      <div className="wp-body">
-        {open ? (
-          <>
-            {invited ? <p className="wp-invited"><i className="bi bi-heart-fill" aria-hidden="true" />{invited}</p> : null}
-            <p className="wp-lead">Your message will appear on screen during the event, so you can be part of it from wherever you are.</p>
-            <WishForm eventId={id} variant="page" />
-          </>
-        ) : (
-          <div className="wp-closed" role="status">
-            <i className="bi bi-lock" aria-hidden="true" style={{ fontSize: 24, color: '#9aa3b2' }} />
-            <h2>{ev && !invitesAllowed ? WISH_INVITES_OFF_NOTICE : 'Wishes for this event are closed'}</h2>
-            {!ev ? <p className="wp-lead">This event is not available right now.</p> : null}
-          </div>
-        )}
-        <div className="wp-links">
-          {ev ? <a href={`/user/events/view-event?id=${encodeURIComponent(id)}`}>View event →</a> : <a href="/user/events">Browse events →</a>}
-          {open ? <InviteSomeone eventId={id} title={ev?.title ?? 'this event'} /> : null}
-        </div>
-      </div>
-    </main>
+    <WishRoom
+      id={id} title={ev?.title ?? undefined} photo={ev ? absUrl(ev.eventPhoto) : undefined} date={ev?.eventDate ?? undefined} time={ev?.startTime ?? undefined}
+      from={sanitizeFrom(from) || undefined} live={!!ev && getEventStatus(ev) === 'LIVE'} shut={!ev ? 'gone' : !open ? 'over' : !allowed ? 'off' : undefined}
+    />
   );
 }

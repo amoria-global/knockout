@@ -1,4 +1,6 @@
 'use client';
+import { line as lineNow } from '@/lib/media/line';
+import '../components/drift.css';
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { useCopy } from './copy';
 import { PauseIcon } from './Hero';
@@ -68,7 +70,7 @@ export default function Screens() {
 
         <div className="dv dv-tv">
           <div className="dv-screen">
-            <video key={show} src={near && !calm ? `/landing/tv-${show}.mp4` : undefined} poster={near ? `/landing/tv-${show}.webp` : undefined} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+            <video key={show} src={near && !calm && lineNow() !== 'saving' ? `/landing/tv-${show}.mp4` : undefined} data-drift={(near && lineNow() === 'saving') || undefined} poster={near ? `/landing/tv-${show}.webp` : undefined} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
             <div className="tv-bar"><b className="tv-live"><i />{c.now.live}</b><span>{s.events[show]}</span></div>
             <p className="tv-word" key={`w-${show}`} aria-hidden="true">{s.words[show]}</p>
             <div className="tv-wishes">

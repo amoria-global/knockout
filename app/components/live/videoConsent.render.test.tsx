@@ -111,14 +111,16 @@ describe('the recorder of the live chat and the event page', () => {
     const onSend = vi.fn();
     const onClose = vi.fn();
     vi.stubGlobal('MediaRecorder', FakeRecorder);
-    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => Object.assign(new MediaStream(), { getTracks: () => [] }) }, configurable: true });
+    for (const k of ['getTracks', 'getVideoTracks', 'getAudioTracks'] as const) MediaStream.prototype[k] = () => []; // missing here
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => new MediaStream() }, configurable: true });
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never; // no drawing here, so the camera itself is recorded
     HTMLMediaElement.prototype.play = vi.fn(async () => undefined);
     vi.useFakeTimers();
     await act(async () => root.render(<VideoMessageRecorder onClose={onClose} onSend={onSend} maxSeconds={90} {...props} />));
     await act(async () => { await vi.advanceTimersByTimeAsync(10); });
-    await click([...document.querySelectorAll('button')].find((b) => /Record/.test(b.textContent ?? '')) as HTMLElement);
-    for (let i = 0; i < 4; i += 1) await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
-    await click(btn('Stop'));
+    await click(document.querySelector('[aria-label="Record"]') as HTMLElement);
+    for (let i = 0; i < 5; i += 1) await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    await click(document.querySelector('[aria-label="Stop"]') as HTMLElement);
     return { onSend, onClose };
   };
 
@@ -139,8 +141,8 @@ describe('the recorder of the live chat and the event page', () => {
 
   it('is asked for by both places a viewer opens it', async () => {
     const { readFileSync } = await import('node:fs');
-    for (const f of ['app/pages/events/live-stream.tsx', 'app/components/wishes/WishForm.tsx']) {
-      const uses = readFileSync(f, 'utf8').match(/<VideoMessageRecorder[\s\S]*?\/>/g) ?? [];
+    for (const f of ['app/pages/events/live-stream.tsx', 'app/wishes/Table.tsx']) {
+      const uses = readFileSync(f, 'utf8').match(/<(VideoMessageRecorder|Camera)\b[\s\S]*?\/>/g) ?? [];
       expect(uses.length, f).toBeGreaterThan(0);
       uses.forEach((u) => expect(u, f).toContain('askConsent'));
     }

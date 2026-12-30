@@ -1,0 +1,25 @@
+'use client';
+import { useEffect, useState } from 'react';
+
+const apiBase = () => (typeof window !== 'undefined' && process.env.NODE_ENV === 'production' ? '/api/proxy' : (process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com'));
+type Design = { id: string; recommended?: boolean };
+
+/** The designs the server offers for this event, the three it recommends first, and lines somebody can borrow. Empty when they cannot load. */
+export function useCards(eventId: string): { picks: string[]; lines: string[] } {
+  const [got, setGot] = useState<{ picks: string[]; lines: string[] }>({ picks: [], lines: [] });
+  useEffect(() => {
+    if (!eventId) return;
+    let on = true;
+    (async () => {
+      try {
+        const res = await fetch(`${apiBase()}/api/remote/public/events/${encodeURIComponent(eventId)}/wish-cards/templates`), body = await res.json();
+        if (!on || body?.action !== 1) return;
+        const all: Design[] = Array.isArray(body.data?.templates) ? body.data.templates : [], first = body.data?.defaultTemplate;
+        const good = [...all.filter((t) => t.recommended), ...all.filter((t) => !t.recommended)].map((t) => t.id).filter(Boolean).sort((a, b) => +(b === first) - +(a === first));
+        setGot({ picks: good.slice(0, 3), lines: (Array.isArray(body.data?.suggestions) ? body.data.suggestions : []).filter((l: unknown): l is string => typeof l === 'string') });
+      } catch { /* writing works without them */ }
+    })();
+    return () => { on = false; };
+  }, [eventId]);
+  return got;
+}

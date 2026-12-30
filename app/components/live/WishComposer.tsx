@@ -6,8 +6,9 @@ import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type C
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/lib/live/types';
 import { Icon } from './icons';
 import { VideoConsentStep } from './VideoConsentStep';
+import dynamic from 'next/dynamic';
+import type { StudioEvent } from '../../studio/Studio';
 import { WishCardFlow } from '../wishes/WishCardFlow';
-import { recorderMimeType } from '@/lib/live/video';
 import { WishSuggestions, useWishSuggestions } from '../wishes/WishSuggestions';
 import { applySuggestion } from '@/lib/wishes/suggestions';
 
@@ -21,6 +22,8 @@ function loadIdentity(): Partial<Identity> {
     return {};
   }
 }
+const VideoMessageRecorder = dynamic(() => import('../VideoMessageRecorder'), { ssr: false });
+
 /** Remember the name only; an email another form saved under the same key (the event reminder) is kept. */
 function saveName(name: string) {
   try {
@@ -33,7 +36,7 @@ function saveName(name: string) {
 /**
  * The wish composer for a text or a video wish, as a dialog. A signed-in person is sent as their account (`account`);
  * a guest is asked for a name once and remembered. Visibility has no default and Send waits for the choice.
- * A video is recorded (up to 90 seconds) or uploaded, and previewed before it is sent. Same rules as the mobile composer.
+ * A video is recorded in the studio (app/studio, up to 90 seconds) or uploaded, and previewed before it is sent. Same rules as the mobile composer.
  */
 export function WishComposer({
   eventId,
@@ -42,8 +45,11 @@ export function WishComposer({
   getFingerprint,
   onClose,
   onSent,
+  event,
 }: {
   eventId: string;
+  /** For the cards and the ending of a video. */
+  event?: StudioEvent;
   kind: 'text' | 'video';
   account: Identity | null;
   getFingerprint: () => Promise<string>;
@@ -55,7 +61,6 @@ export function WishComposer({
   const [visibility, setVisibility] = useState<WishVisibility | null>(null);
   const [clip, setClip] = useState<{ blob: Blob; url: string; seconds: number | null } | null>(null);
   const [recording, setRecording] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +70,6 @@ export function WishComposer({
   const cardSent = useRef(false);
   const suggestions = useWishSuggestions(kind === 'text' ? eventId : '');
   const dialogRef = useRef<HTMLDivElement>(null);
-  const recRef = useRef<{ rec: MediaRecorder; stream: MediaStream; timer: number } | null>(null);
   const lastFocus = useRef<Element | null>(null);
 
   useEffect(() => {
@@ -78,17 +82,6 @@ export function WishComposer({
     };
   }, []);
 
-  // Free the camera and the preview URL when the dialog goes away.
-  useEffect(
-    () => () => {
-      const r = recRef.current;
-      if (r) {
-        window.clearInterval(r.timer);
-        r.stream.getTracks().forEach((t) => t.stop());
-      }
-    },
-    [],
-  );
   useEffect(() => () => void (clip && URL.revokeObjectURL(clip.url)), [clip]);
 
   const draft: ComposerDraft = { kind, name, message, visibility, durationSeconds: clip?.seconds ?? null, hasVideo: !!clip };
@@ -112,41 +105,6 @@ export function WishComposer({
       v.src = url;
     }
   }, []);
-
-  const stopRecording = useCallback(() => {
-    const r = recRef.current;
-    if (r && r.rec.state !== 'inactive') r.rec.stop();
-  }, []);
-
-  const startRecording = async () => {
-    setError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      const chunks: Blob[] = [];
-      const mime = recorderMimeType((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported?.(t));
-      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      const startedAt = Date.now();
-      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      rec.onstop = () => {
-        window.clearInterval(timer);
-        stream.getTracks().forEach((t) => t.stop());
-        recRef.current = null;
-        setRecording(false);
-        setBlob(new Blob(chunks, { type: rec.mimeType || 'video/webm' }), Math.min(MAX_WISH_VIDEO_SECONDS, Math.max(1, Math.round((Date.now() - startedAt) / 1000))));
-      };
-      const timer = window.setInterval(() => {
-        const s = Math.floor((Date.now() - startedAt) / 1000);
-        setElapsed(s);
-        if (s >= MAX_WISH_VIDEO_SECONDS) rec.stop();
-      }, 250);
-      recRef.current = { rec, stream, timer };
-      setElapsed(0);
-      setRecording(true);
-      rec.start();
-    } catch {
-      setError('We could not open your camera. You can upload a video instead.');
-    }
-  };
 
   const send = () => {
     setTried(true);
@@ -206,19 +164,8 @@ export function WishComposer({
             {kind === 'video' ? (
               <div className="lv-field">
                 {clip ? <video className="lv-preview" src={clip.url} controls aria-label="Preview of your video wish" /> : null}
-                {recording ? (
-                  <div className="lv-rec" role="status">
-                    <i /> Recording {formatClock(elapsed)} of {formatClock(MAX_WISH_VIDEO_SECONDS)}
-                  </div>
-                ) : null}
                 <div className="lv-btn-row">
-                  {recording ? (
-                    <button type="button" className="lv-btn lv-btn--danger" onClick={stopRecording}>
-                      <Icon name="stop" size={16} /> Stop recording
-                    </button>
-                  ) : (
-                    <>
-                      <button type="button" className="lv-btn" onClick={startRecording}>
+                      <button type="button" className="lv-btn" onClick={() => { setError(null); setRecording(true); }}>
                         <Icon name="video" size={16} /> {clip ? 'Record again' : 'Record'}
                       </button>
                       <label className="lv-btn" style={{ cursor: 'pointer' }}>
@@ -237,8 +184,6 @@ export function WishComposer({
                           }}
                         />
                       </label>
-                    </>
-                  )}
                   {clip?.seconds ? <span className="lv-status" style={{ alignSelf: 'center' }}>{formatClock(clip.seconds)}</span> : null}
                 </div>
                 {shown('video') ? <p className="lv-err">{shown('video')}</p> : null}
@@ -295,12 +240,13 @@ export function WishComposer({
                 {error}
               </p>
             ) : null}
-            <button type="button" className="lv-btn lv-btn--primary" onClick={send} disabled={busy || recording || (tried && !canSend(errors))}>
+            <button type="button" className="lv-btn lv-btn--primary" onClick={send} disabled={busy || (tried && !canSend(errors))}>
               {busy ? 'Sending…' : kind === 'text' ? 'Create a Wish Card ✨' : 'Send wish'}
             </button>
           </>
         )}
       </div>
+      {recording ? <VideoMessageRecorder maxSeconds={MAX_WISH_VIDEO_SECONDS} event={event} name={(account?.name ?? name).trim()} words={message.trim()} onClose={() => setRecording(false)} onSend={(blob) => setBlob(blob)} /> : null}
       {asking ? <VideoConsentStep onAgree={deliver} onBack={() => setAsking(false)} /> : null}
       {cardOpen && visibility ? (
         <WishCardFlow

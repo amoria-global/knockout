@@ -6,6 +6,8 @@ import Sparks from '../components/Sparks';
 import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
 import FaceScan from './FaceScan';
+import { filmFor, line, onStall, stumbled } from '@/lib/media/line';
+import '../components/drift.css';
 import { useCalm } from './hooks';
 import { cover } from './cover';
 import Title from './Title';
@@ -228,11 +230,20 @@ export default function Hero() {
     const wake = () => { if (settled) start(); go(); };
     el.addEventListener('lens-wake', wake);
     // The words and buttons are already working. The film starts at the first touch, or once the page has settled.
-    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     /** The film shows once it really has a picture. Until then, and whenever it cannot play, the still under it stays. */
-    const seen = () => { if (vid.currentTime > 0 && !showing) { showing = true; el.setAttribute('data-film', ''); go(); } };
+    const seen = () => { if (vid.currentTime > 0 && !showing) { showing = true; drift(false); el.setAttribute('data-film', ''); go(); } };
     const names = vid.canPlayType('video/webm; codecs="vp9"') ? ['webm', 'mp4'] : ['mp4'];
-    const load = () => { vid.src = `/landing/hero-${shape}.${names[0]}`; vid.load(); void vid.play().catch(() => {}); };
+    const drift = (on: boolean) => el.querySelector('.ln-scene picture img')?.toggleAttribute('data-drift', on);
+    /** On the weakest line the still moves by itself, which costs nothing. */
+    const rest = () => { showing = false; el.removeAttribute('data-film'); vid.removeAttribute('src'); vid.load(); drift(true); go(); };
+    /** A slow line gets the small film, and it starts when enough of it is here to run without stopping. */
+    const load = (from = 0) => {
+      const small = line() === 'slow' ? filmFor(`/landing/hero-${shape}.mp4`, 'slow') : null;
+      vid.src = small ?? `/landing/hero-${shape}.${names[0]}`; vid.preload = 'auto'; vid.load(); if (from) vid.currentTime = from;
+      if (small) drift(!showing);
+      if (small) vid.addEventListener('canplaythrough', () => { if (onScreen && !stopRef.current) void vid.play().catch(() => {}); }, { once: true }); else void vid.play().catch(() => {});
+    };
+    const calm = onStall(vid, () => { if (dead || stopRef.current) return; stumbled(); if (line() === 'saving') rest(); else load(vid.currentTime); });
     const failed = () => { showing = false; el.removeAttribute('data-film'); names.shift(); if (names.length && !dead) load(); else go(); };
     /** Back from another tab. */
     const back = () => {
@@ -267,7 +278,8 @@ export default function Hero() {
     vid.addEventListener('seeked', go);
     vid.addEventListener('error', failed);
     const start = () => {
-      if (dead || saver || begun || stopRef.current) return; // somebody who wants stillness keeps the still
+      if (dead || begun || stopRef.current) return; // somebody who wants stillness keeps the still
+      if (line() === 'saving') { begun = true; setBegun(true); rest(); return; }
       begun = true;
       setBegun(true);
       load();
@@ -280,7 +292,7 @@ export default function Hero() {
     first.forEach((n) => window.addEventListener(n, start, { once: true, passive: true }));
     go();
     return () => {
-      dead = true;
+      dead = true; calm();
       cancelAnimationFrame(raf);
       io.disconnect(); ro.disconnect();
       window.removeEventListener('load', onLoad);

@@ -101,3 +101,9 @@ MIT (see the LICENSE beside them), the thirteen added on 2026-12-28 from flagcdn
 ## The photographers' studio (`public/join`)
 
 All from Pexels: `wedding` 37341156, `portrait` 20882062, `fashion` 34584330, `product` 19183478, `commercial` 12516060. The phone app carries the same five in `assets/join`.
+
+## Wishes and the studio (`public/wishes`, `public/studio`)
+
+`wishes/camera.mp4`: Pexels video 8684626 seen through our own studio (Golden hour, crown, hearts), forwards and back so that it has no seam.
+`camera-s.mp4`, `landing/hero-wide-s.mp4` and `landing/hero-tall-s.mp4` are the small twins for slow lines (`lib/media/line.ts`); make them again
+when the film changes. The files of the studio are listed in `docs/STUDIO.md`.

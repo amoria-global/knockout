@@ -3842,6 +3842,7 @@ __metadata:
     "@mediapipe/camera_utils": "npm:^0.3.1675466862"
     "@mediapipe/drawing_utils": "npm:^0.3.1675466124"
     "@mediapipe/face_mesh": "npm:^0.4.1633559619"
+    "@mediapipe/tasks-vision": "npm:0.10.17"
     "@react-oauth/google": "npm:^0.13.5"
     "@react-three/drei": "npm:^10.7.7"
     "@react-three/fiber": "npm:^9.6.0"

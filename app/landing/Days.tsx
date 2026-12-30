@@ -1,4 +1,6 @@
 'use client';
+import { line } from '@/lib/media/line';
+import '../components/drift.css';
 import { useEffect, useRef, useState } from 'react';
 import { useCopy } from './copy';
 import Notes from './Notes';
@@ -39,7 +41,7 @@ export default function Days() {
         </div>
         <div className="ln-days-see">
           <div ref={box} className="ln-days-pic">
-            <video key={kind} src={near && !calm ? film(kind) : undefined} poster={near ? still(kind) : undefined} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+            <video key={kind} src={near && !calm && line() !== 'saving' ? film(kind) : undefined} data-drift={(near && line() === 'saving') || undefined} poster={near ? still(kind) : undefined} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
             <button type="button" className="ln-pause ln-pause-in" aria-pressed={paused} aria-label={paused ? c.play : c.pause} onClick={() => setPaused(!paused)}><PauseIcon paused={paused} /></button>
           </div>
           <p className="ln-days-line" aria-live="polite">{c.days.says[kind]}</p>
