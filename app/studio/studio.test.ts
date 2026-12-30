@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { hasPicture } from '@/lib/live/video';
 import { troubleOf } from './engine';
 import { eyesOf, follow, headOf, PROPS, type Point } from './face';
 import { AIRS, CARDS, FACES, LOOKS, needsCut, needsFace, PLACES, row, SIZE } from './looks';
@@ -53,4 +54,22 @@ describe('a face', () => {
 
 it('says in plain words why a camera does not open', () => {
   expect(troubleOf({ name: 'NotAllowedError' })).toBe('denied'); expect(troubleOf({ name: 'NotReadableError' })).toBe('busy'); expect(troubleOf({ name: 'NotFoundError' })).toBe('missing'); expect(troubleOf(new TypeError('x'))).toBe('unsafe');
+});
+
+describe('a recording', () => {
+  const file = (...parts: string[]) => new Blob([Uint8Array.from(parts.join(''), (c) => c.charCodeAt(0))]);
+  it('with the voice alone is noticed, in both kinds of files', async () => {
+    expect(await hasPicture(file('\0\0\0$ftypisom', 'moov..hdlr....soun'))).toBe(false);
+    expect(await hasPicture(file('\0\0\0$ftypisom', 'moov..hdlr....soun..hdlr....vide'))).toBe(true);
+    expect(await hasPicture(file('\x1aE\xdf\xa3', 'webm..A_OPUS'))).toBe(false);
+    expect(await hasPicture(file('\x1aE\xdf\xa3', 'webm..A_OPUS..V_VP9'))).toBe(true);
+  });
+  it('is trusted when its table lies at the end, or cannot be found', async () => {
+    const much = 'x'.repeat(400_000);
+    expect(await hasPicture(file('\0\0\0$ftypqt  mdat', much, 'moov..soun..vide'))).toBe(true);
+    expect(await hasPicture(file('\0\0\0$ftypqt  mdat', much, 'moov..soun'))).toBe(false);
+    expect(await hasPicture(file('\0\0\0$ftypqt  mdat', much))).toBe(true);
+    expect(await hasPicture(file('something else'))).toBe(true);
+    expect(await hasPicture(file())).toBe(false);
+  });
 });

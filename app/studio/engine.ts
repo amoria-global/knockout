@@ -1,4 +1,4 @@
-import { recorderMimeType } from '@/lib/live/video';
+import { hasPicture, recorderMimeType } from '@/lib/live/video';
 import type { FaceLandmarker, ImageSegmenter } from '@mediapipe/tasks-vision';
 import { cutter, faceFinder, type OnLoad } from './ai';
 import { Weather } from './air';
@@ -41,7 +41,7 @@ export class Studio {
   tell: Tell = { title: '', day: '', name: '', words: '', love: 'With love' };
   /** While a finger wipes to the next look: where the edge is, and which look comes. */ wipe: { at: number; to: number; right: boolean } | null = null;
   music = false; /** The line is slow, so the file must be small. */ thin = false;
-  onTick?: (seconds: number) => void; onLevel?: (v: number) => void; onDone?: (b: Blob) => void; onSlow?: () => void; onFail?: () => void;
+  onTick?: (seconds: number) => void; onLevel?: (v: number) => void; onDone?: (b: Blob) => void; onSlow?: () => void; onFail?: () => void; /** Only the sound was recorded. */ onBlind?: () => void;
   /** Small live pictures of every look, drawn one per frame. */ thumbs: (HTMLCanvasElement | null)[] = [];
   private g = this.out.getContext('2d', { alpha: false });
   private gl: Gl | null = null; private video = document.createElement('video'); private cam: MediaStream | null = null; private mic: MediaStream | null = null;
@@ -73,7 +73,24 @@ export class Studio {
     const all = await navigator.mediaDevices.getUserMedia({ video: { facingMode: side, ...size }, ...(first ? { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } } : {}) });
     if (this.dead) { all.getTracks().forEach((t) => t.stop()); return; }
     this.side = side; this.cam = new MediaStream(all.getVideoTracks()); if (first && all.getAudioTracks().length) this.mic = new MediaStream(all.getAudioTracks());
-    this.video.srcObject = this.cam; await this.video.play().catch(() => {}); this.heads = []; this.wire(); this.go();
+    this.video.srcObject = this.cam; await this.video.play().catch(() => {}); this.heads = []; this.wire(); this.go(); this.hot ??= this.warm();
+  }
+  private hot: Promise<void> | null = null;
+  /** The first recording waits here until the video writer is awake. */
+  ready() { return this.hot ?? Promise.resolve(); }
+  /**
+   * Chrome's video writer sleeps until its first use and needs 2 to 7 seconds to wake up on a simple computer. Whoever stopped before that sent
+   * a voice without a picture. So it writes a moment for nobody while they still choose a look.
+   */
+  private warm(): Promise<void> {
+    if (!this.films || !('deviceMemory' in navigator)) return Promise.resolve();
+    return new Promise((done) => {
+      try {
+        const s = this.out.captureStream(30), mimeType = recorderMimeType((t) => MediaRecorder.isTypeSupported(t)), r = new MediaRecorder(s, { ...(mimeType ? { mimeType } : {}), videoBitsPerSecond: THIN });
+        const end = () => { clearTimeout(late); if (r.state !== 'inactive') r.stop(); s.getTracks().forEach((t) => t.stop()); done(); }, late = setTimeout(end, 8000);
+        r.ondataavailable = (e) => { if (e.data.size) end(); }; r.onerror = end; r.start(250);
+      } catch { done(); }
+    });
   }
   /** Voice, a little warmed and levelled, with music far behind it when wanted. */
   private wire() {
@@ -136,7 +153,7 @@ export class Studio {
     } else { const vw = video.videoWidth, vh = video.videoHeight, k = Math.max(w / vw, h / vh) * this.zoom; g.save(); if (this.side === 'user') { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(video, (w - vw * k) / 2, (h - vh * k) / 2, vw * k, vh * k); g.restore(); }
     // An ornament that fails is left out. It may never stop the picture or the recording.
     g.save(); try { if (c.face !== 'none') for (const x of this.heads) dress(g, c.face, x, now); this.weather.step(c.air, dt); this.weather.draw(g); if (this.freeze) this.hold(); card(g, c.card, w, h, this.tell, now, this.rec ? this.spentNow() : now % 12); } catch { /* without it then */ } g.restore(); if (this.freeze) this.hold();
-    if (this.rec) { const s = this.spentNow(); this.onTick?.(s); if (!this.halt && s >= this.max - ENDING) this.finish(); }
+    if (this.rec) { const s = this.spentNow(); this.onTick?.(s); if (!this.looked && s > 12) this.look(); if (!this.halt && s >= this.max - ENDING) this.finish(); }
     if (this.meter && this.frame % 3 === 0) { const d = new Uint8Array(this.meter.fftSize); this.meter.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); this.onLevel?.(Math.min(1, m / 70)); }
   }
   private furnish(p: Place, now: number) {
@@ -164,12 +181,15 @@ export class Studio {
     const tracks = [...(this.films ? this.out.captureStream(30) : this.cam!).getVideoTracks(), ...(this.mix?.stream ?? this.mic)?.getAudioTracks() ?? []], mimeType = recorderMimeType((t) => MediaRecorder.isTypeSupported(t));
     const r = new MediaRecorder(new MediaStream(tracks), { ...(mimeType ? { mimeType } : {}), videoBitsPerSecond: this.thin ? THIN : QUALITY[this.quality].bits, audioBitsPerSecond: 96_000 });
     this.parts = []; this.spent = 0; this.halt = this.freeze = false; this.endAt = 0;
+    this.looked = !('deviceMemory' in navigator);
     r.ondataavailable = (e) => { if (e.data.size) this.parts.push(e.data); };
     r.onerror = () => { this.rec = null; this.stopSong(); this.onFail?.(); };
-    r.onstop = () => { const type = (r.mimeType || this.parts[0]?.type || 'video/webm').split(';')[0]; this.rec = null; this.since = 0; this.endAt = 0; this.stopSong(); if (!this.dead && !this.cancelled) this.onDone?.(new Blob(this.parts, { type })); this.parts = []; };
+    r.onstop = () => { const type = (r.mimeType || this.parts[0]?.type || 'video/webm').split(';')[0]; this.rec = null; this.since = 0; this.endAt = 0; this.stopSong(); const b = new Blob(this.parts, { type }), wanted = !this.dead && !this.cancelled; this.parts = []; if (wanted) void hasPicture(b).catch(() => true).then((ok) => { if (this.dead) return; if (ok) this.onDone?.(b); else { this.halt = this.freeze = false; this.onBlind?.(); } }); };
     this.cancelled = false; this.rec = r; r.start(1000); this.since = performance.now(); if (this.music) void this.play();
   }
-  private cancelled = false;
+  private cancelled = false; private looked = false;
+  /** After a while there must be a picture in what was written. If not, they hear it now and not after 90 seconds. */
+  private look() { this.looked = true; const r = this.rec, b = new Blob(this.parts); void (b.size ? hasPicture(b).catch(() => true) : Promise.resolve(false)).then((ok) => { if (ok || this.rec !== r || this.halt || this.dead) return; this.drop(); this.onBlind?.(); }); }
   pause() { if (this.rec?.state !== 'recording' || this.endAt) return; this.rec.pause(); this.spent = this.spentNow(); this.since = 0; if (this.songGain) this.songGain.gain.value = 0; }
   resume() { if (this.rec?.state !== 'paused') return; this.rec.resume(); this.since = performance.now(); if (this.songGain) this.songGain.gain.value = .14; }
   get paused() { return this.rec?.state === 'paused'; }
