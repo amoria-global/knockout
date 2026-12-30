@@ -1,4 +1,5 @@
 'use client';
+import { useSay } from '@/lib/wishes/Say';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as Touch } from 'react';
 import { createPortal } from 'react-dom';
 import { VideoConsentStep } from '../components/live/VideoConsentStep';
@@ -33,6 +34,7 @@ const thing = (n: string, k = 4) => { const all = FLY.includes(n) ? 9 : 17, at =
 
 /** Records a video wish. What is drawn on the screen is what is recorded (engine.ts), and after the last word the sender's name signs it. */
 export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, event, name = '', words = '', locale, inApp, onBroken }: StudioProps) {
+  const say = useSay();
   const w = studioWords(locale);
   const eng = useRef<Engine | null>(null), hall = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), film = useRef<HTMLVideoElement>(null), file = useRef<HTMLInputElement>(null);
   const clock = useRef<HTMLSpanElement>(null), ring = useRef<SVGCircleElement>(null), voice = useRef<HTMLElement>(null), rail = useRef<HTMLDivElement>(null), wish = useRef<Partial<Choice>>({}), sent = useRef(false), form = useRef<Shape>('tall');
@@ -181,7 +183,7 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
   const tool = (d: keyof typeof ICON, label: string, pressed: boolean | undefined, act: () => void, extra?: string) => <button type="button" className="st-tool" aria-pressed={pressed} aria-label={extra ? `${label}: ${extra}` : label} onClick={act}><Sign d={d} /><span>{label}{d === 'timer' && timer ? ` ${timer}` : ''}</span></button>;
 
   return createPortal(
-    <div ref={hall} className="st ck-keep-radius" role="dialog" aria-modal="true" aria-label={w.title} tabIndex={-1} data-step={step} data-shape={shape} data-tab={tab} data-lamp={(lamp && !back && on) || undefined} data-no-translate="" onKeyDown={keys}>
+    <div ref={hall} className="st ck-keep-radius" role="dialog" aria-modal="true" aria-label={say(w.title)} tabIndex={-1} data-step={step} data-shape={shape} data-tab={tab} data-lamp={(lamp && !back && on) || undefined} data-no-translate="" onKeyDown={keys}>
       {event?.photo && <img className="st-far" src={sized(event.photo, 128)} alt="" aria-hidden="true" />}
       <div className="st-box" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={stopTouch}>
         {step === 'opening' && <p className="st-wait" role="status">{w.opening}</p>}
@@ -227,7 +229,7 @@ export default function Studio({ onClose, onSend, maxSeconds = 90, askConsent, e
                 </div>
               )}
               <div ref={rail} className="st-rail" role="radiogroup" aria-label={w.tabs[tab]}>{items[tab]()}</div>
-              <div className="st-tabs" role="group" aria-label={w.title}>{(Object.keys(w.tabs) as Tab[]).map((t) => <button key={t} type="button" aria-pressed={tab === t} data-on={used[t] || undefined} onClick={() => setTab(t)}>{w.tabs[t]}</button>)}</div>
+              <div className="st-tabs" role="group" aria-label={say(w.title)}>{(Object.keys(w.tabs) as Tab[]).map((t) => <button key={t} type="button" aria-pressed={tab === t} data-on={used[t] || undefined} onClick={() => setTab(t)}>{w.tabs[t]}</button>)}</div>
             </>
           )}
           <div className="st-go">

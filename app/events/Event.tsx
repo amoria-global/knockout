@@ -8,6 +8,8 @@ import { hostRows } from '@/lib/events/hostRows';
 import { publicDescription } from '@/lib/events/publicDescription';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
 import { niceName } from '../explore/exploreTitles';
+import { isWedding, nameOf } from '@/lib/wishes/naming';
+import { Naming } from '@/lib/wishes/Say';
 import { invitesOn } from '@/lib/wishes/wishInvites';
 import Navbar from '../components/navbar';
 import RegionBlockedNotice from '../components/RegionBlockedNotice';
@@ -42,7 +44,7 @@ const Wishes = dynamic(() => import('../wishes/Table'));
  */
 export default function Event({ id, initial }: { id: string | null; initial: PublicEvent | null }) {
   useThemedPage();
-  const { c: w, locale } = useEventsCopy(), c = useEventCopy(), { c: wish } = useWishWords(), s = useEvent(id, initial, c), { kept, toggle } = useKept(), e = s.e;
+  const { c: w, locale } = useEventsCopy(), c = useEventCopy(), s = useEvent(id, initial, c), { kept, toggle } = useKept(), e = s.e, { c: wish } = useWishWords(!!e && !isWedding(nameOf(e)));
   const rm = useReminder(s.state === 'UPCOMING' ? e?.id : undefined, e?.title ?? '', w), [note, setNote] = useState(''), [all, setAll] = useState(false);
   const acts = useRef<HTMLDivElement>(null), near = useSeen(acts, { margin: '-64px 0px 0px 0px' }), ticket = useRef<HTMLElement>(null), atTicket = useSeen(ticket, { threshold: .5 });
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 3200); return () => clearTimeout(t); }, [note]);
@@ -97,7 +99,7 @@ export default function Event({ id, initial }: { id: string | null; initial: Pub
       </Stage>
 
       {/* Wishes come before the facts: they are what somebody can give to the people of this event, and only before it ends. */}
-      {wishes && <Wishes event={{ id: e.id, title: e.title, photo: e.eventPhoto || null, day }} live={state === 'LIVE'} invites={invitesOn(e.allowWishInvites)} />}
+      {wishes && <Naming event={nameOf(e)}><Wishes event={{ id: e.id, title: e.title, photo: e.eventPhoto || null, day }} live={state === 'LIVE'} invites={invitesOn(e.allowWishInvites)} /></Naming>}
 
       <div className="ln-in oe-body">
         <div className="oe-main">

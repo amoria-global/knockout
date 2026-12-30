@@ -1,6 +1,8 @@
 'use client';
 import { useContext } from 'react';
 import { LanguageContext } from '../providers/LanguageProvider';
+import { allAsMoments } from '@/lib/wishes/naming';
+import { useMoments } from '@/lib/wishes/Say';
 import { HEARTFELT_LINE } from '@/lib/wishes/wishPage';
 
 export type Way = 'card' | 'video' | 'invite';
@@ -72,9 +74,13 @@ const es: WishWords = {
 };
 
 const ALL = { en, fr, es };
-export const wishWords = (locale?: string | null): WishWords => ALL[(locale ?? 'en').slice(0, 2) as keyof typeof ALL] ?? en;
+/** The same words with moments in them, for every event that is no wedding (lib/wishes/naming.ts). Made once for each language. */
+const MOMENTS = new Map<WishWords, WishWords>();
+const withMoments = (w: WishWords) => { let m = MOMENTS.get(w); if (!m) { m = allAsMoments(w); MOMENTS.set(w, m); } return m; };
+export const wishWords = (locale?: string | null, moments = false): WishWords => { const w = ALL[(locale ?? 'en').slice(0, 2) as keyof typeof ALL] ?? en; return moments ? withMoments(w) : w; };
 /** Works without the language around it too, as in the live composer's tests. */
-export const useWishWords = () => { const locale = useContext(LanguageContext)?.locale; return { c: wishWords(locale), locale: locale ?? 'en' }; };
+/** {@code own} says it for a page that knows its event but stands outside of its Naming. */
+export const useWishWords = (own?: boolean) => { const locale = useContext(LanguageContext)?.locale, around = useMoments(); return { c: wishWords(locale, own ?? around), locale: locale ?? 'en' }; };
 
 /** What the server says about a wish it did not take, in the words of the person. */
 export function failure(c: WishWords, message: string, video = false): string {

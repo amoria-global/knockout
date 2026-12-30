@@ -1,4 +1,5 @@
 'use client';
+import { useSay } from '@/lib/wishes/Say';
 import { useState } from 'react';
 import type { PublicEvent } from '@/lib/APIs/public';
 import { eventStartMs } from '@/lib/events/eventStatus';
@@ -34,6 +35,7 @@ export function curtainFor(e: RoomFacts, s: { granted: boolean; checking: boolea
 export default function Curtain({ kind, e, code, onCode, onGo, busy, wrong, onHave, onHere, onWish, onRate }: {
   kind: CurtainKind; e: RoomFacts; code: string; onCode: (v: string) => void; onGo: () => void; busy: boolean; wrong?: string; onHave: () => void; onHere: () => Promise<void>; onWish?: () => void; onRate?: () => void;
 }) {
+  const say = useSay();
   const c = useRoomCopy(), w = useEventsCopy().c, [trying, setTrying] = useState(false), [head, line] = c[kind], starts = kind === 'soon' && e.eventStartTime ? eventStartMs({ eventDate: e.eventDate, startTime: e.eventStartTime }) : null;
   return (
     // The player behind plays and pauses at a click; nothing that is touched here may reach it.
@@ -54,7 +56,7 @@ export default function Curtain({ kind, e, code, onCode, onGo, busy, wrong, onHa
         <div className="ln-acts">
           {kind === 'pass' && <><a className="ln-btn ln-btn-pink" href={`/user/events/join-package?id=${encodeURIComponent(e.id)}`}>{c.get}</a><button type="button" className="ln-btn rm-glass" onClick={onHave}>{c.have}</button></>}
           {kind === 'taken' && <button type="button" className="ln-btn ln-btn-pink" disabled={trying} onClick={() => { setTrying(true); void onHere().finally(() => setTrying(false)); }}>{trying ? c.busy : c.here}</button>}
-          {(kind === 'soon' || kind === 'waiting') && onWish && <button type="button" className="ln-btn ln-btn-pink" onClick={onWish}>{c.wish}</button>}
+          {(kind === 'soon' || kind === 'waiting') && onWish && <button type="button" className="ln-btn ln-btn-pink" onClick={onWish}>{say(c.wish)}</button>}
           {kind === 'ended' && <><a className="ln-btn ln-btn-pink" href={photosOf({ id: e.id, title: e.title })}>{c.photos}</a>{onRate && <button type="button" className="ln-btn rm-glass" onClick={onRate}>{c.rate}</button>}</>}
           {(kind === 'ended' || kind === 'off') && <a className="ln-btn rm-glass" href="/user/events">{c.others}</a>}
           {(kind === 'soon' || kind === 'waiting' || kind === 'code') && <a className="ln-btn rm-glass" href={hrefOf(e)}>{c.event}</a>}
