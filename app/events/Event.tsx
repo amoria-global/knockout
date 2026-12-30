@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PublicEvent } from '@/lib/APIs/public';
 import { calendarUrl } from '@/lib/events/eventWhen';
 import { eventStartMs } from '@/lib/events/eventStatus';
@@ -31,6 +31,8 @@ import '../styles/base.css';
 import './list.css';
 import './event.css';
 
+const never = () => () => {};
+
 const Footer = dynamic(() => import('../components/footer'));
 const Wishes = dynamic(() => import('../wishes/Table'));
 
@@ -54,7 +56,9 @@ export default function Event({ id, initial }: { id: string | null; initial: Pub
     return shell(<Stage shows={[]}>{f ? <><h1>{c.miss[f][0]}</h1><p className="ev-line">{c.miss[f][1]}</p><div className="ln-acts oe-miss">{f !== 'not-found' && <button type="button" className="ln-btn ln-btn-pink" onClick={s.retry}>{c.retry}</button>}<a className="ln-btn ev-glass" href="/user/events">{c.back}</a></div></> : <p className="ev-line oe-wait" role="status">{w.looking}</p>}</Stage>);
   }
 
-  const { state, way } = s, starts = e.startTime && state === 'UPCOMING' ? eventStartMs(e) : null, day = dayIn(e.eventDate, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), from = clockIn(e.startTime, locale), to = clockIn(e.endTime, locale), here = hereClock(e, locale);
+  // The server does not know the visitor's clock. Written there, it was another time than theirs, and the whole page was drawn twice.
+  const onPhone = useSyncExternalStore(never, () => true, () => false);
+  const { state, way } = s, starts = e.startTime && state === 'UPCOMING' ? eventStartMs(e) : null, day = dayIn(e.eventDate, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), from = clockIn(e.startTime, locale), to = clockIn(e.endTime, locale), here = onPhone ? hereClock(e, locale) : '';
   const about = publicDescription(e.description), long = about.length > 420, tags = (e.eventTags ?? '').split(/[,#]/).map((x) => x.trim()).filter(Boolean).slice(0, 8), saved = kept.includes(e.id), kind = kindOf(e);
   const person = e.photographer as { id?: string; firstName?: string; lastName?: string; profilePicture?: string } | undefined;
   const hosts = hostRows({ creator: e.creator, eventOrganizer: e.eventOrganizer, photographerId: person?.id, photographerName: person ? `${person.firstName ?? ''} ${person.lastName ?? ''}`.trim() : undefined, photographerImage: person?.profilePicture });
