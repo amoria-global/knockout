@@ -253,9 +253,9 @@ export function useSign(initialView: 'login' | 'signup') {
         const token = getAuthToken();
         const refreshTokenValue = getRefreshToken();
         const dashboardUrl = getDashboardUrlWithToken(loggedInUserType, token || undefined, refreshTokenValue || undefined);
-        if (dashboardUrl && token) window.open(dashboardUrl, '_blank');
-        else window.open('/user/photographers', '_blank');
-        router.push(returnTo);
+        // In the same tab: the dashboard is the next room of the same house, not another window beside this one.
+        if (dashboardUrl && token) window.location.href = dashboardUrl;
+        else router.push('/user/photographers');
       }
     }
   };
