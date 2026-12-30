@@ -191,10 +191,10 @@ const BookingHelp: React.FC = () => {
                       Provide event details: location, type of event, special requirements, shot list, and any specific requests
                     </li>
                     <li style={{ fontSize: '1.05rem', lineHeight: '1.7', color: '#374151' }}>
-                      Review the total cost including package price, any add-ons, service fees, and applicable taxes
+                      Look at the price of the package and of anything you added. There is no fee on top of it
                     </li>
                     <li style={{ fontSize: '1.05rem', lineHeight: '1.7', color: '#374151' }}>
-                      Complete secure payment through escrow - funds held until service completion
+                      Pay through Connekyt. Part of the money stays with us until the photos are delivered
                     </li>
                     <li style={{ fontSize: '1.05rem', lineHeight: '1.7', color: '#374151' }}>
                       Receive instant booking confirmation via email with photographer contact details and booking summary

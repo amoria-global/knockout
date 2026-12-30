@@ -173,7 +173,7 @@ const MyAccountHelp: React.FC = () => {
                       <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Manage multiple event bookings</li>
                       <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Access live streams of your events</li>
                       <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Download high-resolution photos</li>
-                      <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Secure payment via escrow system</li>
+                      <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Pay through Connekyt, never in cash to a stranger</li>
                     </ul>
                   </div>
                   <div style={{
@@ -193,7 +193,7 @@ const MyAccountHelp: React.FC = () => {
                       <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Create stunning portfolio galleries</li>
                       <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Accept and manage bookings</li>
                       <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Live stream events in real-time</li>
-                      <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Receive payments through secure escrow</li>
+                      <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Receive your payments in your Connekyt wallet</li>
                       <li style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6' }}>Build client reviews and ratings</li>
                     </ul>
                   </div>
@@ -298,7 +298,7 @@ const MyAccountHelp: React.FC = () => {
                   Photographer Portfolio Management
                 </h3>
                 <p style={{ fontSize: '1.05rem', lineHeight: '1.8', color: '#4B5563', marginBottom: '1.5rem' }}>
-                  For photographers, your portfolio is your most powerful marketing tool. It showcases your style, skill level, and versatility to potential clients. A well-curated portfolio can increase booking requests by up to 300%.
+                  For photographers, your portfolio is your most powerful marketing tool. It showcases your style, skill level, and versatility to potential clients. Choose it with care: it is the first thing a client looks at.
                 </p>
                 <div style={{
                   background: '#FEF3C7',
@@ -498,8 +498,7 @@ const MyAccountHelp: React.FC = () => {
                   { icon: 'bi-star-fill', title: 'Premium Features', desc: 'Access advanced booking tools, analytics, and priority customer support' },
                   { icon: 'bi-graph-up-arrow', title: 'Increased Visibility', desc: 'Featured in "Verified Photographers" showcase and recommendations' },
                   { icon: 'bi-currency-dollar', title: 'Premium Pricing', desc: 'Ability to set higher rates and offer exclusive premium packages' },
-                  { icon: 'bi-trophy-fill', title: 'Trust & Credibility', desc: 'Clients are 3x more likely to book verified photographers' },
-                  { icon: 'bi-percent', title: 'Lower Platform Fees', desc: 'Reduced commission rates on bookings (12% vs standard 15%)' }
+                  { icon: 'bi-trophy-fill', title: 'Trust & Credibility', desc: 'Clients see that we have checked who you are' }
                 ].map((benefit, idx) => (
                   <div key={idx} style={{
                     display: 'flex',
