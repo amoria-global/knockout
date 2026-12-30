@@ -232,7 +232,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
                 {pop === 'user' && (
                   <div className="nv-pop nv-pop-me">
                     <p><b>{user.firstName} {user.lastName}</b><span>{user.email}</span></p>
-                    {!viewer && <a href={dashboard} target="_blank" rel="noopener noreferrer">{c.dashboard}</a>}
+                    {!viewer && <a href={dashboard}>{c.dashboard}</a>}
                     <button type="button" onClick={leave}>{c.logout}</button>
                   </div>
                 )}
@@ -285,7 +285,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
             {isAuthenticated && user ? (
               <>
                 <p className="nv-sheet-me">{avatar}<span><b>{user.firstName} {user.lastName}</b><small>{user.email}</small></span></p>
-                {!viewer && <a href={dashboard} target="_blank" rel="noopener noreferrer" className="nv-signup">{c.dashboard}</a>}
+                {!viewer && <a href={dashboard} className="nv-signup">{c.dashboard}</a>}
                 <button type="button" className="nv-login" onClick={leave}>{c.logout}</button>
               </>
             ) : (

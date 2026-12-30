@@ -210,12 +210,9 @@ function VerifyTotpContent(): React.JSX.Element {
   const handleGoToDashboard = () => {
     setShowPostLoginModal(false);
     const dashboardUrl = getDashboardUrlWithToken(loggedInUserType, storedTokenRef.current || undefined, storedRefreshTokenRef.current || undefined);
-    if (dashboardUrl && storedTokenRef.current) {
-      window.open(dashboardUrl, '_blank');
-    } else {
-      window.open('/user/photographers', '_blank');
-    }
-    router.push('/user/photographers');
+    // In the same tab, as everywhere else: the dashboard is the next room of the same house.
+    if (dashboardUrl && storedTokenRef.current) window.location.href = dashboardUrl;
+    else router.push('/user/photographers');
   };
 
   const handleKeepExploring = () => {
