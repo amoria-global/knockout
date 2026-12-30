@@ -78,6 +78,9 @@ describe('WishCardFlow', () => {
     expect(onSent).toHaveBeenCalled();
     expect(host.textContent).toContain('Your card is on its way');
     expect(host.textContent).toContain('goes up on the event screen and the live stream');
+    // The page clears the message once it is sent; the card that flies off still says what was written, not the sample words.
+    await act(async () => root.render(<WishCardFlow eventId="e1" name="Joel Ma" message="" visibility="public" getFingerprint={async () => 'fp'} onClose={() => undefined} onSent={onSent} onAnother={onAnother} />));
+    expect(decodeURIComponent(host.querySelector('.wcf-fly img')!.getAttribute('src')!)).toContain('message=Happy%20wedding%20day');
 
     await click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Send another')));
     expect(onAnother).toHaveBeenCalled();

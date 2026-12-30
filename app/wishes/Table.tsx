@@ -34,7 +34,7 @@ export interface WishEvent { id: string; title: string; photo?: string | null; /
 export default function Table({ event, invites = true, live = false, via, start = 'card' }: { event: WishEvent; invites?: boolean; live?: boolean; via?: 'invite'; start?: Way }) {
   const { c } = useWishWords(), id = event.id, cards = useCards(id), draft = `wishDraft:${id}`;
   const [way, setWay] = useState<Way>(start), [name, setName] = useState(''), [text, setText] = useState(''), [front, setFront] = useState(0), [printed, setPrinted] = useState<{ name: string; text: string } | null>(null);
-  const [error, setError] = useState(''), [steps, setSteps] = useState(false), [camera, setCamera] = useState(false), [share, setShare] = useState<number | null>(null), [kept, setKept] = useState<Blob | null>(null), [sent, setSent] = useState(false);
+  const [error, setError] = useState(''), [steps, setSteps] = useState(false), [camera, setCamera] = useState(false), [share, setShare] = useState<number | null>(null), [kept, setKept] = useState<Blob | null>(null), [sent, setSent] = useState(false), [shown, setShown] = useState(true);
   const done = useRef(false), nameBox = useRef<HTMLInputElement>(null), textBox = useRef<HTMLTextAreaElement>(null), ways: Way[] = invites ? ['card', 'video', 'invite'] : ['card', 'video'];
 
   useEffect(() => { const n = loadWishIdentity().name; if (n) setName(n); try { const d = localStorage.getItem(draft); if (d) setText(d); } catch { /* no draft */ } }, [draft]);
@@ -50,7 +50,7 @@ export default function Table({ event, invites = true, live = false, via, start 
   const deliver = async (video: Blob) => {
     setKept(video); setShare(0); setError('');
     try {
-      await sendWishVideo(id, { name: name.trim(), message: text.trim(), video, fingerprint: await getDeviceId(), via, onShare: (n) => setShare(Math.round(n * 100)) });
+      await sendWishVideo(id, { name: name.trim(), message: text.trim(), video, visibility: shown ? 'public' : 'private', fingerprint: await getDeviceId(), via, onShare: (n) => setShare(Math.round(n * 100)) });
       setKept(null); setSent(true); write(''); keepName(name.trim());
     } catch (e) { const m = (e as Error).message; setError(m === 'offline' ? c.fail.line : failure(c, m, true)); } finally { setShare(null); }
   };
@@ -82,11 +82,12 @@ export default function Table({ event, invites = true, live = false, via, start 
               </>
             )}
             {way === 'video' && (sent ? (
-              <div className="wt-sent" role="status"><Title as="h3" text={c.sent[0]} /><p>{c.sent[1]}</p><div className="ln-acts">{invites && <button type="button" className="ln-btn ln-btn-pink" onClick={() => { setSent(false); go('invite'); }}>{c.next}</button>}<button type="button" className="ln-btn ln-btn-line" onClick={() => setSent(false)}>{c.more}</button></div></div>
+              <div className="wt-sent" role="status"><Title as="h3" text={c.sent[0]} /><p>{shown ? c.sent[1] : c.show[2]}</p><div className="ln-acts">{invites && <button type="button" className="ln-btn ln-btn-pink" onClick={() => { setSent(false); go('invite'); }}>{c.next}</button>}<button type="button" className="ln-btn ln-btn-line" onClick={() => setSent(false)}>{c.more}</button></div></div>
             ) : (
               <>
                 {who}
                 <label className="wt-f"><span>{c.caption}</span><textarea rows={2} maxLength={500} value={text} placeholder={c.messageHint} disabled={share !== null} onChange={(e) => write(e.target.value)} /></label>
+                <label className="wt-show"><input type="checkbox" checked={shown} disabled={share !== null} onChange={(e) => setShown(e.target.checked)} /><span><b>{c.show[0]}</b><small>{shown ? c.show[1] : c.show[2]}</small></span></label>
                 {error && <p className="wt-bad" role="alert">{error}</p>}
                 {share !== null ? <div className="wt-send" role="status"><b>{c.sending(share)}</b><i style={{ scale: `${Math.max(.02, share / 100)} 1` }} /><small>{c.stay}</small></div>
                   : kept ? <div className="wt-kept"><p>{c.kept}</p><div className="ln-acts"><button type="button" className="ln-btn ln-btn-pink" onClick={() => void deliver(kept)}>{c.again}</button><button type="button" className="ln-btn ln-btn-line" onClick={() => { setKept(null); setError(''); }}>{c.drop}</button></div></div>

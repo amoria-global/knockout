@@ -56,6 +56,8 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState('recommended');
   const [pick, setPick] = useState<string | null>(start ?? null);
+  /** The card as it was sent: the page behind clears its words the moment it is gone. */
+  const [flown, setFlown] = useState('');
   const [step, setStep] = useState<'choose' | 'preview' | 'sent'>(start ? 'preview' : 'choose');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -134,6 +136,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
       });
       const data = await res.json().catch(() => ({}));
       if (data.action === 1) {
+        setFlown(previewUrl(eventId, pick, name, message, 900, photo?.id));
         setStep('sent');
         onSent?.();
       } else {
@@ -193,7 +196,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
 
           {step === 'sent' && (
             <div className="wcf-done" role="status">
-              {pick && <span className="wcf-fly" aria-hidden="true"><Thin src={previewUrl(eventId, pick, name, message, 900, photo?.id)} w={1080} /><i /></span>}
+              {flown && <span className="wcf-fly" aria-hidden="true"><Thin src={flown} w={1080} /><i /></span>}
               <Title id="wcf-title" text={k.sent} />
               <p>{vis === 'public' ? k.sentPublic : k.screenNo}</p>
               <div className="ln-acts"><button type="button" className="ln-btn ln-btn-pink" onClick={onAnother}>{k.another}</button><button type="button" className="ln-btn ln-btn-line" onClick={onClose}>{k.done}</button></div>
