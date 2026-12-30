@@ -73,7 +73,7 @@ export default function Fall() {
       const s = el.getBoundingClientRect(), top = parseFloat(getComputedStyle(box).top) || 0; p = clamp((top - s.top) / Math.max(1, s.height - H)); const { calm: quiet, locale: l } = wish.current, tall = W < 720;
       const mist = Math.min(part(p, FOG[0], FOG[1]), 1 - part(p, FOG[2], FOG[3])); fog.style.opacity = ease(mist).toFixed(3); fog.style.visibility = mist > 0 ? 'visible' : 'hidden'; if (!quiet) fog.style.transform = `scale(${(1 + part(p, FOG[0], FOG[3]) * 1.5).toFixed(3)})`;
       space.style.visibility = p < FOG[2] ? 'visible' : 'hidden';
-      const kig = p > FOG[1] - .005; scenes.kigali.style.visibility = kig ? 'visible' : 'hidden'; const a = tall ? [.55, .5] : [.565, .47], b = tall ? [.6, .43] : [.575, .42];
+      const kig = p > FOG[1] - .005; scenes.kigali.style.visibility = kig ? 'visible' : 'hidden'; const a = tall ? [.5, .455] : [.583, .44], b = tall ? [.6, .43] : [.575, .42];
       if (kig && !quiet) { const z = part(p, FOG[1], FIRST[1]), pic = scenes.kigali.firstElementChild as HTMLElement; pic.style.transformOrigin = `${a[0] * 100}% ${a[1] * 100}%`; pic.style.transform = `scale(${(1.02 + z * .3 + Math.pow(part(p, FIRST[0], FIRST[1]), 2) * 1.1).toFixed(4)})`; }
       const d = part(p, FIRST[0], FIRST[1]), f = part(p, SECOND[0], SECOND[1]); (scenes.dance.firstElementChild as HTMLElement).style.transformOrigin = d < 1 ? `${a[0] * 100}% ${a[1] * 100}%` : `${b[0] * 100}% ${b[1] * 100}%`; (scenes.smile.firstElementChild as HTMLElement).style.transformOrigin = `${b[0] * 100}% ${b[1] * 100}%`;
       open(scenes.dance, d, a[0], a[1], 1 + part(p, FIRST[1], SECOND[1]) * .22 + Math.pow(f, 2) * 1.2); open(scenes.smile, f, b[0], b[1], 1);

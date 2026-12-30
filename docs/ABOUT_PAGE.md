@@ -19,7 +19,8 @@ three-globe 2.41.12 on unpkg):
 - `clouds.webp`: how thick the clouds are.
 
 ## The photographs
-From Pexels, free to use: Kigali 31466706 and 31466702 (Faustin Nkurunziza), the dance 30049860, the smile 34779355, and 32510491, 30108843,
+Kigali is "Kigali Convention Center.jpg" by IGANZE on Wikimedia Commons, July 2026, CC0. The city changes fast: use a picture of the last
+two years, with a licence that allows it (not from Pinterest, where the owner is unknown). The others are from Pexels, free to use: the dance 30049860, the smile 34779355, and 32510491, 30108843,
 10220311, 28254029, 11564302, 1109275, 4867670, 30402283. Names ending in `-t` are for phones.
 
 ## The fall
