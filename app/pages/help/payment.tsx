@@ -107,7 +107,7 @@ const PaymentHelp: React.FC = () => {
               }} className={openSection === 'escrow' ? '!px-6 md:!px-12 !pb-6 md:!pb-12' : '!px-6 md:!px-12'}>
 
               <p style={{ fontSize: '1.05rem', lineHeight: '1.8', color: '#4B5563', marginBottom: '2rem' }}>
-                Our escrow system ensures both clients and photographers are protected throughout every transaction. Payment is held securely until the service is completed and approved, providing peace of mind for all parties involved.
+                Our escrow system ensures both clients and photographers are protected throughout every transaction. You pay Connekyt, never the photographer directly. Part of the money stays with us until the photos have been delivered.
               </p>
 
               <div style={{
@@ -124,7 +124,7 @@ const PaymentHelp: React.FC = () => {
                   {[
                     {
                       title: 'Client Makes Payment',
-                      desc: 'When you book a photographer, your payment is securely held in escrow. Funds are not immediately released to the photographer, ensuring you\'re protected until service completion.'
+                      desc: 'When you book a photographer, you pay through Connekyt. The first part goes to the photographer, who keeps the date free for you. The rest stays with us.'
                     },
                     {
                       title: 'Service is Delivered',
@@ -136,7 +136,7 @@ const PaymentHelp: React.FC = () => {
                     },
                     {
                       title: 'Funds Are Released',
-                      desc: 'Once you approve the work, funds are automatically released from escrow to the photographer. If no response is received after 7 days, funds are automatically released.'
+                      desc: 'When the photos are here, and once you have confirmed that all is well, the rest goes to the photographer. If something is wrong, tell us, and we look into it before the money moves.'
                     },
                     {
                       title: 'Dispute Resolution (If Needed)',
@@ -171,12 +171,12 @@ const PaymentHelp: React.FC = () => {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 {[
-                  { icon: 'bi-person-check', title: 'Client Protection', desc: 'Pay with confidence knowing funds are held until you\'re satisfied with the photos' },
-                  { icon: 'bi-camera-fill', title: 'Photographer Security', desc: 'Guaranteed payment once work is delivered and approved by the client' },
+                  { icon: 'bi-person-check', title: 'Client Protection', desc: 'Part of what you pay stays with us until the photos have been delivered' },
+                  { icon: 'bi-camera-fill', title: 'Photographer Security', desc: 'The first part arrives before the event, so nobody works on a promise alone' },
                   { icon: 'bi-shield-fill-x', title: 'Fraud Prevention', desc: 'Prevents scams and ensures both parties fulfill their obligations' },
                   { icon: 'bi-graph-up', title: 'Transparent Process', desc: 'Track payment status in real-time from your dashboard' },
                   { icon: 'bi-arrow-repeat', title: 'Refund Protection', desc: 'Clear refund policies based on cancellation timing and dispute outcomes' },
-                  { icon: 'bi-eye-fill', title: 'No Hidden Fees', desc: 'All escrow handling fees are clearly displayed before payment confirmation' }
+                  { icon: 'bi-eye-fill', title: 'No Hidden Fees', desc: 'You pay the price of the booking and nothing on top of it' }
                 ].map((benefit, idx) => (
                   <div key={idx} style={{
                     display: 'flex',
@@ -303,10 +303,10 @@ const PaymentHelp: React.FC = () => {
                     {[
                       'Select your preferred photographer and review their portfolio and pricing',
                       'Choose your booking package and customize any add-on services',
-                      'Review the total cost breakdown including service fees and taxes',
+                      'Look at the price. There is no fee on top of it',
                       'Select your payment method and enter payment details securely',
                       'Review and accept our Terms of Service and booking agreement',
-                      'Confirm payment - funds are held in escrow until service completion',
+                      'Confirm the payment on your phone. Part of it stays with us until the photos are delivered',
                       'Receive booking confirmation via email with all event details'
                     ].map((step, idx) => (
                       <li key={idx} style={{ fontSize: '0.95rem', lineHeight: '1.7', color: '#374151', paddingLeft: '0.5rem' }}>
@@ -329,9 +329,9 @@ const PaymentHelp: React.FC = () => {
                     <p style={{ fontSize: '1rem', fontWeight: '600', color: '#1E3A8A', marginBottom: '0.5rem' }}>Important Payment Notes</p>
                     <ul style={{ paddingLeft: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                       {[
-                        'All payments are processed in USD. Currency conversion rates apply for international transactions.',
-                        'A 3.5% platform service fee is added to all bookings to cover escrow protection and support.',
-                        'Full payment is required at time of booking unless photographer offers installment plans.',
+                        'Prices can be shown in several currencies. If you pay in another one, you see the amount before you pay.',
+                        'You pay the price of the booking and nothing on top of it. Your bank or mobile money service may charge you for the transfer.',
+                        'You can pay everything at once, or a first part now and the rest later. You choose when you book.',
                         'You will receive email confirmations for all payment activities on your account.'
                       ].map((note, idx) => (
                         <li key={idx} style={{ fontSize: '0.9rem', lineHeight: '1.6', color: '#1E40AF' }}>
@@ -407,7 +407,7 @@ const PaymentHelp: React.FC = () => {
                     },
                     {
                       step: 'Check Payment Status',
-                      desc: 'Monitor real-time status: Pending, In Escrow, Released, Refunded, or Failed'
+                      desc: 'See where it stands: pending, held, released, refunded or failed'
                     },
                     {
                       step: 'Download Invoices',
@@ -459,8 +459,8 @@ const PaymentHelp: React.FC = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   {[
                     { status: 'Pending', color: '#6B7280', desc: 'Payment is being processed by your payment provider' },
-                    { status: 'In Escrow', color: '#3B82F6', desc: 'Payment successfully held in escrow until service completion' },
-                    { status: 'Released', color: '#10b981', desc: 'Funds released to photographer after successful completion' },
+                    { status: 'Held', color: '#3B82F6', desc: 'The payment has arrived, and part of it stays with us until the photos are delivered' },
+                    { status: 'Released', color: '#10b981', desc: 'The money has gone to the photographer' },
                     { status: 'Refunded', color: '#f59e0b', desc: 'Payment refunded to your original payment method' },
                     { status: 'Failed', color: '#ef4444', desc: 'Payment was declined - please try another method' }
                   ].map((item, idx) => (
@@ -550,24 +550,24 @@ const PaymentHelp: React.FC = () => {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                     {[
                       {
-                        timeframe: '48+ Hours Before Event',
-                        refund: '100% Full Refund',
-                        details: 'Cancel without penalty. Full refund processed to original payment method within 5-7 business days.'
+                        timeframe: 'More Than 7 Days Before',
+                        refund: 'Everything Back',
+                        details: 'You get back what you paid, less the costs of the payment services.'
                       },
                       {
-                        timeframe: '24-48 Hours Before Event',
-                        refund: '50% Refund',
-                        details: 'Photographer retains 50% as compensation for blocked calendar and preparation time.'
+                        timeframe: '3 to 7 Days Before',
+                        refund: 'Half Back',
+                        details: 'The other half is for the photographer, who kept the date free for you.'
                       },
                       {
-                        timeframe: 'Less Than 24 Hours',
+                        timeframe: 'Less Than 3 Days Before',
                         refund: 'No Refund',
-                        details: 'No refund available. Photographer has already committed resources and declined other bookings.'
+                        details: 'The photographer has prepared for you and turned other work away.'
                       },
                       {
                         timeframe: 'Photographer Cancels',
-                        refund: '100% Full Refund + Credit',
-                        details: 'Immediate full refund plus $50 platform credit for the inconvenience.'
+                        refund: 'Everything Back',
+                        details: 'You get back everything you paid, whenever it happens. We help you to find somebody else if you want.'
                       }
                     ].map((policy, idx) => (
                       <div key={idx}>
@@ -608,13 +608,11 @@ const PaymentHelp: React.FC = () => {
                 }}>
                   <ol style={{ paddingLeft: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     {[
-                      'Go to "My Bookings" and locate the booking you want to cancel',
-                      'Click on the booking to view details and select "Request Cancellation"',
-                      'Provide a brief reason for cancellation (helps us improve our service)',
-                      'Review the refund amount based on our cancellation policy',
-                      'Confirm cancellation request - photographer will be notified immediately',
-                      'Refund is automatically processed based on cancellation timeframe',
-                      'Receive confirmation email with refund details and timeline'
+                      'Open the event in your dashboard. If you can cancel it there, the page shows first how much goes back',
+                      'Otherwise write to support@connekyt.com with the name and the date of the event',
+                      'Say in a few words why, so we can help you better',
+                      'We send the money to the number or card that paid',
+                      'You get an email when it is on its way'
                     ].map((step, idx) => (
                       <li key={idx} style={{ fontSize: '0.95rem', lineHeight: '1.7', color: '#374151', paddingLeft: '0.5rem' }}>
                         {step}
@@ -696,22 +694,22 @@ const PaymentHelp: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                   {[
                     {
-                      title: 'Your Listing Price',
-                      amount: '$500',
-                      color: '#10b981',
-                      desc: 'The price you set for your services'
+                      title: 'Your Price',
+                      amount: '1',
+                      color: '#0b7a55',
+                      desc: 'You set it, and the client pays exactly that'
                     },
                     {
-                      title: 'Platform Fee (15%)',
-                      amount: '-$75',
-                      color: '#ef4444',
-                      desc: 'Covers escrow, payment processing, and support'
+                      title: 'Our Service Fee',
+                      amount: '2',
+                      color: '#B8046A',
+                      desc: 'A share of the price. Your account shows how much'
                     },
                     {
-                      title: 'Your Net Earnings',
-                      amount: '$425',
+                      title: 'Your Earnings',
+                      amount: '3',
                       color: '#083A85',
-                      desc: 'Amount deposited to your account'
+                      desc: 'They go to your wallet, and from there to your phone or bank'
                     }
                   ].map((item, idx) => (
                     <div key={idx} style={{
