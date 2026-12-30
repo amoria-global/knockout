@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getDeviceId } from '@/lib/fingerprint';
 import { MAX_WISH_VIDEO_SECONDS } from '@/lib/live/types';
 import { downloadQr, qrDataUrl } from '@/lib/live/qr';
@@ -9,11 +9,12 @@ import { sendWishVideo } from '@/lib/wishes/sendVideo';
 import { sanitizeFrom, wishLink } from '@/lib/wishes/wishPage';
 import { applySuggestion } from '@/lib/wishes/suggestions';
 import LazyVideo from '../components/LazyVideo';
-import { previewUrl, WishCardFlow } from '../components/wishes/WishCardFlow';
+import Thin from '../components/Thin';
+import { previewUrl, sampleUrl, WishCardFlow } from '../components/wishes/WishCardFlow';
 import Title from '../landing/Title';
 import { sized } from '../user/photographers/crop';
 import { failure, useWishWords, type Way } from './copy';
-import { useCards } from './useCards';
+import { useCards, type Design, type Tone } from './useCards';
 import './table.css';
 
 const Camera = dynamic(() => import('../components/VideoMessageRecorder'), { ssr: false });
@@ -104,7 +105,7 @@ export default function Table({ event, invites = true, live = false, via, start 
       </div>
 
       {steps && (
-        <WishCardFlow eventId={id} name={name.trim()} message={text.trim()} visibility="public" chooseVisibility via={via} start={cards.picks[front]} getFingerprint={getDeviceId}
+        <WishCardFlow eventId={id} name={name.trim()} message={text.trim()} visibility="public" chooseVisibility via={via} start={cards.picks[front]?.id} getFingerprint={getDeviceId}
           onSent={() => { done.current = true; write(''); keepName(name.trim()); }}
           // closing the steps before sending keeps the message, so it can be edited; after sending it starts fresh
           onClose={() => { setSteps(false); if (done.current) write(''); }} onAnother={() => { setSteps(false); write(''); }} />
@@ -114,29 +115,35 @@ export default function Table({ event, invites = true, live = false, via, start 
   );
 }
 
-/** What colours a design has, for the card that is drawn here while the server's own print is on its way. */
-const toneOf = (design = '') => (/navy|noir|midnight/.test(design) ? 'navy' : /floral|rose|blush/.test(design) ? 'rose' : 'gold');
+const HEX = /^#[0-9a-f]{6}$/i;
+/** The inks of a design, for the card that is drawn here while the server's own print is on its way. */
+const inks = (t: Tone = {}) => ({ '--in': HEX.test(t.title ?? '') ? t.title : '#14306b', '--sign': HEX.test(t.script ?? '') ? t.script : '#7d5a10', '--gold': HEX.test(t.rule ?? '') ? t.rule : '#b98a2f' }) as CSSProperties;
 
 /**
- * The cards of this event, one in front. While they write, the front card is drawn by the page itself, letter by letter, so it never waits
- * for the line; when they rest, the server's print takes its place. A touch on another card brings it forward and chooses it.
+ * The cards of this event: the chosen one in front, two behind it, and all of them in a row below. While they write, the front card is drawn
+ * by the page itself, letter by letter, so it never waits for the line; when they rest, the server's print takes its place.
  */
-function Fan({ event, picks, front, onFront, name, text, words }: { event: WishEvent; picks: string[]; front: number; onFront: (i: number) => void; name: string; text: string; words: { name: string; text: string } | null }) {
-  const { c } = useWishWords(), [print, setPrint] = useState<{ of: string; src: string } | null>(null), all = picks.length ? picks : ['gold'], n = all.length, now = picks[front], of = `${now}|${name.trim()}|${text.trim()}`;
+function Fan({ event, picks, front, onFront, name, text, words }: { event: WishEvent; picks: Design[]; front: number; onFront: (i: number) => void; name: string; text: string; words: { name: string; text: string } | null }) {
+  const { c } = useWishWords(), [print, setPrint] = useState<{ of: string; src: string } | null>(null), all: Design[] = picks.length ? picks : [{ id: '' }], n = all.length, now = picks[front]?.id, of = `${now}|${name.trim()}|${text.trim()}`;
   useEffect(() => {
     if (!now || !words) return;
     let on = true; const url = previewUrl(event.id, now, words.name, words.text, 900), i = new Image(), key = `${now}|${words.name}|${words.text}`;
     i.onload = () => { if (on) setPrint({ of: key, src: i.src }); }; i.onerror = () => { if (on && i.src !== url) i.src = url; }; i.src = thin(url, 1080);
     return () => { on = false; };
   }, [event.id, now, words]);
+  const said = text.trim() || c.sample;
   return (
-    <div className="wt-fan">
-      {all.map((t, i) => { const at = (i - front + n) % n, mine = at === 0, said = text.trim() || c.sample; return (
-        <button key={t} type="button" className="wt-card ck-keep-radius" data-at={at} data-tone={toneOf(t)} aria-pressed={mine} onClick={() => onFront(mine ? (front + 1) % n : i)}>
-          <span className="ln-hear">{c.other(i + 1)}</span><span className="wt-draft" aria-hidden="true"><i>{event.photo && <img src={sized(event.photo, 256)} alt="" />}</i><span><b>{event.title}</b><em data-long={said.length > 70 || undefined} data-most={said.length > 190 || undefined}>{mine ? said : c.sample}</em><small>{(mine && name.trim()) || c.name}</small></span></span>
-          {mine && print?.of === of && <img className="wt-print" src={print.src} alt="" />}
-        </button>
-      ); })}
+    <div className="wt-cards">
+      <div className="wt-fan">
+        {[2, 1, 0].filter((at) => at < n).map((at) => { const i = (front + at) % n, d = all[i], mine = at === 0, bare = !mine || !text.trim(); return (
+          <button key={d.id} type="button" className="wt-card ck-keep-radius" data-at={at} data-dark={d.tone?.dark || undefined} style={inks(d.tone)} aria-pressed={mine} onClick={() => onFront((mine ? front + 1 : i) % n)}>
+            <span className="ln-hear">{c.other(i + 1)}</span><span className="wt-draft" aria-hidden="true"><i>{event.photo && <img src={sized(event.photo, 256)} alt="" />}</i><span><b>{event.title}</b><em data-long={said.length > 70 || undefined} data-most={said.length > 190 || undefined}>{mine ? said : c.sample}</em><small>{(mine && name.trim()) || c.name}</small></span></span>
+            {d.id && bare && <Thin className="wt-print" src={sampleUrl(event.id, d.id, 640)} w={640} loading="lazy" />}
+            {mine && print?.of === of && <img className="wt-print" src={print.src} alt="" />}
+          </button>
+        ); })}
+      </div>
+      {n > 3 && <div className="wt-all ck-keep-radius" role="group" aria-label={c.designs}>{all.map((d, i) => <button key={d.id} type="button" aria-label={c.other(i + 1)} aria-pressed={i === front} onClick={() => onFront(i)}><Thin src={sampleUrl(event.id, d.id, 420)} w={256} loading="lazy" /></button>)}</div>}
     </div>
   );
 }
