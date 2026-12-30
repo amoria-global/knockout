@@ -35,11 +35,13 @@ const never = () => () => {};
  */
 export default function Fall() {
   const { c, locale } = useAbout(), calm = useCalm(), mounted = useSyncExternalStore(never, () => true, () => false);
-  const [hour, setHour] = useState<number | null>(null), [city, setCity] = useState<string | null>(null), [drawn, setDrawn] = useState(false), [touched, setTouched] = useState(false), [, tick] = useState(0), drawnRef = useRef(false);
+  const [hour, setHour] = useState<number | null>(null), [city, setCity] = useState<string | null>(null), [drawn, setDrawn] = useState(false), [touched, setTouched] = useState(false), [, tick] = useState(0), [near, setNear] = useState(false), drawnRef = useRef(false);
   const root = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), lines = useRef<HTMLCanvasElement>(null), still = useRef<HTMLSpanElement>(null), far = useRef<HTMLElement>(null), home = useRef<HTMLSpanElement>(null), away = useRef<HTMLSpanElement>(null);
   const wish = useRef({ hour, city, calm, locale, touched }); wish.current = { hour, city, calm, locale, touched }; // eslint-disable-line react-hooks/refs
   const now = mounted ? Date.now() : 0, at = hour == null ? now : midnight(now) + hour * 6e4, spot = CITIES.find((x) => x.id === city); // eslint-disable-line react-hooks/purity
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30_000); return () => clearInterval(t); }, []);
+  // The pictures of the way down are fetched when somebody sets out, or once the Earth has been there for a while.
+  useEffect(() => { if (!drawn) return; const t = setTimeout(() => setNear(true), 6000); return () => clearTimeout(t); }, [drawn]);
   // Until somebody touches it, it shows one city after the other by itself.
   useEffect(() => {
     if (touched || calm) return; let i = 0;
@@ -78,7 +80,7 @@ export default function Fall() {
       scenes.smile.toggleAttribute('data-found', p > SECOND[1] + .02);
       show(texts.top, 1 - part(p, .015, .1), quiet ? 0 : -part(p, 0, .1) * 60); show(texts.kigali, Math.min(part(p, .29, .33), 1 - part(p, .41, .45)), quiet ? 0 : (1 - part(p, .29, .34)) * 30); show(texts.dance, Math.min(part(p, .55, .59), 1 - part(p, .69, .73)), quiet ? 0 : (1 - part(p, .55, .6)) * 30); show(texts.smile, part(p, .82, .87), quiet ? 0 : (1 - part(p, .82, .88)) * 30);
       const t = said(distance(p), l); if (t !== shown && far.current) { shown = t; far.current.textContent = t; } meter.style.opacity = String(part(p, .02, .06) * (1 - part(p, .9, .95)));
-      if (!asked && p > .03) { asked = true; el.setAttribute('data-near', ''); }
+      if (!asked && p > .004) { asked = true; setNear(true); }
       wake();
     };
     const frame = (t: number) => {
@@ -123,7 +125,7 @@ export default function Fall() {
 
   const pick = (id: string) => { setTouched(true); setCity((o) => (o === id && touched ? null : id)); };
   const minutes = hour ?? (mounted ? Math.floor((now - midnight(now)) / 6e4) : 0), here = mounted ? clock(at, 'Africa/Kigali', locale) : '';
-  const scene = (id: 'kigali' | 'dance' | 'smile') => <picture><source media="(max-width: 719px)" srcSet={`/about/${id}-t.webp`} /><img src={`/about/${id}.webp`} alt="" loading="lazy" decoding="async" /></picture>;
+  const scene = (id: 'kigali' | 'dance' | 'smile') => <picture>{near && <><source media="(max-width: 719px)" srcSet={`/about/${id}-t.webp`} /><img src={`/about/${id}.webp`} alt="" decoding="async" /></>}</picture>;
   return (
     <section ref={root} className="ab-fall" data-drawn={drawn || undefined}>
       <div ref={stage} className="ab-stage">
