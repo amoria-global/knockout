@@ -1,0 +1,2 @@
+# Compared byte by byte with the installed package (app/studio/studio.test.ts).
+public/studio/ai/* -text
