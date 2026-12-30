@@ -891,7 +891,7 @@ Amoria Connekyt is owned and operated by Amoria Global Tech Ltd., registered in 
             </h1>
             <p style={{ fontSize: 'clamp(15px, 1.5vw, 18px)', color: 'rgba(255,255,255,0.45)', margin: '0 0 8px' }}>Amoria Connekyt</p>
             <div style={{ width: 50, height: 2, background: 'rgba(255,255,255,0.1)', margin: '0 auto 12px', borderRadius: 1 }} />
-            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.25)' }}>Last updated: 1 February 2027</p>
+            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.25)' }}>Last updated: 31 December 2026</p>
           </div>
         </div>
 
