@@ -31,7 +31,7 @@ export function line(): Line {
 }
 
 /** The films that have a small twin beside them, `name-s.mp4`. The others are small already. */
-const TWINS = new Set(['/landing/hero-wide', '/landing/hero-tall', '/wishes/camera', '/wishes/friends']);
+const TWINS = new Set(['/landing/hero-wide', '/landing/hero-tall', '/wishes/camera', '/wishes/guest']);
 export const filmFor = (src: string, l: Line): string | null => { if (l === 'saving') return null; const base = src.replace(/\.(mp4|webm)$/, ''); return l === 'slow' && TWINS.has(base) ? `${base}-s.mp4` : src; };
 
 /** Calls back when a film that should run stands still for want of data. Returns the way to stop watching. */

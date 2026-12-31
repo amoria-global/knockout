@@ -60,7 +60,7 @@ describe('the table where a wish is made', () => {
     expect(host.querySelector('.wt')!.getAttribute('data-look')).toBe('light');
     expect(host.querySelector('#wt-title')!.textContent).toBe('Share your moment');
     await act(async () => tab('Record a video').click());
-    expect(host.querySelector('.wt-phone video')?.getAttribute('poster')).toBe('/wishes/friends.webp');
+    expect(host.querySelector('.wt-phone video')?.getAttribute('poster')).toBe('/wishes/guest.webp');
     await act(async () => tab('Invite others').click());
     expect(host.querySelector('.wt-pass img[alt="QR code of the moment link"]')).toBeTruthy();
     expect(host.querySelector('.wt-env, .wt-seal')).toBeNull();

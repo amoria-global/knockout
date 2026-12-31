@@ -104,7 +104,7 @@ export default function Table({ event, invites = true, live = false, via, start 
 
           <div className="wt-scene" data-way={way}>
             {way === 'card' && <Fan event={event} picks={cards.picks} front={front} onFront={setFront} name={name} text={text} words={printed} />}
-            {way === 'video' && <div className="wt-phone">{look === 'calm' ? (event.photo ? <img src={sized(event.photo, 640)} alt="" /> : null) : <LazyVideo key={look} src={look === 'love' ? '/wishes/camera.mp4' : '/wishes/friends.mp4'} poster={look === 'love' ? '/wishes/camera.webp' : '/wishes/friends.webp'} aria-hidden="true" tabIndex={-1} />}<em aria-hidden="true">{look === 'love' ? name.trim().split(' ')[0] : name.trim() || c.name}</em></div>}
+            {way === 'video' && <div className="wt-phone">{look === 'calm' ? (event.photo ? <img src={sized(event.photo, 640)} alt="" /> : null) : <LazyVideo key={look} src={look === 'love' ? '/wishes/camera.mp4' : '/wishes/guest.mp4'} poster={look === 'love' ? '/wishes/camera.webp' : '/wishes/guest.webp'} aria-hidden="true" tabIndex={-1} />}<em aria-hidden="true">{look === 'love' ? name.trim().split(' ')[0] : name.trim() || c.name}</em></div>}
             {way === 'invite' && invites && (look === 'love' ? <Envelope event={event} link={link} /> : <Pass event={event} link={link} />)}
           </div>
         </div>
