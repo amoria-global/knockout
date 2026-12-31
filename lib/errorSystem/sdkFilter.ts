@@ -25,7 +25,6 @@ export function scrubSdkEvent<T extends ErrorEvent>(event: T): T | null {
   if (isServerActionProbe(event, message)) return null;
   if (isBotPostOnNotFound(event, message)) return null;
   if (isDamagedGoogleScript(event)) return null;
-  if (isSkippedTransition(event)) return null;
 
   event.user = undefined;
   if (event.request) {
@@ -82,13 +81,4 @@ function isDamagedGoogleScript(event: ErrorEvent): boolean {
   const first = event.exception?.values?.[0];
   const frames = first?.stacktrace?.frames ?? [];
   return first?.type === 'SyntaxError' && frames.length > 0 && frames.every((f) => /\/gsi\/client$/.test(f.filename ?? f.abs_path ?? ''));
-}
-
-/**
- * Safari left out the animation between two pages and says so as an unhandled error (Sentry CONNEKYT-LANDING-Y and -10).
- * The next page opens as always, only without the movement. Narrow on purpose: only an AbortError about a view transition.
- */
-function isSkippedTransition(event: ErrorEvent): boolean {
-  const first = event.exception?.values?.[0];
-  return first?.type === 'AbortError' && /view transition/i.test(first.value ?? '');
 }

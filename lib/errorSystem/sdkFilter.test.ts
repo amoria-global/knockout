@@ -73,19 +73,6 @@ describe('scrubSdkEvent: bots posting to a path that does not exist', () => {
   });
 });
 
-describe('scrubSdkEvent: a page animation the browser left out', () => {
-  const skipped = (type: string, value: string) => event({ exception: { values: [{ type, value }] } } as Partial<ErrorEvent>);
-
-  it('drops it', () => {
-    expect(scrubSdkEvent(skipped('AbortError', 'Skipping view transition because skipTransition() was called.'))).toBeNull();
-  });
-
-  it('keeps every other AbortError, and any other error that names a transition', () => {
-    expect(scrubSdkEvent(skipped('AbortError', 'The payment request was stopped'))).not.toBeNull();
-    expect(scrubSdkEvent(skipped('TypeError', 'view transition is not a function'))).not.toBeNull();
-  });
-});
-
 describe('scrubSdkEvent: personal data', () => {
   it('removes the user, cookies, headers and the URL query, and scrubs emails and phone numbers in messages', () => {
     const e = scrubSdkEvent(

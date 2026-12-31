@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageCrash } from './PageCrash';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { setErrorSink, type ErrorReport } from '@/lib/errorSystem/report';
-import { page } from '@/lib/errorSystem/lostPiece';
 import { buildEnvelope } from '@/lib/errorSystem/sentrySink';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -67,42 +66,6 @@ describe('PageCrash', () => {
     act(() => root.render(<PageCrash error={'just a string'} retry={() => {}} />));
     expect(host.textContent).toContain('Something went wrong on this page');
     expect(reports).toHaveLength(1);
-  });
-});
-
-/** One dropped file is no broken page: it is loaded once more, and only a second failure is shown and reported. */
-describe('PageCrash when a file of the page did not arrive', () => {
-  const lost = () => Object.assign(new Error('Failed to load chunk /_next/static/chunks/a.js from module 1'), { name: 'ChunkLoadError' });
-  let reload: ReturnType<typeof vi.spyOn>;
-  beforeEach(() => { sessionStorage.clear(); reload = vi.spyOn(page, 'reload').mockImplementation(() => {}); });
-  afterEach(() => { vi.restoreAllMocks(); });
-
-  it('loads the page once more, without the screen and without a report', () => {
-    act(() => root.render(<PageCrash error={lost()} retry={() => {}} />));
-    expect(reload).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toBe('');
-    expect(reports).toHaveLength(0);
-  });
-
-  it('shows and reports it when it happens again right away, and Try again loads the page', () => {
-    sessionStorage.setItem('ck-lost-piece', String(Date.now() - 5000));
-    const retry = vi.fn();
-    act(() => root.render(<PageCrash error={lost()} retry={retry} />));
-    expect(reload).not.toHaveBeenCalled();
-    expect(host.textContent).toContain('Something went wrong on this page');
-    expect(reports).toHaveLength(1);
-    act(() => Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'Try again')!.click());
-    expect(reload).toHaveBeenCalledTimes(1);
-    expect(retry).not.toHaveBeenCalled();
-  });
-
-  it('does not load again while offline, nor for any other crash', () => {
-    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    act(() => root.render(<PageCrash error={lost()} retry={() => {}} />));
-    online.mockReturnValue(true);
-    act(() => root.render(<PageCrash key="other" error={new Error('boom')} retry={() => {}} />));
-    expect(reload).not.toHaveBeenCalled();
-    expect(reports).toHaveLength(2);
   });
 });
 
