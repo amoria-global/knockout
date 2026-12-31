@@ -20,9 +20,9 @@ export interface Show { id: string; title: string; photo: string | null }
  * the sides hold the event before and the one after, and a touch brings them to the middle. The event's own page and the pass stand in
  * the same hall, so going from one to the other feels like walking closer (the wall is one shared view transition).
  */
-export default function Stage({ shows, at = 0, onAt, still = false, label, over, small = false, children }: {
+export default function Stage({ shows, at = 0, onAt, still = false, label, over, small = false, quiet = false, children }: {
   shows: Show[]; at?: number; onAt?: (i: number) => void; still?: boolean; /** The name of the button that brings a side screen to the middle. */ label?: (title: string) => string;
-  /** On the wall, over the picture. */ over?: ReactNode; small?: boolean; children?: ReactNode;
+  /** On the wall, over the picture. */ over?: ReactNode; small?: boolean; /** Without the beams and the crowd: a conference, a farewell. */ quiet?: boolean; children?: ReactNode;
 }) {
   const hall = useRef<HTMLDivElement>(null), calm = useCalm(), seen = useSeen(hall), moving = seen && !calm && !still;
   const n = shows.length, side = (by: number) => (n > 1 && (by > 0 || n > 2) ? shows[(at + by + n) % n] : null), now = shows[at];
@@ -46,7 +46,7 @@ export default function Stage({ shows, at = 0, onAt, still = false, label, over,
     <div ref={hall} className="fr" data-moving={moving || undefined} data-small={small || undefined}>
       <div className="fr-air" aria-hidden="true">
         {shows.map((s, i) => s.photo && <img key={s.id} src={sized(s.photo, 128)} alt="" data-on={i === at || undefined} />)}
-        <i /><i /><i /><i /><i />
+        {!quiet && <><i /><i /><i /><i /><i /></>}
       </div>
       <div className="fr-set">
         {wing(-1)}
@@ -60,8 +60,8 @@ export default function Stage({ shows, at = 0, onAt, still = false, label, over,
         {wing(1)}
       </div>
       <i className="fr-floor" aria-hidden="true" />
-      <div className="fr-crowd" aria-hidden="true"><i /></div>
-      <div className="fr-hands" aria-hidden="true"><i /><span>{now?.photo ? <img key={now.id} src={sized(now.photo, 640)} alt="" /> : over}</span></div>
+      {!quiet && <div className="fr-crowd" aria-hidden="true"><i /></div>}
+      {!quiet && <div className="fr-hands" aria-hidden="true"><i /><span>{now?.photo ? <img key={now.id} src={sized(now.photo, 640)} alt="" /> : over}</span></div>}
       {children && <div className="fr-text"><div className="ln-in">{children}</div></div>}
     </div>
   );

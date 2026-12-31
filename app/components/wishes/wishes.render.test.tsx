@@ -18,6 +18,7 @@ vi.mock('@/lib/seo/seo', () => ({
   SITE_URL: 'https://connekyt.com',
 }));
 
+import { Naming } from '@/lib/wishes/Say';
 import Table from '@/app/wishes/Table';
 import { EventWhenCard, HostedByCard } from './EventCards';
 import WishPage, { generateMetadata } from '@/app/wish/[id]/page';
@@ -52,6 +53,26 @@ describe('the table where a wish is made', () => {
     for (const label of ['Share the link', 'Copy the link', 'Save the QR code']) expect(button(label), label).toBeTruthy();
     expect(host.querySelector('a[href^="https://wa.me/"]')).toBeTruthy();
     expect(nameBox()).toBeNull();
+  });
+
+  it('has no hearts, crowns or envelopes at an event that is no wedding, in every language', async () => {
+    render(<Naming event={{ title: 'Share moments with a brand' }}><Table event={EVENT} /></Naming>);
+    expect(host.querySelector('.wt')!.getAttribute('data-look')).toBe('light');
+    expect(host.querySelector('#wt-title')!.textContent).toBe('Share your moment');
+    await act(async () => tab('Record a video').click());
+    expect(host.querySelector('.wt-phone video')?.getAttribute('poster')).toBe('/wishes/friends.webp');
+    await act(async () => tab('Invite others').click());
+    expect(host.querySelector('.wt-pass img[alt="QR code of the moment link"]')).toBeTruthy();
+    expect(host.querySelector('.wt-env, .wt-seal')).toBeNull();
+    const { wishWords } = await import('@/app/wishes/copy'), said = (o: unknown): string => (typeof o === 'string' ? o : o && typeof o === 'object' ? Object.values(o).map(said).join(' | ') : '');
+    for (const l of ['en', 'fr', 'es']) for (const look of ['light', 'calm'] as const) expect(said(wishWords(l, true, look)), l + look).not.toMatch(/\blove|heart\b|crown|rose|amour|cœur|couronne|cariño|corazón|corona|\bwish/i);
+  });
+
+  it('asks for a memory at a farewell and shows nobody who laughs', async () => {
+    render(<Naming event={{ title: 'Burial of Mama' }}><Table event={{ ...EVENT, photo: 'https://cdn.example/c.jpg' }} start="video" /></Naming>);
+    expect(host.querySelector('#wt-title')!.textContent).toBe('Share a memory');
+    expect(host.querySelector('.wt-phone video')).toBeNull();
+    expect(host.querySelector('.wt-phone img')).toBeTruthy();
   });
 
   it('says what is missing, and does not open the camera without a name', async () => {

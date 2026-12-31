@@ -12,6 +12,22 @@ export function isWedding(e: Named): boolean {
   return WEDDING.some((w) => said.includes(w) || kind.includes(w));
 }
 
+/**
+ * How the place where guests write looks (owner's word of 2026-12-31: flowers and hearts are for weddings). `love` has them, `light` is clean
+ * and stands in the colours of the event's own picture, `calm` is the same without anything that celebrates, for a farewell. The server
+ * chooses the cards by the same rule (WishCardCatalog).
+ */
+export type Look = 'love' | 'light' | 'calm';
+export function lookOf(e?: Named | null): Look {
+  if (!e || isWedding(e) || /anniversary/i.test(e.category ?? '')) return 'love';
+  const said = `${e.title ?? ''} ${Array.isArray(e.tags) ? e.tags.join(' ') : e.tags ?? ''}`.toLowerCase();
+  return FAREWELL.some((w) => said.includes(w)) ? 'calm' : 'light';
+}
+/** A hall with a crowd that throws its hands up suits a concert, not a farewell and not a conference. */
+export function isQuiet(e: Named): boolean {
+  return lookOf(e) === 'calm' || /conference|corporate|academic/i.test(e.category ?? '') || /\b(conference|summit|seminar|workshop|forum|symposium|webinar|training|assembly)\b/i.test(e.title ?? '');
+}
+
 /** Reads those three from an event as the server sends it. */
 export const nameOf = (e: { title?: string | null; eventTags?: string | string[] | null; eventCategory?: { name?: string | null } | string | null }): Named => ({ title: e.title, tags: e.eventTags, category: typeof e.eventCategory === 'string' ? e.eventCategory : e.eventCategory?.name });
 
