@@ -17,8 +17,8 @@ interface GetAppModalProps {
 
 const SCENES = ['find', 'live', 'alert'] as const;
 type Scene = (typeof SCENES)[number];
-/** One guest in five photos, with the middle of the face in each, 0 to 1 of the frame. */
-const FOUND: [string, number, number][] = [['g1', 0.52, 0.31], ['g2', 0.5, 0.36], ['g4', 0.5, 0.33], ['g5', 0.5, 0.36]];
+/** One guest in four photos, with the middle of the face in each and how wide it is, 0 to 1 of the frame. */
+const FOUND: [string, number, number, number][] = [['g1', 0.51, 0.35, 0.66], ['g2', 0.38, 0.475, 0.7], ['g4', 0.46, 0.47, 0.86], ['g5', 0.5, 0.375, 0.71]];
 /** What each scene lights the stage with. */
 const GLOW: Record<Scene, string> = { find: '/landing/wg2.webp', live: '/landing/ev-wedding.webp', alert: '/landing/ev-birthday.webp' };
 const STAY = 4600;
@@ -95,8 +95,8 @@ export default function GetAppModal({ isOpen, onClose, userPlatform = null }: Ge
                 <>
                   <p className="ga-found"><img src="/landing/face-graduate.webp" alt="" /><b>{c.found}</b></p>
                   <div className="ga-wall">
-                    {FOUND.map(([id, x, y], i) => (
-                      <span key={id} style={{ '--i': i } as CSSProperties}><img src={`/landing/w${id}.webp`} alt="" /><i style={{ left: `${x * 100}%`, top: `${y * 100}%` }} /></span>
+                    {FOUND.map(([id, x, y, w], i) => (
+                      <span key={id} style={{ '--i': i } as CSSProperties}><img src={`/landing/w${id}.webp`} alt="" /><i style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%` }} /></span>
                     ))}
                   </div>
                 </>

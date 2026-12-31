@@ -36,7 +36,7 @@
 .ga-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 9px; }
 .ga-wall span { position: relative; aspect-ratio: 3 / 5.1; overflow: hidden; border-radius: 7px; animation: ga-develop .5s calc(.35s + var(--i) * .16s) ease-out backwards; }
 .ga-wall img { width: 100%; height: 100%; object-fit: cover; }
-.ga-wall i { --w: linear-gradient(#ff2fa0 0 0); position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; background: var(--w) 0 0 / 13px 2px, var(--w) 0 0 / 2px 13px, var(--w) 100% 0 / 13px 2px, var(--w) 100% 0 / 2px 13px, var(--w) 0 100% / 13px 2px, var(--w) 0 100% / 2px 13px, var(--w) 100% 100% / 13px 2px, var(--w) 100% 100% / 2px 13px; background-repeat: no-repeat; animation: ga-lock .4s calc(.9s + var(--i) * .16s) var(--out) backwards; }
+.ga-wall i { --w: linear-gradient(#ff2fa0 0 0); position: absolute; aspect-ratio: 1; translate: -50% -50%; background: var(--w) 0 0 / 13px 2px, var(--w) 0 0 / 2px 13px, var(--w) 100% 0 / 13px 2px, var(--w) 100% 0 / 2px 13px, var(--w) 0 100% / 13px 2px, var(--w) 0 100% / 2px 13px, var(--w) 100% 100% / 13px 2px, var(--w) 100% 100% / 2px 13px; background-repeat: no-repeat; animation: ga-lock .4s calc(.9s + var(--i) * .16s) var(--out) backwards; }
 
 .ga-live { position: absolute; left: 14px; top: 52px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; font-size: 15px; background: #D40029; border-radius: 12px; }
 .ga-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
