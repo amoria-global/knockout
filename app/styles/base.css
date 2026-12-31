@@ -34,6 +34,9 @@
 }
 @keyframes ln-write { from { -webkit-mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 260% 100% no-repeat; mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 260% 100% no-repeat; } to { -webkit-mask: linear-gradient(100deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat; mask: linear-gradient(100deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat; } }
 
+/* The full stop goes with the word before it. */
+.ln-keep { white-space: nowrap; }
+
 /* Buttons. globals.css gives every <button> its pill; links match it here. */
 .ln-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ck-main-h); padding: 6px calc(var(--ck-main-p) - 2px); border: 2px solid transparent; font: inherit; font-size: var(--ck-main-t); font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .18s, color .18s, border-color .18s, transform .18s var(--out); }
 a.ln-btn { border-radius: 20px; }

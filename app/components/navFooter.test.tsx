@@ -139,7 +139,7 @@ describe('the pictures beside the menus', () => {
     const src = fs.readFileSync('app/components/navbar.tsx', 'utf8');
     expect(src).not.toContain('/landing/ev-');
     const files = [...src.matchAll(/'(\/nav\/[a-z]+\.webp)'/g)].map((m) => m[1]);
-    expect(files).toHaveLength(6);
+    expect(files).toHaveLength(7);
     for (const f of files) expect(fs.existsSync(`public${f}`), f).toBe(true);
   });
   const ev1 = { id: '1', title: 'A', eventDate: '2027-01-01', eventStatus: 'PUBLISHED', eventPhoto: 'cover.jpg' } as PublicEvent;

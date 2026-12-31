@@ -49,7 +49,7 @@ const en = {
     findNote: 'Free with a selfie',
     exploreNote: 'Buy photos and clips',
     loggedOut: 'You have been logged out successfully.',
-    links: { about: 'About', hall: 'Hall of fame', donate: 'Donate', help: 'Help Center', guide: 'Photographer Guide', contact: 'Contact' },
+    links: { features: 'Features', about: 'About', hall: 'Hall of fame', donate: 'Donate', help: 'Help Center', guide: 'Photographer Guide', contact: 'Contact' },
     kinds: { event: 'Events', 'baby shower': 'Baby Shower' } as Record<string, string>,
   },
   install: {
@@ -148,7 +148,7 @@ const fr: SiteCopy = {
     findNote: 'Gratuit avec un selfie',
     exploreNote: 'Acheter photos et clips',
     loggedOut: 'Vous êtes déconnecté.',
-    links: { about: 'À propos', hall: 'Panthéon', donate: 'Faire un don', help: 'Centre d’aide', guide: 'Guide du photographe', contact: 'Contact' },
+    links: { features: 'Fonctions', about: 'À propos', hall: 'Panthéon', donate: 'Faire un don', help: 'Centre d’aide', guide: 'Guide du photographe', contact: 'Contact' },
     kinds: { event: 'Événements', 'baby shower': 'Fête de naissance' },
   },
   install: {
@@ -246,7 +246,7 @@ const es: SiteCopy = {
     findNote: 'Gratis con un selfie',
     exploreNote: 'Comprar fotos y clips',
     loggedOut: 'Has cerrado la sesión.',
-    links: { about: 'Acerca de', hall: 'Salón de la fama', donate: 'Donar', help: 'Centro de ayuda', guide: 'Guía del fotógrafo', contact: 'Contacto' },
+    links: { features: 'Funciones', about: 'Acerca de', hall: 'Salón de la fama', donate: 'Donar', help: 'Centro de ayuda', guide: 'Guía del fotógrafo', contact: 'Contacto' },
     kinds: { event: 'Eventos', 'baby shower': 'Fiesta de bebé' },
   },
   install: {

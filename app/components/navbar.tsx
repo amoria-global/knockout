@@ -14,7 +14,7 @@ import { locales, type Locale } from '../../i18n';
 import { useAuth } from '../providers/AuthProvider';
 import { useLanguage } from '../providers/LanguageProvider';
 import { loadMessages } from '@/lib/i18n/loadLocale';
-import { localPath } from '@/lib/i18n/paths';
+import { barePath, localPath } from '@/lib/i18n/paths';
 import LangFlag from './LangFlag';
 import LiveCapsule from './LiveCapsule';
 import { useSiteCopy } from './siteCopy';
@@ -32,6 +32,7 @@ type Menu = 'photographers' | 'events' | 'more';
 const LANGUAGE: Record<string, string> = { en: 'English', fr: 'Français', es: 'Español' };
 /** What each page under "More" shows itself: a shot of its film, or its own headline. The Hall of Fame has the cover of Umudende, the event it honours. */
 const PAGE: Record<string, string> = {
+  '/features': '/nav/features.webp',
   '/user/about': '/nav/about.webp', '/user/hall-of-fame': '/nav/hall.webp', '/user/donations': '/nav/donate.webp', '/user/help-center': '/nav/help.webp',
   '/user/photographer-guide': '/nav/guide.webp', '/user/contact_us': '/nav/contact.webp',
 };
@@ -128,7 +129,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
   const login = `/user/auth/login?redirect=${encodeURIComponent(pathname)}`;
   const signup = `/user/auth/signup?redirect=${encodeURIComponent(pathname)}`;
   const more: [string, string][] = [
-    ['/user/about', c.links.about], ['/user/hall-of-fame', c.links.hall], ['/user/donations', c.links.donate],
+    [localPath('/features', locale), c.links.features], ['/user/about', c.links.about], ['/user/hall-of-fame', c.links.hall], ['/user/donations', c.links.donate],
     ['/user/help-center', c.links.help], ['/user/photographer-guide', c.links.guide], ['/user/contact_us', c.links.contact],
   ];
 
@@ -172,7 +173,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
       ))}
     </ul>
   );
-  const pageOf = (href: string) => PAGE[href] ?? null;
+  const pageOf = (href: string) => PAGE[barePath(href)] ?? null;
   // Before a link is pointed at, the first one that has a picture.
   const shown = picture ?? (menu === 'more' ? pageOf(more[0][0]) : (menu === 'events' ? shows : works).find((k) => k.photo)?.photo);
 

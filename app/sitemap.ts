@@ -3,6 +3,7 @@ import {
   SITE_URL, fetchSitemapFeed,
   eventUrl, photographerUrl, livestreamUrl, galleryUrl,
 } from '@/lib/seo/seo';
+import { FEATURE_PATHS } from '@/lib/features/list';
 import { onlyPublic } from '@/lib/seo/publicOnly';
 import { alternates, localPath } from '@/lib/i18n/paths';
 
@@ -25,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...inEachLanguage('/', { changeFrequency: 'hourly', priority: 1 }),
     { url: `${SITE_URL}/user/photographers`, changeFrequency: 'daily', priority: 0.8 },
     ...inEachLanguage('/wedding-photographers-in-kigali', { changeFrequency: 'daily', priority: 0.8 }),
+    ...FEATURE_PATHS.flatMap((p) => inEachLanguage(p, { changeFrequency: 'monthly', priority: p === '/features' ? 0.8 : 0.7 })),
     { url: `${SITE_URL}/user/events`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}/user/find-my-photos`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/explore`, changeFrequency: 'daily', priority: 0.7 },

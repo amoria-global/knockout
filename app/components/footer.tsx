@@ -6,7 +6,8 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/
 import { newsletterSubscribe } from '@/lib/APIs/public';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import { CONTACT } from '@/lib/seo/facts';
-import { barePath } from '@/lib/i18n/paths';
+import { barePath, localPath } from '@/lib/i18n/paths';
+import { useLanguage } from '../providers/LanguageProvider';
 import { useSiteCopy } from './siteCopy';
 import PayCards from './PayCards';
 import { StoreBadges } from './StoreBadges';
@@ -23,7 +24,8 @@ const SOCIAL = [
 
 /** The end of every page: news and contact in one card, then the site's links in plain columns. */
 export default function Footer() {
-  const { footer: c } = useSiteCopy();
+  const { footer: c, nav } = useSiteCopy();
+  const { locale } = useLanguage();
   const pathname = usePathname() ?? '';
   const l = c.links;
   const columns: { title: string; links: [string, string][] }[] = [
@@ -33,7 +35,7 @@ export default function Footer() {
       [barePath(pathname) === '/' ? '#how-it-works' : '/#how-it-works', l.how], ['/user/hall-of-fame', l.hall],
     ] },
     { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join], ['/user/photographer-guide', l.guide]] },
-    { title: c.company, links: [['/user/about', l.about], ['/user/contact_us', l.contact], ['https://www.amoriaglobal.com/', l.blog], ['/user/donations', l.donations]] },
+    { title: c.company, links: [[localPath('/features', locale), nav.links.features], ['/user/about', l.about], ['/user/contact_us', l.contact], ['https://www.amoriaglobal.com/', l.blog], ['/user/donations', l.donations]] },
     { title: c.support, links: [['/user/help-center', l.help], ['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
   ];
 

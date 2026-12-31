@@ -1,15 +1,16 @@
 import type { ActiveLocale, Locale } from '../../i18n';
+import { FEATURE_PATHS } from '../features/list';
 
 /**
  * Pages that have an address of their own in French and Spanish: /fr, /es/wedding-photographers-in-kigali. Only pages whose every word is
  * written in all three languages belong here. A page half in English is worse for a search engine than no page.
  */
-export const LOCALIZED = ['/', '/wedding-photographers-in-kigali'] as const;
+export const LOCALIZED: readonly string[] = ['/', '/wedding-photographers-in-kigali', ...FEATURE_PATHS];
 export const OTHER = ['fr', 'es'] as const;
 export type Other = (typeof OTHER)[number];
 
 const clean = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path) || '/';
-export const hasOwnAddress = (bare: string): boolean => (LOCALIZED as readonly string[]).includes(clean(bare));
+export const hasOwnAddress = (bare: string): boolean => LOCALIZED.includes(clean(bare));
 
 /** The language an address says, or null. Only addresses that exist count. */
 export function pathLocale(path: string | null | undefined): Other | null {

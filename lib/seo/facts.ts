@@ -41,70 +41,6 @@ export const FAQ: { q: string; a: string }[] = [
 ];
 
 export const CONTACT = { phone: '+250 788 437 347', street: 'EVA Plaza, KK 84B St, Kicukiro', city: 'Kigali', country: 'RW' };
-const PROFILES = ['https://www.instagram.com/connekyt/', 'https://x.com/connekyt', 'https://www.linkedin.com/in/amoria-connekyt-b73b013b9/', PLAY_STORE_URL, APP_STORE_URL];
-
-/** What can be had here, each with the page where it is done. */
-export const SERVICES: { id: string; name: string; type: string; text: string; path: string }[] = [
-  { id: 'book', name: 'Book Creators', type: 'Event photography and videography booking', text: 'Compare approved photographers and videographers by their work, prices and free dates, and book online.', path: '/user/photographers' },
-  { id: 'live', name: 'Live Streaming', type: 'Live event streaming', text: 'Stream an event from a phone or a camera, free, with a ticket or by invitation, to phones, computers and TVs.', path: '/user/events' },
-  { id: 'find', name: 'Find Photos (AI)', type: 'Face search in event photos', text: 'A selfie finds the event photos you appear in. It is free, needs no account, and the selfie is deleted after the search.', path: '/user/find-my-photos' },
-  { id: 'sell', name: 'Sell Moments', type: 'Marketplace for event photos and video clips', text: 'Photographers sell single photos and short clips, and buyers get the original file.', path: '/explore' },
-];
-
-/** The company, the site, the app and the services, for every page. */
-export const SITE_JSONLD = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${SITE_URL}/#org`,
-      name: SITE_NAME,
-      alternateName: 'connekyt.com',
-      url: SITE_URL,
-      logo: `${SITE_URL}/connekytlogo.png`,
-      description: SUMMARY,
-      parentOrganization: { '@type': 'Organization', name: 'Amoria Global Tech Ltd.', url: 'https://www.amoriaglobal.com/' },
-      address: { '@type': 'PostalAddress', streetAddress: CONTACT.street, addressLocality: CONTACT.city, addressCountry: CONTACT.country },
-      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', telephone: CONTACT.phone.replace(/ /g, ''), availableLanguage: ['English', 'French'] },
-      areaServed: { '@type': 'Country', name: 'Rwanda' },
-      knowsAbout: ['MediaTech', 'Event technology', 'Event photography', 'Live event streaming', 'Face search in event photos', 'Digital content sales'],
-      makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@id': `${SITE_URL}/#service-${s.id}` } })),
-      sameAs: PROFILES,
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: SITE_NAME,
-      alternateName: 'connekyt.com',
-      description: SUMMARY,
-      inLanguage: ['en', 'fr', 'es'],
-      publisher: { '@id': `${SITE_URL}/#org` },
-    },
-    {
-      '@type': 'SoftwareApplication',
-      '@id': `${SITE_URL}/#app`,
-      name: SITE_NAME,
-      applicationCategory: 'MultimediaApplication',
-      operatingSystem: 'Android, iOS, Web',
-      description: SUMMARY,
-      featureList: FEATURES.map((f) => f.title),
-      installUrl: [PLAY_STORE_URL, APP_STORE_URL],
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free to join and to search' },
-      publisher: { '@id': `${SITE_URL}/#org` },
-    },
-    ...SERVICES.map((s) => ({
-      '@type': 'Service',
-      '@id': `${SITE_URL}/#service-${s.id}`,
-      name: s.name,
-      serviceType: s.type,
-      description: s.text,
-      url: `${SITE_URL}${s.path}`,
-      provider: { '@id': `${SITE_URL}/#org` },
-      areaServed: { '@type': 'Country', name: 'Rwanda' },
-    })),
-  ],
-};
 
 export const faqJsonLd = (faq: { q: string; a: string }[], language = 'en') => ({
   '@context': 'https://schema.org',
@@ -122,6 +58,7 @@ export function llmsText(live?: { total: number; locations: string[]; categories
     '## What it does', ...FEATURES.map((f) => `- ${f.title}: ${f.text}`), '',
     ...(live?.total ? ['## Right now', `- Towns: ${live.locations.join(', ')}`, `- Kinds of work: ${live.categories.join(', ')}`, ''] : []),
     '## Pages',
+    link('Features', '/features', 'everything Connekyt does, one page for each feature'),
     link('Photographers', '/user/photographers', 'compare and book'),
     link('Events', '/user/events', 'live now, coming up and recently ended'),
     link('Find My Photos', '/user/find-my-photos', 'free face search'),

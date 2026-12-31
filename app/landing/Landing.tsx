@@ -19,6 +19,7 @@ import './dark.css';
 // All of these are in the first answer from the server. Loading them as parts lets the browser bring them to life one at a time, with the
 // hero first, instead of holding a phone still while the whole page wakes up.
 const FindYourself = dynamic(() => import('./FindYourself'));
+const Modes = dynamic(() => import('./Modes'));
 const Days = dynamic(() => import('./Days'));
 const Screens = dynamic(() => import('./Screens'));
 const Book = dynamic(() => import('./Book'));
@@ -47,6 +48,7 @@ export default function Landing({ data }: { data: LandingData }) {
         <div data-no-translate="">
           <Hero />
           <FindYourself />
+          <Modes />
           <Days />
           <Screens />
           <Book cards={data.cards} categories={data.categories} total={data.total} slugs={data.slugs} />

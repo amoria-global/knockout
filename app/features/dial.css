@@ -1,0 +1,53 @@
+/* The mode dial. Silver by day, graphite by night. Its places stand on the rim, the mark stands still, and the scene opens from the mark. */
+.fd { --size: 470px; --turned: 0deg; display: grid; grid-template-columns: calc(var(--size) + 26px) minmax(0, 1fr); align-items: center; }
+.fd { --metal: conic-gradient(from 20deg, #f8fafc, #d5dbe4, #f3f6fa, #c9d1dc, #f8fafc, #d9dfe7, #fff, #cdd5df, #f8fafc); --ridge: #a9b4c3; --groove: #66748a; --cut: #2b3648; --rim: rgba(255, 255, 255, .85); --pit: #e3e8ef; }
+[data-ck-theme="dark"] .fd { --metal: conic-gradient(from 20deg, #2c3850, #182236, #2a364d, #141d2f, #2c3850, #1a2439, #303d57, #162034, #2c3850); --ridge: #3d4c68; --groove: #0a101c; --cut: #dbe5f6; --rim: rgba(180, 205, 245, .22); --pit: #101828; }
+.fd-plate { position: relative; width: var(--size); height: var(--size); }
+.fd-disc { position: absolute; inset: 0; border-radius: 50%; rotate: calc(var(--turned) + var(--turn)); transition: rotate .62s cubic-bezier(.3, 1.32, .5, 1); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.fd-disc[data-held] { transition: none; cursor: grabbing; }
+.fd-edge { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(var(--ridge) 0 1.1deg, var(--groove) 1.5deg 2.5deg, var(--ridge) 3deg); box-shadow: 0 34px 60px -24px rgba(5, 14, 34, .55); }
+.fd-top { position: absolute; inset: 4.4%; border-radius: 50%; background: var(--metal); box-shadow: inset 0 0 0 1.5px var(--rim), 0 0 0 1px rgba(5, 14, 34, .25); }
+.fd-hub { position: absolute; inset: 36.5%; border-radius: 50%; background: radial-gradient(circle at 50% 38%, var(--pit) 0 38%, transparent 39%), var(--metal); box-shadow: 0 6px 14px -4px rgba(5, 14, 34, .45), inset 0 0 0 1px var(--rim); pointer-events: none; }
+.fd .fd-disc button { position: absolute; left: 50%; top: 50%; width: calc(var(--size) / 2 - 34px); min-height: 58px; margin-top: -29px; padding: 0 0 0 calc(var(--size) * .15); display: flex; align-items: center; justify-content: flex-end; gap: 10px; transform-origin: 0 50%; rotate: var(--a); font: inherit; font-size: 16px; font-weight: 700; line-height: 1.08; text-align: right; color: var(--cut); background: none; border: 0; border-radius: 0 !important; cursor: inherit; opacity: .62; transition: color .3s, opacity .3s; }
+.fd .fd-disc button:hover { opacity: 1; }
+.fd .fd-disc button[aria-pressed="true"] { color: var(--pink-ink); opacity: 1; }
+.fd-sign { flex: none; }
+.fd-mark { position: absolute; left: calc(100% + 5px); top: 50%; width: 0; height: 0; translate: 0 -50%; border: solid transparent; border-width: 9px 17px 9px 0; border-right-color: var(--pink); }
+
+.fd-stage { position: relative; height: 540px; overflow: hidden; background: #0b111d; border-radius: 16px; }
+.fd-scene { position: absolute; inset: 0; visibility: hidden; }
+.fd-scene[data-was] { visibility: visible; }
+.fd-scene[data-on] { visibility: visible; z-index: 1; animation: fd-open .75s var(--out); }
+@keyframes fd-open { from { clip-path: circle(0 at 0 50%); } to { clip-path: circle(135% at 0 50%); } }
+.fd-scene img { width: 100%; height: 100%; object-fit: cover; }
+.fd-scene[data-on] img { animation: fd-near 6s ease-out both; }
+@keyframes fd-near { from { scale: 1.07; } to { scale: 1; } }
+.fd-scene > div { position: absolute; inset: auto 0 0; padding: 130px clamp(22px, 3vw, 40px) 30px; color: #fff; background: linear-gradient(transparent, rgba(5, 12, 26, .62) 38%, rgba(5, 12, 26, .93)); }
+.fd-scene[data-on] > div > * { animation: fd-rise .55s var(--out) .16s both; } .fd-scene[data-on] > div > p { animation-delay: .24s; } .fd-scene[data-on] > div > a { animation-delay: .32s; }
+@keyframes fd-rise { from { opacity: 0; translate: 0 18px; } }
+.ln .fd-scene h3 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.04; color: #fff; }
+.fd-scene p { margin: 10px 0 18px; max-width: 34em; font-size: 18px; color: #e3eaf6; text-wrap: pretty; }
+.fd-stage .ln-pause { top: 14px; bottom: auto; }
+
+@media (max-width: 1199px) { .fd { --size: 390px; } .fd .fd-disc button { font-size: 14px; } .fd-sign { width: 22px; height: 22px; } }
+/* On a phone the dial lies under the scene and is turned with the thumb: only its upper part shows, with signs instead of names. */
+@media (max-width: 899px) {
+  .fd { --size: min(460px, 114vw); --turned: -90deg; grid-template-columns: minmax(0, 1fr); }
+  .fd-stage { order: -1; height: min(500px, 118vw); border-radius: 14px; }
+  .fd-plate { width: 100%; height: 178px; margin-top: 30px; overflow: hidden; }
+  .fd-disc { inset: 0 auto auto 50%; width: var(--size); height: var(--size); margin-left: calc(var(--size) / -2); touch-action: pan-y; }
+  .fd-edge { box-shadow: none; }
+  .fd-mark { left: 50%; top: 0; translate: -50% 0; z-index: 2; border-width: 15px 9px 0; border-color: var(--pink) transparent transparent; }
+  .fd .fd-disc button { width: calc(var(--size) / 2 - 20px); }
+  .fd-disc button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fd-disc .fd-sign { width: 30px; height: 30px; rotate: 90deg; }
+  .fd .fd-disc button { min-height: 76px; margin-top: -38px; }
+  .fd-plate::after { content: ''; position: absolute; inset: auto 0 0; height: 70px; background: linear-gradient(transparent, var(--page)); pointer-events: none; }
+  @keyframes fd-open { from { clip-path: circle(0 at 50% 100%); } to { clip-path: circle(135% at 50% 100%); } }
+  .fd-scene p { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .fd-disc { transition: none; } .fd-scene, .fd-scene * { animation: none !important; } }
+/* On the home page */
+.md { padding-block: var(--gap); }
+.md-say { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 14px 60px; margin-bottom: 38px; } .md-say p { font-size: clamp(19px, calc(16px + .55vw), 24px); line-height: 1.36; text-wrap: pretty; }
+@media (max-width: 899px) { .md-say { grid-template-columns: minmax(0, 1fr); margin-bottom: 26px; } }
