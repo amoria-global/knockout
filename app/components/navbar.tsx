@@ -129,7 +129,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
   const login = `/user/auth/login?redirect=${encodeURIComponent(pathname)}`;
   const signup = `/user/auth/signup?redirect=${encodeURIComponent(pathname)}`;
   const more: [string, string][] = [
-    [localPath('/features', locale), c.links.features], ['/user/about', c.links.about], ['/user/hall-of-fame', c.links.hall], ['/user/donations', c.links.donate],
+    [localPath('/features', locale), c.links.features], ['/user/about', c.links.about], [localPath('/user/hall-of-fame', locale), c.links.hall], ['/user/donations', c.links.donate],
     ['/user/help-center', c.links.help], ['/user/photographer-guide', c.links.guide], ['/user/contact_us', c.links.contact],
   ];
 

@@ -29,7 +29,7 @@ export default function Footer() {
   const columns: { title: string; links: [string, string][] }[] = [
     { title: c.clients, links: [
       ['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore],
-      ['/user/hall-of-fame', l.hall],
+      [localPath('/user/hall-of-fame', locale), l.hall],
     ] },
     { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join], ['/user/photographer-guide', l.guide]] },
     { title: c.company, links: [[localPath('/features', locale), nav.links.features], ['/user/about', l.about], ['/user/contact_us', l.contact], ['https://www.amoriaglobal.com/', l.blog], ['/user/donations', l.donations]] },
