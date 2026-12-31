@@ -5,8 +5,16 @@ import { SITE_NAME, SITE_URL } from './seo';
  * What Connekyt is, in plain sentences. The visible section, the structured data and /llms.txt are all made from this one file, so
  * search engines, AI tools and people read the same thing. Only write what the platform really does. No invented numbers.
  */
+/** The official definition, word for word as the company gave it on 2026-12-31. The stores and the social pages carry the same one. */
 export const SUMMARY =
-  'Amoria Connekyt is a Kigali-based platform for booking event photographers and videographers, watching events live, and finding your own photos with a selfie. It is built by Amoria Global Tech in Rwanda.';
+  'Connekyt is an all-in-one MediaTech marketplace developed by Amoria Global Tech, a Kigali-based technology company, designed to empower visual creators and event organizers to maximize their earning potential through creative services, digital content monetization, live event streaming, AI-powered photo discovery and interactive digital experiences.';
+/** The same in the words people search with. It follows the definition wherever there is room. */
+export const PLAINLY =
+  'You can book event photographers and videographers, watch events live, find your own photos with a selfie, and buy or sell photos and clips.';
+/** What a search result says about the site as a whole. */
+export const HEADLINE = 'All-in-One MediaTech Marketplace';
+export const DESCRIPTION =
+  'An all-in-one MediaTech marketplace by Amoria Global Tech (Kigali-based) that empowers visual creators and event organizers to earn more through bookings, content sales, live streaming, AI photo discovery and digital experiences.';
 
 export const FEATURES: { title: string; text: string }[] = [
   { title: 'Book a photographer', text: 'Compare approved photographers and videographers by their work, prices, ratings and free dates, then book online for weddings, concerts, birthdays, portraits and corporate events.' },
@@ -18,7 +26,7 @@ export const FEATURES: { title: string; text: string }[] = [
 ];
 
 export const FAQ: { q: string; a: string }[] = [
-  { q: 'What is Amoria Connekyt?', a: SUMMARY },
+  { q: 'What is Connekyt?', a: `${SUMMARY} ${PLAINLY}` },
   { q: 'How do I book a photographer on Connekyt?', a: 'Open Photographers, choose a town, a date and a budget, compare profiles, pick a package and send the booking. The photographer confirms it, and you follow everything in your account.' },
   { q: 'How do I choose a creative?', a: 'Look for an event like yours in their portfolio. Confirm who will attend, what you’ll receive and when it will arrive.' },
   { q: 'How do I find photos of myself from an event?', a: 'Open Find My Photos, choose the event or search all published events, and take or upload a selfie. You see the photos that appear to include you. It is free and needs no account.' },
@@ -35,7 +43,15 @@ export const FAQ: { q: string; a: string }[] = [
 export const CONTACT = { phone: '+250 788 437 347', street: 'EVA Plaza, KK 84B St, Kicukiro', city: 'Kigali', country: 'RW' };
 const PROFILES = ['https://www.instagram.com/connekyt/', 'https://x.com/connekyt', 'https://www.linkedin.com/in/amoria-connekyt-b73b013b9/', PLAY_STORE_URL, APP_STORE_URL];
 
-/** The company, the site and the app, for every page. */
+/** What can be had here, each with the page where it is done. */
+export const SERVICES: { id: string; name: string; type: string; text: string; path: string }[] = [
+  { id: 'book', name: 'Book Creators', type: 'Event photography and videography booking', text: 'Compare approved photographers and videographers by their work, prices and free dates, and book online.', path: '/user/photographers' },
+  { id: 'live', name: 'Live Streaming', type: 'Live event streaming', text: 'Stream an event from a phone or a camera, free, with a ticket or by invitation, to phones, computers and TVs.', path: '/user/events' },
+  { id: 'find', name: 'Find Photos (AI)', type: 'Face search in event photos', text: 'A selfie finds the event photos you appear in. It is free, needs no account, and the selfie is deleted after the search.', path: '/user/find-my-photos' },
+  { id: 'sell', name: 'Sell Moments', type: 'Marketplace for event photos and video clips', text: 'Photographers sell single photos and short clips, and buyers get the original file.', path: '/explore' },
+];
+
+/** The company, the site, the app and the services, for every page. */
 export const SITE_JSONLD = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -43,7 +59,7 @@ export const SITE_JSONLD = {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#org`,
       name: SITE_NAME,
-      alternateName: ['Connekyt', 'connekyt.com'],
+      alternateName: 'connekyt.com',
       url: SITE_URL,
       logo: `${SITE_URL}/connekytlogo.png`,
       description: SUMMARY,
@@ -51,6 +67,8 @@ export const SITE_JSONLD = {
       address: { '@type': 'PostalAddress', streetAddress: CONTACT.street, addressLocality: CONTACT.city, addressCountry: CONTACT.country },
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', telephone: CONTACT.phone.replace(/ /g, ''), availableLanguage: ['English', 'French'] },
       areaServed: { '@type': 'Country', name: 'Rwanda' },
+      knowsAbout: ['MediaTech', 'Event technology', 'Event photography', 'Live event streaming', 'Face search in event photos', 'Digital content sales'],
+      makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@id': `${SITE_URL}/#service-${s.id}` } })),
       sameAs: PROFILES,
     },
     {
@@ -58,7 +76,7 @@ export const SITE_JSONLD = {
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: 'Connekyt',
+      alternateName: 'connekyt.com',
       description: SUMMARY,
       inLanguage: ['en', 'fr', 'es'],
       publisher: { '@id': `${SITE_URL}/#org` },
@@ -67,7 +85,7 @@ export const SITE_JSONLD = {
       '@type': 'SoftwareApplication',
       '@id': `${SITE_URL}/#app`,
       name: SITE_NAME,
-      applicationCategory: 'PhotographyApplication',
+      applicationCategory: 'MultimediaApplication',
       operatingSystem: 'Android, iOS, Web',
       description: SUMMARY,
       featureList: FEATURES.map((f) => f.title),
@@ -75,6 +93,16 @@ export const SITE_JSONLD = {
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free to join and to search' },
       publisher: { '@id': `${SITE_URL}/#org` },
     },
+    ...SERVICES.map((s) => ({
+      '@type': 'Service',
+      '@id': `${SITE_URL}/#service-${s.id}`,
+      name: s.name,
+      serviceType: s.type,
+      description: s.text,
+      url: `${SITE_URL}${s.path}`,
+      provider: { '@id': `${SITE_URL}/#org` },
+      areaServed: { '@type': 'Country', name: 'Rwanda' },
+    })),
   ],
 };
 

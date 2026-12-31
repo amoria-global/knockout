@@ -4,7 +4,7 @@ import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
   title: "Contact Us",
-  description: "Get in touch with the Amoria Connekyt team for support, partnerships and press.",
+  description: "Get in touch with the Connekyt team for support, partnerships and press.",
   path: "/user/contact_us",
 });
 

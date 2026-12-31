@@ -62,7 +62,7 @@
     "viewAppFeatures": "View app features & details"
   },
   "hero": {
-    "twitter": "@AmoriaConnekyt",
+    "twitter": "@connekyt",
     "title1": "Connekyt",
     "title2": "With Professional",
     "title3": "Photographers",
@@ -114,8 +114,8 @@
     }
   },
   "whyAmoria": {
-    "title": "Why Amoria Connekyt Only?",
-    "subtitle": "The Amoria Connekyt Photographer Partnership Program is designed to build a strong, engaged, and motivated network of professional photographers who contribute to the creation of unforgettable and meaningful video stories.",
+    "title": "Why Connekyt Only?",
+    "subtitle": "The Connekyt Photographer Partnership Program is designed to build a strong, engaged, and motivated network of professional photographers who contribute to the creation of unforgettable and meaningful video stories.",
     "ratedPhotographers": {
       "title": "Rated Photographers",
       "description": "Work with trusted photographers reviewed by the community and backed by platform verification"
@@ -135,7 +135,7 @@
   },
   "globalNetwork": {
     "title": "Connecting Photographers & Videographers with Clients Worldwide",
-    "description": "Amoria Connekyt brings together photographers and clients across continents. From live streaming events to secure digital vaults, we're building a global community that captures and preserves life's most precious moments.",
+    "description": "Connekyt brings together photographers and clients across continents. From live streaming events to secure digital vaults, we're building a global community that captures and preserves life's most precious moments.",
     "connectNow": "Connect Now",
     "findEvents": "Find Events"
   },
@@ -173,7 +173,7 @@
       "donations": "Donations",
       "deleteAccount": "Delete Your Account"
     },
-    "copyright": "© {year} Amoria Connekyt. All rights reserved."
+    "copyright": "© {year} Connekyt. All rights reserved."
   },
   "auth": {
     "email": "Email",

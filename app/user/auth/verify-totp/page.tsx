@@ -4,7 +4,7 @@ import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
   title: "Account Access",
-  description: "Sign in or manage access to your Amoria Connekyt account.",
+  description: "Sign in or manage access to your Connekyt account.",
   path: "/user/auth/verify-totp",
   index: false,
 });

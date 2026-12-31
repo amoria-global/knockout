@@ -3,7 +3,7 @@ import Link from "next/link";
 import Themed from "./Themed";
 
 export const metadata: Metadata = {
-  title: "Standard license · Connekyt Explore",
+  title: "Standard License for Photos and Clips",
   alternates: { canonical: "/explore/license" },
   description: "What you can and cannot do with photos and clips bought on Connekyt Explore.",
 };

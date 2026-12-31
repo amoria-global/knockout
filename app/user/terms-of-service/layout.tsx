@@ -3,7 +3,7 @@ import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
   title: "Terms of Service",
-  description: "The terms that apply when you use Amoria Connekyt.",
+  description: "The terms that apply when you use Connekyt.",
   path: "/user/terms-of-service",
 });
 

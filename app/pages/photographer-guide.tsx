@@ -8,7 +8,7 @@ const steps = [
   {
     num: 1,
     title: "Create Your Account",
-    desc: "Sign up on Amoria Connekyt with your email or Google account. It only takes a minute. You'll receive a confirmation email to verify your address.",
+    desc: "Sign up on Connekyt with your email or Google account. It only takes a minute. You'll receive a confirmation email to verify your address.",
     icon: "bi-person-plus",
     color: "#083A85",
   },
@@ -216,7 +216,7 @@ const PhotographerGuide = () => {
 
         {/* Content */}
         <div style={{ position: "relative", zIndex: 4, maxWidth: "700px", margin: "0 auto", padding: "0 1.5rem 0" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, letterSpacing: "4px", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", marginBottom: "10px" }}>Amoria Connekyt</p>
+          <p style={{ fontSize: "0.7rem", fontWeight: 700, letterSpacing: "4px", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", marginBottom: "10px" }}>Connekyt</p>
           <h1 style={{ fontSize: "clamp(1.8rem, 5vw, 2.8rem)", fontWeight: 800, color: "#fff", margin: "0 0 12px", fontFamily: "'Pragati Narrow', sans-serif", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
             Turn Your Passion Into Income
           </h1>

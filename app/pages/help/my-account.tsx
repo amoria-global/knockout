@@ -36,7 +36,7 @@ const MyAccountHelp: React.FC = () => {
             </h1>
           </div>
           <p style={{ fontSize: 'clamp(13px, 1.1vw, 15px)', color: 'rgba(255,255,255,0.4)', margin: '0 0 12px', lineHeight: 1.5 }}>
-            Complete guide to creating, managing, and optimizing your Amoria Connekyt account
+            Complete guide to creating, managing, and optimizing your Connekyt account
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
             <Link href="/user/help-center" style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>Help Center</Link>
@@ -114,7 +114,7 @@ const MyAccountHelp: React.FC = () => {
                   Getting Started
                 </h3>
                 <p style={{ fontSize: '1.05rem', lineHeight: '1.8', color: '#4B5563', marginBottom: '1.5rem' }}>
-                  Create your Amoria connekyt account in minutes and join our vibrant photography community. Our streamlined registration process ensures you can start booking photographers or accepting bookings quickly and securely.
+                  Create your Connekyt account in minutes and join our vibrant photography community. Our streamlined registration process ensures you can start booking photographers or accepting bookings quickly and securely.
                 </p>
                 <div style={{
                   background: 'linear-gradient(135deg, rgba(8, 58, 133, 0.04) 0%, rgba(8, 58, 133, 0.08) 100%)',
@@ -135,7 +135,7 @@ const MyAccountHelp: React.FC = () => {
                       <strong>Enter Personal Information:</strong> Provide your full name, valid email address, and create a secure password (minimum 8 characters, including uppercase, lowercase, and numbers).
                     </li>
                     <li style={{ fontSize: '1.05rem', lineHeight: '1.7', color: '#374151' }}>
-                      <strong>Email Verification:</strong> Check your inbox for a verification email from Amoria connekyt. Click the verification link to confirm your email address within 24 hours.
+                      <strong>Email Verification:</strong> Check your inbox for a verification email from Connekyt. Click the verification link to confirm your email address within 24 hours.
                     </li>
                     <li style={{ fontSize: '1.05rem', lineHeight: '1.7', color: '#374151' }}>
                       <strong>Complete Your Profile:</strong> Upload a professional profile picture, write a compelling bio, and add relevant information about your photography interests or services.
@@ -152,7 +152,7 @@ const MyAccountHelp: React.FC = () => {
                   Account Types
                 </h3>
                 <p style={{ fontSize: '1.05rem', lineHeight: '1.8', color: '#4B5563', marginBottom: '1.5rem' }}>
-                  Amoria connekyt offers two distinct account types, each tailored to specific user needs. You can switch between account types at any time from your account settings without losing your data.
+                  Connekyt offers two distinct account types, each tailored to specific user needs. You can switch between account types at any time from your account settings without losing your data.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   <div style={{
@@ -249,7 +249,7 @@ const MyAccountHelp: React.FC = () => {
                   Profile Settings
                 </h3>
                 <p style={{ fontSize: '1.05rem', lineHeight: '1.8', color: '#4B5563', marginBottom: '1.5rem' }}>
-                  Your profile is your digital identity on Amoria connekyt. Keeping it up-to-date ensures you make the best impression on potential clients or photographers. A complete, professional profile increases trust and engagement on the platform.
+                  Your profile is your digital identity on Connekyt. Keeping it up-to-date ensures you make the best impression on potential clients or photographers. A complete, professional profile increases trust and engagement on the platform.
                 </p>
                 <div style={{
                   background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.04) 0%, rgba(16, 185, 129, 0.08) 100%)',
@@ -367,7 +367,7 @@ const MyAccountHelp: React.FC = () => {
               }} className={openSection === 'verify' ? '!px-6 md:!px-12 !pb-6 md:!pb-12' : '!px-6 md:!px-12'}>
 
               <p style={{ fontSize: '1.05rem', lineHeight: '1.8', color: '#4B5563', marginBottom: '2rem' }}>
-                Becoming a verified photographer on Amoria connekyt significantly increases your credibility, visibility, and booking rates. Verified accounts are prioritized in search results and receive exclusive benefits. Our verification process ensures clients can trust they're booking legitimate, professional photographers.
+                Becoming a verified photographer on Connekyt significantly increases your credibility, visibility, and booking rates. Verified accounts are prioritized in search results and receive exclusive benefits. Our verification process ensures clients can trust they're booking legitimate, professional photographers.
               </p>
 
               <div style={{
@@ -592,7 +592,7 @@ const MyAccountHelp: React.FC = () => {
                       { icon: 'bi-envelope-fill', title: 'Email Notifications', desc: 'Receive detailed updates and summaries directly to your inbox. Best for non-urgent information and daily digests.' },
                       { icon: 'bi-phone-fill', title: 'SMS Alerts', desc: 'Get instant text notifications for time-sensitive events like booking confirmations, payment updates, and urgent messages.' },
                       { icon: 'bi-app-indicator', title: 'Push Notifications', desc: 'Real-time alerts through our mobile app and browser. Ideal for staying connected while on the go.' },
-                      { icon: 'bi-bell-fill', title: 'In-App Notifications', desc: 'See notifications within the platform dashboard. Perfect for when you\'re actively using Amoria connekyt.' }
+                      { icon: 'bi-bell-fill', title: 'In-App Notifications', desc: 'See notifications within the platform dashboard. Perfect for when you\'re actively using Connekyt.' }
                     ].map((channel, idx) => (
                       <div key={idx} style={{
                         display: 'flex',
@@ -761,7 +761,7 @@ const MyAccountHelp: React.FC = () => {
                   Data Management
                 </h3>
                 <p style={{ fontSize: '1.05rem', lineHeight: '1.8', color: '#4B5563', marginBottom: '1.5rem' }}>
-                  You have complete control over your personal data stored on Amoria connekyt. Access these features from Account Settings - Privacy & Data:
+                  You have complete control over your personal data stored on Connekyt. Access these features from Account Settings - Privacy & Data:
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   {[
@@ -769,7 +769,7 @@ const MyAccountHelp: React.FC = () => {
                     { icon: 'bi-trash', title: 'Delete Account', desc: 'Permanently delete your account and all associated data. This action is irreversible after 30-day grace period' },
                     { icon: 'bi-eye-slash', title: 'Marketing Opt-Out', desc: 'Unsubscribe from promotional emails, newsletters, and marketing communications while keeping essential notifications' },
                     { icon: 'bi-shield-check', title: 'Cookie Preferences', desc: 'Manage cookie settings to control tracking, analytics, and personalization features across the platform' },
-                    { icon: 'bi-lock', title: 'Third-Party Access', desc: 'Review and revoke access for any third-party apps or services connected to your Amoria connekyt account' },
+                    { icon: 'bi-lock', title: 'Third-Party Access', desc: 'Review and revoke access for any third-party apps or services connected to your Connekyt account' },
                     { icon: 'bi-file-earmark-text', title: 'Privacy Policy', desc: 'Review our complete privacy policy detailing how we collect, use, store, and protect your personal information' }
                   ].map((feature, idx) => (
                     <div key={idx} style={{

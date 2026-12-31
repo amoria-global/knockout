@@ -62,7 +62,7 @@
     "viewAppFeatures": "Voir les fonctionnalités & détails de l'app"
   },
   "hero": {
-    "twitter": "@AmoriaConnekyt",
+    "twitter": "@connekyt",
     "title1": "Connectez-vous",
     "title2": "Avec des Photographes",
     "title3": "Professionnels",
@@ -114,8 +114,8 @@
     }
   },
   "whyAmoria": {
-    "title": "Pourquoi Uniquement Amoria Connekyt?",
-    "subtitle": "Le Programme de Partenariat Photographe Amoria Connekyt est conçu pour construire un réseau solide, engagé et motivé de photographes professionnels qui contribuent à la création d'histoires vidéo inoubliables et significatives.",
+    "title": "Pourquoi Uniquement Connekyt?",
+    "subtitle": "Le Programme de Partenariat Photographe Connekyt est conçu pour construire un réseau solide, engagé et motivé de photographes professionnels qui contribuent à la création d'histoires vidéo inoubliables et significatives.",
     "ratedPhotographers": {
       "title": "Photographes Évalués",
       "description": "Travaillez avec des photographes de confiance évalués par la communauté et soutenus par la vérification de la plateforme"
@@ -135,7 +135,7 @@
   },
   "globalNetwork": {
     "title": "Connecter Photographes & Vidéastes avec des Clients dans le Monde Entier",
-    "description": "Amoria Connekyt rassemble photographes et clients à travers les continents. Des événements en streaming en direct aux coffres numériques sécurisés, nous construisons une communauté mondiale qui capture et préserve les moments les plus précieux de la vie.",
+    "description": "Connekyt rassemble photographes et clients à travers les continents. Des événements en streaming en direct aux coffres numériques sécurisés, nous construisons une communauté mondiale qui capture et préserve les moments les plus précieux de la vie.",
     "connectNow": "Se Connecter Maintenant",
     "findEvents": "Trouver des Événements"
   },
@@ -173,7 +173,7 @@
       "donations": "Dons",
       "deleteAccount": "Supprimer votre compte"
     },
-    "copyright": "© {year} Amoria Connekyt. Tous droits réservés."
+    "copyright": "© {year} Connekyt. Tous droits réservés."
   },
   "auth": {
     "email": "Email",

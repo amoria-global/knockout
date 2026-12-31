@@ -14,7 +14,7 @@ vi.mock('@/app/components/navbar', () => ({ default: () => null }));
 vi.mock('@/lib/seo/seo', () => ({
   absUrl: (u?: string) => u,
   fetchEventForSeo: (...a: unknown[]) => fetchEvent(...a),
-  SITE_NAME: 'Amoria Connekyt',
+  SITE_NAME: 'Connekyt',
   SITE_URL: 'https://connekyt.com',
 }));
 

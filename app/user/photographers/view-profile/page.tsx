@@ -36,7 +36,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   }
 
   const name = photographerDisplayName(p);            // e.g. "Legacy Studio"
-  const title = `Book - ${name}`;                     // → "Book - Legacy Studio | Amoria Connekyt"
+  const title = `Book - ${name}`;                     // → "Book - Legacy Studio | Connekyt"
   const description = clamp(
     p.about || p.professionalPhilosophy ||
     `Book ${name} for professional event photography and live streaming on ${SITE_NAME}.`

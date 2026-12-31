@@ -49,12 +49,12 @@ export default function Landing({ data }: { data: LandingData }) {
           <FindYourself />
           <Days />
           <Screens />
-          <Book cards={data.cards} categories={data.categories} total={data.total} />
+          <Book cards={data.cards} categories={data.categories} total={data.total} slugs={data.slugs} />
           <Live />
           <Pay />
           <Creators />
           <Now events={data.events} explore={data.explore} />
-          <Where towns={data.towns} />
+          <Where towns={data.towns} slugs={data.slugs} />
         </div>
         <Ask />
         <div data-no-translate=""><LastFrame /></div>

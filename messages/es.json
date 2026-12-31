@@ -62,7 +62,7 @@
     "viewAppFeatures": "Ver funciones y detalles de la aplicación"
   },
   "hero": {
-    "twitter": "@AmoriaConnekyt",
+    "twitter": "@connekyt",
     "title1": "Conéctate",
     "title2": "Con Fotógrafos",
     "title3": "Profesionales",
@@ -114,8 +114,8 @@
     }
   },
   "whyAmoria": {
-    "title": "¿Por Qué Solo Amoria Connekyt?",
-    "subtitle": "El Programa de Asociación de Fotógrafos de Amoria Connekyt está diseñado para construir una red sólida, comprometida y motivada de fotógrafos profesionales que contribuyen a la creación de historias de video inolvidables y significativas.",
+    "title": "¿Por Qué Solo Connekyt?",
+    "subtitle": "El Programa de Asociación de Fotógrafos de Connekyt está diseñado para construir una red sólida, comprometida y motivada de fotógrafos profesionales que contribuyen a la creación de historias de video inolvidables y significativas.",
     "ratedPhotographers": {
       "title": "Fotógrafos Calificados",
       "description": "Trabaja con fotógrafos de confianza revisados por la comunidad y respaldados por la verificación de la plataforma"
@@ -135,7 +135,7 @@
   },
   "globalNetwork": {
     "title": "Conectando Fotógrafos y Videógrafos con Clientes en Todo el Mundo",
-    "description": "Amoria Connekyt reúne a fotógrafos y clientes a través de continentes. Desde eventos de transmisión en vivo hasta bóvedas digitales seguras, estamos construyendo una comunidad global que captura y preserva los momentos más preciosos de la vida.",
+    "description": "Connekyt reúne a fotógrafos y clientes a través de continentes. Desde eventos de transmisión en vivo hasta bóvedas digitales seguras, estamos construyendo una comunidad global que captura y preserva los momentos más preciosos de la vida.",
     "connectNow": "Conectar Ahora",
     "findEvents": "Encontrar Eventos"
   },
@@ -173,7 +173,7 @@
       "donations": "Donaciones",
       "deleteAccount": "Eliminar tu cuenta"
     },
-    "copyright": "© {year} Amoria Connekyt. Todos los derechos reservados."
+    "copyright": "© {year} Connekyt. Todos los derechos reservados."
   },
   "auth": {
     "email": "Email",

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const description = `${it.mediaType === "VIDEO" ? "A clip" : "A photo"} by ${by}, for sale on Connekyt Explore. See the preview and get the original by email.`;
     // The preview carries the photographer's mark; the original is never named here.
     return { title, description, alternates, openGraph: { title, description, type: "website", ...(it.previewUrl ? { images: [{ url: it.previewUrl, alt: title }] } : {}) } };
-  } catch { return { title: "Explore · Connekyt", alternates }; }
+  } catch { return { title: "Explore", alternates }; }
 }
 
 async function firstPage(): Promise<{ items: ExploreItem[]; nextCursor: string | null } | null> {

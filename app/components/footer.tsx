@@ -18,7 +18,7 @@ const SOCIAL = [
   { icon: FaInstagram, href: 'https://www.instagram.com/connekyt/', label: 'Instagram' },
   { icon: FaXTwitter, href: 'https://x.com/connekyt', label: 'X' },
   { icon: FaLinkedinIn, href: 'https://www.linkedin.com/in/amoria-connekyt-b73b013b9/', label: 'LinkedIn' },
-  { icon: FaFacebookF, href: 'https://www.facebook.com/search/top?q=amoria%20connekyt', label: 'Facebook' },
+  { icon: FaFacebookF, href: 'https://www.facebook.com/search/top?q=connekyt', label: 'Facebook' },
 ];
 
 /** The end of every page: news and contact in one card, then the site's links in plain columns. */
@@ -68,7 +68,7 @@ export default function Footer() {
           ))}
         </nav>
         <div className="ft-low">
-          <p>© {new Date().getFullYear()} Amoria Connekyt. {c.rights}</p>
+          <p>© {new Date().getFullYear()} Connekyt. {c.rights}</p>
           <div className="ft-pay"><span>{c.pay}</span><PayCards /></div>
           <p>{c.made}</p>
         </div>

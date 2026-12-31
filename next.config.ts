@@ -124,6 +124,11 @@ const nextConfig: NextConfig = {
     return [
       { source: "/user/browse-photos", destination: "/explore", permanent: false },
       // The Help link in every email sent before 2026-12-23.
+      // One address for one page. A search engine saw the same page three times.
+      { source: "/user/gallery", destination: "/user/hall-of-fame", permanent: true },
+      { source: "/hall-of-fame", destination: "/user/hall-of-fame", permanent: true },
+      // The referral policy is a section of the terms. Said here, the answer is a real redirect and not an empty page that moves on.
+      { source: "/referral-program", destination: "/user/terms-of-service#referral-program", permanent: true },
       { source: "/help-center", destination: "/user/help-center", permanent: true },
       { source: "/user/browse-photos/recover", destination: "/explore?recover=1", permanent: false },
     ];

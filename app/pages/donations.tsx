@@ -1,8 +1,7 @@
 "use client";
 
 import CurrencyFlag from '../components/CurrencyFlag';
-import { Suspense, useState, useEffect, useRef, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, useRef, useCallback } from "react";
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import Navbar from "../components/navbar";
 import ErrorPopup, { type PopupSeverity } from "../components/ErrorPopup";
@@ -276,8 +275,9 @@ const DonationsContent = () => {
 
   // Optional ?eventId= ties the donation to a specific event (deep links
   // from event pages / the mobile app). Forwarded to createPublicDonation.
-  const searchParams = useSearchParams();
-  const eventId = searchParams.get('eventId') || undefined;
+  // Read after the first drawing, so that the page itself is in the first answer from the server.
+  const [eventId, setEventId] = useState<string | undefined>();
+  useEffect(() => { setEventId(new URLSearchParams(window.location.search).get('eventId') || undefined); }, []);
 
   const [activeCategory, setActiveCategory] = useState(0);
   const [tierAmounts, setTierAmounts] = useState<number[]>(FALLBACK_TIER_AMOUNTS);
@@ -1227,7 +1227,7 @@ const DonationsContent = () => {
               lineHeight: 1.8,
               marginBottom: '16px',
             }}>
-              {tl("Through donations collected on Amoria Connekyt, we provide essential educational resources to underprivileged children. Books, school supplies, and learning materials open doors to brighter futures.")}
+              {tl("Through donations collected on Connekyt, we provide essential educational resources to underprivileged children. Books, school supplies, and learning materials open doors to brighter futures.")}
             </p>
             <p style={{
               fontSize: '16px',
@@ -1334,7 +1334,7 @@ const DonationsContent = () => {
               lineHeight: 1.8,
               marginBottom: '16px',
             }}>
-              {tl("Healthcare costs shouldn't force families to choose between medicine and meals. Amoria Connekyt channels your donations to provide medical bill assistance, insurance support, and essential healthcare access.")}
+              {tl("Healthcare costs shouldn't force families to choose between medicine and meals. Connekyt channels your donations to provide medical bill assistance, insurance support, and essential healthcare access.")}
             </p>
             <p style={{
               fontSize: '16px',
@@ -1553,11 +1553,4 @@ const DonationsContent = () => {
   );
 };
 
-// useSearchParams requires a Suspense boundary for static prerendering
-const Donations = () => (
-  <Suspense fallback={<div className="donations-page" style={{ minHeight: '100vh' }} />}>
-    <DonationsContent />
-  </Suspense>
-);
-
-export default Donations;
+export default DonationsContent;

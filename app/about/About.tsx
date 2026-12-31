@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CONTACT } from '@/lib/seo/facts';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
 import Navbar from '../components/navbar';
+import { IS } from '../landing/definition';
 import Title from '../landing/Title';
 import { useAbout } from './copy';
 import Fall from './Fall';
@@ -19,7 +20,7 @@ const WAY = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponen
 /** Who we are, in one fall from space to one smile, and then what we stand for, whom one meets here, and where our door is. */
 export default function About() {
   useThemedPage();
-  const { c } = useAbout(), [open, setOpen] = useState(0);
+  const { c, locale } = useAbout(), l = locale.slice(0, 2) as keyof typeof IS, [open, setOpen] = useState(0);
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
@@ -29,7 +30,7 @@ export default function About() {
 
         <section className="ln-in ab-why">
           <Title text={c.why} />
-          <div>{[c.mission, c.vision].map(([name, text]) => <div key={name}><h3>{name}</h3><p>{text}</p></div>)}</div>
+          <div>{[[c.what, IS[l]], c.mission, c.vision].map(([name, text]) => <div key={name}><h3>{name}</h3><p>{text}</p></div>)}</div>
         </section>
 
         <section className="ab-hold">

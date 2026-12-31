@@ -4,7 +4,7 @@ import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
   title: "Set Up Workspace",
-  description: "Set up your Amoria Connekyt workspace.",
+  description: "Set up your Connekyt workspace.",
   path: "/user/workspace/setup",
   index: false,
 });

@@ -4,7 +4,7 @@ import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
   title: "Privacy Policy",
-  description: "How Amoria Connekyt collects, uses and protects your personal data.",
+  description: "How Connekyt collects, uses and protects your personal data.",
   path: "/user/privacy-policy",
 });
 

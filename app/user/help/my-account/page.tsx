@@ -3,7 +3,7 @@ import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
   title: "Account Help",
-  description: "Manage your profile, sign-in and account settings on Amoria Connekyt.",
+  description: "Manage your profile, sign-in and account settings on Connekyt.",
   path: "/user/help/my-account",
 });
 
