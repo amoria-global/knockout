@@ -282,7 +282,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
     return () => clearInterval(interval);
   }, [heroEventImages.length]);
 
-  // Auto-rotation effect for Why Amoria Connekt cards - rotate every 3 seconds
+  // Auto-rotation effect for Why Connekyt cards - rotate every 3 seconds
   useEffect(() => {
     const cardInterval = setInterval(() => {
       setActiveCard((prev) => (prev + 1) % 4)
@@ -3869,7 +3869,7 @@ export default function Home({ glance }: { glance?: React.ReactNode }) {
             </div>
           </section>
 
-        {/* Why Amoria connekyt Only Section */}
+        {/* Why Connekyt Only Section */}
         <section
           ref={whyAmoriaSectionRef}
           className="why-amoria-section"

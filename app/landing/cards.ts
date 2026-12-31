@@ -10,3 +10,6 @@ export const work = (c: Card): string[] => {
 /** Three full rows of five. */
 export const SHEET = 15;
 export const withWork = (cards: Card[] | undefined) => (cards ?? []).filter((c) => (c.pictures ?? []).length > 0).slice(0, SHEET);
+
+/** A profile by its short address where it is known. The long one is a redirect. */
+export const profileHref = (id: string, slugs?: Record<string, string>) => (slugs?.[id] ? `/photographers/${slugs[id]}` : `/user/photographers/view-profile?id=${encodeURIComponent(id)}`);

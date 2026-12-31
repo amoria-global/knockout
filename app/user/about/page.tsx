@@ -2,8 +2,8 @@ import About from '../../about/About';
 import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
-  title: "About Us: Event Photography and Live Streaming from Kigali",
-  description: "Amoria Connekyt is a Kigali-based platform by Amoria Global Tech for booking event photographers, watching events live and finding your own photos with a selfie.",
+  title: "About Us: The MediaTech Marketplace from Kigali",
+  description: "Connekyt is an all-in-one MediaTech marketplace by Amoria Global Tech in Kigali. Meet the company, its mission and the people it is made for.",
   path: "/user/about",
 });
 

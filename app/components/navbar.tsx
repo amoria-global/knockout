@@ -239,8 +239,8 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
               </div>
             ) : (
               <>
-                <Link href={login} className="nv-login" data-loginbtn="">{c.login}</Link>
-                <Link href={signup} className="nv-signup">{c.signup}</Link>
+                <Link href={login} rel="nofollow" className="nv-login" data-loginbtn="">{c.login}</Link>
+                <Link href={signup} rel="nofollow" className="nv-signup">{c.signup}</Link>
               </>
             )}
             <button ref={burger} type="button" className="nv-burger" aria-expanded={sheet} aria-controls="nv-sheet" aria-label={sheet ? c.close : c.menu} onClick={() => setSheet(!sheet)}><i /><i /></button>
@@ -289,7 +289,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
                 <button type="button" className="nv-login" onClick={leave}>{c.logout}</button>
               </>
             ) : (
-              <><Link href={login} className="nv-login">{c.login}</Link><Link href={signup} className="nv-signup">{c.signup}</Link></>
+              <><Link href={login} rel="nofollow" className="nv-login">{c.login}</Link><Link href={signup} rel="nofollow" className="nv-signup">{c.signup}</Link></>
             )}
           </div>
         </div>

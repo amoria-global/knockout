@@ -165,7 +165,7 @@ export default function GetAppPage(): React.JSX.Element {
             <div className="flex items-center justify-center gap-3 mb-4">
               <img src="/logo.png" alt="Connekyt" className="w-14 h-14 object-contain" />
               <div className="text-left">
-                <h1 className="text-2xl font-black text-[#083A85] leading-none">Connekyt</h1>
+                <p className="text-2xl font-black text-[#083A85] leading-none">Connekyt</p>
                 <p className="text-xs font-bold text-[#F20C8F] uppercase tracking-wider mt-1">
                   Official Mobile App
                 </p>

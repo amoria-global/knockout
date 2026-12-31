@@ -483,7 +483,7 @@ export default function ContactUsPage(): React.JSX.Element {
                   }}
                 >
                   <iframe
-                    title="Amoria Connekyt office map"
+                    title="Connekyt office map"
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3987.5!2d30.1687772!3d-1.975773!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19db59c4b2591e71%3A0xb0b493858167cb1c!2sEVA+PLAZA!5e0!3m2!1sen!2srw!4v1"
                     width="100%"
                     height="100%"

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FAQ, FEATURES, SITE_JSONLD, SUMMARY, llmsText } from './facts';
+import { FAQ, FEATURES, SERVICES, SITE_JSONLD, SUMMARY, llmsText } from './facts';
 import { isServerPage, serverPages } from './serverPages';
 
 describe('pages that arrive with their content', () => {
@@ -19,12 +19,19 @@ describe('pages that arrive with their content', () => {
 describe('what search engines and AI tools are told', () => {
   it('is the same everywhere, and says what the platform is', () => {
     const graph = SITE_JSONLD['@graph'] as { '@type': string; description?: string }[];
-    expect(graph.map((g) => g['@type'])).toEqual(['Organization', 'WebSite', 'SoftwareApplication']);
-    for (const g of graph) expect(g.description).toBe(SUMMARY);
+    expect(graph.map((g) => g['@type'])).toEqual(['Organization', 'WebSite', 'SoftwareApplication', ...SERVICES.map(() => 'Service')]);
+    for (const g of graph.slice(0, 3)) expect(g.description).toBe(SUMMARY);
+    // Every service offered by the company is described, and leads to a page that exists.
+    for (const s of SERVICES) expect(fs.existsSync(`app${s.path}/page.tsx`), s.path).toBe(true);
     const text = llmsText({ total: 93, locations: ['Kigali'], categories: ['Wedding'] });
     for (const f of FEATURES) expect(text).toContain(f.text);
     for (const q of FAQ) expect(text).toContain(q.a);
     expect(text).not.toMatch(/93/); // how many people are on the platform is not told anywhere
+  });
+  it('calls the platform by its one name, everywhere people or search engines can read it', () => {
+    // Addresses of others (LinkedIn) keep what they are.
+    const read = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? read(`${dir}/${f.name}`) : /\.(tsx?|json|css)$/.test(f.name) && !/\.test\./.test(f.name) ? [`${dir}/${f.name}`] : []));
+    expect(['app', 'lib', 'messages'].flatMap(read).filter((f) => /amoria\s?connek/i.test(fs.readFileSync(f, 'utf8')))).toEqual([]);
   });
   it('leaves the counts out when they could not be read, instead of guessing', () => {
     expect(llmsText(null)).not.toContain('Right now');

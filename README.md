@@ -1,4 +1,4 @@
-# Amoria Connekt - Home
+# Connekyt - Home
 
 Connecting moments, creating memories. The public-facing web application for **Amoria** - an all-in-one platform for professional event photography and live streaming.
 

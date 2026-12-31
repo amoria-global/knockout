@@ -54,7 +54,7 @@ describe('a photographer in a search result', () => {
 
 it('never shows the working notes of a booking', () => {
   const d = eventSeoDescription({ id: 'x', title: 'Wedding', eventDate: '2026-12-10', description: '[OFFER_SCOPE] | Client: Individual | Coverage: 6 hrs' });
-  expect(d).toBe('Wedding on 2026-12-10. Book or watch live on Amoria Connekyt.');
+  expect(d).toBe('Wedding on 2026-12-10. Book or watch live on Connekyt.');
 });
 
 it('keeps the label on a clip from moving the Explore buttons of the same name', async () => {

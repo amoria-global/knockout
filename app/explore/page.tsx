@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/explore" },
   description: "Photos and short video clips for sale by photographers in Rwanda. Preview the collection, pay by Mobile Money or card, and get the original in your inbox.",
   openGraph: {
-    title: "Buy Event Photos and Video Clips from Rwanda | Amoria Connekyt",
+    title: "Buy Event Photos and Video Clips from Rwanda | Connekyt",
     description: "Photos and short video clips for sale by photographers in Rwanda.",
     type: "website",
   },

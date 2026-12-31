@@ -162,7 +162,7 @@ const SecurityHelp: React.FC = () => {
                     <div>
                       <p style={{ fontSize: '1rem', fontWeight: '600', color: '#92400E', marginBottom: '0.5rem' }}>Highly Recommended</p>
                       <p style={{ fontSize: '0.95rem', lineHeight: '1.7', color: '#78350F' }}>
-                        We strongly recommend enabling 2FA on your Amoria connekyt account. Accounts with 2FA enabled are 99.9% less likely to be compromised.
+                        We strongly recommend enabling 2FA on your Connekyt account. Accounts with 2FA enabled are 99.9% less likely to be compromised.
                       </p>
                     </div>
                   </div>
@@ -631,7 +631,7 @@ const SecurityHelp: React.FC = () => {
                 }}>
                   <ol style={{ paddingLeft: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     {[
-                      'Log in to your Amoria connekyt account',
+                      'Log in to your Connekyt account',
                       'Click on your profile photo in the top right corner',
                       'Select "Account Settings" from the dropdown menu',
                       'Navigate to the "Privacy & Security" tab',

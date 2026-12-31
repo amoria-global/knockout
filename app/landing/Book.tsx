@@ -8,15 +8,14 @@ import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
 import Notes from './Notes';
 import Title from './Title';
-import { withWork, type Card } from './cards';
+import { profileHref, withWork, type Card } from './cards';
 import Gallery from './Gallery';
 
-const profile = (id: string) => `/user/photographers/view-profile?id=${encodeURIComponent(id)}`;
-
 /** Real photographers, shown by their own work in a round gallery. */
-export default function Book({ cards, categories, total }: { cards: Card[]; categories: string[]; total: number }) {
+export default function Book({ cards, categories, total, slugs }: { cards: Card[]; categories: string[]; total: number; slugs?: Record<string, string> }) {
   const c = useCopy();
   const { locale } = useLanguage();
+  const profile = (id: string) => profileHref(id, slugs);
   const [kind, setKind] = useState('');
   const [list, setList] = useState(cards);
   const [state, setState] = useState<'ok' | 'busy' | 'error'>(cards.length || !total ? 'ok' : 'error');
@@ -60,7 +59,7 @@ export default function Book({ cards, categories, total }: { cards: Card[]; cate
         </div>
       )}
       <Notes className="ln-in" list={c.book.notes} to={[localPath('/wedding-photographers-in-kigali', locale), '/user/photographers', '/user/photographers']} />
-      <div className="ln-in ln-book-end"><p>{c.book.before} <a href="#ask">{c.book.faq}</a></p><a className="ln-text" href={`/user/photographers${kind ? `?category=${encodeURIComponent(kind)}` : ''}`}>{c.book.more}</a></div>
+      <div className="ln-in ln-book-end"><p>{c.book.before} <a href="#ask">{c.book.faq}</a></p><a className="ln-text" href={`/user/photographers${kind ? `?category=${encodeURIComponent(kind.toLowerCase())}` : ''}`}>{c.book.more}</a></div>
     </section>
   );
 }

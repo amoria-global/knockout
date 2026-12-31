@@ -65,18 +65,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const data = await fetchAlbum(slug);
   if (!data) {
     return {
-      title: "Album · Connekyt",
+      title: "Album",
       description: "Browse Connekyt photography by category.",
       robots: { index: false, follow: false },
     };
   }
   const a = data.album;
-  const title = `${a.title} · Connekyt`;
+  const title = a.title;
   const description = a.description
     || `License photos from ${a.title}${a.photographerName ? ` by ${a.photographerName}` : ""}.`;
   return {
     title,
     description,
+    alternates: { canonical: galleryUrl(slug) },
     openGraph: {
       title,
       description,

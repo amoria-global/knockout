@@ -3,7 +3,7 @@ import { staticPageMetadata } from "@/lib/seo/seo";
 
 export const metadata = staticPageMetadata({
   title: "Connect Your TV",
-  description: "Link your TV to watch Amoria Connekyt events on the big screen.",
+  description: "Link your TV to watch Connekyt events on the big screen.",
   path: "/user/connect-tv",
   index: false,
 });

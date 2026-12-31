@@ -15,36 +15,33 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import AppInstallWizard from "./components/AppInstallWizard";
 import ErrorHost from "./components/errors/ErrorHost";
 import { SITE_URL, SITE_NAME } from "@/lib/seo/seo";
-import { SITE_JSONLD } from "@/lib/seo/facts";
-
-const DEFAULT_DESCRIPTION =
-  "Book verified event photographers in Rwanda, watch weddings and concerts live, and find your own event photos with a selfie. Pay with MTN MoMo, Airtel Money or card.";
+import { DESCRIPTION, HEADLINE, SITE_JSONLD } from "@/lib/seo/facts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Child pages set just their part (e.g. "Book - Legacy Studio") and this
-  // template appends the brand → "Book - Legacy Studio | Amoria Connekyt".
+  // template appends the brand → "Book - Legacy Studio | Connekyt".
   title: {
-    default: `${SITE_NAME}: Event Photographers, Live Streams and Photo Search`,
+    default: `${SITE_NAME} | ${HEADLINE}`,
     template: `%s | ${SITE_NAME}`,
   },
-  description: DEFAULT_DESCRIPTION,
+  description: DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    "Connekyt", "Amoria Connekyt", "event photography", "photographers",
-    "live streaming events", "book photographer", "watch live event",
+    "Connekyt", "MediaTech marketplace", "event technology", "book photographers", "event photography",
+    "sell moments", "live streaming", "digital memory book", "find my photos", "Amoria Global Tech",
   ],
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `${SITE_NAME}: Event Photographers, Live Streams and Photo Search`,
-    description: DEFAULT_DESCRIPTION,
+    title: `${SITE_NAME} | ${HEADLINE}`,
+    description: DESCRIPTION,
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME}: Event Photographers, Live Streams and Photo Search`,
-    description: DEFAULT_DESCRIPTION,
+    title: `${SITE_NAME} | ${HEADLINE}`,
+    description: DESCRIPTION,
   },
   robots: {
     index: true,

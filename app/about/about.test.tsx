@@ -56,7 +56,7 @@ describe('the words', () => {
   it('claim no numbers of people or cities', () => { for (const w of Object.values(ABOUT_WORDS)) expect(flat(w).join(' ').replace(/2025/g, '')).not.toMatch(/\d/); });
   it('are all in the page the server sends', () => {
     const html = renderToString(<LanguageProvider><About /></LanguageProvider>);
-    for (const t of ['Born in Kigali', 'Amoria Connekyt started as an answer', 'Our mission', 'Trust', 'Those who celebrate', 'EVA Plaza']) expect(html).toContain(t);
+    for (const t of ['Born in Kigali', 'Connekyt started as an answer', 'Our mission', 'Trust', 'Those who celebrate', 'EVA Plaza']) expect(html).toContain(t);
     for (const h of ['/user/find-my-photos', '/user/photographers', '/user/events', '/user/contact_us', 'userType=Photographer', 'tel:+250788437347']) expect(html).toContain(h);
     expect(html).toContain('<h1');
   });

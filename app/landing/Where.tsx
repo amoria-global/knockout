@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useLive } from '@/lib/live/liveNow';
-import { work } from './cards';
+import { profileHref, work } from './cards';
 import { useCopy } from './copy';
 import { createHills, type Hills, type Look } from './hills';
 import type { Town } from './data';
@@ -33,7 +33,7 @@ interface Engine {
 }
 
 /** The world with Kigali as its brightest point. It cannot be dragged. The buttons go into Rwanda, where the towns our photographers work in appear, all at once or step by step. */
-export default function Where({ towns }: { towns: Town[] }) {
+export default function Where({ towns, slugs }: { towns: Town[]; slugs?: Record<string, string> }) {
   const c = useCopy();
   const calm = useCalm();
   const live = useLive();
@@ -302,7 +302,7 @@ export default function Where({ towns }: { towns: Town[] }) {
             <p><b>{here.name}</b></p>
             <ul key={here.name} data-few={here.people.length < 2 || undefined}>
               {here.people.slice(0, 4).map((p, i) => (
-                <li key={p.id} style={{ '--i': i } as React.CSSProperties}><a href={`/user/photographers/view-profile?id=${encodeURIComponent(p.id)}`}>
+                <li key={p.id} style={{ '--i': i } as React.CSSProperties}><a href={profileHref(p.id, slugs)}>
                   <span className="wm-work">{(work(p)[0] || p.avatar) ? <Image src={(work(p)[0] || p.avatar)!} alt="" fill sizes="300px" /> : <i>{p.name.slice(0, 1)}</i>}</span>
                   <span className="wm-who">{p.avatar && <Image src={p.avatar} alt="" width={44} height={44} />}<b>{p.name}</b></span>
                 </a></li>

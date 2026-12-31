@@ -50,7 +50,7 @@ export default function Days() {
           <Notes list={c.days.notes} />
           <p>{c.days.other}</p>
           <a className="ln-text" href="#live">{c.days.formats}</a>
-          <a className="ln-btn ln-btn-2 ln-btn-white" href={`/user/photographers${kind === 'wedding' ? '?category=Wedding' : ''}`}>{c.days.cta}</a>
+          <a className="ln-btn ln-btn-2 ln-btn-white" href={`/user/photographers${kind === 'wedding' ? '?category=wedding' : ''}`}>{c.days.cta}</a>
         </div>
       </div>
     </section>

@@ -247,7 +247,10 @@ it('is the public home page, open to search engines', () => {
     const m = homeMetadata(l);
     expect(m.alternates).toEqual({ canonical: at, languages: { en: '/', fr: '/fr', es: '/es', 'x-default': '/' } });
     expect(m.robots).toBeUndefined();
-    expect(String(m.description).length, l).toBeLessThan(175);
+    // The company gave this sentence. It is longer than a result shows (about 155 signs), so what counts has to stand at the front.
+    expect(String(m.description).length, l).toBeLessThan(245);
+    expect(String(m.description).slice(0, 80), l).toMatch(/MediaTech.*Amoria Global Tech/);
+    expect(String((m.title as { absolute: string }).absolute), l).toMatch(/^Connekyt \| .*MediaTech/);
   }
   expect(page).not.toContain('index: false');
 });

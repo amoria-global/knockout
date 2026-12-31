@@ -3,7 +3,8 @@ import type { PublicEvent } from '@/lib/APIs/public/get-events/route';
 import type { ExploreItem } from '@/app/explore/exploreApi';
 import { SHEET, withWork, type Card } from './cards';
 import { feature } from './feature';
-import { fetchDirectoryFacts } from '@/lib/seo/seo';
+import { slugsFor } from '@/lib/seo/publicOnly';
+import { fetchDirectoryFacts, fetchSitemapFeed } from '@/lib/seo/seo';
 
 /** What the landing page says about real people and places comes from here, read on the server and refreshed every ten minutes. */
 export interface Town { name: string; count: number; people: Card[] }
@@ -14,6 +15,8 @@ export interface LandingData {
   towns: Town[];
   events: PublicEvent[] | null;
   explore: ExploreItem[];
+  /** The short address of everybody shown, so that a link goes straight to the profile and not through a redirect. */
+  slugs: Record<string, string>;
 }
 
 const BASE = (process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'https://backend.connekyt.com').replace(/\/+$/, '');
@@ -52,12 +55,15 @@ export async function fetchLandingData(): Promise<LandingData> {
   }));
   const everybody = first.flatMap((p) => p?.content ?? []);
   const chosen = await feature(everybody, SHEET);
+  const shown = chosen.length >= 6 ? chosen : withWork(everybody);
+  const found = await slugsFor([...new Set([...shown, ...towns.flatMap((t) => t.people)].map((p) => p.id))], fetchSitemapFeed);
   return {
     total: facts?.total ?? 0,
     categories: facts?.categories ?? [],
-    cards: chosen.length >= 6 ? chosen : withWork(everybody),
+    cards: shown,
     towns: towns.filter((t) => t.count > 0),
     events: events ? (events.content ?? []) : null,
     explore: explore?.items ?? [],
+    slugs: lastGood('slugs', Object.keys(found).length ? found : null) ?? {},
   };
 }

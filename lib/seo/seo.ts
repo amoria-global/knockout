@@ -12,7 +12,7 @@ import { publicDescription } from '@/lib/events/publicDescription';
 import type { PaginatedEvents } from '@/lib/APIs/public/get-events/route';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://connekyt.com').replace(/\/+$/, '');
-export const SITE_NAME = 'Amoria Connekyt';
+export const SITE_NAME = 'Connekyt';
 /** Must match the page size of the photographers page. */
 export const FIRST_PHOTOGRAPHERS = 12;
 
@@ -312,7 +312,7 @@ export function photographerDisplayName(p: SeoPhotographer): string {
  *   livestream, upcoming  → "Reserve Spot for Livestreaming - <name>"
  *   completed / ended     → "<name>"  (just the name)
  *   regular, upcoming     → "Book - <name>"
- * The "| Amoria Connekyt" suffix comes from the root metadata title template.
+ * The "| Connekyt" suffix comes from the root metadata title template.
  */
 export function eventSeoTitle(ev: SeoEvent): string {
   const name = (ev.title || 'Event').trim();
