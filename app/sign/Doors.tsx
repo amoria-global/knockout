@@ -12,10 +12,11 @@ export default function Doors({ onPick, onLogin }: { onPick: (r: Role) => void; 
   const c = useSignCopy(), w = useWords(), gone = useRef(false);
   const pick = (r: Role) => (e: MouseEvent<HTMLButtonElement>) => {
     if (gone.current) return; gone.current = true;
-    const wall = e.currentTarget.querySelector<HTMLElement>('.st'), d = document as Document & { startViewTransition?: (f: () => void) => unknown };
+    const wall = e.currentTarget.querySelector<HTMLElement>('.st'), d = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void>; finished: Promise<void> } };
     if (!wall || !d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { onPick(r); return; }
     wall.style.viewTransitionName = 'wall';
-    d.startViewTransition(() => { flushSync(() => onPick(r)); window.scrollTo(0, 0); });
+    const turn = d.startViewTransition(() => { flushSync(() => onPick(r)); window.scrollTo(0, 0); });
+    turn?.ready?.catch(() => {}); turn?.finished?.catch(() => {}); // given up when the tab is left; the page has changed all the same
   };
   return (
     <>
