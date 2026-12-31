@@ -10,9 +10,11 @@ export default function Title({ text, id, as: Tag = 'h2', className }: { text: s
       {text.split(/(\*[^*]+\*[.,!?]?|_[^_]+_[.,!?]?)/).map((part, i) => {
         const end = /[.,!?]$/.test(part) ? part.slice(-1) : '', pen = end ? part.slice(0, -1) : part;
         if (!/^[*_]/.test(part) || pen.length < 3) return <Fragment key={i}>{part}</Fragment>;
-        const word = <em className={pen[0] === '*' ? 'ln-ink ln-ink-grad' : 'ln-ink'}>{pen.slice(1, -1)}</em>;
-        // A full stop never stands alone on the next line. A long phrase may need two lines itself, so it is left as it was.
-        return end && pen.length < 15 ? <span key={i} className="ln-keep">{word}{end}</span> : <Fragment key={i}>{word}{end}</Fragment>;
+        const look = pen[0] === '*' ? 'ln-ink ln-ink-grad' : 'ln-ink', words = pen.slice(1, -1);
+        if (!end) return <em key={i} className={look}>{words}</em>;
+        // A full stop never stands alone on the next line. A long phrase may need two lines, so there only its last word holds the stop.
+        const cut = words.length < 13 ? 0 : words.lastIndexOf(' ') + 1;
+        return <Fragment key={i}>{cut > 0 && <><em className={look}>{words.slice(0, cut - 1)}</em>{' '}</>}<span className="ln-keep"><em className={look}>{words.slice(cut)}</em>{end}</span></Fragment>;
       })}
     </Tag>
   );
