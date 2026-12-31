@@ -41,11 +41,12 @@ export function absUrl(u: string | null | undefined): string | undefined {
   try { return backendUrl(u); } catch { return undefined; }
 }
 
-async function getJson(path: string): Promise<unknown | null> {
+/** {@code keep}: seconds an answer may be used again. Without it the page that asks is built anew for every visitor. */
+async function getJson(path: string, keep?: number): Promise<unknown | null> {
   try {
     const res = await fetch(backendUrl(path), {
       headers: { Accept: 'application/json' },
-      cache: 'no-store',
+      ...(keep ? { next: { revalidate: keep } } : { cache: 'no-store' as const }),
     });
     if (!res.ok) return null;
     return await res.json();
@@ -265,9 +266,12 @@ export interface SitemapFeed {
   galleries: string[];
 }
 
-/** One-shot sitemap data feed - returns every indexable slug grouped by type. */
+/**
+ * One-shot sitemap data feed - returns every indexable slug grouped by type. Kept for ten minutes: the home page asks for it too, and a
+ * request that is never kept turned that page from a ready file into one built for each visitor.
+ */
 export async function fetchSitemapFeed(): Promise<SitemapFeed> {
-  const r = await getJson('/api/remote/public/seo/sitemap/data');
+  const r = await getJson('/api/remote/public/seo/sitemap/data', 600);
   const o = (r ?? {}) as Record<string, unknown>;
   const arr = (k: string): string[] => Array.isArray(o[k]) ? (o[k] as unknown[]).filter(x => typeof x === 'string') as string[] : [];
   return { events: arr('events'), photographers: arr('photographers'), streams: arr('streams'), galleries: arr('galleries') };
