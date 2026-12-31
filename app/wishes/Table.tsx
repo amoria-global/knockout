@@ -10,12 +10,17 @@ import { sanitizeFrom, wishLink } from '@/lib/wishes/wishPage';
 import { applySuggestion } from '@/lib/wishes/suggestions';
 import LazyVideo from '../components/LazyVideo';
 import Thin from '../components/Thin';
+import Icon, { type Sign } from '../explore/Icon';
+import { useLook } from '@/lib/wishes/Say';
 import { previewUrl, sampleUrl, WishCardFlow } from '../components/wishes/WishCardFlow';
 import Title from '../landing/Title';
 import { sized } from '../user/photographers/crop';
 import { failure, useWishWords, type Way } from './copy';
 import { useCards, type Design, type Tone } from './useCards';
 import './table.css';
+
+/** Where no hearts belong, the three ways carry plain signs. */
+const SIGNS: Record<Way, Sign> = { card: 'pen', video: 'film', invite: 'people' };
 
 const Camera = dynamic(() => import('../components/VideoMessageRecorder'), { ssr: false });
 
@@ -32,7 +37,7 @@ export interface WishEvent { id: string; title: string; photo?: string | null; /
  * {@code via} marks wishes that came through a shared link; the host can switch those off, and then the envelope is not on the table.
  */
 export default function Table({ event, invites = true, live = false, via, start = 'card' }: { event: WishEvent; invites?: boolean; live?: boolean; via?: 'invite'; start?: Way }) {
-  const { c } = useWishWords(), id = event.id, cards = useCards(id), draft = `wishDraft:${id}`;
+  const { c } = useWishWords(), look = useLook(), id = event.id, cards = useCards(id), draft = `wishDraft:${id}`;
   const [way, setWay] = useState<Way>(start), [name, setName] = useState(''), [text, setText] = useState(''), [front, setFront] = useState(0), [printed, setPrinted] = useState<{ name: string; text: string } | null>(null);
   const [error, setError] = useState(''), [steps, setSteps] = useState(false), [camera, setCamera] = useState(false), [share, setShare] = useState<number | null>(null), [kept, setKept] = useState<Blob | null>(null), [sent, setSent] = useState(false), [shown, setShown] = useState(true);
   const done = useRef(false), nameBox = useRef<HTMLInputElement>(null), textBox = useRef<HTMLTextAreaElement>(null), ways: Way[] = invites ? ['card', 'video', 'invite'] : ['card', 'video'];
@@ -59,13 +64,13 @@ export default function Table({ event, invites = true, live = false, via, start 
     <label className="wt-f"><span>{c.name}</span><input ref={nameBox} type="text" value={name} autoComplete="name" maxLength={80} placeholder={c.nameHint} disabled={share !== null} onChange={(e) => { setName(e.target.value); setError(''); }} /></label>
   );
   return (
-    <section className="wt" id="wishes" aria-labelledby="wt-title" data-way={way}>
+    <section className="wt" id="wishes" aria-labelledby="wt-title" data-way={way} data-look={look} style={cards.colours && look !== 'love' ? { '--ev': cards.colours.accent, '--ev2': cards.colours.second } as CSSProperties : undefined}>
       <div className="ln-in">
         <div className="wt-top"><Title id="wt-title" text={live ? c.titleLive : c.title} /><p>{c.line}</p></div>
         <div className="wt-ways" role="tablist" aria-label={c.hero} data-n={ways.length}>
           {ways.map((w) => (
             <button key={w} type="button" role="tab" id={`wt-${w}`} aria-selected={way === w} aria-controls="wt-panel" onClick={() => go(w)}>
-              <i data-w={w} aria-hidden="true">{w === 'video' ? <img src="/wishes/camera.webp" alt="" /> : null}</i><span><b>{c.ways[w][0]}</b><small>{c.ways[w][1]}</small></span>
+              {look === 'love' ? <i data-w={w} aria-hidden="true">{w === 'video' ? <img src="/wishes/camera.webp" alt="" /> : null}</i> : <Icon name={SIGNS[w]} size={21} />}<span><b>{c.ways[w][0]}</b><small>{c.ways[w][1]}</small></span>
             </button>
           ))}
         </div>
@@ -99,8 +104,8 @@ export default function Table({ event, invites = true, live = false, via, start 
 
           <div className="wt-scene" data-way={way}>
             {way === 'card' && <Fan event={event} picks={cards.picks} front={front} onFront={setFront} name={name} text={text} words={printed} />}
-            {way === 'video' && <div className="wt-phone"><LazyVideo src="/wishes/camera.mp4" poster="/wishes/camera.webp" aria-hidden="true" tabIndex={-1} /><em aria-hidden="true">{name.trim().split(' ')[0]}</em></div>}
-            {way === 'invite' && invites && <Envelope event={event} link={link} />}
+            {way === 'video' && <div className="wt-phone">{look === 'calm' ? (event.photo ? <img src={sized(event.photo, 640)} alt="" /> : null) : <LazyVideo key={look} src={look === 'love' ? '/wishes/camera.mp4' : '/wishes/guest.mp4'} poster={look === 'love' ? '/wishes/camera.webp' : '/wishes/guest.webp'} aria-hidden="true" tabIndex={-1} />}<em aria-hidden="true">{look === 'love' ? name.trim().split(' ')[0] : name.trim() || c.name}</em></div>}
+            {way === 'invite' && invites && (look === 'love' ? <Envelope event={event} link={link} /> : <Pass event={event} link={link} />)}
           </div>
         </div>
       </div>
@@ -137,7 +142,7 @@ function Fan({ event, picks, front, onFront, name, text, words }: { event: WishE
     <div className="wt-cards">
       <div className="wt-fan">
         {[2, 1, 0].filter((at) => at < n).map((at) => { const i = (front + at) % n, d = all[i], mine = at === 0, bare = !mine || !text.trim(); return (
-          <button key={d.id} type="button" className="wt-card ck-keep-radius" data-at={at} data-dark={d.tone?.dark || undefined} style={inks(d.tone)} aria-pressed={mine} onClick={() => onFront((mine ? front + 1 : i) % n)}>
+          <button key={d.id} type="button" className="wt-card ck-keep-radius" data-at={at} data-dark={d.tone?.dark || undefined} data-clean={d.tone?.clean || undefined} style={inks(d.tone)} aria-pressed={mine} onClick={() => onFront((mine ? front + 1 : i) % n)}>
             <span className="ln-hear">{c.other(i + 1)}</span><span className="wt-draft" aria-hidden="true"><i>{event.photo && <img src={sized(event.photo, 256)} alt="" />}</i><span><b>{event.title}</b><em data-long={said.length > 70 || undefined} data-most={said.length > 190 || undefined}>{mine ? said : c.sample}</em><small>{(mine && name.trim()) || c.name}</small></span></span>
             {d.id && bare && <Thin className="wt-print" src={sampleUrl(event.id, d.id, 640)} w={640} loading="lazy" />}
             {mine && print?.of === of && <img className="wt-print" src={print.src} alt="" />}
@@ -149,9 +154,20 @@ function Fan({ event, picks, front, onFront, name, text, words }: { event: WishE
   );
 }
 
-function Envelope({ event, link }: { event: WishEvent; link: string }) {
-  const { c } = useWishWords(), [qr, setQr] = useState<string | null>(null);
+/** The code on a pass of the event, for everybody who gets no love letter. */
+function Pass({ event, link }: { event: WishEvent; link: string }) {
+  const { c } = useWishWords(), qr = useQr(event, link);
+  return <div className="wt-pass">{event.photo && <span className="wt-pass-pic"><img src={sized(event.photo, 128)} alt="" aria-hidden="true" /><img src={sized(event.photo, 640)} alt="" /></span>}<div><b>{event.title}</b><small>{event.day}</small>{qr ? <img src={qr} alt={c.qr} width={210} height={210} /> : <span aria-hidden="true" />}</div></div>;
+}
+
+function useQr(event: WishEvent, link: string) {
+  const [qr, setQr] = useState<string | null>(null);
   useEffect(() => { let on = true; qrDataUrl(link, 420, event.id).then((u) => on && setQr(u)).catch(() => on && setQr(null)); return () => { on = false; }; }, [link, event.id]);
+  return qr;
+}
+
+function Envelope({ event, link }: { event: WishEvent; link: string }) {
+  const { c } = useWishWords(), qr = useQr(event, link);
   return <div className="wt-env"><i className="wt-env-back" /><div className="wt-letter"><b>{event.title}</b>{qr ? <img src={qr} alt={c.qr} width={210} height={210} /> : <span aria-hidden="true" />}<small>{event.day}</small></div><i className="wt-env-front" /><i className="wt-seal" /></div>;
 }
 

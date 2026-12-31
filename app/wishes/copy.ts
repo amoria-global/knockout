@@ -1,8 +1,8 @@
 'use client';
 import { useContext } from 'react';
 import { LanguageContext } from '../providers/LanguageProvider';
-import { allAsMoments } from '@/lib/wishes/naming';
-import { useMoments } from '@/lib/wishes/Say';
+import { allAsMoments, isWedding, lookOf, type Look, type Named } from '@/lib/wishes/naming';
+import { useLook, useMoments } from '@/lib/wishes/Say';
 import { HEARTFELT_LINE } from '@/lib/wishes/wishPage';
 
 export type Way = 'card' | 'video' | 'invite';
@@ -74,13 +74,32 @@ const es: WishWords = {
 };
 
 const ALL = { en, fr, es };
-/** The same words with moments in them, for every event that is no wedding (lib/wishes/naming.ts). Made once for each language. */
-const MOMENTS = new Map<WishWords, WishWords>();
-const withMoments = (w: WishWords) => { let m = MOMENTS.get(w); if (!m) { m = allAsMoments(w); MOMENTS.set(w, m); } return m; };
-export const wishWords = (locale?: string | null, moments = false): WishWords => { const w = ALL[(locale ?? 'en').slice(0, 2) as keyof typeof ALL] ?? en; return moments ? withMoments(w) : w; };
-/** Works without the language around it too, as in the live composer's tests. */
-/** {@code own} says it for a page that knows its event but stands outside of its Naming. */
-export const useWishWords = (own?: boolean) => { const locale = useContext(LanguageContext)?.locale, around = useMoments(); return { c: wishWords(locale, own ?? around), locale: locale ?? 'en' }; };
+/** What is said otherwise where no hearts belong: at every event that is no wedding, and more quietly at a farewell. */
+type Own = Pick<WishWords, 'title' | 'line' | 'heart' | 'ways' | 'messageHint' | 'videoNote'>;
+const LIGHT: Record<keyof typeof ALL, Own> = {
+  en: { title: 'Share your *moment*', line: 'It goes up on the event screen once the host says yes.', heart: 'Not everyone can be there. Send them the link, and they share a moment from wherever they are.', messageHint: 'Say it in your own words...', videoNote: 'Good light, a place of your choice behind you, and your name on it.',
+    ways: { card: ['Write a card', 'Your words on a card of this event'], video: ['Record a video', '90 seconds with your face and voice'], invite: ['Invite others', 'Everyone who should be part of it'] } },
+  fr: { title: 'Partagez votre *moment*', line: 'Il passe à l’écran de l’événement dès que l’hôte dit oui.', heart: 'Tout le monde ne peut pas être là. Envoyez-leur le lien : ils partagent un moment, où qu’ils soient.', messageHint: 'Dites-le avec vos mots...', videoNote: 'Une belle lumière, le décor de votre choix derrière vous, et votre nom dessus.',
+    ways: { card: ['Écrire une carte', 'Vos mots sur une carte de l’événement'], video: ['Filmer une vidéo', '90 secondes avec votre visage et votre voix'], invite: ['Inviter', 'Tous ceux qui devraient en être'] } },
+  es: { title: 'Comparte tu *momento*', line: 'Sale en la pantalla del evento cuando el anfitrión dice que sí.', heart: 'No todos pueden estar allí. Envíales el enlace y compartirán un momento desde donde estén.', messageHint: 'Dilo con tus palabras...', videoNote: 'Buena luz, el lugar que elijas detrás de ti y tu nombre encima.',
+    ways: { card: ['Escribir una tarjeta', 'Tus palabras en una tarjeta del evento'], video: ['Grabar un vídeo', '90 segundos con tu cara y tu voz'], invite: ['Invitar', 'A todos los que deben ser parte'] } },
+};
+const CALM: Record<keyof typeof ALL, Partial<WishWords>> = {
+  en: { title: 'Share a *memory*', hero: 'Share a memory', messageHint: 'Write what you remember...' },
+  fr: { title: 'Partagez un *souvenir*', hero: 'Partager un souvenir', messageHint: 'Écrivez ce dont vous vous souvenez...' },
+  es: { title: 'Comparte un *recuerdo*', hero: 'Compartir un recuerdo', messageHint: 'Escribe lo que recuerdas...' },
+};
+/** The words of an event: wishes at a wedding, moments elsewhere (lib/wishes/naming.ts), and those above. Made once for each. */
+const MADE = new Map<string, WishWords>();
+export const wishWords = (locale?: string | null, moments = false, look: Look = 'love'): WishWords => {
+  const short = (locale ?? 'en').slice(0, 2), at = (short in ALL ? short : 'en') as keyof typeof ALL, key = `${at}|${moments}|${look}`, kept = MADE.get(key);
+  if (kept) return kept;
+  const said = moments ? allAsMoments(ALL[at]) : ALL[at], made = look === 'love' ? said : { ...said, ...LIGHT[at], ...(look === 'calm' ? CALM[at] : {}) };
+  MADE.set(key, made);
+  return made;
+};
+/** Works without the language around it too, as in the live composer's tests. {@code own} is for a page that knows its event but stands outside of its Naming. */
+export const useWishWords = (own?: Named | null) => { const locale = useContext(LanguageContext)?.locale, around = useMoments(), look = useLook(); return { c: own ? wishWords(locale, !isWedding(own), lookOf(own)) : wishWords(locale, around, look), locale: locale ?? 'en' }; };
 
 /** What the server says about a wish it did not take, in the words of the person. */
 export function failure(c: WishWords, message: string, video = false): string {

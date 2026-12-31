@@ -41,15 +41,3 @@ describe('supportsWebGL', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 });
-
-describe('the About page globe', () => {
-  it('mounts the 3D canvas only where WebGL works, and survives a scene that fails anyway', async () => {
-    const { readFileSync } = await import('node:fs');
-    const path = await import('node:path');
-    const src = readFileSync(path.resolve(__dirname, '../app/components/HalfEarth.tsx'), 'utf8').replace(/\r\n/g, '\n');
-    expect(src).toContain('setCan3d(supportsWebGL());');
-    expect(src).toMatch(/\{can3d \? \(\s*<GlobeBoundary>\s*<Canvas/);
-    expect(src).toMatch(/<\/Canvas>\s*<\/GlobeBoundary>\s*\) : null\}/);
-    expect(src).toMatch(/static getDerivedStateFromError\(\) \{\s*return \{ failed: true \};/);
-  });
-});

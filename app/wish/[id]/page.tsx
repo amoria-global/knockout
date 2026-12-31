@@ -3,7 +3,7 @@ import { absUrl, fetchEventForSeo, SITE_NAME, SITE_URL } from '@/lib/seo/seo';
 import { getEventStatus } from '@/lib/events/eventStatus';
 import { HEARTFELT_LINE, sanitizeFrom, wishesOpen } from '@/lib/wishes/wishPage';
 import { invitesOn } from '@/lib/wishes/wishInvites';
-import { asMoments, isWedding, nameOf } from '@/lib/wishes/naming';
+import { asMoments, isQuiet, isWedding, nameOf } from '@/lib/wishes/naming';
 import { Naming } from '@/lib/wishes/Say';
 import WishRoom from './WishRoom';
 
@@ -44,7 +44,7 @@ export default async function WishPage({ params, searchParams }: { params: Param
   return (
     <Naming event={ev ? nameOf(ev) : null}><WishRoom
       id={id} title={ev?.title ?? undefined} photo={ev ? absUrl(ev.eventPhoto) : undefined} date={ev?.eventDate ?? undefined} time={ev?.startTime ?? undefined}
-      from={sanitizeFrom(from) || undefined} live={!!ev && getEventStatus(ev) === 'LIVE'} shut={!ev ? 'gone' : !open ? 'over' : !allowed ? 'off' : undefined}
+      from={sanitizeFrom(from) || undefined} quiet={!!ev && isQuiet(nameOf(ev))} live={!!ev && getEventStatus(ev) === 'LIVE'} shut={!ev ? 'gone' : !open ? 'over' : !allowed ? 'off' : undefined}
     /></Naming>
   );
 }

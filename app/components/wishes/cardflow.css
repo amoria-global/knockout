@@ -11,6 +11,8 @@
 /* It goes on its way: the card lifts off with a heart on it. */
 .wcf-done { display: grid; justify-items: center; gap: 10px; width: 100%; padding-top: 10px; text-align: center; } .wcf-done h2 { padding: 0; } .wcf-done > p { max-width: 30em; color: var(--soft); } .wcf-done .ln-acts { justify-content: center; margin-top: 10px; }
 .wcf-fly { position: relative; width: min(78%, 330px); margin-bottom: 12px; rotate: -3deg; animation: wcf-up .9s var(--out) both; } .wcf-fly img { width: 100%; aspect-ratio: 1500 / 960; object-fit: cover; border-radius: 10px; box-shadow: 0 22px 44px rgba(8, 20, 48, .34); } .wcf-fly i { position: absolute; right: -24px; bottom: -22px; width: 76px; height: 76px; background: url(/studio/props/heart.webp) 50% 0 / 900% 100%; animation: wcf-beat 1.5s .7s infinite; }
+/* Where no hearts belong: the card lies straight, and a tick says that it went. */
+.wcf:not([data-look="love"]) .wcf-fly { rotate: none; } .wcf:not([data-look="love"]) .wcf-fly i { right: -16px; bottom: -16px; display: grid; place-items: center; width: 54px; height: 54px; color: #fff; background: #12805c; border: 4px solid var(--card); border-radius: 50%; animation: none; }
 @keyframes wcf-pass { to { background-position: -240% 0; } } @keyframes wcf-up { from { opacity: 0; transform: translateY(70px) scale(.86); } } @keyframes wcf-beat { 0%, 40%, 100% { scale: 1; } 14% { scale: 1.16; } 27% { scale: .97; } }
 @media (max-width: 599px) { .wcf-grid { gap: 9px; } }
 @media (prefers-reduced-motion: reduce) { .wcf-skel, .wcf-fly, .wcf-fly i { animation: none; } }

@@ -661,10 +661,11 @@
   .ln-scene { --pos: 50% 0; inset: 0 0 auto; height: var(--film); }
   .ln-scene::after { inset: 55% 0 0; }
   [data-ck-theme="dark"] .ln-scene { -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); }
-  .ln-hero-in { padding-top: calc(var(--film) + 14px); } .ln-hero-in :is(h1, p) { max-width: 24em; }
+  .ln-hero-in { padding-top: calc(var(--film) + 60px); } .ln-hero[data-air] .ln-hero-in { padding-top: calc(var(--film) + 14px); } .ln-hero-in :is(h1, p) { max-width: 24em; }
   .ln-scene::before { display: none; }
-  .ln-story { --w: 54px; --h: 74px; --g: 8px; left: 20px; right: 20px; top: 0; bottom: auto; height: calc(var(--film) - 20px); gap: 10px; }
-  .ln-story > div { width: calc(var(--w) * 2 + var(--g)); } .ln-story [data-slot="2"] { opacity: 0; visibility: hidden; } .ln-story button span { display: none; } .ln-story button::after { background: none; }
+  /* The name stands over the card of the face, and the next scene waits under the pause button: the right side belongs to the head. */
+  .ln-story { --w: 46px; --h: 62px; left: 18px; right: 14px; top: 0; bottom: auto; height: calc(var(--film) - 66px); }
+  .ln-story > div { position: absolute; right: 0; top: 58px; width: var(--w); } .ln-story :is([data-slot="1"], [data-slot="2"]) { opacity: 0; visibility: hidden; } .ln-story button span { display: none; } .ln-story button::after { background: none; }
   .ln-story b { font-size: 48px; white-space: nowrap; } .ln-story a span { font-size: 17px; white-space: nowrap; }
   .ln-hero[data-air] .ln-veil { background: linear-gradient(to top, rgba(var(--veil), .98) 0, rgba(var(--veil), .96) var(--low, 34%), rgba(var(--veil), 0) calc(var(--low, 34%) + 22%)); }
   /* The name stands above the frame, on the far side from the headline. */
@@ -674,11 +675,17 @@
   .ln-hero-in small { margin-top: 8px; font-size: 15px; }
   .ln-hero > .ln-pause { top: 12px; bottom: auto; }
   .ln-hero-in { display: flex; flex-direction: column; align-items: flex-start; }
-  .ln-hero:has(.ln-onair) .fs { display: none; }
-  .fs { width: 100%; min-height: 122px; margin-top: 46px; padding: 16px 168px 14px 18px; }
-  .ln .fs-title { font-size: 21px; }
-  .fs-line { font-size: 15px; }
-  .fs-stage { width: 186px; height: 194px; right: -8px; }
+  /* The face search lies as glass over the foot of the film, and the head of light rises out of it into the scene, so that it is seen
+     without scrolling. A live event has the film to itself. */
+  .ln-hero:has(.ln-onair) .fs { display: block; } .ln-hero[data-air]:has(.ln-onair) .fs { display: none; }
+  .fs { position: absolute; z-index: 3; top: calc(var(--film) - 54px); left: 14px; right: 14px; width: auto; min-height: 98px; margin: 0; padding: 14px 152px 12px 16px; background: linear-gradient(100deg, rgba(8, 20, 52, .74), rgba(10, 34, 88, .5) 62%, rgba(24, 70, 150, .34)); box-shadow: 0 18px 34px -16px rgba(3, 12, 34, .9), inset 0 1px 0 rgba(200, 228, 255, .22); -webkit-backdrop-filter: blur(13px) saturate(1.35); backdrop-filter: blur(13px) saturate(1.35); }
+  /* By day the page under it is white, so the glass is darker. */
+  :root:not([data-ck-theme="dark"]) .fs { background: linear-gradient(100deg, rgba(8, 20, 52, .93), rgba(10, 32, 82, .86) 62%, rgba(20, 58, 128, .74)); }
+  .ln .fs-title { font-size: 20px; } .fs-line { display: none; }
+  .fs-stage { width: 196px; height: 204px; right: -14px; bottom: -8px; }
+  /* Its light falls on the people behind it. */
+  .fs-stage::after { content: ''; position: absolute; z-index: -1; inset: -26% -18% 2%; background: radial-gradient(closest-side, rgba(86, 190, 255, .55), rgba(60, 120, 255, .2) 55%, transparent); mix-blend-mode: screen; transition: background .5s; animation: ck-breathe 3.4s ease-in-out infinite; } .fs[data-found] .fs-stage::after { background: radial-gradient(closest-side, rgba(255, 92, 178, .5), rgba(170, 90, 255, .2) 55%, transparent); }
+  .ln-hero-in .ln-acts { order: 1; margin: 11px 0 10px; } .ln-hero-in > p { order: 2; } .ln-hero-in > small { order: 3; }
   .ln-onair { order: -1; width: 100%; margin: 0 0 18px; padding: 14px 16px; }
   .ln-onair .ln-ink { font-size: 30px; }
   .ln-onair strong { font-size: 18px; }
@@ -814,9 +821,8 @@
   .ln-story b { font-size: 38px; white-space: normal; }
   .ln-leader { right: 10px; bottom: 12px; width: 62px; height: 62px; }
   .gl { --k: .62; }
-  .fs { padding-right: 128px; }
-  .fs-line { display: none; }
-  .fs-stage { width: 150px; height: 156px; }
+  .fs { padding-right: 126px; }
+  .fs-stage { width: 158px; height: 164px; }
 }
 @keyframes ln-sweep-tall { to { transform: translateX(400%); } }
 /* A short, wide window still shows the headline, both buttons and the note. */
@@ -843,7 +849,7 @@
   .dk-pic::after { transition: none; }
   .ln-lamp, .ln-holes, .ln-roll > .ln-roll-f, .ln-leader * { animation: none !important; }
   .ln-leader text:first-of-type { opacity: 1; }
-  .fs, .fs-edge::before, .fs-state i { animation: none; }
+  .fs, .fs-edge::before, .fs-state i, .fs-stage::after { animation: none; }
   .ln-say, .ln-heart { animation: none !important; }
   .ln-say { bottom: auto; top: 40%; }
   .ln-arrive { background: linear-gradient(96deg, #FF6363, #F20C8F, #083A85); animation: none !important; opacity: .8; }

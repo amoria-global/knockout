@@ -11,6 +11,8 @@ import { screenImages } from '@/lib/imageQuality';
 import Title from '../../landing/Title';
 import { failure, useWishWords, wishWords } from '../../wishes/copy';
 import Dialog from '../Dialog';
+import Icon from '../../explore/Icon';
+import { useLook } from '@/lib/wishes/Say';
 import Thin from '../Thin';
 import '../sizes.css';
 import '../../styles/base.css';
@@ -51,7 +53,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   /** "Send Another Wish": the parent clears its message and shows the writing step again. */
   onAnother: () => void;
 }) {
-  const { c } = useWishWords(), k = c.steps;
+  const { c } = useWishWords(), look = useLook(), k = c.steps;
   const [cat, setCat] = useState<Catalogue | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState('recommended');
@@ -150,7 +152,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   };
 
   return (
-    <div className="ln wcf" data-no-translate="">
+    <div className="ln wcf" data-no-translate="" data-look={look}>
       <Dialog labelledBy="wcf-title" onClose={onClose} busy={busy} wide closeLabel={k.close}>
         <div className="wcf-sheet" data-step={step}>
           {step === 'choose' && (
@@ -196,7 +198,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
 
           {step === 'sent' && (
             <div className="wcf-done" role="status">
-              {flown && <span className="wcf-fly" aria-hidden="true"><Thin src={flown} w={1080} /><i /></span>}
+              {flown && <span className="wcf-fly" aria-hidden="true"><Thin src={flown} w={1080} /><i>{look !== 'love' && <Icon name="check" size={30} />}</i></span>}
               <Title id="wcf-title" text={k.sent} />
               <p>{vis === 'public' ? k.sentPublic : k.screenNo}</p>
               <div className="ln-acts"><button type="button" className="ln-btn ln-btn-pink" onClick={onAnother}>{k.another}</button><button type="button" className="ln-btn ln-btn-line" onClick={onClose}>{k.done}</button></div>

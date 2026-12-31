@@ -16,7 +16,8 @@ Everything in `public/landing/`.
 | `wp1` to `wp3`, hero panel | One against one, basketball | Pexels 8693844 | Same | Same |
 | `ev-conference.*`, `wt3`; `wt4` | Speakers | Pexels 8716433; 8716579 | Same | Same |
 | Hero panel | A speaker at a lectern | Pexels 6952134, cropped so the flag is out of the picture | Same | Same |
-| `ev-birthday.*`; `tv-birthday.*`; hero panel; `sc-birthday-*`; `wb3`, `wb4` | A birthday outdoors | Pexels 8684348; 8684361; 8684626; those with 8684344, 8684349, 8684351, 8684616; 8684416, 8684349 | Same | Same |
+| `ev-birthday.*`; `sc-birthday-0`, `-3`, `-5`, `-6` | A birthday in Addis Ababa, Ethiopia: stills that move softly (`landing-tools/ethfilm.mjs`) | Pexels photos 29018752 and 29018753 (Eden Kefale, Addis Ababa) and, for `sc-birthday-3`, 29018751 | Pexels licence | No |
+| `tv-birthday.*`; `sc-birthday-1`, `-2`, `-4`, `-7`; `wb3`, `wb4` | A birthday outdoors | Pexels 8684361; 8684349, 8684351; 8684416, 8684349. The owner does not want the woman of 8684344, 8684348, 8684616, 8684625 and 8684626 anywhere (2026-12-31) | Same | Same |
 | `ev-choir.*`, `wc3`, `wc2` and a hero panel | A Black church choir | Pexels 16863297 | Same | Same |
 | `step-photographer`, `step-first-part`, `step-paid` | Photographers with their cameras | Pexels photos 38388845, 16133182, 30517381 (Abuja) | Same | Same |
 | `step-calendar`, `step-phone`, `step-handshake` | Hands: a calendar, a phone, a handshake | Pexels photos 7581018, 7432872, 9489081 | Same | Same |
@@ -104,6 +105,7 @@ All from Pexels: `wedding` 37341156, `portrait` 20882062, `fashion` 34584330, `p
 
 ## Wishes and the studio (`public/wishes`, `public/studio`)
 
-`wishes/camera.mp4`: Pexels video 8684626 seen through our own studio (Golden hour, crown, hearts), forwards and back so that it has no seam.
-`camera-s.mp4`, `landing/hero-wide-s.mp4` and `landing/hero-tall-s.mp4` are the small twins for slow lines (`lib/media/line.ts`); make them again
+`wishes/camera.mp4` (weddings): Pexels photo 18402555, a woman in the Ethiopian dress, with the hearts of our studio. `wishes/guest.mp4` (all other
+events): Pexels photo 18574163, taken in Addis Ababa. Both are stills that move softly, nobody's face was changed (`landing-tools/ethfilm.mjs`).
+`camera-s.mp4`, `guest-s.mp4`, `landing/hero-wide-s.mp4` and `landing/hero-tall-s.mp4` are the small twins for slow lines (`lib/media/line.ts`); make them again
 when the film changes. The files of the studio are listed in `docs/STUDIO.md`.
