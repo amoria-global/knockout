@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/user/events`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}/user/find-my-photos`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/explore`, changeFrequency: 'daily', priority: 0.7 },
-    { url: `${SITE_URL}/user/hall-of-fame`, changeFrequency: 'weekly', priority: 0.5 },
+    ...inEachLanguage('/user/hall-of-fame', { changeFrequency: 'monthly', priority: 0.5 }),
     { url: `${SITE_URL}/user/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/user/help-center`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/user/photographer-guide`, changeFrequency: 'monthly', priority: 0.4 },

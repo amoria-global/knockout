@@ -1,10 +1,11 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../components/navbar';
 import Footer from '../components/footer';
 import { contactUs } from '@/lib/APIs/public';
 import { useToast } from '@/lib/notifications/ToastProvider';
 import InternationalPhoneInput, { type PhoneValue } from '../components/phone/InternationalPhoneInput';
+import { takeNote } from '../hall/note';
 
 const BRAND = '#083A85';
 const BRAND_DARK = '#062a63';
@@ -43,6 +44,9 @@ export default function ContactUsPage(): React.JSX.Element {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
+
+  // A name written on the empty place of the Hall of Fame arrives here.
+  useEffect(() => { const n = takeNote(); if (n) setFormData((f) => ({ ...f, ...n })); }, []);
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
