@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { FullScreenError } from './FullScreenError';
 import { makeSupportCode, type Presentation } from '@/lib/errorSystem/presentError';
+import { isLostScript, mayReload } from '@/lib/errorSystem/lostScript';
 import { reportPageCrash } from '@/lib/errorSystem/report';
 
 /**
@@ -38,6 +39,7 @@ export function PageCrash({ error, retry }: { error: unknown; retry: () => void 
   useEffect(() => {
     if (sent.current) return;
     sent.current = true;
+    if (isLostScript(error) && mayReload(window.sessionStorage, Date.now())) { window.location.reload(); return; }
     reportPageCrash(error, supportCode, digestOf(error));
   }, [error, supportCode]);
 
