@@ -290,7 +290,7 @@ export default function ScheduleDepositPage() {
                   <div className="sd-escrow">
                     <i className="bi bi-shield-check" style={{ color: "#03969c", fontSize: 15, flexShrink: 0, marginTop: 1 }}></i>
                     <span>
-                      <strong style={{ color: "#0f172a" }}>Escrow Protected:</strong> Held safely by Connekyt and released to the creator only after your event is delivered.
+                      <strong style={{ color: "#0f172a" }}>Paid through Connekyt:</strong> The last part goes to the creator only when your photos are there.
                     </span>
                   </div>
                 </div>

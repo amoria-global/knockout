@@ -12,7 +12,8 @@ import { metalOf } from '../styles/metal';
 import Icon from '../explore/Icon';
 import { cutTo, faceOf, groundOf, sized } from '../user/photographers/crop';
 import { inPen } from '../user/photographers/roster';
-import { useBookCopy, type BookCopy } from './copy';
+import { SIGN_FIRST, useBookCopy, type BookCopy } from './copy';
+import { useContractFirst } from '@/lib/APIs/public/platform/contractFirst';
 import { calendarFile, freeDays } from './days';
 import Window, { Ask, Choices, Count, dashboardOf, Part, Place, SignIn, useNight } from './parts';
 import { findDateConflict, useBooking, type BookingLogic } from './useBooking';
@@ -69,7 +70,9 @@ function Own({ s, c }: { s: BookingLogic; c: BookCopy }) {
  * been chosen is written next to them. The rules are in useBooking.ts.
  */
 export default function Booking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, day, known }: { isOpen: boolean; onClose: () => void; preselectedPhotographerId?: string; preselectedPackageId?: string; /** A day somebody has picked already. */ day?: string; /** What the page that opens the window already shows of the photographer, so that nobody waits for it again. */ known?: { name: string; face?: string | null; /** The page shows this very file, so the browser has it already. */ here?: boolean } }) {
-  const { c } = useBookCopy(), night = useNight(), s = useBooking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, day }), { state } = s;
+  const { c: usual, locale } = useBookCopy(), night = useNight(), s = useBooking({ isOpen, onClose, preselectedPhotographerId, preselectedPackageId, day }), { state } = s;
+  // Once contracts come first, nothing is paid here: the words say so, and the server leaves the payment out by itself.
+  const early = useContractFirst(isOpen), signFirst = early || s.payAfterContract, first_ = SIGN_FIRST[locale as keyof typeof SIGN_FIRST] ?? SIGN_FIRST.en, c = useMemo(() => (signFirst ? { ...usual, ...first_ } : usual) as typeof usual, [signFirst, usual, first_]);
   const [tag, setTag] = useState('');
   // The plan is first shown in the currency it is paid in.
   const cur = s.packageCurrency;
@@ -125,7 +128,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
     const paid = !!s.paymentDeclarationId, events = dashboardOf(s.user?.customerType);
     view = (
       <Window {...window_} turn="done" title={paid ? c.doneTitle : c.savedTitle} line={paid ? c.doneLine(who) : c.savedLine}
-        foot={<><button type="button" className="ln-text" onClick={() => { window.location.href = events; }}>{c.allEvents}</button><button type="button" className="ln-btn ln-btn-pink" onClick={() => { window.location.href = state.createdEventId ? `${events}/${encodeURIComponent(state.createdEventId)}${paid ? '' : '?pay=1'}` : events; }}>{c.follow}</button></>}>
+        foot={<><button type="button" className="ln-text" onClick={() => { window.location.href = events; }}>{c.allEvents}</button><button type="button" className="ln-btn ln-btn-pink" onClick={() => { window.location.href = state.createdEventId ? `${events}/${encodeURIComponent(state.createdEventId)}${paid || signFirst ? '' : '?pay=1'}` : events; }}>{c.follow}</button></>}>
         <ol className="bk-next">{(paid ? c.afterPaid : c.afterSaved).map((x) => <li key={x}>{x}</li>)}</ol>
         {state.eventDetails && date && <a className="ln-btn ln-btn-line bk-cal" download="connekyt.ics" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(calendarFile({ title: s.evtTitle, day: date, start: s.evtStartTime, end: s.evtEndTime, place: [s.evtVenueName, place].filter(Boolean).join(', '), words: who }))}`}>{c.calendar}</a>}
       </Window>
@@ -197,7 +200,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
     ];
     view = (
       <Window {...window_} turn="check" step={step} steps={steps} title={c.review} line={c.reviewLine}
-        foot={<><p><small>{c.now}</small><b>{price(plan[0].amount, cur)}</b></p><button type="button" className="ln-btn ln-btn-pink" disabled={state.isSubmitting || !s.selectedPkg} onClick={s.handleCompleteBooking}>{state.isSubmitting ? c.booking : c.payNow(price(plan[0].amount, cur))}</button></>}>
+        foot={<><p><small>{signFirst ? first_.today : c.now}</small><b>{signFirst ? first_.nothing : price(plan[0].amount, cur)}</b></p><button type="button" className="ln-btn ln-btn-pink" disabled={state.isSubmitting || !s.selectedPkg} onClick={s.handleCompleteBooking}>{state.isSubmitting ? c.booking : c.payNow(price(plan[0].amount, cur))}</button></>}>
         <ul className="bk-sum">{rows.filter(([, v]) => v).map(([k, v, more, go]) => <li key={k}><i>{k}</i><p><b>{v}</b>{more && <span>{more}</span>}</p><button type="button" className="ln-text" onClick={go} disabled={state.isSubmitting} aria-label={`${c.change}: ${k}`}>{c.change}</button></li>)}</ul>
         <Part label={c.howPay}><Choices name={c.howPay} value={s.milestoneOption} onPick={s.setMilestoneOption} options={(['half', 'seventy', 'full'] as const).map((k) => ({ value: k, label: c.plans[k], note: c.planLines[k] }))} /></Part>
         <div className="bk-plan" style={{ '--now': `${plan[0].percentage}%` } as React.CSSProperties}>
