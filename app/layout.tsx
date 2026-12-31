@@ -15,7 +15,8 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import AppInstallWizard from "./components/AppInstallWizard";
 import ErrorHost from "./components/errors/ErrorHost";
 import { SITE_URL, SITE_NAME } from "@/lib/seo/seo";
-import { DESCRIPTION, HEADLINE, SITE_JSONLD } from "@/lib/seo/facts";
+import { DESCRIPTION, HEADLINE } from "@/lib/seo/facts";
+import { SITE_JSONLD } from "@/lib/seo/siteGraph";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

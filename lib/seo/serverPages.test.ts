@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FAQ, FEATURES, SERVICES, SITE_JSONLD, SUMMARY, llmsText } from './facts';
+import { featureBySlug } from '@/lib/features/list';
+import { FAQ, FEATURES, SUMMARY, llmsText } from './facts';
+import { SERVICES, SITE_JSONLD } from './siteGraph';
 import { isServerPage, serverPages } from './serverPages';
 
 describe('pages that arrive with their content', () => {
@@ -22,7 +24,8 @@ describe('what search engines and AI tools are told', () => {
     expect(graph.map((g) => g['@type'])).toEqual(['Organization', 'WebSite', 'SoftwareApplication', ...SERVICES.map(() => 'Service')]);
     for (const g of graph.slice(0, 3)) expect(g.description).toBe(SUMMARY);
     // Every service offered by the company is described, and leads to a page that exists.
-    for (const s of SERVICES) expect(fs.existsSync(`app${s.path}/page.tsx`), s.path).toBe(true);
+    expect(SERVICES).toHaveLength(8);
+    for (const s of SERVICES) expect(featureBySlug(s.path.replace('/features/', '')), s.path).toBeTruthy();
     const text = llmsText({ total: 93, locations: ['Kigali'], categories: ['Wedding'] });
     for (const f of FEATURES) expect(text).toContain(f.text);
     for (const q of FAQ) expect(text).toContain(q.a);
