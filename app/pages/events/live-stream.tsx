@@ -5,6 +5,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { freshest, steadyLink } from '@/lib/streaming/steadyLink';
 import { WHEPClient } from '@/lib/streaming/WHEPClient';
 import { getCurrencies, getGiftCatalog, type Currency as APICurrency, type GiftCatalogItem } from '@/lib/APIs/public';
 import { recordTip, recordStreamingPayment } from '@/lib/APIs/payments/route';
@@ -682,7 +683,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         const status = await checkAnonymousAccessStatus(mainEvent.id, fingerprint, anonymousViewerId);
         if (status.success && status.data?.hasAccess && status.data?.whepUrl) {
           setShowDeviceSwitchModal(false);
-          setEvents(prev => [{ ...prev[0], whepUrl: status.data!.whepUrl as string }, ...prev.slice(1)]);
+          setEvents(prev => [{ ...prev[0], whepUrl: steadyLink(prev[0].whepUrl, status.data!.whepUrl as string) }, ...prev.slice(1)]);
           setStreamAccessGranted(true);
         } else {
           setDeviceSwitchError("Access confirmed, but the stream isn't live yet — try again in a moment.");
@@ -726,7 +727,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             category: (ev.eventType as string) || (ev.category as string) || prev[0].category,
             naming: nameOf(ev as Parameters<typeof nameOf>[0]),
             // Preserve existing whepUrl if backend returns null (entry_fee gate)
-            whepUrl: (ev.whepUrl as string) || prev[0].whepUrl || undefined,
+            whepUrl: steadyLink(prev[0].whepUrl, (ev.whepUrl as string) || undefined),
             hlsManifestUrl: (ev.hlsManifestUrl as string) || prev[0].hlsManifestUrl || undefined,
             streamId: eventId || (ev.liveInputId as string) || prev[0].streamId,
             eventStatus: (ev.eventStatus as string) || undefined,
@@ -953,7 +954,10 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   //     while we think we're live - source got hot-swapped without
   //     dropping the WebRTC peer, so frames simply stopped)
   const [playerEpoch, setPlayerEpoch] = useState(0);
-  const beforeStart = streamOverlay === 'scheduled';
+  // Known from the event itself as well: the first check of the status comes a quarter of a minute after the page has opened.
+  const beforeStart = streamOverlay === 'scheduled' || (streamOverlay === null && ['PUBLISHED', 'UPCOMING', 'APPROVED', 'PENDING'].includes((mainEvent?.eventStatus || '').toUpperCase()));
+  /** The newest link to the same stream, for the next time somebody has to connect. */
+  const freshLinkRef = useRef<string | undefined>(undefined);
   const streamOverlayRef = useRef(streamOverlay);
   useEffect(() => {
     // Detect paused → live (encoder reconnected). Tear the player down
@@ -1003,7 +1007,8 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
             // The public endpoint nulls whepUrl for entry_fee events when the
             // viewer isn't identified. If we already have a whepUrl (from
             // /access-status or /register), keep it.
-            const resolvedWhepUrl = newWhepUrl || current.whepUrl;
+            if (newWhepUrl) freshLinkRef.current = newWhepUrl;
+            const resolvedWhepUrl = steadyLink(current.whepUrl, newWhepUrl);
             const resolvedHlsUrl = newHlsUrl || current.hlsManifestUrl;
 
             // Only update if something relevant changed
@@ -1581,7 +1586,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
 
       if (whepUrl) {
         // Primary: Connect via WHEP (WebRTC) for sub-second latency
-        const whepClient = new WHEPClient(whepUrl, videoEl);
+        const whepClient = new WHEPClient(freshest(whepUrl, freshLinkRef.current), videoEl);
         whepInstancesRef.current[eventId] = whepClient;
       } else if (hlsUrl && Hls.isSupported()) {
         // Fallback: HLS playback. The previous config
@@ -2802,7 +2807,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
         existing.destroy();
         whepInstancesRef.current[mainEvent.id] = null;
       }
-      const whepClient = new WHEPClient(mainEvent.whepUrl, video);
+      const whepClient = new WHEPClient(freshest(mainEvent.whepUrl, freshLinkRef.current), video);
       whepInstancesRef.current[mainEvent.id] = whepClient;
       video.onloadedmetadata = () => {
         video.play().catch(() => {});
