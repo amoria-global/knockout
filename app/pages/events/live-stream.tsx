@@ -953,6 +953,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
   //     while we think we're live - source got hot-swapped without
   //     dropping the WebRTC peer, so frames simply stopped)
   const [playerEpoch, setPlayerEpoch] = useState(0);
+  const beforeStart = streamOverlay === 'scheduled';
   const streamOverlayRef = useRef(streamOverlay);
   useEffect(() => {
     // Detect paused → live (encoder reconnected). Tear the player down
@@ -1545,6 +1546,10 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
     if (chatOnly) {
       return;
     }
+    // Not live yet: whatever arrives is the host trying out the camera, and nobody's business.
+    if (beforeStart) {
+      return;
+    }
 
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1663,7 +1668,7 @@ const App = ({ eventIdProp, viewerIdProp }: { eventIdProp?: string; viewerIdProp
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mainEvent?.whepUrl, mainEvent?.hlsManifestUrl, mainEvent?.id, playerEpoch, chatOnly]);
+  }, [mainEvent?.whepUrl, mainEvent?.hlsManifestUrl, mainEvent?.id, playerEpoch, chatOnly, beforeStart]);
 
   // Stall watchdog: the WHEP peer can stay "connected" while the
   // upstream encoder is offline (Cloudflare keeps the WebRTC session
