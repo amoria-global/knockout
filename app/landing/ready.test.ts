@@ -8,7 +8,7 @@ afterEach(() => vi.unstubAllGlobals());
  * then, and every address that does not exist answers 200 instead of 404, because /[lang] stops being a closed list. That happened once.
  */
 it('asks for nothing that may not be kept, so the home page stays a ready file', async () => {
-  const asked: [string, RequestInit & { next?: { revalidate?: number } }][] = [];
+  const asked: [string, RequestInit][] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, how: RequestInit = {}) => {
     asked.push([String(url), how]);
     const data = String(url).includes('/seo/sitemap/data') ? { photographers: ['aline-studio'], events: [], streams: [], galleries: [] } : { content: [{ id: 'p1', name: 'Aline', pictures: ['https://x/a.jpg', 'https://x/b.jpg'] }], items: [], totalElements: 1 };
