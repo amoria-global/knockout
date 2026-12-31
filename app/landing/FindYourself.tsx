@@ -101,7 +101,7 @@ export default function FindYourself() {
               style={phase === 'found' && hit ? spots[w.id] : undefined}
             >
               <img src={frame(w.id)} alt="" width={330} height={440} loading="lazy" decoding="async" draggable={false} />
-              {hit && phase !== 'wall' && <span key={run} className="ln-af" style={{ left: `${w.x * 100}%`, top: `${w.y * 100}%`, '--c10': (i % 10) / 10, '--c5': (i % 5) / 5 } as CSSProperties} aria-hidden="true" />}
+              {hit && phase !== 'wall' && <span key={run} className="ln-af" style={{ left: `${w.x * 100}%`, top: `${w.y * 100}%`, width: w.w && `${w.w * 100}%`, '--c10': (i % 10) / 10, '--c5': (i % 5) / 5 } as CSSProperties} aria-hidden="true" />}
             </li>
           );
         })}
