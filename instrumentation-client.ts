@@ -1,5 +1,8 @@
 import { startSdk } from './lib/errorSystem/sdk';
 import { scrubSdkEvent } from './lib/errorSystem/sdkFilter';
+import { quietPageTurns } from './lib/pageTurn';
+
+quietPageTurns(window);
 
 /**
  * Browser error reporting through the Sentry SDK, so uncaught errors carry real stack frames that the uploaded source
