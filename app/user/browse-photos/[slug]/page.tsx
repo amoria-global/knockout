@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { galleryUrl } from "@/lib/seo/seo";
 import BrowsePhotosAlbum from "../../../pages/browse-photos-album";
 
 /**
