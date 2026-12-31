@@ -1,7 +1,7 @@
-/** Thirty frames from seven events: file, where the face is (0 to 1), and which sample guest it shows. The matches are marked by hand; no face search runs here. */
+/** Thirty frames from seven events: file, where the face is (0 to 1), how wide its frame is when the face is large, and which sample guest it shows. The matches are marked by hand; no face search runs here. */
 export type GuestId = 'dancer' | 'graduate' | 'singer';
-export const WALL: { id: string; x: number; y: number; who?: GuestId }[] = [
-  { id: 'g1', x: 0.5, y: 0.235, who: 'graduate' },
+export const WALL: { id: string; x: number; y: number; w?: number; who?: GuestId }[] = [
+  { id: 'g1', x: 0.51, y: 0.35, w: 0.52, who: 'graduate' },
   { id: '0156', x: 0.5, y: 0.36, who: 'dancer' },
   { id: 's2', x: 0.49, y: 0.27, who: 'singer' },
   { id: 'p1', x: 0.424, y: 0.36 },
@@ -12,12 +12,12 @@ export const WALL: { id: string; x: number; y: number; who?: GuestId }[] = [
   { id: 'c3', x: 0.7, y: 0.38 },
   { id: '0145', x: 0.5, y: 0.343, who: 'dancer' },
   { id: '0307', x: 0.5, y: 0.36 },
-  { id: 'g3', x: 0.469, y: 0.37, who: 'graduate' },
+  { id: 'g3', x: 0.53, y: 0.335, who: 'graduate' },
   { id: 'p4', x: 0.5, y: 0.5 },
   { id: 's1', x: 0.32, y: 0.25, who: 'singer' },
   { id: '0279', x: 0.396, y: 0.36 },
   { id: '0140', x: 0.476, y: 0.361, who: 'dancer' },
-  { id: 'g4', x: 0.56, y: 0.25, who: 'graduate' },
+  { id: 'g4', x: 0.47, y: 0.47, w: 0.7, who: 'graduate' },
   { id: 'c2', x: 0.501, y: 0.229 },
   { id: '0447', x: 0.5, y: 0.359 },
   { id: 's3', x: 0.4, y: 0.24, who: 'singer' },
@@ -25,11 +25,11 @@ export const WALL: { id: string; x: number; y: number; who?: GuestId }[] = [
   { id: '0159', x: 0.5, y: 0.36, who: 'dancer' },
   { id: 's4', x: 0.23, y: 0.22, who: 'singer' },
   { id: '0340', x: 0.5, y: 0.36 },
-  { id: 'g2', x: 0.5, y: 0.27, who: 'graduate' },
+  { id: 'g2', x: 0.4, y: 0.475, w: 0.6, who: 'graduate' },
   { id: '0127', x: 0.389, y: 0.36, who: 'dancer' },
   { id: '0320', x: 0.77, y: 0.36 },
   { id: 's5', x: 0.7, y: 0.2, who: 'singer' },
   { id: 't4', x: 0.8, y: 0.52 },
-  { id: 'g5', x: 0.5, y: 0.26, who: 'graduate' },
+  { id: 'g5', x: 0.5, y: 0.375, w: 0.56, who: 'graduate' },
 ];
 export const frame = (id: string) => `/landing/w${id}.webp`;

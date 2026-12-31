@@ -6,7 +6,7 @@ Everything in `public/landing/`.
 |---|---|---|---|---|
 | `ev-wedding.*`, `lv-wedding.*`, `tv-wedding.*`, `sc-wedding-*`, wedding panels in `hero-*`, stills `w0NNN.webp`, `face-dancer.webp`, `pay-photo.webp` | A Rwandan wedding | `public/live-stream.mp4`, in this repository since 2025-10-27 | The owner confirmed on 2026-12-24 that the people in the film gave permission. Keep the written releases with the company's records. | No |
 | `ev-graduation.*`; hero panel | A graduate in cap and gown; graduates clapping | Pexels 7945766; 7945851 | Pexels licence: free, commercial use, no credit needed | With our own, when we have it |
-| `wg1` to `wg5`, `face-graduate` | The graduate of the guest wall | Pexels photos 18824111, 18824121, 18824118, 18824124, 18824128 | Same | Same |
+| `wg1` to `wg5`, `face-graduate` | The graduate of the guest wall: two photos, whole, closer and in black and white (`landing-tools/grad.mjs`) | Given by the owner on 2026-12-31, in place of Pexels 18824111 to 18824128 | The owner's | Ask the owner |
 | Hero panel | Two graduates take a selfie | Pexels 7945770 | Same | Same |
 | `ev-concert.*`, part of `sc-concert-*` | A concert crowd and stage | Pexels 12525478 | Same | Same |
 | `lv-concert.*`, `tv-concert.*`, part of `sc-concert-*` | A singer and the band | Pexels 9006139; 9006148; 9006146 | Same | Same |
