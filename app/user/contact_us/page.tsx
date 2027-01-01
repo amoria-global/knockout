@@ -1,13 +1,4 @@
-import React from 'react';
-import ContactUsPage from '../../pages/contact_us';
-import { staticPageMetadata } from "@/lib/seo/seo";
+import ContactPage, { contactMetadata } from '../../contact/server';
 
-export const metadata = staticPageMetadata({
-  title: "Contact Us",
-  description: "Get in touch with the Connekyt team for support, partnerships and press.",
-  path: "/user/contact_us",
-});
-
-export default function ContactUs() {
-  return <ContactUsPage />;
-}
+export const metadata = contactMetadata('en');
+export default function Page() { return <ContactPage locale="en" />; }

@@ -1,3 +1,4 @@
+import { HELP_PATHS } from '@/lib/help/paths';
 import type { MetadataRoute } from 'next';
 import {
   SITE_URL, fetchSitemapFeed,
@@ -32,13 +33,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/explore`, changeFrequency: 'daily', priority: 0.7 },
     ...inEachLanguage('/user/hall-of-fame', { changeFrequency: 'monthly', priority: 0.5 }),
     { url: `${SITE_URL}/user/about`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${SITE_URL}/user/help-center`, changeFrequency: 'monthly', priority: 0.4 },
+    ...HELP_PATHS.flatMap((p) => inEachLanguage(p, { changeFrequency: 'monthly', priority: p === '/user/help-center' ? 0.5 : 0.4 })),
     { url: `${SITE_URL}/user/photographer-guide`, changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${SITE_URL}/user/contact_us`, changeFrequency: 'yearly', priority: 0.3 },
+    ...inEachLanguage('/user/contact_us', { changeFrequency: 'yearly', priority: 0.3 }),
+    ...inEachLanguage('/user/donations', { changeFrequency: 'yearly', priority: 0.3 }),
     { url: `${SITE_URL}/user/trust-safety`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE_URL}/user/privacy-policy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE_URL}/user/terms-of-service`, changeFrequency: 'yearly', priority: 0.2 },
-    ...['booking', 'payment', 'payment-methods', 'my-account', 'security', 'technical-support'].map((h) => ({ url: `${SITE_URL}/user/help/${h}`, changeFrequency: 'monthly' as const, priority: 0.3 })),
     { url: `${SITE_URL}/get-app`, changeFrequency: 'monthly', priority: 0.5 },
   ];
 

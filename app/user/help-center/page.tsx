@@ -1,14 +1,4 @@
-import React from "react";
-import HelpCenterPage from "../../pages/help-center";
-import { staticPageMetadata } from "@/lib/seo/seo";
+import { CenterPage, centerMetadata } from '../../help/server';
 
-export const metadata = staticPageMetadata({
-  title: "Help Center",
-  description: "Answers about booking, payments, your account, security and technical support.",
-  path: "/user/help-center",
-});
-
-const HelpCenter: React.FC = () => {
-  return <HelpCenterPage />;
-}
-export default HelpCenter;
+export const metadata = centerMetadata('en');
+export default function Page() { return <CenterPage locale="en" />; }
