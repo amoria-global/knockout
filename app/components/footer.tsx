@@ -27,13 +27,11 @@ export default function Footer() {
   const { locale } = useLanguage();
   const l = c.links;
   const columns: { title: string; links: [string, string][] }[] = [
-    { title: c.clients, links: [
-      ['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore],
-      [localPath('/user/hall-of-fame', locale), l.hall],
-    ] },
-    { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join]] },
-    { title: c.company, links: [[localPath('/features', locale), nav.links.features], ['/user/about', l.about], [localPath('/user/contact_us', locale), l.contact], ['https://www.amoriaglobal.com/', l.blog], [localPath('/user/donations', locale), l.donations]] },
-    { title: c.support, links: [[localPath('/user/guide', locale), l.guide], [localPath('/user/help-center', locale), l.help], ['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
+    // What one comes for, who we are, where to ask, and what one has to know: in the order people look for them.
+    { title: c.users, links: [['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore], ['/user/auth/signup?userType=Photographer', l.join]] },
+    { title: c.company, links: [['/user/about', l.about], [localPath('/features', locale), nav.links.features], [localPath('/user/hall-of-fame', locale), l.hall], [localPath('/user/donations', locale), l.donations], ['https://www.amoriaglobal.com/', l.blog]] },
+    { title: c.support, links: [[localPath('/user/guide', locale), l.guide], [localPath('/user/help-center', locale), l.help], [localPath('/user/contact_us', locale), l.contact]] },
+    { title: c.legal, links: [['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
   ];
 
   return (

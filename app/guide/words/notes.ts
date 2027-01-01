@@ -79,6 +79,47 @@ const en: Record<TourId, TourNotes> = {
     ['You can do this before the show and while it runs.', 'A private event opens only for people who have your link or your code.'],
     ['You can read the messages again and download the videos.', 'You decide which ones the others see.'],
   ] },
+  sell: { need: 'A photographer account, and photos of an event in full size.', notes: [
+    ['On a phone, the pink button with the plus at the bottom does the same.', 'This is for events where you may sell to the guests. Were you booked? Then your client gets the album from the booking.'],
+    ['You can also make a free album, for one person or for everybody.', 'In a free album you can give some photos for free and sell the rest.'],
+    ['Photos have to be 1920 by 1080 or larger. Smaller ones are not taken.', 'Stay on the page until the upload is done.'],
+    ['You can add the place and the day, so that guests find it more easily.', 'Choose a cover with faces and light. It is the first thing people see.'],
+    ['You keep 70 percent of every photo, and more when you invite photographers.', 'The photos are on sale for 60 days. Buyers keep what they bought.'],
+  ] },
+  shelf: { need: 'Photos or clips you made yourself, and a photographer account.', notes: [
+    ['The button Sell moments opens this choice.', 'You find these albums again under Bookings, then For sale.'],
+    ['Upload only what you made yourself.', 'Can you recognize somebody? Ask them first if you may sell the picture.'],
+    ['Write it the way a buyer would search: the place, the subject, the time of day.', 'You can keep the album for later and finish it another day.'],
+    ['You keep 70 percent of every sale, and more when you invite photographers.', 'While we look at it, the album cannot be changed.'],
+    ['Photos up to 30 MB. Clips up to 2 minutes and 1 GB.', 'You can take something off sale at any time, and put it back.'],
+    ['Nothing is lost. All your photos are still in the album.', 'When it is on sale, copy the link from the three dots and share it everywhere.'],
+  ] },
+  bind: { need: 'A booking with photos that you have delivered.', notes: [
+    ['You get a message when a client sends you a book.', 'Tell your clients that a photobook is possible. Many do not know it.'],
+    ['Press Needs you, and only the books that wait for you stay.', 'The client has chosen the photos. You make the book out of them.'],
+    ['Begin with a strong picture. Put photos that belong together next to each other.', 'You cannot lose anything. Photos only change their place.'],
+    ['Your client does not answer? Then the last part comes 7 days after you delivered the photos.', 'A client may also leave you a tip with their review. All of it is yours.'],
+  ] },
+  tickets: { need: 'A camera, good internet, and an identity we have checked.', notes: [
+    ['Free events work at once. To sell tickets, we check your identity first, one time.', 'Do you organize a big event? Create it under Events. There you can write the price of the stream too.'],
+    ['You can set another price for some countries.', 'A small price and many people often bring more than a high price and few.'],
+    ['Begin to share a few days before. People need time to decide.', 'Buyers get their access by email as well.'],
+    ['Thank people by name when a gift arrives. It makes others join in.', 'You see every gift, and who gave it, under Money.'],
+    ['If you cancel the event, the buyers get their money back first.', 'We take no fee when you withdraw.'],
+  ] },
+  invite: { need: 'A photographer account.', notes: [
+    ['The steps are 75 percent from 10 photographers, 80 from 20, 85 from 30, and 90 from 40.', 'It counts for photos and clips you sell. Bookings, tickets and gifts have their own fee.'],
+    ['The first page of your account leads you here too.', 'Save the QR code and take it with you when you work with others.'],
+    ['Their first sale or job has to be at least 5 dollars.', 'Once you have reached a step, you keep it. It counts for every sale after that.'],
+  ] },
+  payout: { need: 'Your phone or your bank details, and an identity document.', notes: [
+    ['Do it before your first sale, and nothing keeps you waiting later.', 'You can have several accounts, and say which one is used first.'],
+    ['Check every number twice.', 'For your safety an account cannot be changed. Remove it and add the right one.'],
+    ['Take the pictures of your document in good light, so that we can read every word.', 'We write to you as soon as we are done.'],
+    ['An app like Google Authenticator works also without a network.', 'Without this step, no money can be taken out.'],
+    ['Part of a booking is held until your photos are there. The money of tickets waits until 3 days after the event.', 'Every amount stands in the list below, with its day and its reason.'],
+    ['We take no fee when you withdraw.', 'Our team looks at every withdrawal before it is paid. We tell you when it is sent.'],
+  ] },
 };
 
 const fr: Record<TourId, TourNotes> = {
@@ -156,6 +197,47 @@ const fr: Record<TourId, TourNotes> = {
     ['Vous pouvez le faire avant le direct et pendant.', 'Un événement privé s’ouvre seulement avec votre lien ou votre code.'],
     ['Vous pouvez relire les messages et télécharger les vidéos.', 'C’est vous qui décidez de ce que les autres voient.'],
   ] },
+  sell: { need: 'Un compte de photographe, et les photos d’un événement en taille réelle.', notes: [
+    ['Sur un téléphone, le bouton rose avec le plus, en bas, fait la même chose.', 'C’est pour les événements où vous pouvez vendre aux invités. On vous a réservé ? Alors votre client reçoit l’album depuis la réservation.'],
+    ['Vous pouvez aussi faire un album gratuit, pour une personne ou pour tout le monde.', 'Dans un album gratuit, vous pouvez offrir quelques photos et vendre les autres.'],
+    ['Les photos doivent faire 1920 sur 1080 ou plus. Les plus petites ne sont pas prises.', 'Restez sur la page jusqu’à la fin de l’envoi.'],
+    ['Vous pouvez ajouter le lieu et le jour, pour que les invités le trouvent plus facilement.', 'Choisissez une couverture avec des visages et de la lumière. C’est la première chose que l’on voit.'],
+    ['Vous gardez 70 pour cent de chaque photo, et plus quand vous invitez des photographes.', 'Les photos sont en vente pendant 60 jours. Les acheteurs gardent ce qu’ils ont acheté.'],
+  ] },
+  shelf: { need: 'Des photos ou des clips faits par vous, et un compte de photographe.', notes: [
+    ['Le bouton Vendre des moments ouvre ce choix.', 'Vous retrouvez ces albums dans Réservations, puis En vente.'],
+    ['N’envoyez que ce que vous avez fait vous-même.', 'On reconnaît quelqu’un ? Demandez-lui d’abord si vous pouvez vendre l’image.'],
+    ['Écrivez comme un acheteur chercherait : le lieu, le sujet, le moment de la journée.', 'Vous pouvez garder l’album et le finir un autre jour.'],
+    ['Vous gardez 70 pour cent de chaque vente, et plus quand vous invitez des photographes.', 'Pendant que nous le regardons, l’album ne peut pas être modifié.'],
+    ['Photos jusqu’à 30 Mo. Clips jusqu’à 2 minutes et 1 Go.', 'Vous pouvez retirer quelque chose de la vente à tout moment, et l’y remettre.'],
+    ['Rien n’est perdu. Toutes vos photos sont encore dans l’album.', 'Quand il est en vente, copiez le lien depuis les trois points et partagez-le partout.'],
+  ] },
+  bind: { need: 'Une réservation avec des photos que vous avez livrées.', notes: [
+    ['Vous recevez un message quand un client vous envoie un livre.', 'Dites à vos clients qu’un livre photo est possible. Beaucoup ne le savent pas.'],
+    ['Un des filtres en haut ne montre que les livres qui vous attendent.', 'Le client a choisi les photos. Vous en faites le livre.'],
+    ['Commencez par une image forte. Mettez côte à côte les photos qui vont ensemble.', 'Vous ne pouvez rien perdre. Les photos changent seulement de place.'],
+    ['Votre client ne répond pas ? Alors la dernière part arrive 7 jours après la livraison des photos.', 'Un client peut aussi vous laisser un pourboire avec son avis. Il est entièrement à vous.'],
+  ] },
+  tickets: { need: 'Une caméra, une bonne connexion, et une identité que nous avons vérifiée.', notes: [
+    ['Les événements gratuits marchent tout de suite. Pour vendre des billets, nous vérifions d’abord votre identité, une seule fois.', 'Vous organisez un grand événement ? Créez-le dans Événements. Là aussi, vous pouvez écrire le prix du direct.'],
+    ['Vous pouvez fixer un autre prix pour certains pays.', 'Un petit prix et beaucoup de monde rapportent souvent plus qu’un prix élevé et peu de monde.'],
+    ['Commencez à partager quelques jours avant. Les gens ont besoin de temps pour se décider.', 'Les acheteurs reçoivent aussi leur accès par e-mail.'],
+    ['Remerciez les gens par leur nom quand un cadeau arrive. Cela donne envie aux autres.', 'Vous voyez chaque cadeau, et qui l’a offert, dans Argent.'],
+    ['Si vous annulez l’événement, les acheteurs sont remboursés d’abord.', 'Nous ne prenons aucun frais quand vous retirez.'],
+  ] },
+  invite: { need: 'Un compte de photographe.', notes: [
+    ['Les marches sont 75 pour cent dès 10 photographes, 80 dès 20, 85 dès 30, et 90 dès 40.', 'Cela compte pour les photos et les clips vendus. Les réservations, les billets et les cadeaux ont leurs propres frais.'],
+    ['La première page de votre compte vous mène ici aussi.', 'Enregistrez le code QR et emportez-le quand vous travaillez avec d’autres.'],
+    ['Leur première vente ou mission doit être d’au moins 5 dollars.', 'Une marche atteinte reste à vous. Elle compte pour toutes les ventes suivantes.'],
+  ] },
+  payout: { need: 'Votre téléphone ou vos coordonnées bancaires, et une pièce d’identité.', notes: [
+    ['Faites-le avant votre première vente, et rien ne vous fera attendre ensuite.', 'Vous pouvez avoir plusieurs comptes, et dire lequel sert en premier.'],
+    ['Vérifiez chaque numéro deux fois.', 'Pour votre sécurité, un compte ne peut pas être modifié. Retirez-le et ajoutez le bon.'],
+    ['Photographiez votre pièce d’identité en bonne lumière, pour que nous puissions lire chaque mot.', 'Nous vous écrivons dès que nous avons fini.'],
+    ['Une application comme Google Authenticator marche aussi sans réseau.', 'Sans cette étape, aucun argent ne peut être retiré.'],
+    ['Une part d’une réservation est gardée jusqu’à l’arrivée de vos photos. L’argent des billets attend 3 jours après l’événement.', 'Chaque montant est dans la liste en dessous, avec son jour et sa raison.'],
+    ['Nous ne prenons aucun frais quand vous retirez.', 'Notre équipe regarde chaque retrait avant de le payer. Nous vous prévenons quand il est envoyé.'],
+  ] },
 };
 
 const es: Record<TourId, TourNotes> = {
@@ -232,6 +314,47 @@ const es: Record<TourId, TourNotes> = {
     ['Cámara, sonido e internet tienen cada uno una luz. Espera a que las tres estén verdes.', 'Pon el teléfono en un soporte, y enchúfalo.'],
     ['Puedes hacerlo antes del directo y mientras dura.', 'Un evento privado solo se abre con tu enlace o tu código.'],
     ['Puedes volver a leer los mensajes y descargar los vídeos.', 'Tú decides cuáles ven los demás.'],
+  ] },
+  sell: { need: 'Una cuenta de fotógrafo, y fotos de un evento en tamaño completo.', notes: [
+    ['En un teléfono, el botón rosa con el más, abajo, hace lo mismo.', 'Es para eventos donde puedes vender a los invitados. ¿Te reservaron? Entonces tu cliente recibe el álbum desde la reserva.'],
+    ['También puedes hacer un álbum gratis, para una persona o para todos.', 'En un álbum gratis puedes regalar unas fotos y vender el resto.'],
+    ['Las fotos tienen que ser de 1920 por 1080 o más. Las más pequeñas no se aceptan.', 'Quédate en la página hasta que termine la subida.'],
+    ['Puedes añadir el lugar y el día, para que los invitados lo encuentren mejor.', 'Elige una portada con caras y luz. Es lo primero que se ve.'],
+    ['Te quedas con el 70 por ciento de cada foto, y con más cuando invitas a fotógrafos.', 'Las fotos están a la venta 60 días. Los compradores conservan lo que compraron.'],
+  ] },
+  shelf: { need: 'Fotos o clips hechos por ti, y una cuenta de fotógrafo.', notes: [
+    ['El botón Vender momentos abre esta elección.', 'Encuentras estos álbumes en Reservas, y luego En venta.'],
+    ['Sube solo lo que hiciste tú.', '¿Se reconoce a alguien? Pregúntale primero si puedes vender la imagen.'],
+    ['Escribe como buscaría un comprador: el lugar, el tema, la hora del día.', 'Puedes guardar el álbum y terminarlo otro día.'],
+    ['Te quedas con el 70 por ciento de cada venta, y con más cuando invitas a fotógrafos.', 'Mientras lo miramos, el álbum no se puede cambiar.'],
+    ['Fotos de hasta 30 MB. Clips de hasta 2 minutos y 1 GB.', 'Puedes quitar algo de la venta en cualquier momento, y volver a ponerlo.'],
+    ['No se pierde nada. Todas tus fotos siguen en el álbum.', 'Cuando esté a la venta, copia el enlace desde los tres puntos y compártelo en todas partes.'],
+  ] },
+  bind: { need: 'Una reserva con fotos que ya entregaste.', notes: [
+    ['Recibes un mensaje cuando un cliente te envía un libro.', 'Diles a tus clientes que pueden tener un fotolibro. Muchos no lo saben.'],
+    ['Uno de los filtros de arriba muestra solo los libros que te esperan.', 'El cliente eligió las fotos. Tú haces el libro con ellas.'],
+    ['Empieza con una imagen fuerte. Pon juntas las fotos que van juntas.', 'No puedes perder nada. Las fotos solo cambian de lugar.'],
+    ['¿Tu cliente no responde? Entonces la última parte llega 7 días después de entregar las fotos.', 'Un cliente también puede dejarte una propina con su reseña. Es toda para ti.'],
+  ] },
+  tickets: { need: 'Una cámara, buena conexión, y una identidad que hayamos comprobado.', notes: [
+    ['Los eventos gratis funcionan enseguida. Para vender entradas, primero comprobamos tu identidad, una sola vez.', '¿Organizas un evento grande? Créalo en Eventos. Allí también puedes escribir el precio del directo.'],
+    ['Puedes poner otro precio para algunos países.', 'Un precio pequeño y mucha gente suelen dar más que un precio alto y poca.'],
+    ['Empieza a compartir unos días antes. La gente necesita tiempo para decidir.', 'Los compradores reciben su acceso también por correo.'],
+    ['Da las gracias por su nombre cuando llega un regalo. Anima a los demás.', 'Ves cada regalo, y quién lo dio, en Dinero.'],
+    ['Si cancelas el evento, primero se devuelve el dinero a los compradores.', 'No cobramos nada cuando retiras.'],
+  ] },
+  invite: { need: 'Una cuenta de fotógrafo.', notes: [
+    ['Los escalones son el 75 por ciento desde 10 fotógrafos, 80 desde 20, 85 desde 30, y 90 desde 40.', 'Cuenta para las fotos y los clips que vendes. Las reservas, las entradas y los regalos tienen su propia tarifa.'],
+    ['La primera página de tu cuenta también te trae aquí.', 'Guarda el código QR y llévalo contigo cuando trabajes con otros.'],
+    ['Su primera venta o trabajo tiene que ser de al menos 5 dólares.', 'Un escalón alcanzado es tuyo. Cuenta para todas las ventas siguientes.'],
+  ] },
+  payout: { need: 'Tu teléfono o los datos de tu banco, y un documento de identidad.', notes: [
+    ['Hazlo antes de tu primera venta, y después nada te hará esperar.', 'Puedes tener varias cuentas, y decir cuál se usa primero.'],
+    ['Comprueba cada número dos veces.', 'Por tu seguridad, una cuenta no se puede cambiar. Quítala y añade la correcta.'],
+    ['Haz las fotos de tu documento con buena luz, para que podamos leer cada palabra.', 'Te escribimos en cuanto terminemos.'],
+    ['Una aplicación como Google Authenticator funciona también sin red.', 'Sin este paso no se puede retirar dinero.'],
+    ['Una parte de cada reserva se guarda hasta que lleguen tus fotos. El dinero de las entradas espera hasta 3 días después del evento.', 'Cada suma está en la lista de abajo, con su día y su motivo.'],
+    ['No cobramos nada cuando retiras.', 'Nuestro equipo mira cada retiro antes de pagarlo. Te avisamos cuando se envía.'],
   ] },
 };
 

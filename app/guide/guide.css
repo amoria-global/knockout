@@ -7,6 +7,7 @@
 .gd-say { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; } .gd-say p { flex: 1 1 260px; padding-top: 8px; font-size: 18px; color: var(--soft); }
 .gd-who { display: flex; flex-wrap: wrap; gap: 8px; }
 .gd-list { display: flex; flex-wrap: wrap; column-gap: 42px; margin: 2px 0 8px 14px; }
+.gd-list:has(> :nth-child(6)) { column-gap: 24px; } .gd-list:has(> :nth-child(6)) button { gap: 9px; }
 .gd-list button { position: relative; min-height: 48px; padding: 6px 0; display: flex; align-items: center; gap: 14px; font: inherit; font-size: 19px; font-weight: 700; line-height: 1.2; text-align: left; color: var(--soft); background: none; border: 0; border-radius: 0; cursor: pointer; transition: color .2s; }
 .gd-list button:hover, .gd-list [aria-current] { color: var(--ink); }
 .gd-list span { position: relative; } .gd-list small { flex: none; font-size: 15px; font-weight: 400; color: var(--mute); } .gd-list [aria-current] small { padding-left: 8px; }
@@ -73,7 +74,7 @@
 @media (min-width: 768px) and (max-width: 1023px) { .gd-show[data-device="p"] { grid-template-columns: 340px minmax(0, 1fr); } }
 @media (max-width: 767px) {
   .gd-say p { flex-basis: 100%; padding: 0; } .gd-who { margin-top: 6px; }
-  .gd-say { min-width: 0; } .gd-who { flex-wrap: nowrap; width: calc(100% + 36px); margin-inline: -18px; padding: 3px 18px; overflow-x: auto; scrollbar-width: none; } .gd-who .ln-chip { flex: none; }
+  .gd-say { min-width: 0; } .gd-who .ln-chip { padding-inline: 13px; }
   .gd-list { display: grid; margin-left: 0; } .gd-list button { width: 100%; min-height: 46px; justify-content: space-between; }
   .gd-show, .gd-show[data-device="p"] { --tall: calc(100svh - 236px); grid-template-columns: minmax(0, 1fr); row-gap: 12px; } .gd-show[data-big] { --tall: calc(100svh - 168px); }
   .gd-dev:not([data-device="d"]) { --ratio: .5; width: min(100%, max(250px, var(--tall) * .5 + 20px)); margin-inline: auto; } .gd-dev:not([data-device]) { padding: 0; }

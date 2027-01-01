@@ -1,6 +1,6 @@
 # User Guide (`/user/guide`, `/fr/user/guide`, `/es/user/guide`)
 
-It took the place of the Photographer Guide, whose address leads here for good. Ten tours show how Connekyt works, from the home page to
+It took the place of the Photographer Guide, whose address leads here for good. Sixteen tours show how Connekyt works, from the home page to
 the inside of each account. A real screen stands in a computer or a phone. The camera goes to one button, a pen draws a circle around it,
 and pressing it (or letting it play) brings the next screen. It is for the website only; the app gets a tour of its own.
 
