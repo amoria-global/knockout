@@ -94,7 +94,7 @@ const en = {
     links: {
       find: 'Find My Photos', book: 'Find A Photographer', events: 'Browse Events', explore: 'Explore', hall: 'Hall of Fame',
       join: 'Join As A Photographer', guide: 'User Guide', about: 'About Us', contact: 'Contact', blog: 'Blog', donations: 'Donations',
-      help: 'Help Center', privacy: 'Privacy Policy', terms: 'Terms of Service', trust: 'Trust & Safety', remove: 'Delete Your Account',
+      help: 'Help Center', privacy: 'Privacy Policy', terms: 'Terms of Service', trust: 'Trust & Safety',
     },
   },
 };
@@ -192,7 +192,7 @@ const fr: SiteCopy = {
     links: {
       find: 'Trouver mes photos', book: 'Trouver un photographe', events: 'Voir les événements', explore: 'Explorer', hall: 'Panthéon',
       join: 'Devenir photographe', guide: 'Mode d’emploi', about: 'À propos', contact: 'Contact', blog: 'Blog', donations: 'Dons',
-      help: 'Centre d’aide', privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation', trust: 'Confiance et sécurité', remove: 'Supprimer votre compte',
+      help: 'Centre d’aide', privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation', trust: 'Confiance et sécurité',
     },
   },
 };
@@ -289,7 +289,7 @@ const es: SiteCopy = {
     links: {
       find: 'Encontrar mis fotos', book: 'Buscar fotógrafo', events: 'Ver eventos', explore: 'Explorar', hall: 'Salón de la fama',
       join: 'Unirme como fotógrafo', guide: 'Guía de uso', about: 'Acerca de', contact: 'Contacto', blog: 'Blog', donations: 'Donaciones',
-      help: 'Centro de ayuda', privacy: 'Política de privacidad', terms: 'Términos del servicio', trust: 'Confianza y seguridad', remove: 'Eliminar tu cuenta',
+      help: 'Centro de ayuda', privacy: 'Política de privacidad', terms: 'Términos del servicio', trust: 'Confianza y seguridad',
     },
   },
 };

@@ -4,8 +4,11 @@ import { useState, useRef, useEffect } from 'react';
 import Navbar from '../components/navbar';
 import Footer from '../components/footer';
 import PolicySearch, { highlight } from '../components/PolicySearch';
+import { useLocale } from 'next-intl';
+import { deleteAccountSection } from '@/lib/policy/deleteAccount';
 
 const PrivacyPolicyPage = () => {
+  const removal = deleteAccountSection(useLocale());
   const [scrollY, setScrollY] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -30,6 +33,18 @@ const PrivacyPolicyPage = () => {
     };
     window.addEventListener('mousemove', handleMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMove);
+  }, []);
+
+  // Deep links such as /user/privacy-policy#delete-account open at that section, also when the page is already open.
+  useEffect(() => {
+    const go = () => {
+      const i = sections.findIndex((x) => x.id === window.location.hash.slice(1));
+      if (i >= 0) sectionRefs.current[i]?.scrollIntoView({ block: 'start' });
+    };
+    const timer = window.setTimeout(go, 400);
+    window.addEventListener('hashchange', go);
+    return () => { window.clearTimeout(timer); window.removeEventListener('hashchange', go); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getSectionOffset = (index: number) => {
@@ -427,6 +442,7 @@ For international users, additional supervisory authorities may have jurisdictio
 Your rights are not just words on paper. They're enforceable legal protections. We're committed to honoring them fully, responding promptly to requests, and maintaining the highest standards of data protection and user respect.`
     },
     
+    removal,
     {
       id: 'cookies-tracking',
       title: 'Cookies and Tracking',
@@ -1184,6 +1200,9 @@ Previous versions available upon request for comparison and transparency purpose
         .pp-plx-card.revealed .pp-plx-card-divider { opacity: 1; transform: scaleX(1); }
 
         .pp-plx-card-text { font-size: clamp(14px, 1.1vw, 15.5px); line-height: 1.85; opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease 0.4s, transform 0.7s ease 0.4s; }
+        .pp-plx-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+        .pp-plx-links a { background: #083A85; color: #fff; font-weight: 600; font-size: 15px; padding: 12px 22px; border-radius: 999px; text-decoration: none; }
+        .pp-plx-links a:focus-visible { outline: 3px solid #F20C8F; outline-offset: 2px; }
         .pp-plx-card.revealed .pp-plx-card-text { opacity: 1; transform: translateY(0); }
 
         .pp-plx-nav { position: fixed; left: clamp(14px, 2vw, 26px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; z-index: 200; }
@@ -1302,6 +1321,11 @@ Previous versions available upon request for comparison and transparency purpose
                 <h2 className="pp-plx-card-title" style={{ color: isDark ? '#fff' : '#083A85' }}>{section.title}</h2>
                 <div className="pp-plx-card-divider" style={{ background: isDark ? 'rgba(255,255,255,0.15)' : 'linear-gradient(90deg, #083A85, #0a4da3)' }} />
                 <div className="pp-plx-card-text" style={{ color: isDark ? 'rgba(255,255,255,0.75)' : '#374151', whiteSpace: 'pre-wrap' as const }}>{highlight(section.content, searchQuery)}</div>
+                {section === removal && (
+                  <div className="pp-plx-links">
+                    {removal.links.map((x) => <a key={x.href} href={x.href} style={isDark ? { background: '#fff', color: '#083A85' } : undefined}>{x.label}</a>)}
+                  </div>
+                )}
               </div>
             </div>
           );
