@@ -2,6 +2,7 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import Pick from '../components/Pick';
 import { createPublicDonation, getPublicEventById } from '@/lib/APIs/public';
 import { localPath } from '@/lib/i18n/paths';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
@@ -97,7 +98,7 @@ export default function Give() {
             <div className="gv-form">
               {step === 'gift' && (
                 <form onSubmit={(e) => { e.preventDefault(); if (amount > 0) { setTried(false); setStep('who'); } else setTried(true); }}>
-                  <div className="gv-head"><h2 ref={head} tabIndex={-1}>{c.much}</h2><select aria-label={c.currency} value={cur} onChange={(e) => { setCur(e.target.value); setOwn(''); }}>{m.codes.map((x) => <option key={x}>{x}</option>)}</select></div>
+                  <div className="gv-head"><h2 ref={head} tabIndex={-1}>{c.much}</h2><Pick money label={c.currency} value={cur} onChange={(v) => { setCur(v); setOwn(''); }} options={m.codes} /></div>
                   <div className="gv-sums" role="group" aria-label={c.much}>{amounts.map((n, i) => <button key={n} type="button" aria-pressed={!own && Math.min(pick, amounts.length - 1) === i} onClick={() => { setPick(i); setOwn(''); }}>{n.toLocaleString('en-US')}</button>)}</div>
                   <label className="gv-field"><span>{c.own(cur)}</span><input inputMode="decimal" autoComplete="off" data-cap="off" value={own} placeholder="0" onChange={(e) => setOwn(e.target.value.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/(\.\d\d)\d+/, '$1').slice(0, 10))} /></label>
                   {!event && <fieldset><legend>{c.what}</legend>{c.causes.map((x, i) => <button key={x.name} type="button" aria-pressed={cause === i} title={x.woven} onClick={() => setCause(i)}><Cloth i={i} /><b>{x.name}</b><span>{x.line}</span></button>)}</fieldset>}

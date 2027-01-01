@@ -1,6 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
+import Pick from '../components/Pick';
 import type { PublicEvent } from '@/lib/APIs/public';
 import type { PaginatedEvents } from '@/lib/APIs/public/get-events/route';
 import { eventStartMs, isStartingSoon } from '@/lib/events/eventStatus';
@@ -114,16 +115,12 @@ export default function List({ initial }: { initial: PaginatedEvents | null }) {
               {s.wish.text && <button type="button" aria-label={c.wipe} onClick={() => s.change({ text: '' })}><Icon name="close" size={14} /></button>}
             </label>
             {(kinds.length > 1 || s.wish.kind) && (
-              <select aria-label={c.kindLabel} data-on={!!s.wish.kind || undefined} value={kinds.find((k) => same(k, s.wish.kind)) ?? ''} onChange={(e) => s.change({ kind: e.target.value })}>
-                <option value="">{c.kind}</option>{kinds.map((k) => <option key={k} value={k}>{c.kindName(k)}</option>)}
-              </select>
+              <Pick label={c.kindLabel} on={!!s.wish.kind} value={kinds.find((k) => same(k, s.wish.kind)) ?? ''} onChange={(kind) => s.change({ kind })} options={[{ value: '', label: c.kind }, ...kinds.map((k) => ({ value: k, label: c.kindName(k) }))]} />
             )}
             {(places.length > 1 || s.wish.place) && (
-              <select aria-label={c.placeLabel} data-on={!!s.wish.place || undefined} value={s.wish.place} onChange={(e) => s.change({ place: e.target.value })}>
-                <option value="">{c.place}</option>{places.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
+              <Pick label={c.placeLabel} on={!!s.wish.place} value={s.wish.place} onChange={(place) => s.change({ place })} options={[{ value: '', label: c.place }, ...places]} />
             )}
-            <select aria-label={c.whenLabel} data-on={s.wish.when !== 'all' || undefined} value={s.wish.when} onChange={(e) => s.change({ when: e.target.value as When })}>{WHENS.map((w) => <option key={w} value={w}>{c.when[w]}</option>)}</select>
+            <Pick label={c.whenLabel} on={s.wish.when !== 'all'} value={s.wish.when} onChange={(w) => s.change({ when: w as When })} options={WHENS.map((w) => ({ value: w, label: c.when[w] }))} />
             {s.asked && <button type="button" className="ln-text" onClick={s.clear}>{c.clear}</button>}
           </div>
           <p className="ln-hear" role="status">{s.ready ? c.found(shown.length) : c.looking}</p>

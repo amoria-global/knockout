@@ -13,7 +13,7 @@ vi.mock('@/lib/APIs/public', () => ({
 }));
 const paying = vi.fn();
 vi.mock('next/dynamic', () => ({ default: (load: () => unknown) => (String(load).includes('XentriPayModal') ? (p: { onClose: () => void; onSuccess: () => void }) => { paying(p); return <div data-pay=""><button type="button" onClick={p.onSuccess}>paid</button><button type="button" onClick={p.onClose}>leave</button></div>; } : () => null) }));
-vi.mock('../providers/LanguageProvider', () => ({ useLanguage: () => ({ locale: 'en' }) }));
+vi.mock('../providers/LanguageProvider', async () => ({ LanguageContext: (await import('react')).createContext(undefined), useLanguage: () => ({ locale: 'en' }) }));
 vi.mock('../components/navbar', () => ({ default: () => null }));
 vi.mock('./basket', () => ({ buildBasket: () => null }));
 import { GIVE_COPY } from './copy';
@@ -33,7 +33,7 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 const show = () => act(async () => root.render(<Give />));
 const press = (t: string) => act(async () => { [...host.querySelectorAll('button')].find((b) => b.textContent!.includes(t))!.click(); });
-const fill = (sel: string, t: string) => act(async () => { const i = host.querySelector<HTMLInputElement>(sel)!; Object.getOwnPropertyDescriptor(Object.getPrototypeOf(i), 'value')!.set!.call(i, t); i.dispatchEvent(new Event(i.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); });
+const fill = (sel: string, t: string) => act(async () => { const i = host.querySelector<HTMLInputElement>(sel)!; Object.getOwnPropertyDescriptor(Object.getPrototypeOf(i), 'value')!.set!.call(i, t); i.dispatchEvent(new Event('input', { bubbles: true })); });
 const name = async () => { await fill('#gv-first', 'Aline'); await fill('#gv-last', 'Uwase'); await fill('#gv-email', 'qa@example.com'); };
 
 describe('giving', () => {
@@ -57,8 +57,9 @@ describe('giving', () => {
     expect(host.textContent).toContain('the photographer of Ben & Raya'); expect(host.querySelector('fieldset')).toBeNull(); await press('Close the basket'); await name(); await press('Give RWF'); expect(create).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e9', message: '' }));
   });
   it('speaks round numbers in other currencies, offers none without a rate, and takes an own amount as typed', async () => {
-    create.mockResolvedValue({ success: true, data: { id: 'd5' } }); await show(); const codes = () => [...host.querySelectorAll('select option')].map((o) => o.textContent); expect(codes()).toEqual(['RWF', 'USD', 'KES']);
-    await fill('select', 'USD'); expect([...host.querySelectorAll('.gv-sums button')].map((b) => b.textContent)).toEqual(['1', '1.5', '3', '7']); await fill('.gv-field input', '12,505'); expect(host.querySelector<HTMLInputElement>('.gv-field input')!.value).toBe('12.50'); await press('Close the basket with $12.5');
+    create.mockResolvedValue({ success: true, data: { id: 'd5' } }); await show(); await act(async () => host.querySelector<HTMLButtonElement>('.gv-head .pk')!.click()); const rows = [...host.querySelectorAll<HTMLElement>('.gv-head [role=option]')];
+    expect(rows.map((o) => o.querySelector('b')!.textContent)).toEqual(['RWF', 'USD', 'KES']); expect(rows.map((o) => o.querySelector('img')!.getAttribute('src'))).toEqual(['/flags/rw.svg', '/flags/us.svg', '/flags/ke.svg']);
+    await act(async () => rows[1].click()); expect([...host.querySelectorAll('.gv-sums button')].map((b) => b.textContent)).toEqual(['1', '1.5', '3', '7']); await fill('.gv-field input', '12,505'); expect(host.querySelector<HTMLInputElement>('.gv-field input')!.value).toBe('12.50'); await press('Close the basket with $12.5');
   });
 });
 
