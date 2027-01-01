@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...inEachLanguage('/user/hall-of-fame', { changeFrequency: 'monthly', priority: 0.5 }),
     { url: `${SITE_URL}/user/about`, changeFrequency: 'monthly', priority: 0.5 },
     ...HELP_PATHS.flatMap((p) => inEachLanguage(p, { changeFrequency: 'monthly', priority: p === '/user/help-center' ? 0.5 : 0.4 })),
-    { url: `${SITE_URL}/user/photographer-guide`, changeFrequency: 'monthly', priority: 0.4 },
+    ...inEachLanguage('/user/guide', { changeFrequency: 'monthly', priority: 0.6 }),
     ...inEachLanguage('/user/contact_us', { changeFrequency: 'yearly', priority: 0.3 }),
     ...inEachLanguage('/user/donations', { changeFrequency: 'yearly', priority: 0.3 }),
     { url: `${SITE_URL}/user/trust-safety`, changeFrequency: 'yearly', priority: 0.3 },

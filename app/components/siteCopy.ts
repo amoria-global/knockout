@@ -49,7 +49,7 @@ const en = {
     findNote: 'Free with a selfie',
     exploreNote: 'Buy photos and clips',
     loggedOut: 'You have been logged out successfully.',
-    links: { features: 'Features', about: 'About', hall: 'Hall of fame', donate: 'Donate', help: 'Help Center', guide: 'Photographer Guide', contact: 'Contact' },
+    links: { features: 'Features', about: 'About', hall: 'Hall of fame', donate: 'Donate', help: 'Help Center', guide: 'User Guide', contact: 'Contact' },
     kinds: { event: 'Events', 'baby shower': 'Baby Shower' } as Record<string, string>,
   },
   install: {
@@ -94,7 +94,7 @@ const en = {
     support: 'Support',
     links: {
       find: 'Find My Photos', book: 'Find A Photographer', events: 'Browse Events', explore: 'Explore', hall: 'Hall of fame',
-      join: 'Join As A Photographer', guide: 'Photographer Guide', about: 'About Us', contact: 'Contact', blog: 'Blog', donations: 'Donations',
+      join: 'Join As A Photographer', guide: 'User Guide', about: 'About Us', contact: 'Contact', blog: 'Blog', donations: 'Donations',
       help: 'Help Center', privacy: 'Privacy Policy', terms: 'Terms of Service', trust: 'Trust & Safety', remove: 'Delete Your Account',
     },
   },
@@ -148,7 +148,7 @@ const fr: SiteCopy = {
     findNote: 'Gratuit avec un selfie',
     exploreNote: 'Acheter photos et clips',
     loggedOut: 'Vous êtes déconnecté.',
-    links: { features: 'Fonctions', about: 'À propos', hall: 'Panthéon', donate: 'Faire un don', help: 'Centre d’aide', guide: 'Guide du photographe', contact: 'Contact' },
+    links: { features: 'Fonctions', about: 'À propos', hall: 'Panthéon', donate: 'Faire un don', help: 'Centre d’aide', guide: 'Mode d’emploi', contact: 'Contact' },
     kinds: { event: 'Événements', 'baby shower': 'Fête de naissance' },
   },
   install: {
@@ -193,7 +193,7 @@ const fr: SiteCopy = {
     support: 'Assistance',
     links: {
       find: 'Trouver mes photos', book: 'Trouver un photographe', events: 'Voir les événements', explore: 'Explorer', hall: 'Panthéon',
-      join: 'Devenir photographe', guide: 'Guide du photographe', about: 'À propos', contact: 'Contact', blog: 'Blog', donations: 'Dons',
+      join: 'Devenir photographe', guide: 'Mode d’emploi', about: 'À propos', contact: 'Contact', blog: 'Blog', donations: 'Dons',
       help: 'Centre d’aide', privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation', trust: 'Confiance et sécurité', remove: 'Supprimer votre compte',
     },
   },
@@ -246,7 +246,7 @@ const es: SiteCopy = {
     findNote: 'Gratis con un selfie',
     exploreNote: 'Comprar fotos y clips',
     loggedOut: 'Has cerrado la sesión.',
-    links: { features: 'Funciones', about: 'Acerca de', hall: 'Salón de la fama', donate: 'Donar', help: 'Centro de ayuda', guide: 'Guía del fotógrafo', contact: 'Contacto' },
+    links: { features: 'Funciones', about: 'Acerca de', hall: 'Salón de la fama', donate: 'Donar', help: 'Centro de ayuda', guide: 'Guía de uso', contact: 'Contacto' },
     kinds: { event: 'Eventos', 'baby shower': 'Fiesta de bebé' },
   },
   install: {
@@ -291,7 +291,7 @@ const es: SiteCopy = {
     support: 'Ayuda',
     links: {
       find: 'Encontrar mis fotos', book: 'Buscar fotógrafo', events: 'Ver eventos', explore: 'Explorar', hall: 'Salón de la fama',
-      join: 'Unirme como fotógrafo', guide: 'Guía del fotógrafo', about: 'Acerca de', contact: 'Contacto', blog: 'Blog', donations: 'Donaciones',
+      join: 'Unirme como fotógrafo', guide: 'Guía de uso', about: 'Acerca de', contact: 'Contacto', blog: 'Blog', donations: 'Donaciones',
       help: 'Centro de ayuda', privacy: 'Política de privacidad', terms: 'Términos del servicio', trust: 'Confianza y seguridad', remove: 'Eliminar tu cuenta',
     },
   },

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { photographerUnavailableReason, resolveSlug } from './seo';
+import { fetchEventForSeo, photographerUnavailableReason, resolveSlug } from './seo';
 
 /** A pending profile must tell search engines not to index it; an outage must not. */
 describe('photographerUnavailableReason', () => {
@@ -49,4 +49,12 @@ describe('resolveSlug for a pending profile', () => {
     expect(r).toMatchObject({ id: 'p1', slug: 'some-slug', title: 'A Name' });
     expect(r?.pending).toBeUndefined();
   });
+});
+
+/** HTTP 200 with action 0 is a failure, not an event without a name. */
+describe('an answer that is a failure', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const reply = (body: unknown) => vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => body }) as unknown as Response));
+  it('is nothing at all', async () => { reply({ action: 0, message: 'Event not found', data: null }); expect(await fetchEventForSeo('e1')).toBeNull(); });
+  it('and a good one is the event itself', async () => { reply({ action: 1, data: { id: 'e1', title: 'Kigali' } }); expect(await fetchEventForSeo('e1')).toMatchObject({ id: 'e1' }); });
 });

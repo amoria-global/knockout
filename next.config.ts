@@ -129,6 +129,8 @@ const nextConfig: NextConfig = {
       { source: "/hall-of-fame", destination: "/user/hall-of-fame", permanent: true },
       // The referral policy is a section of the terms. Said here, the answer is a real redirect and not an empty page that moves on.
       { source: "/referral-program", destination: "/user/terms-of-service#referral-program", permanent: true },
+      { source: "/user/photographer-guide", destination: "/user/guide", permanent: true },
+      { source: "/:lang(fr|es)/user/photographer-guide", destination: "/:lang/user/guide", permanent: true },
       { source: "/help-center", destination: "/user/help-center", permanent: true },
       { source: "/user/browse-photos/recover", destination: "/explore?recover=1", permanent: false },
     ];
@@ -142,7 +144,7 @@ const nextConfig: NextConfig = {
       },
       {
         // Pictures and clips made for the pages. Give a changed file a new name: browsers keep these for a month.
-        source: '/:folder(opt|fonts|studio)/:file*',
+        source: '/:folder(opt|fonts|studio|guide)/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
       },
       {

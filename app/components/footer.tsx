@@ -31,9 +31,9 @@ export default function Footer() {
       ['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore],
       [localPath('/user/hall-of-fame', locale), l.hall],
     ] },
-    { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join], ['/user/photographer-guide', l.guide]] },
+    { title: c.photographers, links: [['/user/auth/signup?userType=Photographer', l.join]] },
     { title: c.company, links: [[localPath('/features', locale), nav.links.features], ['/user/about', l.about], [localPath('/user/contact_us', locale), l.contact], ['https://www.amoriaglobal.com/', l.blog], [localPath('/user/donations', locale), l.donations]] },
-    { title: c.support, links: [[localPath('/user/help-center', locale), l.help], ['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
+    { title: c.support, links: [[localPath('/user/guide', locale), l.guide], [localPath('/user/help-center', locale), l.help], ['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
   ];
 
   return (

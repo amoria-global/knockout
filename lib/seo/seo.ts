@@ -85,6 +85,8 @@ export function fetchDirectoryFacts(): Promise<PhotographerFilterOptions | null>
 function unwrap<T = Record<string, unknown>>(j: unknown): T | null {
   if (j == null || typeof j !== 'object') return null;
   const o = j as Record<string, unknown>;
+  // The backend answers a failure with HTTP 200 and action 0. Without this line that answer itself was taken for the event or the person.
+  if (o.action === 0) return null;
   if (o.data != null && typeof o.data === 'object') return o.data as T;
   return o as T;
 }

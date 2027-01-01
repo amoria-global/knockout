@@ -91,3 +91,11 @@ describe('the subject pages', () => {
     }
   });
 });
+
+describe('an answer that the User Guide shows', () => {
+  it('leads to its tour, in the visitor’s language, and every tour exists', async () => {
+    const { shownAt } = await import('./where'), { isTour } = await import('../guide/tours');
+    expect(shownAt('book', 'en')).toBe('/user/guide#book'); expect(shownAt('withdraw', 'fr')).toBe('/fr/user/guide#work'); expect(shownAt('fees', 'en')).toBeNull();
+    const { ANSWERS } = await import('./answers'); for (const a of ANSWERS.en) { const to = shownAt(a.id, 'es'); if (to) expect(isTour(to.split('#')[1])).toBe(true); }
+  });
+});

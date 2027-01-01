@@ -148,7 +148,7 @@ describe('the pictures beside the menus', () => {
 describe('footer', () => {
   it('keeps every link, and no longer offers How it works, on the home page either', async () => {
     await act(async () => root.render(<Footer />));
-    for (const h of ['/user/photographers', '/user/events', '/user/hall-of-fame', '/user/auth/signup?userType=Photographer', '/user/photographer-guide', '/user/about', '/user/contact_us',
+    for (const h of ['/user/photographers', '/user/events', '/user/hall-of-fame', '/user/auth/signup?userType=Photographer', '/user/guide', '/user/about', '/user/contact_us',
       'https://www.amoriaglobal.com/', '/user/donations', '/user/help-center', '/user/privacy-policy', '/user/terms-of-service', '/user/trust-safety', '/user/delete-account',
       'https://www.instagram.com/connekyt/', 'https://x.com/connekyt', 'https://www.linkedin.com/in/amoria-connekyt-b73b013b9/']) expect(hrefs(), h).toContain(h);
     path = '/';
