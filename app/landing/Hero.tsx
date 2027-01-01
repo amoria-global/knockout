@@ -6,6 +6,7 @@ import Sparks from '../components/Sparks';
 import { useLanguage } from '../providers/LanguageProvider';
 import { useCopy } from './copy';
 import FaceScan from './FaceScan';
+import Market from './Market';
 import { filmFor, line, onStall, stumbled } from '@/lib/media/line';
 import '../components/drift.css';
 import { useCalm } from './hooks';
@@ -348,7 +349,7 @@ export default function Hero() {
         <Title as="h1" id="ln-hero-title" text={c.hero.title} />
         <p>{c.hero.line}</p>
         <div className="ln-acts">
-          <a className="ln-btn ln-btn-pink" href="/user/photographers">{c.hero.book}</a>
+          <Market />
           <a className="ln-btn ln-btn-2 ln-btn-line" href="/user/find-my-photos">{c.hero.find}</a>
         </div>
         <small>{c.hero.findNote} <a href="#creators">{c.hero.tools}</a></small>

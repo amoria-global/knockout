@@ -6,7 +6,7 @@ import { pathLocale } from '@/lib/i18n/paths';
  * here still waits for the visitor's language before it draws anything.
  */
 const PAGES = new Set([
-  '/', '/user/photographers', '/user/events', '/user/find-my-photos', '/user/about', '/user/help-center', '/user/photographer-guide',
+  '/', '/user/photographers', '/user/events', '/user/find-my-photos', '/user/about', '/user/help-center', '/user/guide',
   '/user/trust-safety', '/user/privacy-policy', '/user/terms-of-service', '/user/contact_us', '/user/hall-of-fame', '/explore', '/wedding-photographers-in-kigali',
   '/get-app', '/explore/license', '/user/donations', '/user/help/payment-methods',
   '/features',

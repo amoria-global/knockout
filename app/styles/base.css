@@ -39,7 +39,7 @@
 
 /* Buttons. globals.css gives every <button> its pill; links match it here. */
 .ln-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ck-main-h); padding: 6px calc(var(--ck-main-p) - 2px); border: 2px solid transparent; font: inherit; font-size: var(--ck-main-t); font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .18s, color .18s, border-color .18s, transform .18s var(--out); }
-a.ln-btn { border-radius: 20px; }
+a.ln-btn, summary.ln-btn { border-radius: 20px; }
 .ln-btn-2 { min-height: var(--ck-btn-h); padding: 5px calc(var(--ck-btn-p) - 1px); border-width: 1.5px; font-size: var(--ck-btn-t); }
 .ln-btn:active { transform: scale(.97); }
 /* A breath deeper than the brand pink: at 16 px, white on #F20C8F is 4.0 to 1 and the standard asks for 4.5. */

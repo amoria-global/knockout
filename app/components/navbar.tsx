@@ -34,7 +34,7 @@ const LANGUAGE: Record<string, string> = { en: 'English', fr: 'Français', es: '
 const PAGE: Record<string, string> = {
   '/features': '/nav/features.webp',
   '/user/about': '/nav/about.webp', '/user/hall-of-fame': '/nav/hall.webp', '/user/donations': '/nav/donate.webp', '/user/help-center': '/nav/help.webp',
-  '/user/photographer-guide': '/nav/guide.webp', '/user/contact_us': '/nav/contact.webp',
+  '/user/guide': '/nav/tour.webp', '/user/contact_us': '/nav/contact.webp',
 };
 const title = (s: string) => s.replace(/[-_]+/g, ' ').replace(/(^|\s)\S/g, (l) => l.toUpperCase());
 
@@ -130,7 +130,7 @@ export default function Navbar({ themed = false }: { themed?: boolean }) {
   const signup = `/user/auth/signup?redirect=${encodeURIComponent(pathname)}`;
   const more: [string, string][] = [
     [localPath('/features', locale), c.links.features], ['/user/about', c.links.about], [localPath('/user/hall-of-fame', locale), c.links.hall], [localPath('/user/donations', locale), c.links.donate],
-    [localPath('/user/help-center', locale), c.links.help], ['/user/photographer-guide', c.links.guide], [localPath('/user/contact_us', locale), c.links.contact],
+    [localPath('/user/help-center', locale), c.links.help], [localPath('/user/guide', locale), c.links.guide], [localPath('/user/contact_us', locale), c.links.contact],
   ];
 
   const works = photography.map((k) => ({ key: k, href: `/user/photographers?category=${encodeURIComponent(k.toLowerCase())}`, name: kindName(k, 'photographerCategories'), live: false, photo: pictures?.works?.[k.toLowerCase()] ?? null }));

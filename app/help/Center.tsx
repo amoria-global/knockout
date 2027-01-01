@@ -15,7 +15,7 @@ import { HELP_COPY } from './copy';
 import type { Lights } from './lights';
 import { search } from './search';
 import { useTeam } from './team';
-import { whereTo } from './where';
+import { SHOW, shownAt, whereTo } from './where';
 import '../components/sizes.css';
 import '../styles/base.css';
 import './help.css';
@@ -76,7 +76,7 @@ export default function Center() {
               <div className="hq-card" ref={card} tabIndex={-1} key={now.id} onKeyDown={(e) => { if (e.key === 'Escape') shut(); }}>
                 <small>{now.topic in c.by ? c.by[now.topic].name : ''}</small><button type="button" className="hq-shut" aria-label={c.close} onClick={shut}>×</button>
                 <h2>{now.q}</h2><p>{now.a}</p>
-                <div className="hq-acts">{now.go && <a className="ln-btn ln-btn-pink" href={whereTo(now.go, l)} onClick={now.go === 'contact' ? carry(now.q) : undefined}>{c.go[now.go]}</a>}<button type="button" className="ln-btn ln-btn-line" onClick={next}>{c.next}</button></div>
+                <div className="hq-acts">{now.go && <a className="ln-btn ln-btn-pink" href={whereTo(now.go, l)} onClick={now.go === 'contact' ? carry(now.q) : undefined}>{c.go[now.go]}</a>}{shownAt(now.id, l) && <a className="ln-btn ln-btn-line" href={shownAt(now.id, l)!}>{SHOW[l]}</a>}<button type="button" className="ln-btn ln-btn-line" onClick={next}>{c.next}</button></div>
                 <div className="hq-clear" aria-live="polite">{said === null ? <><span>{c.helped}</span><button type="button" onClick={() => { setSaid('yes'); vote(now.id, 'yes'); }}>{c.yes}</button><button type="button" onClick={() => { setSaid('no'); vote(now.id, 'no'); }}>{c.no}</button></> : said === 'yes' ? <span>{c.thanks}</span> : <><span>{c.sorry}</span><a href={ask} onClick={carry(now.q)}>{c.take}</a></>}</div>
               </div>
             ) : busy ? (
