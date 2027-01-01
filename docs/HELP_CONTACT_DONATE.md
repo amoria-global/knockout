@@ -22,7 +22,8 @@ All three have addresses in English, French and Spanish.
 - **The map** (`map.ts`, `public/contact/kigali.json`): the real streets around the office, from OpenStreetMap, under the ODbL. The line
   "Map data © OpenStreetMap" must stay. No map service is called, so no key and no cookie.
 - **The letter** (`Letter.tsx`): the envelope only leaves when the server has taken the message. If not, the sheet unfolds with every word.
-- The clock counts in Kigali time (UTC+2) and gives our hours on the visitor's own clock. Hours are in `clock.ts`.
+- The clock counts in Kigali time (UTC+2) and gives our hours on the visitor's own clock. Every day, 9:00 to 19:00
+  (owner, 1 January 2027). They stand in `clock.ts`, in the words of both pages and in the structured data of `server.tsx`.
 - The stamp is the Kigali Convention Centre, CC0, from the picture on the About page.
 
 ## Donate: `/user/donations`, in `app/give`
@@ -34,6 +35,7 @@ All three have addresses in English, French and Spanish.
   one. The purpose always reaches the team, in front of the words of the giver. The payment window is the one of every page.
 - `?eventId=` comes from an event page: then the gift goes to the photographer of that event, and no purpose is asked.
 - **Claims.** The old page told of 120 children, 50 families, 300 meals and donations "in the last hour". Nothing we have supports
-  them, so they are gone, and a test refuses such words. The page says who receives the money.
+  them, so they are gone, and a test refuses such words. The page says who receives the money, and that Connekyt
+  gives all of it once a year to the four areas (owner, 1 January 2027).
 - Pictures: `offer.webp` from "Gutura ibiseke" by Nibeza, CC0. `weave.webp` from "Rwandan basket weaving" by Rogerirakoze, CC BY-SA 4.0,
   cropped; the credit under it must stay.

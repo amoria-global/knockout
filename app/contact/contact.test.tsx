@@ -52,9 +52,10 @@ describe('the letter', () => {
 describe('the desk', () => {
   it('knows when we are there, in Kigali, whatever the clock of the visitor', () => {
     expect(desk(new Date('2027-01-04T07:00:00Z'), 60)).toMatchObject({ time: '09:00', open: true });
-    expect(desk(new Date('2027-01-04T16:00:00Z'), 60)).toMatchObject({ time: '18:00', open: false, back: 'tomorrow' });
+    expect(desk(new Date('2027-01-04T17:00:00Z'), 60)).toMatchObject({ time: '19:00', open: false, back: 'tomorrow' });
     expect(desk(new Date('2027-01-04T04:00:00Z'), 120)).toMatchObject({ open: false, back: 'today', yours: null });
-    expect(desk(new Date('2027-01-08T20:00:00Z'), 60).back).toBe('monday');
+    // Saturday and Sunday are days like the others.
+    for (const d of ['02', '03']) { expect(desk(new Date(`2027-01-${d}T16:59:00Z`), 60)).toMatchObject({ time: '18:59', open: true }); expect(desk(new Date(`2027-01-${d}T17:00:00Z`), 60).back).toBe('tomorrow'); }
   });
 });
 

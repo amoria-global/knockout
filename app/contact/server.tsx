@@ -13,6 +13,6 @@ export const contactMetadata = (locale: ActiveLocale): Metadata => ({ ...staticP
 export default function ContactPage({ locale }: { locale: ActiveLocale }) {
   const c = CONTACT_COPY[locale];
   const ld = { '@context': 'https://schema.org', '@type': 'ContactPage', name: c.meta.crumb, description: c.meta.description, url: `${SITE_URL}${localPath(PATH, locale)}`, inLanguage: locale, about: { '@id': `${SITE_URL}/#org` },
-    mainEntity: { '@type': 'ContactPoint', contactType: 'customer support', telephone: '+250788437347', email: 'info@connekyt.com', availableLanguage: ['English', 'French', 'Spanish'], hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' } } };
+    mainEntity: { '@type': 'ContactPoint', contactType: 'customer support', telephone: '+250788437347', email: 'info@connekyt.com', availableLanguage: ['English', 'French', 'Spanish'], hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '19:00' } } };
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(ld) }} /><Contact /></>;
 }

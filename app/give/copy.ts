@@ -25,6 +25,7 @@ export const GIVE_COPY: Record<ActiveLocale, Copy> = {
     facts: 'Before you *give*.',
     list: [
       { q: 'Who receives my gift?', a: 'Amoria Global Tech, the company in Kigali that runs Connekyt. Your choice of purpose is written next to the gift. If you came here from an event, the whole gift goes to the photographer of that event instead.' },
+      { q: 'When does my gift reach people?', a: 'Once a year. Connekyt then gives everything that was donated to these four areas: family support, education, food programs and disability support.' },
       { q: 'How can I pay?', a: 'With mobile money or with a card. The payment window shows what works in your country, and asks nothing before you agree.' },
       { q: 'Will you take money every month?', a: 'No. You give once. If you want to give again, you come back.' },
       { q: 'Do I get a receipt?', a: 'Yes, by email, as soon as the payment is complete. If you give without your name we have no address to send it to.' },
@@ -47,6 +48,7 @@ export const GIVE_COPY: Record<ActiveLocale, Copy> = {
     facts: 'Avant de *donner*.',
     list: [
       { q: 'Qui reçoit mon don ?', a: 'Amoria Global Tech, la société de Kigali qui gère Connekyt. Votre choix est noté à côté du don. Si vous venez d’un événement, tout le don va au photographe de cet événement.' },
+      { q: 'Quand mon don arrive-t-il ?', a: 'Une fois par an. Connekyt remet alors tout ce qui a été donné à ces quatre domaines : aide aux familles, éducation, aide alimentaire et soutien au handicap.' },
       { q: 'Comment puis-je payer ?', a: 'Par mobile money ou par carte. La fenêtre de paiement montre ce qui marche dans votre pays, et ne prend rien avant votre accord.' },
       { q: 'Serai-je prélevé chaque mois ?', a: 'Non. Vous donnez une seule fois. Pour donner encore, vous revenez.' },
       { q: 'Aurai-je un reçu ?', a: 'Oui, par e-mail, dès que le paiement est terminé. Si vous donnez sans votre nom, nous n’avons pas d’adresse où l’envoyer.' },
@@ -69,6 +71,7 @@ export const GIVE_COPY: Record<ActiveLocale, Copy> = {
     facts: 'Antes de *dar*.',
     list: [
       { q: '¿Quién recibe mi regalo?', a: 'Amoria Global Tech, la empresa de Kigali que lleva Connekyt. Lo que elegiste se anota junto al regalo. Si vienes de un evento, todo el regalo es para el fotógrafo de ese evento.' },
+      { q: '¿Cuándo llega mi regalo?', a: 'Una vez al año. Entonces Connekyt entrega todo lo donado a estas cuatro áreas: apoyo a familias, educación, programas de comida y apoyo a la discapacidad.' },
       { q: '¿Cómo puedo pagar?', a: 'Con dinero móvil o con tarjeta. La ventana de pago muestra lo que funciona en tu país, y no cobra nada antes de que aceptes.' },
       { q: '¿Me cobrarán cada mes?', a: 'No. Das una sola vez. Si quieres dar otra vez, vuelves.' },
       { q: '¿Recibo un comprobante?', a: 'Sí, por correo, en cuanto el pago termina. Si das sin tu nombre, no tenemos dirección para mandarlo.' },

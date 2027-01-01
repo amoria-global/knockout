@@ -26,7 +26,7 @@ export const HELP_COPY: Record<ActiveLocale, Copy> = {
       security: { name: 'Security and privacy', title: 'Only *yours*.', line: 'How to keep others out, and what to do when somebody tries.', meta: ['Security and Privacy Help | Connekyt', 'What to do if somebody is in your account or asks for your code, how to turn on the second step, and who can see a private event on Connekyt.'] },
       'technical-support': { name: 'Going live and technical help', title: 'When it does not *work*.', line: 'A live picture that stops, a page that hangs, and how to stream your event.', meta: ['Live Streaming and Technical Help | Connekyt', 'How to stream your event from a browser or OBS, the right settings for your connection, and what to do when the live picture stops or a page does not load.'] },
     },
-    ask: 'Or ask a *person*.', askLine: 'Our team is in Kigali, Monday to Friday, 9:00 to 18:00.', write: 'Write a letter', other: 'Other subjects', center: 'Help Center', here: 'On this page',
+    ask: 'Or ask a *person*.', askLine: 'Our team is in Kigali, Monday to Sunday, 9:00 to 19:00.', write: 'Write a letter', other: 'Other subjects', center: 'Help Center', here: 'On this page',
   },
   fr: {
     meta: { title: 'Centre d’aide | Les réponses de Connekyt', description: 'Retrouver vos photos, réserver un photographe, payer, être remboursé, suivre un direct ou protéger votre compte. Des réponses claires en trois langues.', crumb: 'Centre d’aide' },
@@ -43,7 +43,7 @@ export const HELP_COPY: Record<ActiveLocale, Copy> = {
       security: { name: 'Sécurité et vie privée', title: 'Rien qu’à *vous*.', line: 'Garder les autres dehors, et que faire quand quelqu’un essaie.', meta: ['Aide : sécurité et vie privée | Connekyt', 'Que faire si quelqu’un est dans votre compte ou demande votre code, activer la deuxième étape, et qui peut voir un événement privé.'] },
       'technical-support': { name: 'Direct et aide technique', title: 'Quand ça ne *marche* pas.', line: 'Un direct qui s’arrête, une page qui bloque, et comment diffuser votre événement.', meta: ['Aide : direct et technique | Connekyt', 'Diffuser votre événement depuis un navigateur ou OBS, les bons réglages selon votre connexion, et que faire quand le direct s’arrête.'] },
     },
-    ask: 'Ou demandez à une *personne*.', askLine: 'Notre équipe est à Kigali, du lundi au vendredi, de 9 h à 18 h.', write: 'Écrire une lettre', other: 'Autres sujets', center: 'Centre d’aide', here: 'Sur cette page',
+    ask: 'Ou demandez à une *personne*.', askLine: 'Notre équipe est à Kigali, du lundi au dimanche, de 9 h à 19 h.', write: 'Écrire une lettre', other: 'Autres sujets', center: 'Centre d’aide', here: 'Sur cette page',
   },
   es: {
     meta: { title: 'Centro de ayuda | Respuestas de Connekyt', description: 'Encontrar tus fotos, reservar un fotógrafo, pagar, recuperar tu dinero, ver un directo o proteger tu cuenta. Respuestas claras en tres idiomas.', crumb: 'Centro de ayuda' },
@@ -60,6 +60,6 @@ export const HELP_COPY: Record<ActiveLocale, Copy> = {
       security: { name: 'Seguridad y privacidad', title: 'Solo *tuyo*.', line: 'Cómo dejar a otros fuera, y qué hacer cuando alguien lo intenta.', meta: ['Ayuda de seguridad y privacidad | Connekyt', 'Qué hacer si alguien está en tu cuenta o te pide un código, cómo activar el segundo paso y quién puede ver un evento privado en Connekyt.'] },
       'technical-support': { name: 'Directo y ayuda técnica', title: 'Cuando no *funciona*.', line: 'Un directo que se para, una página que no carga, y cómo transmitir tu evento.', meta: ['Ayuda técnica y con el directo | Connekyt', 'Cómo transmitir tu evento desde el navegador u OBS, los ajustes para tu conexión, y qué hacer cuando el directo se para o una página no carga.'] },
     },
-    ask: 'O pregunta a una *persona*.', askLine: 'Nuestro equipo está en Kigali, de lunes a viernes, de 9:00 a 18:00.', write: 'Escribir una carta', other: 'Otros temas', center: 'Centro de ayuda', here: 'En esta página',
+    ask: 'O pregunta a una *persona*.', askLine: 'Nuestro equipo está en Kigali, de lunes a domingo, de 9:00 a 19:00.', write: 'Escribir una carta', other: 'Otros temas', center: 'Centro de ayuda', here: 'En esta página',
   },
 };
