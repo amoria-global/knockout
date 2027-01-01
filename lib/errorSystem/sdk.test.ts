@@ -21,6 +21,15 @@ describe('the error SDK that comes later', () => {
     await Promise.resolve();
     expect(sdk.captureException).toHaveBeenCalledTimes(1);
   });
+  it('remembers which file did not parse, because such an error has no stack of its own', async () => {
+    const sdk = fake(), bad = new SyntaxError('Invalid Unicode escape sequence'), own = new SyntaxError('ours');
+    bad.stack = 'SyntaxError: Invalid Unicode escape sequence'; own.stack = 'SyntaxError: ours\n    at read (https://connekyt.com/a.js:1:2)';
+    mod.startSdk(() => {}, async () => sdk);
+    window.dispatchEvent(new ErrorEvent('error', { error: bad, filename: 'https://accounts.google.com/gsi/client', lineno: 7, colno: 9 }));
+    window.dispatchEvent(new ErrorEvent('error', { error: own, filename: 'https://connekyt.com/b.js' }));
+    await vi.waitFor(() => expect(sdk.captureException).toHaveBeenCalledTimes(2));
+    expect(bad.stack).toContain('at https://accounts.google.com/gsi/client:7:9'); expect(own.stack).not.toContain('b.js');
+  });
   it('comes by itself once the page is at rest', async () => {
     vi.useFakeTimers();
     const get = vi.fn(async () => fake());

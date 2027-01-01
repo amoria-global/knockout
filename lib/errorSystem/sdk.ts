@@ -21,6 +21,16 @@ export function loadSdk(get: () => Promise<Sdk> = () => import('./sdkParts')): P
   return (coming ??= get().then((s) => { setup?.(s); sdk = s; return s; }, (e) => { failed = true; onFail.splice(0).forEach((f) => f()); throw e; }));
 }
 
+/**
+ * A script that does not parse throws an error without a stack: only the event says which file it was. It is written into the stack here,
+ * or nobody could tell a damaged copy of Google's script from one of ours (Sentry CONNEKYT-LANDING-T).
+ */
+function named(e: ErrorEvent): unknown {
+  const x: unknown = e.error;
+  if (x instanceof SyntaxError && e.filename && !/\n\s+at |@/.test(x.stack ?? '')) x.stack = `${x.name}: ${x.message}\n    at ${e.filename}:${e.lineno || 1}:${e.colno || 1}`;
+  return x;
+}
+
 /** Starts catching at once and fetches the SDK when the browser has nothing better to do. */
 export function startSdk(init: Setup, get?: () => Promise<Sdk>): void {
   if (setup || typeof window === 'undefined') return;
@@ -30,7 +40,7 @@ export function startSdk(init: Setup, get?: () => Promise<Sdk>): void {
     loadSdk(get).then((s) => { stop(); early.splice(0).forEach((e) => s.captureException(e)); }).catch(stop);
   };
   const keep = (e: unknown) => { if (early.length < 10) early.push(e); bring(); };
-  const error = (e: ErrorEvent) => { if (e.error) keep(e.error); };
+  const error = (e: ErrorEvent) => { if (e.error) keep(named(e)); };
   const rejection = (e: PromiseRejectionEvent) => keep(e.reason);
   const stop = () => { window.removeEventListener('error', error); window.removeEventListener('unhandledrejection', rejection); };
   window.addEventListener('error', error);
