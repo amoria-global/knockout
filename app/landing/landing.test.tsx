@@ -12,6 +12,7 @@ import { homeMetadata } from './meta';
 import { buildFace, front } from './faceMesh';
 import FindYourself from './FindYourself';
 import Hero from './Hero';
+import Market from './Market';
 import { lastGood } from './data';
 import { cover } from './cover';
 import Now, { pickEvents } from './Now';
@@ -42,6 +43,24 @@ describe('the first answer from the server', () => {
     expect(text(/<h1[^>]*>(.*?)<\/h1>/.exec(html)![1])).toBe('Bring Moments to Life.');
     expect(html).toContain('href="/user/find-my-photos"');
     expect(html).toContain('href="/user/photographers"');
+  });
+});
+
+describe('the marketplace button', () => {
+  let host: HTMLDivElement, at: Root;
+  beforeEach(() => { host = document.body.appendChild(document.createElement('div')); at = createRoot(host); act(() => at.render(<Market />)); });
+  afterEach(() => { act(() => at.unmount()); host.remove(); });
+  it('offers the photographers and the work of the creators, also before any script runs', () => {
+    const html = renderToString(<Market />);
+    expect([...html.matchAll(/<a href="([^"]+)".*?<b>(.*?)<\/b>/g)].map((m) => [m[1], m[2]])).toEqual([['/user/photographers', 'Find a Photographer'], ['/explore', 'Explore creators content']]);
+    expect(html).toMatch(/<summary[^>]*>Explore marketplace/);
+    expect(host.querySelector('details')!.open).toBe(false);
+  });
+  it('closes with Escape and with a press beside it, and stays open for a press inside', () => {
+    const d = host.querySelector('details')!;
+    d.open = true; d.querySelector('b')!.dispatchEvent(new Event('pointerdown', { bubbles: true })); expect(d.open).toBe(true);
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); expect(d.open).toBe(false);
+    d.open = true; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); expect(d.open).toBe(false); expect(document.activeElement).toBe(d.querySelector('summary'));
   });
 });
 
