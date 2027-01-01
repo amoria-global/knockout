@@ -116,8 +116,8 @@ describe('the sixteen tours', () => {
     expect(TOURS.filter((t) => t.who === 'earn').map((t) => t.id)).toEqual(['sell', 'shelf', 'bind', 'tickets', 'invite', 'payout']);
     for (const l of ['en', 'fr', 'es'] as const) {
       const n = NOTES[l], w = GUIDE_COPY[l].tours; expect(n.sell.notes[4].join()).toMatch(/70.*60/); expect(n.sell.notes[2][0]).toMatch(/1920.*1080/); expect(w.invite.steps[0][1]).toMatch(/70.*90/); expect(n.invite.notes[0][0]).toMatch(/75.*10.*80.*20.*85.*30.*90.*40/); expect(w.tickets.steps[4][1]).toContain('3'); expect(n.bind.notes[3][0]).toContain('7');
-      // Money for extra photobook photos has no owner on the server yet, so nothing here may promise it.
-      expect(JSON.stringify([w.bind, n.bind])).not.toMatch(/extra|supplément|en plus/i);
+      // Extra photobook photos are shared like every photo sale since 2027-01-01.
+      expect(n.bind.notes[1][1]).toMatch(/(extra|en plus).*70/);
     }
   });
   it('stand in the page in words before anything runs', () => { const html = renderToString(<Guide />); for (const t of Object.values(en)) for (const s of t.steps) expect(html).toContain(s[0].replace(/&/g, '&amp;')); });

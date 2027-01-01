@@ -96,7 +96,7 @@ const en: Record<TourId, TourNotes> = {
   ] },
   bind: { need: 'A booking with photos that you have delivered.', notes: [
     ['You get a message when a client sends you a book.', 'Tell your clients that a photobook is possible. Many do not know it.'],
-    ['Press Needs you, and only the books that wait for you stay.', 'The client has chosen the photos. You make the book out of them.'],
+    ['Press Needs you, and only the books that wait for you stay.', 'The client has chosen the photos. You make the book out of them. If the client pays for extra photos, you keep 70 percent of that money.'],
     ['Begin with a strong picture. Put photos that belong together next to each other.', 'You cannot lose anything. Photos only change their place.'],
     ['Your client does not answer? Then the last part comes 7 days after you delivered the photos.', 'A client may also leave you a tip with their review. All of it is yours.'],
   ] },
@@ -214,7 +214,7 @@ const fr: Record<TourId, TourNotes> = {
   ] },
   bind: { need: 'Une réservation avec des photos que vous avez livrées.', notes: [
     ['Vous recevez un message quand un client vous envoie un livre.', 'Dites à vos clients qu’un livre photo est possible. Beaucoup ne le savent pas.'],
-    ['Un des filtres en haut ne montre que les livres qui vous attendent.', 'Le client a choisi les photos. Vous en faites le livre.'],
+    ['Un des filtres en haut ne montre que les livres qui vous attendent.', 'Le client a choisi les photos. Vous en faites le livre. Si le client paie des photos en plus, vous gardez 70 pour cent de cet argent.'],
     ['Commencez par une image forte. Mettez côte à côte les photos qui vont ensemble.', 'Vous ne pouvez rien perdre. Les photos changent seulement de place.'],
     ['Votre client ne répond pas ? Alors la dernière part arrive 7 jours après la livraison des photos.', 'Un client peut aussi vous laisser un pourboire avec son avis. Il est entièrement à vous.'],
   ] },
@@ -332,7 +332,7 @@ const es: Record<TourId, TourNotes> = {
   ] },
   bind: { need: 'Una reserva con fotos que ya entregaste.', notes: [
     ['Recibes un mensaje cuando un cliente te envía un libro.', 'Diles a tus clientes que pueden tener un fotolibro. Muchos no lo saben.'],
-    ['Uno de los filtros de arriba muestra solo los libros que te esperan.', 'El cliente eligió las fotos. Tú haces el libro con ellas.'],
+    ['Uno de los filtros de arriba muestra solo los libros que te esperan.', 'El cliente eligió las fotos. Tú haces el libro con ellas. Si el cliente paga fotos extra, te quedas con el 70 por ciento de ese dinero.'],
     ['Empieza con una imagen fuerte. Pon juntas las fotos que van juntas.', 'No puedes perder nada. Las fotos solo cambian de lugar.'],
     ['¿Tu cliente no responde? Entonces la última parte llega 7 días después de entregar las fotos.', 'Un cliente también puede dejarte una propina con su reseña. Es toda para ti.'],
   ] },
