@@ -5,7 +5,7 @@ export const en: GuideWords = {
   title: 'Let us *show* you.', line: 'Choose what you want to do. We point at every button.',
   who: 'Who are you?', by: { guest: 'I am a guest', client: 'I book', photographer: 'I take photos', organizer: 'I organize' }, choose: 'What do you want to do?',
   count: (n, of) => `${n} of ${of}`, steps: (n) => `${n} steps`, back: 'One step back', next: 'Next step', play: 'Play', stop: 'Pause', again: 'Once more',
-  press: 'Press here to go on', screen: (name) => `A screen of Connekyt: ${name}`, computer: 'Computer', phone: 'Phone', device: 'Show it on a', read: 'Read it to me', quiet: 'Stop reading', lost: 'This screen did not load.', retry: 'Try again',
+  press: 'Press here to go on', know: 'Good to know', need: 'You need', bigger: 'Make it bigger', smaller: 'Make it smaller', screen: (name) => `A screen of Connekyt: ${name}`, computer: 'Computer', phone: 'Phone', device: 'Show it on a', read: 'Read it to me', quiet: 'Stop reading', lost: 'This screen did not load.', retry: 'Try again',
   pretend: 'The people and prices on these screens are examples.', then: 'Next:',
   written: 'Every step, *written* down.', writtenLine: 'To read slowly, to print, or to send to somebody.', show: 'Show me', stuck: 'Still *stuck*?', stuckLine: 'Our team is in Kigali, Monday to Sunday, 9:00 to 19:00.', help: 'Search the answers', write: 'Write to us',
   tours: {

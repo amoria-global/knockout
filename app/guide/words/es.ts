@@ -5,7 +5,7 @@ export const es: GuideWords = {
   title: 'Te lo *mostramos*.', line: 'Elige qué quieres hacer. Te señalamos cada botón.',
   who: '¿Quién eres?', by: { guest: 'Soy invitado', client: 'Quiero reservar', photographer: 'Hago fotos', organizer: 'Organizo' }, choose: '¿Qué quieres hacer?',
   count: (n, of) => `${n} de ${of}`, steps: (n) => `${n} pasos`, back: 'Paso anterior', next: 'Paso siguiente', play: 'Empezar', stop: 'Pausa', again: 'Otra vez',
-  press: 'Pulsa aquí para seguir', screen: (name) => `Una pantalla de Connekyt: ${name}`, computer: 'Ordenador', phone: 'Teléfono', device: 'Mostrar en', read: 'Léemelo', quiet: 'Dejar de leer', lost: 'Esta pantalla no se cargó.', retry: 'Probar otra vez',
+  press: 'Pulsa aquí para seguir', know: 'Bueno saberlo', need: 'Necesitas', bigger: 'Ampliar', smaller: 'Reducir', screen: (name) => `Una pantalla de Connekyt: ${name}`, computer: 'Ordenador', phone: 'Teléfono', device: 'Mostrar en', read: 'Léemelo', quiet: 'Dejar de leer', lost: 'Esta pantalla no se cargó.', retry: 'Probar otra vez',
   pretend: 'Las personas y los precios de estas pantallas son ejemplos.', then: 'Después:',
   written: 'Cada paso, por *escrito*.', writtenLine: 'Para leer con calma, imprimir o enviar a alguien.', show: 'Muéstrame', stuck: '¿Aún con *dudas*?', stuckLine: 'Nuestro equipo está en Kigali, de lunes a domingo, de 9:00 a 19:00.', help: 'Buscar una respuesta', write: 'Escríbenos',
   tours: {

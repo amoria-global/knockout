@@ -5,7 +5,7 @@ export const fr: GuideWords = {
   title: 'On vous *montre*.', line: 'Choisissez ce que vous voulez faire. Nous montrons chaque bouton.',
   who: 'Qui êtes-vous ?', by: { guest: 'Je suis invité', client: 'Je réserve', photographer: 'Je photographie', organizer: 'J’organise' }, choose: 'Que voulez-vous faire ?',
   count: (n, of) => `${n} sur ${of}`, steps: (n) => `${n} étapes`, back: 'Étape précédente', next: 'Étape suivante', play: 'Lancer', stop: 'Pause', again: 'Encore une fois',
-  press: 'Appuyez ici pour continuer', screen: (name) => `Un écran de Connekyt : ${name}`, computer: 'Ordinateur', phone: 'Téléphone', device: 'Montrer sur', read: 'Lisez-le-moi', quiet: 'Arrêter la lecture', lost: 'Cet écran ne s’est pas chargé.', retry: 'Réessayer',
+  press: 'Appuyez ici pour continuer', know: 'Bon à savoir', need: 'Il vous faut', bigger: 'Agrandir', smaller: 'Réduire', screen: (name) => `Un écran de Connekyt : ${name}`, computer: 'Ordinateur', phone: 'Téléphone', device: 'Montrer sur', read: 'Lisez-le-moi', quiet: 'Arrêter la lecture', lost: 'Cet écran ne s’est pas chargé.', retry: 'Réessayer',
   pretend: 'Les personnes et les prix sur ces écrans sont des exemples.', then: 'Ensuite :',
   written: 'Chaque étape, par *écrit*.', writtenLine: 'Pour lire tranquillement, imprimer ou envoyer à quelqu’un.', show: 'Montrez-moi', stuck: 'Toujours *bloqué* ?', stuckLine: 'Notre équipe est à Kigali, du lundi au dimanche, de 9 h à 19 h.', help: 'Chercher une réponse', write: 'Nous écrire',
   tours: {

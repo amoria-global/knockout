@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { localPath } from '@/lib/i18n/paths';
 import Title from '../landing/Title';
 import { aim, lineOf, ring, through } from './camera';
-import { thenOf, type GuideWords } from './copy';
+import { NOTES, thenOf, type GuideWords } from './copy';
 import { boxOf } from './spots';
 import { picture, TOURS, WHO, type Device, type TourId } from './tours';
 
@@ -35,9 +35,10 @@ export default function Written({ c, l, device, onShow }: { c: GuideWords; l: 'e
         <div className="gd-head"><Title text={c.written} /><p>{c.writtenLine}</p></div>
         <div className="gd-all" ref={list}>{WHO.map((who) => (
           <div key={who}><h3>{c.by[who]}</h3>
-            <div className="ln-faq">{TOURS.filter((t) => t.who === who).map((t) => { const w = c.tours[t.id]; return (
+            <div className="ln-faq">{TOURS.filter((t) => t.who === who).map((t) => { const w = c.tours[t.id], more = NOTES[l][t.id]; return (
               <details key={t.id}><summary>{w.name}</summary>
-                <ol>{w.steps.map((s, i) => <li key={i}><Peek scene={t.steps[i][0]} spot={t.steps[i][1]} device={device} l={l} /><div><h4>{s[0]}</h4><p>{thenOf(s, device)}</p></div></li>)}</ol>
+                <p className="gd-need"><b>{c.need}:</b> {more.need}</p>
+                <ol>{w.steps.map((s, i) => <li key={i}><Peek scene={t.steps[i][0]} spot={t.steps[i][1]} device={device} l={l} /><div><h4>{s[0]}</h4><p>{thenOf(s, device)}</p><ul className="gd-know">{more.notes[i].map((x) => <li key={x}>{x}</li>)}</ul></div></li>)}</ol>
                 <div className="ln-acts"><button type="button" className="ln-btn ln-btn-navy" onClick={() => onShow(t.id)}>{c.show}</button><a className="ln-text" href={localPath(t.go, l)}>{w.go}</a></div>
               </details>
             ); })}</div>

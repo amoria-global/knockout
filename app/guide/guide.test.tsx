@@ -14,7 +14,7 @@ vi.mock('../providers/AuthProvider', () => ({ useAuth: () => ({ user: who.user }
 vi.mock('../components/navbar', () => ({ default: () => null }));
 vi.mock('../landing/hooks', () => ({ useCalm: () => who.calm, useSeen: () => true }));
 import { aim, CLOSE, reading, ring, through, travel } from './camera';
-import { GUIDE_COPY } from './copy';
+import { GUIDE_COPY, NOTES } from './copy';
 import Guide from './Guide';
 import { guideMetadata } from './server';
 import { boxOf } from './spots';
@@ -42,16 +42,25 @@ const en = GUIDE_COPY.en.tours;
 describe('a tour', () => {
   it('plays by itself from the first button to the real page', async () => {
     await show(); expect(now()).toBe(en.photos.steps[0][0]); expect(screen()).toBe(picture('home', 'd', 'en', 'light'));
-    await pass(3800); expect(host.querySelector('.gd-spot')).not.toBeNull(); await pass(8800); expect(now()).toBe(en.photos.steps[1][0]); expect(screen()).toBe(picture('mirror', 'd', 'en', 'light'));
-    await pass(60000); expect(host.querySelector('.gd-end a')?.getAttribute('href')).toBe('/user/find-my-photos'); expect(host.querySelector('.gd-spot')).toBeNull();
+    await pass(3800); expect(host.querySelector('.gd-spot')).not.toBeNull(); await pass(16500); expect(now()).toBe(en.photos.steps[1][0]); expect(screen()).toBe(picture('mirror', 'd', 'en', 'light'));
+    await pass(100000); expect(host.querySelector('.gd-end a')?.getAttribute('href')).toBe('/user/find-my-photos'); expect(host.querySelector('.gd-spot')).toBeNull();
   });
   it('waits when it is paused, and then goes on at a press of the circled button', async () => {
     await show(); await press(label('Pause')); await pass(30000); expect(now()).toBe(en.photos.steps[0][0]);
     await press(label('Press here to go on')); await pass(700); expect(now()).toBe(en.photos.steps[1][0]); await press(label('One step back')); expect(now()).toBe(en.photos.steps[0][0]); expect(label('One step back').disabled).toBe(true);
   });
   it('plays the same tour again when it is chosen again, and after its end', async () => {
-    await show(); await pass(4000); await word('Find my photos'); await pass(12600); expect(now()).toBe(en.photos.steps[1][0]);
-    await pass(60000); await word('Once more'); await pass(12600); expect(now()).toBe(en.photos.steps[1][0]);
+    await show(); await pass(4000); await word('Find my photos'); await pass(20400); expect(now()).toBe(en.photos.steps[1][0]);
+    await pass(100000); await word('Once more'); await pass(20400); expect(now()).toBe(en.photos.steps[1][0]);
+  });
+  it('waits while somebody points at the notes', async () => {
+    await show(); await pass(3800); const note = host.querySelector('.gd-more')!; expect(note.textContent).toContain(NOTES.en.photos.notes[0][0]); expect(note.textContent).toContain(NOTES.en.photos.need);
+    const over = (type: string) => act(async () => { const e = new MouseEvent(type, { bubbles: true, relatedTarget: document.body }); Object.defineProperty(e, 'pointerType', { value: 'mouse' }); note.dispatchEvent(e); });
+    await over('pointerover'); await pass(40000); expect(now()).toBe(en.photos.steps[0][0]); await over('pointerout'); await pass(16500); expect(now()).toBe(en.photos.steps[1][0]);
+  });
+  it('fills the whole window, and Escape gives the page back', async () => {
+    await show(); await word('Make it bigger'); expect(host.querySelector('.gd-show[data-big]')).not.toBeNull(); expect(document.documentElement.style.overflow).toBe('hidden');
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }); expect(host.querySelector('[data-big]')).toBeNull(); expect(document.documentElement.style.overflow).toBe('');
   });
   it('goes one step with the arrow keys', async () => {
     await show(); await press(label('Pause')); const key = (k: string) => act(async () => { host.querySelector('.gd-ctl')!.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
@@ -95,6 +104,12 @@ describe('the ten tours', () => {
         const b = boxOf(scene, d, l, spot), at = `${scene} ${spot} ${d} ${l}`; expect(b, at).not.toBeNull(); expect(b![0] + b![2], at).toBeLessThanOrEqual(1.01); expect(b![1] + b![3], at).toBeLessThanOrEqual(1.01); expect(Math.min(...b!), at).toBeGreaterThanOrEqual(-0.01);
         for (const th of ['light', 'dark'] as const) expect(fs.existsSync(`public${picture(scene, d, l, th)}`), picture(scene, d, l, th)).toBe(true);
       }
+    }
+  });
+  it('say for every step what is good to know, and what one needs before, with the rules of the Help Center', () => {
+    for (const l of ['en', 'fr', 'es'] as const) {
+      for (const t of TOURS) { const m = NOTES[l][t.id]; expect(m.need.length, `${l} ${t.id}`).toBeGreaterThan(10); expect(m.notes, `${l} ${t.id}`).toHaveLength(t.steps.length); for (const x of m.notes) expect(x.length).toBe(2); }
+      const s = JSON.stringify(NOTES[l]); expect(s).not.toMatch(/[–—]|Amoria|KYC/); const b = NOTES[l].book.notes; expect(b[5][1]).toMatch(/7.*3.*7.*3/); expect(b[7].join()).toMatch(/7.*7/); expect(NOTES[l].join.notes[2][0]).toContain('5'); expect(NOTES[l].join.notes[4][0]).toContain('24');
     }
   });
   it('stand in the page in words before anything runs', () => { const html = renderToString(<Guide />); for (const t of Object.values(en)) for (const s of t.steps) expect(html).toContain(s[0].replace(/&/g, '&amp;')); });

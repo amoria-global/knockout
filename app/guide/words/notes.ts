@@ -1,0 +1,238 @@
+import type { ActiveLocale } from '@/i18n';
+import type { TourId } from '../tours';
+
+/** What one needs before a tour, and for each of its steps what is good to know. Every rule here also stands in the Help Center (app/help/words): change both. */
+export interface TourNotes { need: string; notes: string[][] }
+
+const en: Record<TourId, TourNotes> = {
+  photos: { need: 'A selfie, or a photo of yourself. No account.', notes: [
+    ['It works on any phone, tablet or computer.', 'Only public events are searched. For a private event, ask the host for the link.'],
+    ['Your browser may ask if we can use the camera. Press Allow.', 'Take off your sunglasses, and be alone in the picture.'],
+    ['Nobody else gets to see your selfie.', 'Nothing found? Photographers add their photos after the event, so come back in a few days, or try another selfie.'],
+    ['You can pay with Mobile Money, Visa or Mastercard.', 'You paid and nothing happens? Do not pay again. Look at your phone for a request that waits for your PIN, then look in your email.'],
+    ['You lost the code? Choose to unlock with your email, and write the one you used when you paid.', 'The photos are for you and your family. For advertising, ask the photographer for a license.'],
+  ] },
+  live: { need: 'A good internet connection. No account to watch a free event.', notes: [
+    ['You can watch on a phone, a tablet, a computer or a TV.', 'A private event is not in the list. Open it with the link your host sent you.'],
+    ['Open an event that has not started yet to see its day and its hour.', 'You can save an event and find it again later.'],
+    ['Does it need a ticket? Get it before the start, so that you miss nothing.', 'If the picture stops, go closer to your router or use mobile data, then load the page again.'],
+    ['Be kind in the chat. Everybody who watches can read it.', 'Is the picture black? Close any tool that takes screenshots or records the screen, and it comes back.'],
+    ['You can do this from anywhere, also when you cannot be there yourself.', 'The button stands on the page of the event, next to Watch live.'],
+    ['Write your name, so they know who it is from.', 'You see the finished card before anything is sent.'],
+  ] },
+  join: { need: 'An email address you can open now. We send a code there.', notes: [
+    ['You already have an account? Press Log In, right next to it.', 'The website and the app use the same account.'],
+    ['Choose photos to book somebody and to buy photos.', 'Choose the photographer if you want to sell your work, and the organizer if you plan events and sell tickets.'],
+    ['The code works for 5 minutes. If you asked twice, use only the last one.', 'No code? Look in the spam folder first.'],
+    ['Press Show to read the password while you type it.', 'After 10 wrong tries the login pauses. Wait five minutes, then try again.'],
+    ['You get a link by email, or a code by SMS. The link works once, and for 24 hours.', 'Nobody from Connekyt ever asks for your password, your code or your PIN.'],
+  ] },
+  book: { need: 'The day, the place, and an idea of what you can pay.', notes: [
+    ['Look in the portfolio for an event like yours.', 'Press the heart to keep somebody for later.'],
+    ['The next free Saturdays stand above the calendar.', 'You are not sure of the day yet? Write to the photographer first.'],
+    ['Compare three things: the hours, the number of photos, and the day they are ready.', 'Nothing fits? Say what you need and what you can pay. The field for it stands below the packages.'],
+    ['Choose the kind of event and when it starts.', 'Under Add more you can write how many guests come, when it ends, and special wishes.'],
+    ['No account yet? Create one here. What you chose is kept.', 'You pay nothing yet. The photographer has to say yes first.'],
+    ['Read it before you sign: the day, the place, the price, and when the photos come.', 'You can cancel. More than 7 days before, you get everything back except 3 percent. From 7 to 3 days before, half. After that, nothing.'],
+    ['Paying with Mobile Money? Your phone asks for your PIN. Type it only there.', 'Nothing happened? Do not pay again. Look at your phone and in your email first.'],
+    ['Something is not as you agreed? Report it on the page of your event within 7 days.', 'When you confirm the photos, the photographer gets the last part of the money. Without an answer, that happens after 7 days.'],
+  ] },
+  home: { need: 'Your account. Log in first.', notes: [
+    ['Is it still empty? It fills itself after your first booking or your first photos.', 'The logo at the top left always brings you back to the website.'],
+    ['The number tells you how many are new.', 'In Preferences you choose what we also send by email.'],
+    ['You find all your payments, each with a receipt, under Payments.', 'No yellow button means you owe nothing.'],
+    ['You can choose English, French or Spanish.', 'Prices change to your own money. Before you confirm, you see the currency you really pay.'],
+    ['You do not find something? Press the magnifying glass and write what you look for.', 'The User Guide stands in this menu too.'],
+    ['Turn on the second step under Security. Then nobody gets in with your password alone.', 'You can also delete your account there, once no money and no booking is open.'],
+  ] },
+  photobook: { need: 'Photos in your account, from a booking or an album.', notes: [
+    ['No photos yet? They appear in your account when your photographer delivers them.', 'You can make as many books as you like.'],
+    ['You pressed a wrong one? Press it again to take it out.', 'All photos in one book come from one photographer, because that person makes it.'],
+    ['You are not sure yet? Create the book now, and send it later.', 'Ask your photographer about the price and the delivery in Messages.'],
+  ] },
+  ready: { need: 'A clear photo of you, some of your best work, and your prices.', notes: [
+    ['You confirm your email with a code of 6 numbers.', 'You do not have to finish everything today.'],
+    ['Use good light, and look at the camera. No group photo, and no logo.', 'This is the first thing a client sees of you.'],
+    ['The circle shows how much is done.', 'Clients can book you once our team has looked at your profile.'],
+    ['Show different kinds of events, so that people find one like theirs.', 'Upload only photos that you took yourself.'],
+    ['Write clearly what is inside: the hours, the number of photos, and the day they are ready. It goes into your contract.', 'We tell you as soon as people can book you.'],
+  ] },
+  work: { need: 'A profile that our team has approved.', notes: [
+    ['Answer quickly. The client asks several photographers and chooses one.', 'You have no time that day? Press Not this time.'],
+    ['Check the day, the place and the price before you sign.', 'Wait until the first part is paid. Only then is the day fixed.'],
+    ['The day you promised stands in your contract.', 'Are you late? Write to the client before they ask.'],
+    ['Stay on the page until every photo is marked as done.', 'If one stays behind, choose it again.'],
+    ['A part is held until your photos are delivered. The last part comes when the client confirms them, or after 7 days.', 'Gifts and sold photos also arrive here.'],
+    ['You confirm your identity only once.', 'Never give the code to anybody, also not to somebody who says they are from Connekyt.'],
+  ] },
+  plan: { need: 'The name, the day and the place of your event.', notes: [
+    ['You can change the details later.', 'You find all your events here, those to come and those that have been.'],
+    ['Choose the studio for portraits and products, and the event for everything with guests.', 'If you let photographers come to you, you see who said yes and choose one.'],
+    ['Is it private? Then it is not on the events page, and only people with your link or your code can see it.', 'A good picture helps people to recognize your event.'],
+    ['Print it on the invitation, or put it on the tables.', 'Try it once with your own phone before you print it.'],
+    ['At a wedding these are wishes. At other events they are moments.', 'What you approve, your guests can see. Everything else stays with you.'],
+  ] },
+  air: { need: 'A phone or a computer with a camera, and good internet.', notes: [
+    ['Your guests need no account to watch a free event.', 'Try the internet at the place before the day comes.'],
+    ['A wide picture looks best.', 'The kind of event decides how the page looks, so choose the right one.'],
+    ['Camera, sound and internet each have a light. Wait until all three are green.', 'Put the phone on a stand, and plug it in.'],
+    ['You can do this before the show and while it runs.', 'A private event opens only for people who have your link or your code.'],
+    ['You can read the messages again and download the videos.', 'You decide which ones the others see.'],
+  ] },
+};
+
+const fr: Record<TourId, TourNotes> = {
+  photos: { need: 'Un selfie, ou une photo de vous. Pas de compte.', notes: [
+    ['Cela marche sur tout téléphone, tablette ou ordinateur.', 'Nous cherchons seulement dans les événements publics. Pour un événement privé, demandez le lien à l’hôte.'],
+    ['Votre navigateur peut demander l’accès à l’appareil photo. Appuyez sur Autoriser.', 'Enlevez vos lunettes de soleil, et soyez seul sur l’image.'],
+    ['Personne d’autre ne voit votre selfie.', 'Rien trouvé ? Les photographes ajoutent leurs photos après l’événement. Revenez dans quelques jours, ou essayez un autre selfie.'],
+    ['Vous pouvez payer par Mobile Money, Visa ou Mastercard.', 'Vous avez payé et rien ne se passe ? Ne payez pas encore une fois. Regardez si votre téléphone attend votre code PIN, puis regardez vos e-mails.'],
+    ['Code perdu ? Choisissez de déverrouiller avec votre e-mail, et écrivez celui du paiement.', 'Les photos sont pour vous et votre famille. Pour une publicité, demandez une licence au photographe.'],
+  ] },
+  live: { need: 'Une bonne connexion. Pas de compte pour un événement gratuit.', notes: [
+    ['Vous pouvez regarder sur un téléphone, une tablette, un ordinateur ou une télé.', 'Un événement privé n’est pas dans la liste. Ouvrez-le avec le lien envoyé par l’hôte.'],
+    ['Ouvrez un événement qui n’a pas commencé pour voir son jour et son heure.', 'Vous pouvez enregistrer un événement et le retrouver plus tard.'],
+    ['Il faut un billet ? Prenez-le avant le début, pour ne rien manquer.', 'Si l’image s’arrête, approchez-vous de votre box ou passez aux données mobiles, puis rechargez la page.'],
+    ['Soyez aimable dans le chat. Tous ceux qui regardent peuvent le lire.', 'L’image est noire ? Fermez tout outil qui fait des captures ou enregistre l’écran, et elle revient.'],
+    ['Vous pouvez le faire de partout, même si vous ne pouvez pas venir.', 'Le bouton est sur la page de l’événement, à côté de celui du direct.'],
+    ['Écrivez votre nom, pour qu’ils sachent de qui cela vient.', 'Vous voyez la carte finie avant que rien ne parte.'],
+  ] },
+  join: { need: 'Une adresse e-mail que vous pouvez ouvrir maintenant. Nous y envoyons un code.', notes: [
+    ['Vous avez déjà un compte ? Appuyez sur Connexion, juste à côté.', 'Le site et l’application utilisent le même compte.'],
+    ['Choisissez les photos pour réserver quelqu’un et acheter des photos.', 'Choisissez le photographe pour vendre votre travail, et l’organisateur pour préparer des événements et vendre des billets.'],
+    ['Le code marche 5 minutes. Si vous en avez demandé deux, prenez seulement le dernier.', 'Pas de code ? Regardez d’abord dans les spams.'],
+    ['Appuyez sur Afficher pour lire le mot de passe pendant que vous l’écrivez.', 'Après 10 essais manqués, la connexion fait une pause. Attendez cinq minutes, puis réessayez.'],
+    ['Vous recevez un lien par e-mail, ou un code par SMS. Le lien marche une fois, pendant 24 heures.', 'Personne de Connekyt ne demande jamais votre mot de passe, votre code ou votre PIN.'],
+  ] },
+  book: { need: 'Le jour, le lieu, et une idée de ce que vous pouvez payer.', notes: [
+    ['Cherchez dans le portfolio un événement comme le vôtre.', 'Appuyez sur le cœur pour garder quelqu’un pour plus tard.'],
+    ['Les prochains samedis libres sont au-dessus du calendrier.', 'Vous n’êtes pas encore sûr du jour ? Écrivez d’abord au photographe.'],
+    ['Comparez trois choses : les heures, le nombre de photos, et le jour où elles sont prêtes.', 'Rien ne convient ? Dites ce qu’il vous faut et ce que vous pouvez payer. La case est sous les formules.'],
+    ['Choisissez le genre d’événement et l’heure du début.', 'Vous pouvez aussi ajouter le nombre d’invités, l’heure de fin et des souhaits particuliers.'],
+    ['Pas encore de compte ? Créez-le ici. Vos choix sont gardés.', 'Vous ne payez rien pour l’instant. Le photographe doit d’abord dire oui.'],
+    ['Lisez avant de signer : le jour, le lieu, le prix, et quand les photos arrivent.', 'Vous pouvez annuler. Plus de 7 jours avant, tout vous revient sauf 3 pour cent. De 7 à 3 jours avant, la moitié. Après, rien.'],
+    ['Vous payez par Mobile Money ? Votre téléphone demande votre PIN. Écrivez-le seulement là.', 'Rien ne se passe ? Ne payez pas encore une fois. Regardez d’abord votre téléphone et vos e-mails.'],
+    ['Quelque chose n’est pas comme convenu ? Signalez-le sur la page de votre événement dans les 7 jours.', 'Quand vous confirmez les photos, le photographe reçoit la dernière part. Sans réponse, cela se fait après 7 jours.'],
+  ] },
+  home: { need: 'Votre compte. Connectez-vous d’abord.', notes: [
+    ['C’est encore vide ? Cela se remplit après votre première réservation ou vos premières photos.', 'Le logo en haut à gauche vous ramène toujours au site.'],
+    ['Le chiffre dit combien sont nouvelles.', 'Dans les préférences, vous choisissez ce que nous envoyons aussi par e-mail.'],
+    ['Tous vos paiements, chacun avec son reçu, sont sous Paiements.', 'Pas de bouton jaune ? Alors vous ne devez rien.'],
+    ['Vous pouvez choisir le français, l’anglais ou l’espagnol.', 'Les prix passent dans votre monnaie. Avant de confirmer, vous voyez la monnaie que vous payez vraiment.'],
+    ['Vous ne trouvez pas quelque chose ? Appuyez sur la loupe et écrivez ce que vous cherchez.', 'Le mode d’emploi est aussi dans ce menu.'],
+    ['Activez la deuxième étape sous Sécurité. Alors personne n’entre avec votre seul mot de passe.', 'Vous pouvez aussi y supprimer votre compte, quand aucun paiement ni réservation n’est ouvert.'],
+  ] },
+  photobook: { need: 'Des photos dans votre compte, d’une réservation ou d’un album.', notes: [
+    ['Pas encore de photos ? Elles arrivent dans votre compte quand votre photographe les livre.', 'Vous pouvez faire autant de livres que vous voulez.'],
+    ['Vous vous êtes trompé de photo ? Appuyez encore une fois pour l’enlever.', 'Toutes les photos d’un livre viennent d’un seul photographe, car c’est cette personne qui le fait.'],
+    ['Pas encore sûr ? Créez le livre maintenant, et envoyez-le plus tard.', 'Demandez le prix et la livraison à votre photographe dans les messages.'],
+  ] },
+  ready: { need: 'Une photo nette de vous, vos plus belles images, et vos prix.', notes: [
+    ['Vous confirmez votre e-mail avec un code de 6 chiffres.', 'Vous n’avez pas besoin de tout finir aujourd’hui.'],
+    ['Prenez une bonne lumière, et regardez l’appareil. Pas de photo de groupe, pas de logo.', 'C’est la première chose qu’un client voit de vous.'],
+    ['Le cercle montre ce qui est déjà fait.', 'On peut vous réserver une fois que notre équipe a regardé votre profil.'],
+    ['Montrez des événements différents, pour que chacun en trouve un comme le sien.', 'Mettez seulement des photos que vous avez prises vous-même.'],
+    ['Écrivez clairement ce qui est compris : les heures, le nombre de photos, et le jour où elles sont prêtes. Cela entre dans votre contrat.', 'Nous vous prévenons dès qu’on peut vous réserver.'],
+  ] },
+  work: { need: 'Un profil que notre équipe a approuvé.', notes: [
+    ['Répondez vite. Le client demande à plusieurs photographes et en choisit un.', 'Vous n’êtes pas libre ce jour-là ? Dites-le avec l’autre bouton.'],
+    ['Vérifiez le jour, le lieu et le prix avant de signer.', 'Attendez que la première partie soit payée. C’est seulement alors que le jour est fixé.'],
+    ['Le jour que vous avez promis est dans votre contrat.', 'Vous êtes en retard ? Écrivez au client avant qu’il ne demande.'],
+    ['Restez sur la page jusqu’à ce que chaque photo soit marquée comme terminée.', 'S’il en reste une, choisissez-la encore une fois.'],
+    ['Une part est gardée jusqu’à la livraison de vos photos. La dernière vient quand le client les confirme, ou après 7 jours.', 'Les cadeaux et les photos vendues arrivent ici aussi.'],
+    ['Vous confirmez votre identité une seule fois.', 'Ne donnez jamais le code, même à quelqu’un qui dit être de Connekyt.'],
+  ] },
+  plan: { need: 'Le nom, le jour et le lieu de votre événement.', notes: [
+    ['Vous pourrez changer les détails plus tard.', 'Tous vos événements sont ici, ceux qui viennent et ceux qui sont passés.'],
+    ['Prenez le studio pour les portraits et les produits, et l’événement pour tout ce qui a des invités.', 'Si vous laissez venir les photographes, vous voyez qui a dit oui et vous en choisissez un.'],
+    ['C’est privé ? Alors il n’est pas sur la page des événements, et seules les personnes avec votre lien ou votre code le voient.', 'Une belle image aide les gens à reconnaître votre événement.'],
+    ['Imprimez-le sur l’invitation, ou posez-le sur les tables.', 'Essayez-le une fois avec votre téléphone avant d’imprimer.'],
+    ['À un mariage, ce sont des vœux. Aux autres événements, ce sont des moments.', 'Ce que vous acceptez, vos invités le voient. Le reste est seulement pour vous.'],
+  ] },
+  air: { need: 'Un téléphone ou un ordinateur avec caméra, et une bonne connexion.', notes: [
+    ['Vos invités n’ont pas besoin de compte pour un événement gratuit.', 'Essayez la connexion sur place avant le jour.'],
+    ['Une image large est la plus belle.', 'Le genre d’événement décide de l’allure de la page. Choisissez donc le bon.'],
+    ['Caméra, son et internet ont chacun une lumière. Attendez que les trois soient vertes.', 'Posez le téléphone sur un pied, et branchez-le.'],
+    ['Vous pouvez le faire avant le direct et pendant.', 'Un événement privé s’ouvre seulement avec votre lien ou votre code.'],
+    ['Vous pouvez relire les messages et télécharger les vidéos.', 'C’est vous qui décidez de ce que les autres voient.'],
+  ] },
+};
+
+const es: Record<TourId, TourNotes> = {
+  photos: { need: 'Un selfie, o una foto tuya. Sin cuenta.', notes: [
+    ['Funciona en cualquier teléfono, tableta u ordenador.', 'Solo buscamos en eventos públicos. Para un evento privado, pide el enlace al anfitrión.'],
+    ['Tu navegador puede preguntar si usamos la cámara. Pulsa Permitir.', 'Quítate las gafas de sol, y sal tú solo en la imagen.'],
+    ['Nadie más ve tu selfie.', '¿No hay nada? Los fotógrafos añaden sus fotos después del evento. Vuelve en unos días, o prueba con otro selfie.'],
+    ['Puedes pagar con Mobile Money, Visa o Mastercard.', '¿Pagaste y no pasa nada? No pagues otra vez. Mira si tu teléfono espera tu PIN, y después mira tu correo.'],
+    ['¿Perdiste el código? Elige abrir con tu correo, y escribe el que usaste al pagar.', 'Las fotos son para ti y tu familia. Para publicidad, pide una licencia al fotógrafo.'],
+  ] },
+  live: { need: 'Una buena conexión. Sin cuenta para un evento gratis.', notes: [
+    ['Puedes mirar en un teléfono, una tableta, un ordenador o una tele.', 'Un evento privado no está en la lista. Ábrelo con el enlace que te envió el anfitrión.'],
+    ['Abre un evento que aún no ha empezado para ver su día y su hora.', 'Puedes guardar un evento y volver a encontrarlo más tarde.'],
+    ['¿Pide entrada? Consíguela antes del comienzo, para no perderte nada.', 'Si la imagen se para, acércate a tu router o usa datos móviles, y carga la página otra vez.'],
+    ['Sé amable en el chat. Lo pueden leer todos los que miran.', '¿La imagen está negra? Cierra cualquier programa que haga capturas o grabe la pantalla, y vuelve.'],
+    ['Puedes hacerlo desde cualquier lugar, también si no puedes ir.', 'El botón está en la página del evento, junto al del directo.'],
+    ['Escribe tu nombre, para que sepan de quién es.', 'Ves la tarjeta terminada antes de que se envíe nada.'],
+  ] },
+  join: { need: 'Un correo que puedas abrir ahora. Allí enviamos un código.', notes: [
+    ['¿Ya tienes cuenta? Pulsa Entrar, justo al lado.', 'La web y la aplicación usan la misma cuenta.'],
+    ['Elige las fotos para reservar a alguien y comprar fotos.', 'Elige el fotógrafo si quieres vender tu trabajo, y el organizador si preparas eventos y vendes entradas.'],
+    ['El código sirve durante 5 minutos. Si pediste dos, usa solo el último.', '¿No llega el código? Mira primero en el correo no deseado.'],
+    ['Pulsa Mostrar para leer la contraseña mientras la escribes.', 'Después de 10 intentos fallidos hay una pausa. Espera cinco minutos y prueba otra vez.'],
+    ['Recibes un enlace por correo, o un código por SMS. El enlace sirve una vez, durante 24 horas.', 'Nadie de Connekyt te pide nunca tu contraseña, tu código o tu PIN.'],
+  ] },
+  book: { need: 'El día, el lugar, y una idea de lo que puedes pagar.', notes: [
+    ['Busca en el portafolio un evento como el tuyo.', 'Pulsa el corazón para guardar a alguien para después.'],
+    ['Los próximos sábados libres están encima del calendario.', '¿Aún no sabes el día? Escribe primero al fotógrafo.'],
+    ['Compara tres cosas: las horas, el número de fotos, y el día en que están listas.', '¿Nada encaja? Di qué necesitas y cuánto puedes pagar. El campo está debajo de los paquetes.'],
+    ['Elige el tipo de evento y la hora a la que empieza.', 'También puedes añadir cuántos invitados vienen, cuándo termina y deseos especiales.'],
+    ['¿Aún no tienes cuenta? Créala aquí. Lo que elegiste se guarda.', 'Todavía no pagas nada. Primero el fotógrafo tiene que decir que sí.'],
+    ['Léelo antes de firmar: el día, el lugar, el precio y cuándo llegan las fotos.', 'Puedes cancelar. Más de 7 días antes, recuperas todo menos el 3 por ciento. De 7 a 3 días antes, la mitad. Después, nada.'],
+    ['¿Pagas con Mobile Money? Tu teléfono te pide el PIN. Escríbelo solo allí.', '¿No pasa nada? No pagues otra vez. Mira primero tu teléfono y tu correo.'],
+    ['¿Algo no es como acordasteis? Avisa en la página de tu evento en los 7 días siguientes.', 'Cuando confirmas las fotos, el fotógrafo recibe la última parte. Sin respuesta, eso ocurre a los 7 días.'],
+  ] },
+  home: { need: 'Tu cuenta. Entra primero.', notes: [
+    ['¿Aún está vacío? Se llena con tu primera reserva o tus primeras fotos.', 'El logo de arriba a la izquierda siempre te lleva a la web.'],
+    ['El número dice cuántas son nuevas.', 'En las preferencias eliges qué te enviamos también por correo.'],
+    ['Todos tus pagos, cada uno con su recibo, están en Pagos.', '¿No hay botón amarillo? Entonces no debes nada.'],
+    ['Puedes elegir español, inglés o francés.', 'Los precios cambian a tu moneda. Antes de confirmar ves la moneda en la que pagas de verdad.'],
+    ['¿No encuentras algo? Pulsa la lupa y escribe lo que buscas.', 'La guía de uso también está en este menú.'],
+    ['Activa el segundo paso en Seguridad. Así nadie entra solo con tu contraseña.', 'Allí también puedes borrar tu cuenta, cuando no haya dinero ni reservas pendientes.'],
+  ] },
+  photobook: { need: 'Fotos en tu cuenta, de una reserva o de un álbum.', notes: [
+    ['¿Aún no hay fotos? Aparecen en tu cuenta cuando tu fotógrafo las entrega.', 'Puedes hacer todos los libros que quieras.'],
+    ['¿Pulsaste una que no era? Púlsala otra vez para quitarla.', 'Todas las fotos de un libro son de un solo fotógrafo, porque esa persona lo hace.'],
+    ['¿Aún no lo tienes claro? Crea el libro ahora y envíalo después.', 'Pregunta a tu fotógrafo por el precio y la entrega en los mensajes.'],
+  ] },
+  ready: { need: 'Una foto clara de ti, tus mejores trabajos y tus precios.', notes: [
+    ['Confirmas tu correo con un código de 6 números.', 'No tienes que terminarlo todo hoy.'],
+    ['Usa buena luz, y mira a la cámara. Sin foto de grupo y sin logo.', 'Es lo primero que un cliente ve de ti.'],
+    ['El círculo muestra cuánto está hecho.', 'Te pueden reservar cuando nuestro equipo ha mirado tu perfil.'],
+    ['Muestra eventos distintos, para que cada persona encuentre uno como el suyo.', 'Sube solo fotos que hayas hecho tú.'],
+    ['Escribe claro qué incluye: las horas, el número de fotos y el día en que están listas. Eso va en tu contrato.', 'Te avisamos en cuanto te puedan reservar.'],
+  ] },
+  work: { need: 'Un perfil aprobado por nuestro equipo.', notes: [
+    ['Responde pronto. El cliente pregunta a varios fotógrafos y elige uno.', '¿No puedes ese día? Dilo con el otro botón.'],
+    ['Comprueba el día, el lugar y el precio antes de firmar.', 'Espera a que se pague la primera parte. Solo entonces el día es seguro.'],
+    ['El día que prometiste está en tu contrato.', '¿Vas con retraso? Escribe al cliente antes de que pregunte.'],
+    ['Quédate en la página hasta que cada foto esté marcada como terminada.', 'Si una se queda atrás, elígela otra vez.'],
+    ['Una parte se guarda hasta que entregas tus fotos. La última llega cuando el cliente las confirma, o a los 7 días.', 'Los regalos y las fotos vendidas también llegan aquí.'],
+    ['Confirmas tu identidad una sola vez.', 'No des nunca el código, tampoco a quien diga ser de Connekyt.'],
+  ] },
+  plan: { need: 'El nombre, el día y el lugar de tu evento.', notes: [
+    ['Puedes cambiar los detalles más tarde.', 'Aquí están todos tus eventos, los que vienen y los que ya pasaron.'],
+    ['Elige el estudio para retratos y productos, y el evento para todo lo que tiene invitados.', 'Si dejas que vengan los fotógrafos, ves quién dijo que sí y eliges uno.'],
+    ['¿Es privado? Entonces no está en la página de eventos, y solo lo ven las personas con tu enlace o tu código.', 'Una buena imagen ayuda a reconocer tu evento.'],
+    ['Imprímelo en la invitación, o ponlo en las mesas.', 'Pruébalo una vez con tu teléfono antes de imprimirlo.'],
+    ['En una boda son deseos. En otros eventos son momentos.', 'Lo que apruebas lo ven tus invitados. Lo demás se queda contigo.'],
+  ] },
+  air: { need: 'Un teléfono o un ordenador con cámara, y buena conexión.', notes: [
+    ['Tus invitados no necesitan cuenta para ver un evento gratis.', 'Prueba la conexión en el lugar antes de que llegue el día.'],
+    ['Una imagen ancha queda mejor.', 'El tipo de evento decide cómo se ve la página, así que elige el correcto.'],
+    ['Cámara, sonido e internet tienen cada uno una luz. Espera a que las tres estén verdes.', 'Pon el teléfono en un soporte, y enchúfalo.'],
+    ['Puedes hacerlo antes del directo y mientras dura.', 'Un evento privado solo se abre con tu enlace o tu código.'],
+    ['Puedes volver a leer los mensajes y descargar los vídeos.', 'Tú decides cuáles ven los demás.'],
+  ] },
+};
+
+export const NOTES: Record<ActiveLocale, Record<TourId, TourNotes>> = { en, fr, es };
