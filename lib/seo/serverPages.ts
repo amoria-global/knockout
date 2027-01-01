@@ -8,12 +8,12 @@ import { pathLocale } from '@/lib/i18n/paths';
 const PAGES = new Set([
   '/', '/user/photographers', '/user/events', '/user/find-my-photos', '/user/about', '/user/help-center', '/user/photographer-guide',
   '/user/trust-safety', '/user/privacy-policy', '/user/terms-of-service', '/user/contact_us', '/user/hall-of-fame', '/explore', '/wedding-photographers-in-kigali',
-  '/get-app', '/explore/license', '/user/donations', '/user/help/booking', '/user/help/my-account', '/user/help/payment', '/user/help/payment-methods',
-  '/user/help/security', '/user/help/technical-support', '/features',
+  '/get-app', '/explore/license', '/user/donations', '/user/help/payment-methods',
+  '/features',
 ]);
 
-/** One photographer's page, one event's page and one album's page, by their names in the address. */
-const ONE_OF_MANY = /^\/(photographers|features|user\/events|user\/browse-photos)\/[^/]+$/;
+/** One photographer's page, one event's page, one subject of the Help Center and one album's page, by their names in the address. */
+const ONE_OF_MANY = /^\/(photographers|features|user\/events|user\/help|user\/browse-photos)\/[^/]+$/;
 /** Screens that live beside the events: buying, joining and watching depend on the visitor. */
 const NOT_AN_EVENT = /^\/user\/(events\/(join-event|join-package|livestream|live-stream|view-event)|browse-photos\/(recover|purchase))$/;
 

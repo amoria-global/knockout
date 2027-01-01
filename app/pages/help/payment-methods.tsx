@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { localPath } from '@/lib/i18n/paths';
 import { usePaymentOptions } from '@/lib/payments/usePaymentOptions';
 import { CONTACT } from '@/lib/seo/facts';
 import { THEME_SCRIPT, useThemedPage } from '@/lib/theme/theme';
@@ -40,7 +41,7 @@ export default function PaymentMethodsHelp() {
         <section className="hp-top" aria-labelledby="hp-title">
           <div className="ln-in">
             <div>
-              <p><a className="ln-text" href="/user/help-center">{c.back}</a></p>
+              <p><a className="ln-text" href={localPath('/user/help-center', locale)}>{c.back}</a></p>
               <Title as="h1" id="hp-title" text={c.title} />
               <p className="hp-line">{c.line}</p>
               <ul className="hp-cards" aria-label={c.cardsLabel}>{(['momo', 'airtel', 'visa', 'mastercard'] as const).map((w) => <li key={w}><PayCard way={w} /></li>)}</ul>

@@ -1,0 +1,45 @@
+/* Donate: a basket that is woven while you choose. Colours, headings and buttons come from app/styles/base.css. */
+.gv h1 { font-size: var(--ck-h1); line-height: 1.04; }
+.gv-top { position: relative; isolation: isolate; overflow: clip; background: radial-gradient(46% 62% at 33% 66%, #fff 0, transparent 100%), #dfe8f7; }
+[data-ck-theme="dark"] .gv-top { background: radial-gradient(44% 60% at 33% 66%, #24406f 0, transparent 100%), #0b111d; }
+.gv-top > .ln-in { display: grid; grid-template-columns: minmax(0, 1fr) min(46%, 520px); grid-template-rows: auto 1fr; gap: 0 clamp(24px, 4vw, 64px); align-items: start; min-height: min(840px, calc(100vh - 64px)); padding-block: clamp(30px, 5vh, 58px) 44px; }
+.gv-top header p { max-width: 29em; margin-top: 14px; font-size: 19px; color: var(--soft); text-wrap: pretty; }
+.gv-basket { position: relative; align-self: stretch; min-height: 440px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .gv-basket:active { cursor: grabbing; }
+.gv-basket canvas { position: absolute; inset: 0 0 34px; width: 100%; height: calc(100% - 34px); opacity: 0; transition: opacity .5s; } .gv-basket canvas[data-on] { opacity: 1; }
+.gv-basket p { position: absolute; inset: auto 0 0; text-align: center; font-size: 17px; color: var(--soft); } .gv-basket b { color: var(--ink); }
+
+/* The form */
+.gv-form { grid-column: 2; grid-row: 1 / span 2; padding: clamp(20px, 2.2vw, 32px); background: var(--card); border-radius: var(--ck-card); box-shadow: 0 0 0 1px var(--rule), 0 44px 80px -46px rgba(3, 12, 36, .7); }
+.gv-form form, .gv-done { display: grid; gap: 15px; outline: 0; } .gv-form form { animation: gv-in .4s var(--out); } @keyframes gv-in { from { opacity: 0; translate: 22px 0; } }
+.gv-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .gv .gv-head h2 { font-size: 26px; line-height: 1.15; } .gv :is(.gv-head h2, .gv-done):focus-visible { outline: none; }
+.gv-head select { min-height: 42px; padding: 4px 34px 4px 15px; font: inherit; font-weight: 700; color: var(--ink); background-color: transparent; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-position: right 20px center, right 14px center; background-size: 6px 6px; background-repeat: no-repeat; border: 1.5px solid var(--edge); border-radius: 999px; appearance: none; cursor: pointer; } .gv-head option { color: #14181f; background: #fff; }
+.gv-head button { flex: none; min-height: 40px; font: inherit; font-weight: 700; color: var(--navy); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.gv-sums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.gv-sums button { min-height: 58px; padding: 0 4px; font: inherit; font-size: 20px; font-weight: 700; color: var(--ink); background: transparent; border: 1.5px solid var(--edge); cursor: pointer; transition: background-color .18s, color .18s, border-color .18s, scale .2s var(--out); } .gv-sums button:hover { border-color: var(--navy); } .gv-sums button:active { scale: .96; } .gv-sums button[aria-pressed="true"] { color: #fff; background: #083A85; border-color: #083A85; } [data-ck-theme="dark"] .gv-sums button[aria-pressed="true"] { background: #2860c4; border-color: #2860c4; }
+.gv-field { display: block; } .gv-field > span { display: block; font-size: 16px; color: var(--soft); } .gv-field > :is(i, small) { display: block; margin-top: 3px; font-size: 14px; font-style: normal; color: var(--soft); } .gv-field > small { font-weight: 700; color: var(--gv-bad); }
+.gv { --gv-bad: #b80028; } [data-ck-theme="dark"] .gv { --gv-bad: #ff8fa5; }
+.gv .gv-field :is(input, textarea) { display: block; width: 100%; min-height: 46px; margin-top: 3px; padding: 8px 14px; font: inherit; font-size: 18px; color: var(--ink); background: transparent; border: 1.5px solid var(--edge); border-radius: 12px; outline: 0; transition: border-color .18s, box-shadow .18s; resize: vertical; } .gv .gv-field :is(input, textarea):focus { border-color: var(--navy); box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 24%, transparent); } .gv-field[data-bad] input { border-color: var(--gv-bad) !important; }
+.gv-form fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; min-width: 0; padding: 0; border: 0; } .gv-form legend { margin-bottom: 7px; padding: 0; font-size: 20px; font-weight: 700; }
+.gv .gv-form fieldset button { display: grid; align-content: start; gap: 1px; min-width: 0; padding: 0 0 11px; overflow: hidden; font: inherit; line-height: 1.25; text-align: left; color: var(--ink); background: transparent; border: 1.5px solid var(--edge); border-radius: var(--ck-card); cursor: pointer; transition: border-color .18s, box-shadow .18s; }
+.gv-form fieldset svg { width: 100%; height: 54px; margin-bottom: 8px; } .gv-form fieldset :is(b, span) { padding: 0 13px; } .gv-form fieldset b { font-size: 17px; } .gv-form fieldset span { font-size: 15px; color: var(--soft); }
+.gv-form fieldset button:hover { border-color: var(--navy); } .gv-form fieldset button[aria-pressed="true"] { border-color: #F20C8F; box-shadow: 0 0 0 1.5px #F20C8F; }
+.gv-form .ln-btn { width: 100%; min-height: 54px; font-size: 18px; } .gv-once { text-align: center; font-size: 15px; color: var(--soft); } .gv-wrong { padding: 11px 15px; font-size: 16px; color: var(--gv-bad); background: color-mix(in srgb, var(--gv-bad) 11%, transparent); border-radius: 12px; }
+.gv-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); } .gv-sum b { font-size: 32px; line-height: 1.1; } .gv-sum span { font-size: 18px; color: var(--soft); }
+.gv-anon { display: flex; align-items: start; gap: 12px; min-height: 28px; cursor: pointer; } .gv-anon input { flex: none; width: 22px; height: 22px; margin-top: 2px; accent-color: #F20C8F; } .gv-anon i { display: block; font-size: 15px; font-style: normal; color: var(--soft); }
+.gv-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; } .gv-two > :last-child { grid-column: 1 / -1; } .gv-done { padding-block: 20px; }
+
+/* The story of the basket */
+.gv-story { padding: var(--gap) 0; } .gv-story .ln-in { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 36px clamp(30px, 6vw, 92px); align-items: center; }
+.gv-story img { display: block; width: 100%; height: auto; border-radius: var(--ck-card); } .gv-offer img { object-fit: cover; } .gv-story .ln-in > div > p { max-width: 36em; margin-top: 15px; font-size: 19px; color: var(--soft); text-wrap: pretty; }
+.gv-hand { margin-top: 26px; } .gv-hand img { aspect-ratio: 2.3; object-fit: cover; } .gv-hand figcaption { margin-top: 7px; font-size: 14px; color: var(--soft); } .gv-hand a { color: inherit; }
+.gv-story blockquote { margin-top: 24px; } .gv-story blockquote p { font-size: clamp(25px, 2.3vw, 33px); font-weight: 700; line-height: 1.2; } .gv-story blockquote footer { margin-top: 6px; font-size: 19px; color: var(--soft); }
+.gv-facts { padding: var(--gap) 0; background: var(--pale); } .gv-facts .ln-in { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: 34px clamp(30px, 6vw, 92px); align-items: start; } .gv-facts h3 { margin-top: 26px; font-size: 21px; } .gv-facts .ln-in > div > p { max-width: 24em; margin: 8px 0 18px; color: var(--soft); } .gv-facts .ln-faq summary { min-height: 58px; font-size: 20px; }
+
+@media (max-width: 1000px) {
+  .gv-top > .ln-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; padding-block: 22px 44px; } .gv-form { grid-column: auto; grid-row: auto; margin-top: 16px; }
+  .gv-basket { min-height: 300px; } .gv-top { background: radial-gradient(80% 300px at 50% 330px, #fff 0, transparent 100%), #dfe8f7; } [data-ck-theme="dark"] .gv-top { background: radial-gradient(90% 320px at 50% 330px, #24406f 0, transparent 100%), #0b111d; }
+  .gv-top header p { font-size: 17px; margin-top: 9px; } .gv-story .ln-in, .gv-facts .ln-in { grid-template-columns: minmax(0, 1fr); } .gv-offer { order: 2; } .gv-hand img { aspect-ratio: 1.8; }
+}
+@media (max-width: 767px) { .gv-form { margin-inline: -6px; padding: 18px 16px; } .gv-sums button { font-size: 18px; min-height: 52px; } }
+@media (max-width: 430px) { .gv-two { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .gv-form form { animation: none; } }
