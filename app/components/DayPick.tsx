@@ -1,5 +1,6 @@
 'use client';
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import Pick from './Pick';
 import Icon from '../explore/Icon';
 import { LanguageContext } from '../providers/LanguageProvider';
 import './dayPick.css';
@@ -81,5 +82,5 @@ const HALVES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2))
 /** A time of the day, every half hour. A time that was written more exactly before is kept in the list. */
 export function TimePick({ value, onChange, none }: { value: string; onChange: (time: string) => void; /** What stands there while nothing is chosen; leaving it out makes the time necessary. */ none?: string }) {
   const v = value.slice(0, 5);
-  return <select value={v} onChange={(e) => onChange(e.target.value)}>{(none !== undefined || !v) && <option value="">{none ?? '--:--'}</option>}{[...new Set([...HALVES, ...(v ? [v] : [])])].sort().map((t) => <option key={t}>{t}</option>)}</select>;
+  return <Pick value={v} onChange={onChange} options={[...(none !== undefined || !v ? [{ value: '', label: none ?? '--:--' }] : []), ...[...new Set([...HALVES, ...(v ? [v] : [])])].sort()]} />;
 }

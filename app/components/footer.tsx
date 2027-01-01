@@ -31,7 +31,7 @@ export default function Footer() {
     { title: c.users, links: [['/user/find-my-photos', l.find], ['/user/photographers', l.book], ['/user/events', l.events], ['/explore', l.explore], ['/user/auth/signup?userType=Photographer', l.join]] },
     { title: c.company, links: [['/user/about', l.about], [localPath('/features', locale), nav.links.features], [localPath('/user/hall-of-fame', locale), l.hall], [localPath('/user/donations', locale), l.donations], ['https://www.amoriaglobal.com/', l.blog]] },
     { title: c.support, links: [[localPath('/user/guide', locale), l.guide], [localPath('/user/help-center', locale), l.help], [localPath('/user/contact_us', locale), l.contact]] },
-    { title: c.legal, links: [['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms], ['/user/delete-account', l.remove]] },
+    { title: c.legal, links: [['/user/trust-safety', l.trust], ['/user/privacy-policy', l.privacy], ['/user/terms-of-service', l.terms]] },
   ];
 
   return (

@@ -21,7 +21,7 @@
 .el-find { display: flex; align-items: center; gap: 10px; flex: 1 1 300px; min-height: 46px; padding: 0 14px; color: var(--soft); background: var(--card); border: 1px solid var(--edge); border-radius: 23px; } .el-find:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 26%, transparent); }
 .el-find input { flex: 1; min-width: 0; height: 44px; font: inherit; color: var(--ink); background: none; border: 0; outline: 0; } .el-find input::placeholder { color: var(--mute); opacity: 1; } .el-find input::-webkit-search-cancel-button { display: none; }
 .el-find button { display: grid; place-items: center; width: 34px; height: 34px; margin-right: -8px; color: inherit; background: none; border: 0; cursor: pointer; }
-.ln .el-ask select { min-height: 46px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 23px; } .ln .el-ask select[data-on] { color: #fff; background: var(--fill); border-color: var(--fill); }
+.ln .el-ask button.pk { min-height: 46px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 23px; } .ln .el-ask button.pk[data-on] { color: #fff; background: var(--fill); border-color: var(--fill); }
 .el-none { min-height: 300px; align-content: center; }
 .eg { padding-top: var(--gap); } .eg > p:not(.eg-more) { max-width: 40em; margin-top: 8px; color: var(--soft); } .eg-more { margin-top: 26px; text-align: center; }
 

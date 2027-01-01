@@ -5,6 +5,7 @@ import {
   PHOTO_BOOK_PHOTO_CUSTOM_OPTIONS, PHOTO_BOOK_PHOTO_PRESETS, PHOTO_BOOK_SIZES, POPULAR_VENUES_BY_CITY, PRINT_COLLECTION_METHODS, PRINT_PRODUCTION_TIMES, SHORT_VIDEO_DURATIONS, USAGE_RIGHTS, WALL_PORTRAIT_FRAMES, WALL_PORTRAIT_SIZES,
   type ClientEntityType, type DigitalCoverageMode, type EventSessionType, type HybridOfferDraft,
 } from '@/lib/hybrid/offerBrief';
+import Pick from '../components/Pick';
 import DayPick from '../components/DayPick';
 import { useBookCopy, type BookCopy } from './copy';
 import Window, { Ask, Choices, Count, dashboardOf, Part, Place, posterOf, SignIn } from './parts';
@@ -59,7 +60,7 @@ export default function Offer({ isOpen, onClose, initialStep = 'session', onChoo
   const band = <>{<img src={shot} alt="" />}<span><b>{begun ? kind : c.post}</b>{begun ? [d.date ? c.dayShort(d.date) : '', d.city].filter(Boolean).join(' · ') : ''}</span></>;
   const base = { label: c.post, side, band, c, onClose, busy: s.submitting || s.discardingDraft, error: s.errorMsg || (step === 'auth' ? s.authError : '') || s.optionsError || '', onErrorSeen: () => { s.setErrorMsg(null); s.setAuthError(''); s.setOptionsError(null); }, back: step === 'done' || step === 'select' ? undefined : step === 'session' && initialStep !== 'select' ? undefined : s.goBack };
   const go = (label: string, act: () => unknown, left?: ReactNode, off = false) => <><p>{left ?? (s.savingDraft ? <small>{c.saving}</small> : null)}</p><button type="button" className="ln-btn ln-btn-pink" disabled={off} onClick={() => { void act(); }}>{label}</button></>;
-  const pick = (value: string, list: readonly (string | number)[], change: (v: string) => void, label: string, word: (v: string) => string = c.say) => <label>{label}<select value={value} onChange={(e) => change(e.target.value)}>{[...new Set([...list.map(String), value])].map((v) => <option key={v} value={v}>{word(v)}</option>)}</select></label>;
+  const pick = (value: string, list: readonly (string | number)[], change: (v: string) => void, label: string, word: (v: string) => string = c.say) => <label>{label}<Pick value={value} onChange={change} options={[...new Set([...list.map(String), value])].map((v) => ({ value: v, label: word(v) }))} /></label>;
   const toSession = (t: EventSessionType) => {
     set(t === 'INDOOR'
       ? { sessionType: 'INDOOR', eventTypeKey: d.clientType === 'ORGANIZATION' ? 'Corporate Headshots' : 'Studio Portrait', startTime: '10:00', endTime: '12:00', editedPhotos: 50, shortVideosQty: 1, longVideosQty: 0, photoBooksQty: 0, wallPortraitsQty: 1 }
@@ -116,10 +117,10 @@ export default function Offer({ isOpen, onClose, initialStep = 'session', onChoo
         </Part>
         <Part label={c.when} note={s.minutes > 0 ? c.lasts([s.minutes >= 60 ? c.hours(Math.floor(s.minutes / 60)) : '', s.minutes % 60 ? `${s.minutes % 60} min` : ''].filter(Boolean).join(' ')) : undefined}>
           <div className="ln-chips">{days.map(([label, v]) => <button key={label} type="button" className="ln-chip" aria-pressed={d.date === v} onClick={() => set({ date: v })}>{label}</button>)}</div>
-          <div className="bk-three"><Ask label={c.date}><DayPick value={d.date} onChange={(v) => set({ date: v })} /></Ask>{([['startTime', c.starts], ['endTime', c.ends]] as const).map(([k, label]) => <Ask key={k} label={label}><select value={d[k]} onChange={(e) => set({ [k]: e.target.value })}>{[...new Set([...s.slots, d[k]])].sort().map((t) => <option key={t}>{t}</option>)}</select></Ask>)}</div>
+          <div className="bk-three"><Ask label={c.date}><DayPick value={d.date} onChange={(v) => set({ date: v })} /></Ask>{([['startTime', c.starts], ['endTime', c.ends]] as const).map(([k, label]) => <Ask key={k} label={label}><Pick value={d[k]} onChange={(v) => set({ [k]: v })} options={[...new Set([...s.slots, d[k]])].sort()} /></Ask>)}</div>
         </Part>
         <Part label={c.where}>
-          <div className="bk-city"><Ask label={c.city}><select value={d.city} onChange={(e) => set({ city: e.target.value })}>{(s.options?.cities?.length ? s.options.cities.map((x) => x.name) : ['Kigali', 'Musanze', 'Rubavu', 'Huye']).map((x) => <option key={x}>{x}</option>)}</select></Ask>
+          <div className="bk-city"><Ask label={c.city}><Pick value={d.city} onChange={(city) => set({ city })} options={s.options?.cities?.length ? s.options.cities.map((x) => x.name) : ['Kigali', 'Musanze', 'Rubavu', 'Huye']} /></Ask>
             <Ask label={c.venue}><Place value={d.venue} onChange={(v) => set({ venue: v })} onPick={(p) => set({ venue: p.fullText, ...(p.city && s.options?.cities.some((x) => x.name === p.city) ? { city: p.city } : {}) })} found={s.venueSearchResults} looking={s.loadingVenueGoogle} open={s.venueFocused} setOpen={s.setVenueFocused} placeholder={c.placeHint} c={c} /></Ask></div>
           <div className="ln-chips bk-sub">{(POPULAR_VENUES_BY_CITY[d.city] || POPULAR_VENUES_BY_CITY.Kigali).map((v) => <button key={v} type="button" className="ln-chip" aria-pressed={d.venue === v} onClick={() => set({ venue: v })}>{v}</button>)}</div>
         </Part>
@@ -146,7 +147,7 @@ export default function Offer({ isOpen, onClose, initialStep = 'session', onChoo
         </Part>
         <Part label={c.onTheDay}><div className="bk-yes">{yes.map((y) => <label key={y.k}><input type="checkbox" checked={d[y.k]} onChange={(e) => set({ [y.k]: e.target.checked })} /><span><b>{y.label}</b><small>{y.note}</small></span></label>)}</div></Part>
         <button type="button" className="ln-text" aria-expanded={more} onClick={() => setMore(!more)}>{c.moreWishes}</button>
-        {more && <div className="bk-two"><Ask label={c.style}><select value={d.editingStyle} onChange={(e) => set({ editingStyle: e.target.value })}>{EDITING_STYLES.map((x) => <option key={x} value={x}>{c.say(x)}</option>)}</select></Ask><Ask label={c.usage}><select value={d.usageRights} onChange={(e) => set({ usageRights: e.target.value })}>{USAGE_RIGHTS.map((x) => <option key={x} value={x}>{c.say(x)}</option>)}</select></Ask></div>}
+        {more && <div className="bk-two"><Ask label={c.style}><Pick value={d.editingStyle} onChange={(editingStyle) => set({ editingStyle })} options={EDITING_STYLES.map((x) => ({ value: x, label: c.say(x) }))} /></Ask><Ask label={c.usage}><Pick value={d.usageRights} onChange={(usageRights) => set({ usageRights })} options={USAGE_RIGHTS.map((x) => ({ value: x, label: c.say(x) }))} /></Ask></div>}
       </Window>
     );
   }
@@ -161,8 +162,8 @@ export default function Offer({ isOpen, onClose, initialStep = 'session', onChoo
             {s.clientEstimatedPricing.isExpressMajorFloor && <p className="bk-tip">{c.fastFloor(formatRwf(EXPRESS_MAJOR_EVENT_MIN_BUDGET_RWF))}</p>}
             {prints && (
               <Part label={c.printsBy}>
-                <div className="bk-two"><Ask label={c.printTime}><select value={d.printProductionTime} onChange={(e) => set({ printProductionTime: e.target.value, ...(e.target.value === PROPOSE && !d.printProposedDate ? { printProposedDate: addDaysToIso(d.date, 14) } : {}) })}>{PRINT_PRODUCTION_TIMES.map((x) => <option key={x} value={x}>{c.say(x)}</option>)}</select></Ask>
-                  <Ask label={c.printTo}><select value={d.printCollectionMethod} onChange={(e) => set({ printCollectionMethod: e.target.value })}>{PRINT_COLLECTION_METHODS.map((x) => <option key={x} value={x}>{c.say(x)}</option>)}</select></Ask></div>
+                <div className="bk-two"><Ask label={c.printTime}><Pick value={d.printProductionTime} onChange={(v) => set({ printProductionTime: v, ...(v === PROPOSE && !d.printProposedDate ? { printProposedDate: addDaysToIso(d.date, 14) } : {}) })} options={PRINT_PRODUCTION_TIMES.map((x) => ({ value: x, label: c.say(x) }))} /></Ask>
+                  <Ask label={c.printTo}><Pick value={d.printCollectionMethod} onChange={(printCollectionMethod) => set({ printCollectionMethod })} options={PRINT_COLLECTION_METHODS.map((x) => ({ value: x, label: c.say(x) }))} /></Ask></div>
                 {d.printProductionTime === PROPOSE && <><div className="ln-chips bk-sub">{[7, 14, 21].map((x) => { const v = addDaysToIso(d.date, x); return <button key={x} type="button" className="ln-chip" aria-pressed={d.printProposedDate === v} onClick={() => set({ printProposedDate: v })}>{c.daysAfter(x)}</button>; })}</div><Ask label={c.printDay}><DayPick min={d.date || isoDate(new Date())} value={d.printProposedDate} onChange={(v) => set({ printProposedDate: v })} /></Ask></>}
                 {d.printCollectionMethod === HOME && <Ask label={c.address}><Place value={d.printDeliveryAddress} onChange={(v) => set({ printDeliveryAddress: v })} onPick={(p) => set({ printDeliveryAddress: `${p.title}, ${p.subtitle}` })} found={s.deliveryAddrSearchResults} looking={s.loadingDeliveryGoogle} open={s.deliveryAddrFocused} setOpen={s.setDeliveryAddrFocused} placeholder={c.addressHint} c={c} /></Ask>}
               </Part>

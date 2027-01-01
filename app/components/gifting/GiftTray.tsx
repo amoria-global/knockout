@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import Pick from '../Pick';
 import type { GiftCatalogItem } from '@/lib/APIs/public';
 import { usePayCopy } from '../payments/payCopy';
 import { useWindow } from '../payments/useWindow';
@@ -41,7 +42,7 @@ export default function GiftTray(p: {
       <div ref={box} className="lg-sheet" role="dialog" aria-modal="true" aria-label={w.tray(p.to)} tabIndex={-1}>
         <header>
           <h2>{w.tray(p.to)}</h2>
-          <label><span className="pay-only">{c.seeIn}</span><select data-money="" value={p.currency} onChange={(e) => p.onCurrency(e.target.value)}>{[...new Set([...SEE_IN, p.currency])].map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+          <label><span className="pay-only">{c.seeIn}</span><Pick money value={p.currency} onChange={p.onCurrency} options={[...new Set([...SEE_IN, p.currency])]} /></label>
           <button type="button" className="lg-x" onClick={p.onClose} aria-label={c.close}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         </header>
         <form onSubmit={(e) => { e.preventDefault(); if (ready) p.onNext(); }}>

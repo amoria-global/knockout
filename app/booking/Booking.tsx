@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Pick from '../components/Pick';
 import { radioProps } from '@/lib/a11y/radio';
 import type { PublicPackage } from '@/lib/APIs/packages/get-packages/route';
 import { displayName } from '@/lib/utils/publicName';
@@ -154,7 +155,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
           {studio ? <p className="bk-tip">{c.studioTip}</p> : <Ask label={c.where}><Place value={s.briefLocation} onChange={s.setBriefLocation} onPick={(p) => s.setBriefLocation(`${p.title}${p.subtitle ? `, ${p.subtitle}` : ''}`)} found={s.briefLocSuggestions} looking={s.loadingBriefLocGoogle} open={s.briefLocFocused} setOpen={s.setBriefLocFocused} placeholder={c.placeHint} c={c} /></Ask>}
         </div>
         <Part label={c.upTo} note={c.upToLine}>
-          <div className="bk-money"><select data-money="" aria-label={c.currency} value={s.briefCurrency} onChange={(e) => s.setBriefCurrency(e.target.value)}>{(s.currencies.length ? s.currencies.map((x) => x.code || x.symbol || '').filter(Boolean) : ['RWF']).map((x) => <option key={x} value={x}>{x}</option>)}</select><input type="text" inputMode="numeric" aria-label={c.upTo} value={s.briefBudgetMax ? s.briefBudgetMax.toLocaleString('en-US') : ''} placeholder={c.noLimit} onChange={(e) => s.setBriefBudgetMax(parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)} /></div>
+          <div className="bk-money"><Pick money label={c.currency} value={s.briefCurrency} onChange={(v) => s.setBriefCurrency(v)} options={s.currencies.length ? s.currencies.map((x) => x.code || x.symbol || '').filter(Boolean) : ['RWF']} /><input type="text" inputMode="numeric" aria-label={c.upTo} value={s.briefBudgetMax ? s.briefBudgetMax.toLocaleString('en-US') : ''} placeholder={c.noLimit} onChange={(e) => s.setBriefBudgetMax(parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)} /></div>
         </Part>
         <Part label={c.matters}><div className="ln-chips">{Object.entries(c.wishes).map(([k, label]) => <button key={k} type="button" className="ln-chip" aria-pressed={s.briefPrefs.includes(k)} onClick={() => s.setBriefPrefs((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}>{label}</button>)}</div></Part>
       </Window>
@@ -207,7 +208,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
           <i aria-hidden="true" />
           <p><span>{c.now}</span><b>{money(plan[0].amount)}</b></p>{plan[1] && <p><span>{c.later}</span><b>{money(plan[1].amount)}</b></p>}
         </div>
-        <label className="bk-type">{c.seeIn}<select data-money="" value={seen} onChange={(x) => s.setDisplayCurrency(x.target.value as CurrencyCode)}>{[...new Set([cur, ...SEE_IN])].map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+        <label className="bk-type">{c.seeIn}<Pick money value={seen} onChange={(v) => s.setDisplayCurrency(v as CurrencyCode)} options={[...new Set([cur, ...SEE_IN])]} /></label>
         {seen !== cur && <p className="ln-fine">{c.seeOnly(cur)}</p>}
         <p className="bk-tip"><b>{c.safe}</b> {c.safeLine}</p>
       </Window>
@@ -234,7 +235,7 @@ export default function Booking({ isOpen, onClose, preselectedPhotographerId, pr
             <Ask label={c.organizer} bad={s.evtMissing === 'organizer'}><input type="text" value={s.evtOrganizer} onChange={(e) => s.setEvtOrganizer(e.target.value)} /></Ask>
             <Ask label={<>{c.tags} <i>{c.optional}</i></>} note={c.tagsNote}><input type="text" value={tag} onChange={(e) => setTag(e.target.value)} onBlur={() => { const v = tag.trim(); if (v && !s.evtTags.includes(v)) s.setEvtTags((t) => [...t, v]); setTag(''); }} onKeyDown={(e) => { if (e.key !== 'Enter' && e.key !== ',') return; e.preventDefault(); const v = tag.trim(); if (v && !s.evtTags.includes(v)) s.setEvtTags((t) => [...t, v]); setTag(''); }} /></Ask>
             {s.evtTags.length > 0 && <div className="ln-chips">{s.evtTags.map((t) => <button key={t} type="button" className="ln-chip" aria-pressed aria-label={`${c.takeOut} ${t}`} onClick={() => s.setEvtTags((all) => all.filter((x) => x !== t))}>{t} ✕</button>)}</div>}
-            <div className="bk-two"><Ask label={<>{c.streamFee} <i>{c.optional}</i></>} note={c.streamFeeNote}><span className="bk-money"><select data-money="" aria-label={c.currency} value={s.evtStreamFeeCurrencyId} onChange={(e) => s.setEvtStreamFeeCurrencyId(e.target.value)}>{s.currencies.map((x) => <option key={x.id} value={x.id} data-code={x.code}>{x.code || x.symbol}</option>)}</select><input type="text" inputMode="numeric" value={s.evtStreamFee} placeholder="0" onChange={(e) => s.setEvtStreamFee(parseInt(e.target.value.replace(/\D/g, ''), 10) || '')} /></span></Ask>
+            <div className="bk-two"><Ask label={<>{c.streamFee} <i>{c.optional}</i></>} note={c.streamFeeNote}><span className="bk-money"><Pick money label={c.currency} value={s.evtStreamFeeCurrencyId} onChange={(v) => s.setEvtStreamFeeCurrencyId(v)} options={s.currencies.map((x) => ({ value: x.id, label: x.code || x.symbol, code: x.code }))} /><input type="text" inputMode="numeric" value={s.evtStreamFee} placeholder="0" onChange={(e) => s.setEvtStreamFee(parseInt(e.target.value.replace(/\D/g, ''), 10) || '')} /></span></Ask>
               <Ask label={<>{c.groupOff} <i>{c.optional}</i></>} note={c.groupOffNote}><input type="text" inputMode="numeric" value={s.evtGroupDiscount} placeholder="0" onChange={(e) => { const n = parseInt(e.target.value.replace(/\D/g, ''), 10); s.setEvtGroupDiscount(Number.isNaN(n) ? '' : Math.min(50, n)); }} /></Ask></div>
           </Part>
         )}

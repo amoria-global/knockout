@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Pick from "../components/Pick";
 import { THEME_SCRIPT, useTheme, useThemedPage } from "@/lib/theme/theme";
 import Navbar from "../components/navbar";
 import Notes from "../landing/Notes";
@@ -136,7 +137,7 @@ export default function ExploreClient({ initial = null, initialFacets = null, in
               </div>
               <div className="xb-acts">
                 <button type="button" onClick={() => setFinding(true)} aria-haspopup="dialog" aria-label={c.find}><Icon name="search" /></button>
-                <label className="xb-sort"><span className="ln-hear">{t("sortMenu")}</span><select value={f.sort} onChange={e => s.patch({ sort: e.target.value as Sort })}>{s.sorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+                <span className="xb-sort"><Pick label={t("sortMenu")} value={f.sort} onChange={v => s.patch({ sort: v as Sort })} options={s.sorts.map(([value, label]) => ({ value, label }))} /></span>
                 <button type="button" onClick={s.openFilters} aria-haspopup="dialog" aria-label={s.activeCount ? t("filtersWith", { n: s.activeCount }) : t("filters")}><Icon name="filters" /><span>{s.activeCount ? t("filtersWith", { n: s.activeCount }) : t("filters")}</span></button>
                 <button type="button" aria-pressed={f.saved} aria-label={`${t("saved")} ${s.saves.length || ""}`.trim()} onClick={() => s.patch({ saved: !f.saved })}><Icon name="heart" solid={f.saved} /><span>{t("saved")}{s.saves.length > 0 ? ` ${s.saves.length}` : ""}</span></button>
                 <button type="button" onClick={() => s.setDrawer(true)} aria-haspopup="dialog" aria-label={s.cartCount > 0 ? t("cartCount", { n: s.cartCount }) : t("cart")}><Icon name="bag" /><span>{s.cartCount > 0 ? t("cartCount", { n: s.cartCount }) : t("cart")}</span></button>

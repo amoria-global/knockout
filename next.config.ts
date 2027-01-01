@@ -129,6 +129,9 @@ const nextConfig: NextConfig = {
       { source: "/hall-of-fame", destination: "/user/hall-of-fame", permanent: true },
       // The referral policy is a section of the terms. Said here, the answer is a real redirect and not an empty page that moves on.
       { source: "/referral-program", destination: "/user/terms-of-service#referral-program", permanent: true },
+      // Deleting an account is a section of the Privacy Policy. The app stores and older emails know this address, so it must always work.
+      { source: "/user/delete-account", destination: "/user/privacy-policy#delete-account", permanent: false },
+      { source: "/:lang(fr|es)/user/delete-account", destination: "/user/privacy-policy#delete-account", permanent: false },
       { source: "/user/photographer-guide", destination: "/user/guide", permanent: true },
       { source: "/:lang(fr|es)/user/photographer-guide", destination: "/:lang/user/guide", permanent: true },
       { source: "/help-center", destination: "/user/help-center", permanent: true },
